@@ -46,6 +46,9 @@
     .svc-seller-link{font-size:.72rem;color:var(--bf-accent-a, #22d3ee);text-decoration:none}
     .svc-seller-link:hover{text-decoration:underline}
     .svc-buy-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.12);color:#34d399;font-size:.8rem;font-weight:700;text-decoration:none;transition:all .2s;flex-shrink:0}
+    /* NAMED (Nov 28 2026, CB1): the label beside the outside link, stacked above it */
+    .svc-buywrap{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+    .svc-own-site{font-size:.68rem;font-weight:700;color:var(--bf-text-muted, #8892b8);white-space:nowrap}
     .svc-buy-btn:hover{background:rgba(52,211,153,.2);box-shadow:0 0 16px rgba(52,211,153,.2)}
     .empty-msg{text-align:center;padding:52px 24px;color:#8892b8;font-size:.9rem;line-height:1.6}
     .loading{text-align:center;padding:52px 24px;color:#8892b8;font-size:.9rem}
@@ -86,6 +89,9 @@ function formatPrice(price, currency) {
   return cur + " " + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// NAMED (Nov 28 2026, CB1): who is looking, from the session token (as scripts/bf-home-tabs.js myId); none when signed out
+var myUserId = (function () { try { var t = localStorage.getItem("bf_token"); return t ? JSON.parse(atob(t.split(".")[1])).id || null : null; } catch (e) { return null; } })();
+
 function initials(name) {
   return String(name || "").split(" ").filter(Boolean).map(function(w){ return w[0]; }).join("").toUpperCase().slice(0,2) || "?";
 }
@@ -124,8 +130,11 @@ function renderServices(services) {
       ? '<a class="svc-seller-link" href="seller.html?u=' + esc(seller.username) + '">@' + esc(seller.username) + '</a>'
       : "";
 
+    // NAMED (Nov 28 2026, CB1): BEFORE the button alone. AFTER "Sold on their own site" ("your" on the member's own) beside it
+    var mine = !!(myUserId && s.user_id && s.user_id === myUserId);
     var buyBtn = s.buy_link
-      ? '<a class="svc-buy-btn" href="' + esc(s.buy_link) + '" target="_blank" rel="noopener">View / Buy</a>'
+      ? '<span class="svc-buywrap"><span class="svc-own-site">' + (mine ? 'Sold on your own site' : 'Sold on their own site') + '</span>' +
+        '<a class="svc-buy-btn" href="' + esc(s.buy_link) + '" target="_blank" rel="noopener">View / Buy</a></span>'
       : "";
 
     return '<div class="svc-card">' +

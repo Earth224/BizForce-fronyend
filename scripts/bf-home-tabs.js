@@ -25,12 +25,14 @@
    MARKET. GET /api/home/market: full-screen listing cards on a phone (a card
    column on a desktop): the category chips, the photo, category and place,
    title, seller and description, the price in BizCash, Buy; the rail: the
-   seller's picture with follow, Like, Ask, Save, Share. Buy and Ask are for
-   members: a free account's tap opens bf-access.js's "Card checkout is
-   coming" sheet (Buy, data-bf-buy) or the members panel (Ask,
-   data-members-only). A member's Buy confirms in a sheet and uses the
-   Market's own route (POST /api/marketplace/listings/:id/buy); Ask writes to
-   the seller (POST /api/messages) and opens the conversation. No Tip here.
+   seller's picture with follow, Like, Ask, Save, Share. Buy is for members:
+   a free account's tap opens bf-access.js's Buy with BizCash sheet (Buy,
+   data-bf-buy). A member's Buy confirms in a sheet and uses the Market's own
+   route (POST /api/marketplace/listings/:id/buy); Ask writes to the seller
+   (POST /api/messages, the listing named) and opens the conversation. No Tip
+   here. NAMED (Nov 28 2026, CB1B, the owner's choice A): BEFORE Ask was
+   members only (data-members-only, the members panel); AFTER a free account
+   asks too, from the listing, and the server decides (lib/sellerMessage.js).
 
    SEARCH. The magnifier on every tab opens it; the back arrow returns to the
    tab the viewer came from. GET /api/search: All (People, Listings, Posts,
@@ -556,11 +558,11 @@
       '<h2 class="bfm-title"><a href="' + esc(href) + '">' + esc(l.title) + '</a></h2>' +
       '<p class="bfm-sub">' + esc(line([s.name, l.description])) + '</p>' +
       '<div class="bfm-buyrow"><span class="bfm-price">' + n(l.price_bfc) + ' BFC</span><span class="bfm-gap"></span>' +
-      (s.id === me ? "" : '<button type="button" class="bfm-buy" data-bf-buy data-mact="buy" aria-label="Buy ' + esc(l.title) + ', ' + n(l.price_bfc) + ' BFC">Buy</button>') + '</div></div>' +
+      (s.id === me ? "" : '<button type="button" class="bfm-buy" data-bf-buy data-mact="buy"' + (s.id ? ' data-seller-id="' + esc(s.id) + '"' : "") + (l.id ? ' data-listing-id="' + esc(l.id) + '"' : "") /* NAMED (Nov 28 2026, CB1B): + the listing id */ + ' aria-label="Buy ' + esc(l.title) + ', ' + n(l.price_bfc) + ' BFC">Buy</button>') + '</div></div>' +
       '<div class="bfm-rail"><span class="bfm-av"><a class="bfm-pic" href="' + esc(safeUrl(s.link) || "#") + '" aria-label="' + esc(s.name || "The seller") + '\'s profile">' + pic + '</a>' +
       (canFollow ? '<button type="button" class="bfm-badge" data-hfollow="' + esc(s.id) + '" aria-label="Follow ' + esc(s.name || "the seller") + '"><span>' + svg(ICON.plus, 14) + '</span></button>' : "") + '</span>' +
       '<button type="button" class="bfm-act" data-mact="like" aria-pressed="' + !!l.liked + '" aria-label="Like">' + svg(ICON.like, 22, true) + '<span>Like</span></button>' +
-      '<button type="button" class="bfm-act" data-mact="ask" data-members-only aria-label="Ask the seller">' + svg(ICON.ask, 22, true) + '<span>Ask</span></button>' +
+      '<button type="button" class="bfm-act" data-mact="ask" aria-label="Ask the seller">' + svg(ICON.ask, 22, true) + '<span>Ask</span></button>' +   // NAMED (Nov 28 2026, CB1B): BEFORE data-members-only
       '<button type="button" class="bfm-act" data-mact="save" aria-pressed="' + !!l.saved + '" aria-label="Save">' + svg(ICON.save, 22, true) + '<span>' + (l.saved ? "Saved" : "Save") + '</span></button>' +
       '<button type="button" class="bfm-act" data-mact="share" aria-label="Share">' + svg(ICON.share, 22, true) + '<span>Share</span></button></div>' +
       '<p class="bfm-note" role="status"></p>';
@@ -611,12 +613,8 @@
       }).catch(function () { b.disabled = false; note(sh, "That did not go through. Check your connection.", true); });
     });
   }
-  function askSeller(card, l, from) {
-    whenTier(function (t) {
-      if (t === "free") { if (window.bfAccess && window.bfAccess.showPanel) window.bfAccess.showPanel(); return; }
-      askSheet(card, l, from);
-    });
-  }
+  // NAMED (Nov 28 2026, CB1B): BEFORE a free account got the members panel here; AFTER everyone gets the Ask sheet
+  function askSeller(card, l, from) { askSheet(card, l, from); }
   function askSheet(card, l, from) {
     var s = l.seller || {};
     var sh = openSheet('<h2>Ask ' + esc(s.name || "the seller") + '</h2><p>About ' + esc(l.title) + '. Your message starts a conversation in your Inbox.</p>' +
@@ -628,9 +626,10 @@
       var b = this, text = sh.querySelector("#homeAskText").value.trim();
       if (!text) { note(sh, "Write your question to send.", true); return; }
       b.disabled = true;
-      call("POST", "/api/messages", { receiver_id: s.id, content: text + "\n\n" + ORIGIN + (safeUrl(l.link) || "/listing/" + l.id) }).then(function (r) {
+      // NAMED (Nov 28 2026, CB1B): + listing_id, and the conversation opens with the listing named (bf-access.js messageSellerUrl)
+      call("POST", "/api/messages", { receiver_id: s.id, content: text + "\n\n" + ORIGIN + (safeUrl(l.link) || "/listing/" + l.id), listing_id: l.id }).then(function (r) {
         if (!r.ok) { b.disabled = false; note(sh, r.body.error || "Your message wasn't sent. Try again.", true); return; }
-        window.location.href = "inbox.html?with=" + encodeURIComponent(s.id);
+        window.location.href = (window.bfAccess && window.bfAccess.messageSellerUrl && window.bfAccess.messageSellerUrl(s.id, l.id)) || "inbox.html?with=" + encodeURIComponent(s.id);
       }).catch(function () { b.disabled = false; note(sh, "Your message wasn't sent. Check your connection.", true); });
     });
   }

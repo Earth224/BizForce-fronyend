@@ -70,7 +70,7 @@
     ],
     "marketplace.html": [
       "Find a service by category or search, press \"Buy\" on its card and confirm; the price is paid from your BizCash balance.",
-      "A digital listing's file then waits on \"My Purchases\" with a Download button; for a service, press \"Message\" to arrange it.",
+      "A digital listing's file then waits on your My Purchases page with a Download button; for a service, press \"Message\" to arrange it.",
       "Prices are BizCash only, entered in \"Price (BFC) *\"; no member pays another in dollars here.",
       "\"Not for sale until the seller sets a BizCash price\" means no Buy button yet; press \"Message\" to ask the seller.",
       "To sell, press \"List a Service\"; your own listings, with \"Edit\" and \"Delete\", are under \"My Listings\"."

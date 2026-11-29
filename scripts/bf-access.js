@@ -19,7 +19,7 @@
        a free account instead of opening the dashboard.
      - NAMED (Nov 21 2026, P3-1B, the owner's final rules): for a free account, every selling entry point and every
        BizCash or members-only action (MEMBER_ACTIONS: a create button, the Create sheet's member entries, Message on a
-       profile or a listing) opens the members panel instead; Buy (BUY_ACTIONS) opens the card-checkout-coming sheet;
+       profile or a listing) opens the members panel instead; Buy (BUY_ACTIONS) opens the Buy with BizCash sheet (CB1);
        a ?create= link on the Market or the garage sale opens the panel. The server refuses each of them anyway.
      - THE VERIFICATION BANNER: an unconfirmed email is told what it is needed
        for (posting publicly, listing in the Market, messaging someone who does
@@ -56,13 +56,20 @@
     "agents/lead-radar.html"
   ];
   /* NAMED (Nov 21 2026, P3-1B): a free account's taps on these open the members panel (selling, starting a conversation),
-     and on these the card-checkout-coming sheet (Buy). */
+     and on these the Buy with BizCash sheet (Buy; CB1, BEFORE the card-checkout-coming sheet). */
   // Nov 23 2026, LR-1: "#sfMessage" removed (no such element; the storefront Message button comes in LR-3).
   // NAMED (Nov 24 2026, LR-3): + "#sfMessage", the storefront's Message button (seller.html; LR-1 removed the old, dead one)
-  var MEMBER_ACTIONS = [".create-btn", "a.bf-create-opt.is-members", "#pfsMessage", ".btn-message", "#sfMessage", "[data-members-only]"];
+  /* NAMED (Nov 28 2026, CB1B, the owner's choice A): BEFORE ".btn-message" (the Market and garage sale cards' Message) was here too.
+     AFTER a free account may message a seller from a listing, so that tap opens the conversation (messageSellerUrl). */
+  var MEMBER_ACTIONS = [".create-btn", "a.bf-create-opt.is-members", "#pfsMessage", "#sfMessage", "[data-members-only]"];
   var BUY_ACTIONS = [".btn-buy", "a.buy-btn", "button.sf-buy-btn", "[data-bf-buy]"];
   var CREATE_PAGES = ["marketplace.html", "garage-sale.html"];
-  var BUY_TEXT = ["Card checkout is coming", "Buying by card arrives soon. A free account never pays in BizCash; when card checkout opens, you can buy this here."];
+  /* NAMED (Nov 28 2026, CB1, the owner's words): BEFORE ["Card checkout is coming", "Buying by card arrives soon. A free account never
+     pays in BizCash; when card checkout opens, you can buy this here."] with Close. AFTER the BizCash members sheet: this title and
+     text, "Become a member" (the members panel's Join link) and "Message the seller instead" (inbox.html?with=, the Message path). */
+  var BUY_TEXT = ["Buy with BizCash", "This price is in BizCash, for members. Membership starts you with 1,000 BizCash."];
+  var BUY_JOIN = "Become a member", BUY_MESSAGE = "Message the seller instead";
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   // NAMED (Nov 21 2026, P3-1B): BEFORE "Confirm your email to post publicly, list in the Market, message people who do not follow you,
   // and receive BizCash. ..." (selling and BizCash are members only now)
   var BANNER_TEXT = "Confirm your email to post publicly and to message people who do not follow you. We sent you a link when you signed up.";
@@ -101,6 +108,8 @@
     ".bfa-actions a{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;text-decoration:none;font-weight:700}" +
     ".bfa-join{background:var(--bf-accent-a,#22d3ee);color:#04111a}" +
     ".bfa-home{border:1px solid rgba(232,236,255,.25);color:var(--bf-text,#e8ecff)}" +
+    // NAMED (Nov 28 2026, CB1): the Buy sheet's two buttons may wrap ("Message the seller instead"): padded and centred there only
+    "#bf-buy-sheet .bfa-actions a{padding:8px 14px;text-align:center}" +
     ".bfa-note{margin:14px 0 0;font-size:13px;color:var(--bf-text-muted,#8892b8)}";
 
   function addStyle() {
@@ -178,8 +187,39 @@
     else window.addEventListener("resize", measure);
   }
 
-  /* NAMED (Nov 21 2026, P3-1B): Buy for a free account: a small sheet (card checkout arrives later), Close focused, Escape closes. */
-  function showBuySheet() {
+  /* NAMED (Nov 28 2026, CB1): the seller of the tapped Buy: its data-seller-id, an ancestor's, the card's Message button's, or the
+     page's (seller.html sets data-bf-page-seller on body). Only a uuid; anything else is none. */
+  function sellerOf(btn) {
+    var c = [];
+    if (btn && btn.getAttribute) c.push(btn.getAttribute("data-seller-id"));
+    var up = btn && btn.closest ? btn.closest("[data-seller-id]") : null; if (up) c.push(up.getAttribute("data-seller-id"));
+    var card = btn && btn.closest ? btn.closest("article, li, .listing-card, .sf-card") : null;
+    var inCard = card && card.querySelector ? card.querySelector("[data-seller-id]") : null; if (inCard) c.push(inCard.getAttribute("data-seller-id"));
+    if (document.body && document.body.getAttribute) c.push(document.body.getAttribute("data-bf-page-seller"));
+    for (var i = 0; i < c.length; i++) if (typeof c[i] === "string" && UUID_RE.test(c[i])) return c[i];
+    return null;
+  }
+  /* NAMED (Nov 28 2026, CB1B): the listing of the tapped Buy, found the same way (data-listing-id; listing.html sets it on its Buy). */
+  function listingOf(btn) {
+    var c = [];
+    if (btn && btn.getAttribute) c.push(btn.getAttribute("data-listing-id"));
+    var up = btn && btn.closest ? btn.closest("[data-listing-id]") : null; if (up) c.push(up.getAttribute("data-listing-id"));
+    var card = btn && btn.closest ? btn.closest("article, li, .listing-card, .sf-card") : null;
+    var inCard = card && card.querySelector ? card.querySelector("[data-listing-id]") : null; if (inCard) c.push(inCard.getAttribute("data-listing-id"));
+    for (var i = 0; i < c.length; i++) if (typeof c[i] === "string" && UUID_RE.test(c[i])) return c[i];
+    return null;
+  }
+  /* NAMED (Nov 28 2026, CB1B, the owner's choice A): THE ONE WAY a page opens a conversation with a seller about a listing:
+     /inbox.html?with=<seller>&listing=<listing>. The Inbox sends the first message with the listing named (POST
+     /api/messages listing_id), which lets a free account start it. Only uuids; no listing leaves it out. */
+  function messageSellerUrl(seller, listing) {
+    if (typeof seller !== "string" || !UUID_RE.test(seller)) return null;
+    return "/inbox.html?with=" + encodeURIComponent(seller) + (typeof listing === "string" && UUID_RE.test(listing) ? "&listing=" + encodeURIComponent(listing) : "");
+  }
+  /* NAMED (Nov 21 2026, P3-1B): Buy for a free account: a small sheet, the first button focused, Escape closes.
+     NAMED (Nov 28 2026, CB1): BEFORE "Card checkout is coming" with Close. AFTER "Buy with BizCash" with Become a member and
+     Message the seller instead (Not now when the seller is not known); a tap outside the sheet closes it too. */
+  function showBuySheet(btn) {
     if (document.getElementById("bf-buy-sheet")) return true;
     addStyle();
     var veil = el("div", "bfa-veil"); veil.id = "bf-buy-sheet";
@@ -188,19 +228,26 @@
     var h = el("h2", null, BUY_TEXT[0]); h.id = "bfa-buy-title";
     box.appendChild(h); box.appendChild(el("p", null, BUY_TEXT[1]));
     var actions = el("div", "bfa-actions");
-    var shut = el("a", "bfa-join", "Close"); shut.href = "#"; shut.setAttribute("role", "button");
+    var p = state.panel || {};
+    var join = el("a", "bfa-join", BUY_JOIN);
+    join.href = (typeof p.join_url === "string" && /^\/(?!\/)[A-Za-z0-9\/._?=&#-]*$/.test(p.join_url)) ? p.join_url : "/billing.html";
+    var seller = sellerOf(btn);
+    var other = el("a", "bfa-home", seller ? BUY_MESSAGE : "Not now");
+    other.href = seller ? messageSellerUrl(seller, listingOf(btn)) : "#";   // NAMED (Nov 28 2026, CB1B): BEFORE "/inbox.html?with=" + seller, no listing
     function closeSheet(e) { if (e) e.preventDefault(); if (veil.parentNode) veil.parentNode.removeChild(veil); document.removeEventListener("keydown", onKey); }
     function onKey(e) { if (e.key === "Escape") closeSheet(e); }
-    shut.addEventListener("click", closeSheet);
+    if (!seller) { other.setAttribute("role", "button"); other.addEventListener("click", closeSheet); }
+    veil.addEventListener("click", function (e) { if (e.target === veil) closeSheet(e); });
     document.addEventListener("keydown", onKey);
-    actions.appendChild(shut); box.appendChild(actions); veil.appendChild(box);
+    actions.appendChild(join); actions.appendChild(other); box.appendChild(actions); veil.appendChild(box);
     document.body.appendChild(veil);
-    if (shut.focus) shut.focus();
+    if (join.focus) join.focus();
     return true;
   }
   document.addEventListener("click", function (e) {
     if (state.tier !== "free" || !e.target || !e.target.closest) return;
-    if (e.target.closest(BUY_ACTIONS.join(","))) { e.preventDefault(); e.stopPropagation(); showBuySheet(); return; }
+    var buyHit = e.target.closest(BUY_ACTIONS.join(","));
+    if (buyHit) { e.preventDefault(); e.stopPropagation(); showBuySheet(buyHit); return; }
     if (e.target.closest(MEMBER_ACTIONS.join(","))) { if (showPanel(false)) { e.preventDefault(); e.stopPropagation(); } }
   }, true);
 
@@ -238,7 +285,7 @@
 
   window.bfAccess = { ready: ready, showPanel: function () { return showPanel(false); }, MEMBER_PAGES: MEMBER_PAGES.slice(),
     showBuySheet: showBuySheet, MEMBER_ACTIONS: MEMBER_ACTIONS.slice(), BUY_ACTIONS: BUY_ACTIONS.slice(), BUY_TEXT: BUY_TEXT.slice(),   // NAMED (Nov 21 2026, P3-1B)
-    tier: function () { return state.tier; } };
+    tier: function () { return state.tier; }, messageSellerUrl: messageSellerUrl };   // NAMED (Nov 28 2026, CB1B): + messageSellerUrl
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

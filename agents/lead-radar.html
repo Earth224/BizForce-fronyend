@@ -28,6 +28,10 @@
     a { color: var(--bf-accent-a, #22d3ee); }
     html.lr-locked { overflow: hidden; }
     .lr-page { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding-bottom: 24px; }   /* over the theme backdrop (html::before, body::before: fixed, z 0) */
+    /* NAMED (Nov 28 2026, CB1B): BEFORE the legal footer (not positioned) painted under the theme backdrop (html::before, body::before)
+    (fixed, z-index 0, opaque), so above 760 px only its dots showed. AFTER it sits above it, as css/bf-phone.css already does
+    on phones and listing.html does since CB1. Its place does not move. */
+    .bf-legal-footer{position:relative;z-index:1}
 
     /* the header: Back, the mark, the title, Radar settings */
     .lr-head { display: flex; align-items: center; gap: 6px; padding: 12px 8px 4px; }

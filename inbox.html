@@ -58,6 +58,8 @@
     .msg.mine{align-self:flex-end;align-items:flex-end}
     .msg-bubble{padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06);font-size:.9rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
     .msg.mine .msg-bubble{background:rgba(var(--bf-accent-a-rgb, 34,211,238),.16)}
+    /* NAMED (Nov 28 2026, CB1B): the listing a conversation is about, at its top */
+    .about-listing{display:block;margin:0 6px 8px;padding:8px 12px;border-radius:12px;border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.3);color:var(--bf-accent-a, #22d3ee);font-size:.85rem;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
     .msg-time{margin-top:3px;font-size:.7rem;color:#6b7899}
     .compose{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,.08)}
     .compose textarea{flex:1 1 auto;min-width:0;min-height:44px;max-height:140px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
@@ -160,6 +162,12 @@ var me = (function () { try { return JSON.parse(atob(token.split(".")[1])).id; }
 var TABS = ["messages", "approvals", "notifications"];
 var state = { tab: "messages", openId: null, conversations: [], nextBefore: null, thread: [], threadMore: false, threadBefore: null,
   person: null, approvals: [], notices: [] };
+/* NAMED (Nov 28 2026, CB1B, the owner's choice A): the listing this visit's conversation is about (?with=<seller>&listing=<id>,
+   scripts/bf-access.js messageSellerUrl): sent as listing_id with each message to that seller, which lets a free account start
+   it. state.about is the server's answer for the open conversation (GET /api/messages/:id "about"). */
+state.ask = null; state.about = null;
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function askFor(otherId) { return state.ask && state.ask.seller === otherId ? state.ask : null; }
 
 function escapeHtml(str) {
   return String(str == null ? "" : str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -308,7 +316,8 @@ function replyRule(otherId) {
   if (accessTier() === null && window.bfAccess && window.bfAccess.ready && !replyRule.waiting) { replyRule.waiting = true; window.bfAccess.ready.then(function () { replyRule.waiting = false; replyRule(otherId); }); }
   else if (accessTier() === null && !window.bfAccess && !replyRule.listening) { replyRule.listening = true; document.addEventListener("bf-access", function () { replyRule.listening = false; replyRule(state.openId); }, { once: true }); }
   var theirs = state.thread.some(function (m) { return m && m.sender_id === otherId; });
-  var blocked = accessTier() === "free" && !theirs;
+  // NAMED (Nov 28 2026, CB1B): + a conversation about a listing (named now, or already) is open to a free account too
+  var blocked = accessTier() === "free" && !theirs && !askFor(otherId) && !state.about;
   document.getElementById("compose").hidden = blocked;
   document.getElementById("replyOnly").hidden = !blocked;
   if (blocked && window.bfAccess) window.bfAccess.showPanel();
@@ -317,6 +326,7 @@ function openThread(otherId) {
   document.getElementById("replyOnly").hidden = true;
   state.openId = otherId;
   state.thread = []; state.threadMore = false; state.threadBefore = null; state.person = null;
+  state.about = null;   // NAMED (Nov 28 2026, CB1B)
   renderConversations();
   openPane("Conversation");
   document.getElementById("openBody").innerHTML = '<p class="loading">Loading messages...</p>';
@@ -357,6 +367,7 @@ function loadThread(otherId, earlier) {
     if (state.openId !== otherId) return;
     if (!r.ok) throw new Error();
     var page = r.data.messages || [];
+    if (!earlier) state.about = r.data.about && r.data.about.listing_id ? r.data.about : null;   // NAMED (Nov 28 2026, CB1B)
     state.thread = earlier ? page.concat(state.thread) : page;
     state.threadMore = !!r.data.has_more;
     state.threadBefore = r.data.next_before || null;
@@ -368,6 +379,7 @@ function loadThread(otherId, earlier) {
 function renderThread(toEnd) {
   var body = document.getElementById("openBody");
   var html = state.threadMore ? '<div class="row" style="justify-content:center"><button type="button" class="btn" id="earlier">Earlier messages</button></div>' : "";
+  html += aboutHtml();   // NAMED (Nov 28 2026, CB1B): the listing it is about, at the top
   if (!state.thread.length) html += '<p class="empty">No messages yet. Say hello.</p>';
   html += '<div class="thread">' + state.thread.map(function (m) {
     var mine = m.sender_id === me;
@@ -378,6 +390,12 @@ function renderThread(toEnd) {
   var earlier = document.getElementById("earlier");
   if (earlier) earlier.addEventListener("click", function () { earlier.disabled = true; loadThread(state.openId, true); });
   if (toEnd) body.scrollTop = body.scrollHeight;
+}
+/* NAMED (Nov 28 2026, CB1B): "About: <listing title>", linking to the listing: the server's answer, else this visit's listing. */
+function aboutHtml() {
+  var a = state.about || askFor(state.openId);
+  if (!a || !a.title) return "";
+  return '<a class="about-listing" id="aboutListing" href="/listing/' + encodeURIComponent(a.listing_id) + '">About: ' + escapeHtml(a.title) + '</a>';
 }
 /* P2-2: the menu's Report points at the other member's latest message in the thread, when there is one. */
 function latestTheirs() {
@@ -405,7 +423,9 @@ function sendMessage() {
   btn.disabled = true;
   err.hidden = true;
   var to = state.openId;
-  api("/api/messages", { method: "POST", body: { receiver_id: to, content: text } }).then(function (r) {
+  var ask = askFor(to), body = { receiver_id: to, content: text };
+  if (ask) body.listing_id = ask.listing_id;   // NAMED (Nov 28 2026, CB1B)
+  api("/api/messages", { method: "POST", body: body }).then(function (r) {
     if (r.status === 403 && r.data && r.data.reason === "members_only") {   // NAMED (Nov 21 2026, P3-1B)
       document.getElementById("compose").hidden = true; document.getElementById("replyOnly").hidden = false;
       if (window.bfAccess) window.bfAccess.showPanel();
@@ -582,6 +602,17 @@ function wirePush() {
   var tab = params.get("tab");
   if (withId && /^[0-9a-f-]{36}$/i.test(withId)) {
     selectTab("messages", true);
+    // NAMED (Nov 28 2026, CB1B): ?listing=<id>, the listing this conversation is about; its title from the public listing
+    var listingId = params.get("listing");
+    if (listingId && UUID_RE.test(listingId)) {
+      state.ask = { seller: withId, listing_id: listingId, title: null };
+      api("/api/marketplace/listings/" + encodeURIComponent(listingId)).then(function (r) {
+        var l = r.ok && r.data && r.data.listing;
+        if (!l || l.seller_id !== withId || !state.ask) return;
+        state.ask.title = l.title || null;
+        if (state.openId === withId && !state.about) { renderThread(false); replyRule(withId); }
+      }).catch(function () {});
+    }
     openThread(withId);
   } else selectTab(TABS.indexOf(tab) !== -1 ? tab : "messages");
   loadCounts();

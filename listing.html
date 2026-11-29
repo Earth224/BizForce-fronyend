@@ -19,6 +19,10 @@
     body{min-height:100vh;position:relative;overflow-x:hidden}
     body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(0,229,255,.14),transparent 38%),radial-gradient(circle at 85% 90%,rgba(168,85,247,.18),transparent 40%),#070b18;z-index:0;pointer-events:none}
     .page{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:32px 24px 64px}
+    /* NAMED (Nov 28 2026, CB1): BEFORE the legal footer (outside .page, not positioned) painted under body::before (fixed,
+       z-index 0, opaque), so above 760 px only its dots showed (they have opacity, so their own layer). AFTER it sits on
+       .page's layer, as css/bf-phone.css already puts it on phones. Its place does not move. */
+    .bf-legal-footer{position:relative;z-index:1}
     .top-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px;flex-wrap:wrap}
     .back-link{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid rgba(0,229,255,.25);background:rgba(12,18,38,.6);color:#22d3ee;text-decoration:none;font-size:.875rem;font-weight:600;transition:all .25s;backdrop-filter:blur(12px)}
     .back-link:hover{border-color:rgba(0,229,255,.55);box-shadow:0 0 20px rgba(0,229,255,.18)}
@@ -62,6 +66,10 @@
 
 <script src="/scripts/bf-verified.js"></script><!-- NAMED (Nov 21 2026, P3-2): the Verified badge -->
 <script src="/scripts/bf-safety.js"></script>
+<!-- NAMED (Nov 28 2026, CB1B): BEFORE this public page did not load bf-access.js, so a free account's "Buy with BizCash" (a.buy-btn,
+     already in its BUY_ACTIONS) went to the Market and never offered "Message the seller instead". AFTER it does: the Buy with BizCash
+     sheet, and its Message opens the conversation with this listing named (messageSellerUrl). Signed out it does nothing; a member is unchanged. -->
+<script src="/scripts/bf-access.js" defer></script>
 <script>
 var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
 
@@ -149,7 +157,7 @@ async function loadListing() {
         (window.bfVerified ? window.bfVerified.html(d.verified) : "") + '</a></p>' : "") +
       '<p class="listing-description">' + escapeHtml(listing.description || "") + "</p>" +
       '<div class="listing-price">' + priceHtml + "</div>" +
-      (forSale ? '<a class="buy-btn" href="' + escapeHtml(buyHref) + '">Buy with BizCash</a>' : "");
+      (forSale ? '<a class="buy-btn" href="' + escapeHtml(buyHref) + '"' + (listing.seller_id ? ' data-seller-id="' + escapeHtml(listing.seller_id) + '"' : "") + (listing.id ? ' data-listing-id="' + escapeHtml(listing.id) + '"' : "") + '>Buy with BizCash</a>' : "");   // NAMED (Nov 28 2026, CB1): + data-seller-id (the free-account Buy sheet's Message); NAMED (Nov 28 2026, CB1B): + data-listing-id (that message names the listing)
     // P2-2: Report, Block and Mute (scripts/bf-safety.js); signed out, Report asks to sign in
     if (window.BFSafety && listing.id) {
       window.BFSafety.mount(document.getElementById("listingMenu"), { type: "listing", id: listing.id, handle: (d && d.handle) || null,

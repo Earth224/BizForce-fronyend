@@ -61,6 +61,7 @@
     .status-active{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#34d399}
     .status-paused{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fbbf24}
     .status-sold{background:rgba(136,146,184,.08);border:1px solid rgba(136,146,184,.2);color:#8892b8}
+    .status-pending{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fbbf24}
     .create-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;border:1px solid rgba(var(--bf-accent-b-rgb, 168,85,247),.4);background:rgba(var(--bf-accent-b-rgb, 168,85,247),.12);color:var(--bf-accent-b, #a855f7);font-size:.875rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
     .create-btn:hover{background:rgba(var(--bf-accent-b-rgb, 168,85,247),.22);border-color:rgba(var(--bf-accent-b-rgb, 168,85,247),.6);box-shadow:0 0 20px rgba(var(--bf-accent-b-rgb, 168,85,247),.2)}
     .create-btn svg{width:16px;height:16px}
@@ -299,7 +300,8 @@ function renderCard(l) {
   var desc = l.description ? l.description.slice(0, 180) + (l.description.length > 180 ? "…" : "") : "";
   var tags = (l.tags || []).slice(0, 4).map(function(t) { return '<span class="listing-tag">' + escapeHtml(t) + '</span>'; }).join("");
   var date = new Date(l.created_at).toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"});
-  var statusHtml = isOwn ? '<span class="status-badge status-' + escapeHtml(l.status) + '">' + escapeHtml(l.status) + '</span>' : "";
+  // NAMED (Nov 28 2026, CB1): BEFORE the raw status. AFTER a listing held for review (status pending) reads "Waiting for review"
+  var statusHtml = isOwn ? '<span class="status-badge status-' + escapeHtml(l.status) + '">' + escapeHtml(l.status === "pending" ? "Waiting for review" : l.status) + '</span>' : "";
   var mediaArr = Array.isArray(l.media) ? l.media : [];
   var mediaHtml = "";
   if (mediaArr.length > 0) {
@@ -324,8 +326,8 @@ function renderCard(l) {
         '<button type="button" class="btn-sm btn-delete"' + idAttr + '>Delete</button>' +
       '</div>'
     : '<div class="listing-actions">' +
-        (l.price_bfc > 0 ? '<button type="button" class="btn-sm btn-buy"' + idAttr + '>Buy ' + escapeHtml(price) + '</button>' : '<span class="not-for-sale">Not for sale until the seller sets a BizCash price</span>') +
-        '<button type="button" class="btn-sm btn-message" data-seller-id="' + escapeHtml(l.seller_id) + '">Message</button>' +
+        (l.price_bfc > 0 ? '<button type="button" class="btn-sm btn-buy"' + idAttr + ' data-seller-id="' + escapeHtml(l.seller_id) + '"' + '>Buy ' + escapeHtml(price) + '</button>' : '<span class="not-for-sale">Not for sale until the seller sets a BizCash price</span>') +
+        '<button type="button" class="btn-sm btn-message"' + idAttr + ' data-seller-id="' + escapeHtml(l.seller_id) + '">Message</button>' +   // NAMED (Nov 28 2026, CB1B): + the listing id
       '</div>';
   // slug is null on rows created before slugs existed; the /listing/:id route resolves both.
   var listingRef = l.slug || l.id;
@@ -482,7 +484,9 @@ async function submitListing() {
       throw new Error(e.error || "Failed");
     }
     closeModal();
-    showToast(editingId ? "Item updated!" : "Item posted!", "success");
+    // NAMED (Nov 28 2026, CB1B): BEFORE always "Item updated!" or "Item posted!"; AFTER a listing held for review says the server's sentence
+    var saved = await res.json().catch(function () { return {}; });
+    showToast((saved && saved.review && saved.message) ? saved.message : editingId ? "Item updated!" : "Item posted!", "success");
     await loadListings();
   } catch (e) {
     showToast(e.message, "error");
@@ -559,7 +563,10 @@ document.getElementById("listingsGrid").addEventListener("click", function(e) {
   if (btn.classList.contains("btn-delete")) { deleteListing(id); return; }
   if (btn.classList.contains("btn-buy")) { buyListing(id); return; }
   if (btn.classList.contains("btn-message")) {
-    window.location.href = "messages.html?to=" + btn.getAttribute("data-seller-id");
+    /* NAMED (Nov 28 2026, CB1B, the owner's choice A): BEFORE messages.html?to=<seller>. AFTER the Inbox conversation about this
+       listing (scripts/bf-access.js messageSellerUrl), which a free account may start too. */
+    var sellerId = btn.getAttribute("data-seller-id");
+    window.location.href = (window.bfAccess && window.bfAccess.messageSellerUrl && window.bfAccess.messageSellerUrl(sellerId, id)) || "/inbox.html?with=" + encodeURIComponent(sellerId || "");
   }
 });
 

@@ -1039,6 +1039,9 @@
       text-decoration: none; transition: filter .2s; white-space: nowrap;
     }
     .pf-product-buy-btn:hover { filter: brightness(1.1); }
+    /* NAMED (Nov 28 2026, CB1): the label beside the outside link, stacked above it */
+    .pf-product-buywrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .pf-product-own-site { font-size: .68rem; font-weight: 700; color: var(--bf-text-muted, #8892b8); white-space: nowrap; }
     @keyframes pfSpin { to { transform: rotate(360deg); } }
     .pf-spinner {
       width: 14px; height: 14px; border-radius: 50%; display: inline-block;
@@ -2005,8 +2008,10 @@ function renderProducts() {
     var price = (p.price != null && p.price !== "")
       ? '<span class="pf-product-price">$'+Number(p.price).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>'
       : '<span class="pf-product-free">Free</span>';
+    // NAMED (Nov 28 2026, CB1): BEFORE the button alone. AFTER "Sold on their own site" ("your" on the owner's view) beside it
+    var ownSite = '<span class="pf-product-own-site">' + (isOwner ? 'Sold on your own site' : 'Sold on their own site') + '</span>';
     var buyBtn = p.buy_link
-      ? '<a class="pf-product-buy-btn" href="'+esc(p.buy_link)+'" target="_blank" rel="noopener">Buy Now <svg class="pf-ext-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>'
+      ? '<span class="pf-product-buywrap">' + ownSite + '<a class="pf-product-buy-btn" href="'+esc(p.buy_link)+'" target="_blank" rel="noopener">Buy Now <svg class="pf-ext-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' + '</span>'
       : '';
     var acts = (isOwner && editMode)
       ? '<div class="pf-card-actions">'

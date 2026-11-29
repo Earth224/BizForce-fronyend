@@ -77,6 +77,11 @@
     z-index: 0;
     pointer-events: none;
   }
+  /* NAMED (Nov 28 2026, CB1B): BEFORE the legal footer (not positioned) painted under body::before (fixed, z-index 0,
+     opaque), so above 760 px only its dots showed. AFTER it sits above it, as css/bf-phone.css already does on phones and
+     listing.html does since CB1. Its place does not move. */
+  .bf-legal-footer{position:relative;z-index:1}
+
 
   .page {
     position: relative;

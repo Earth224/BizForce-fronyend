@@ -221,7 +221,8 @@ document.getElementById("openCreate").addEventListener("click", function () {
   var wait = setInterval(function () {
     tries++;
     if (window.BFTabbar) { clearInterval(wait); window.BFTabbar.openCreate(btn); }
-    else if (tries > 40) { clearInterval(wait); }
+    // NAMED (Nov 28 2026, CB1): BEFORE it gave up after 2 seconds. AFTER the composer opens instead when the tab bar never loads
+    else if (tries > 40) { clearInterval(wait); window.location.href = "/compose.html"; }
   }, 50);
 });
 

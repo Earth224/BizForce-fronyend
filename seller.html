@@ -35,6 +35,10 @@
     html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e8e8ff;background:#070b18}
     body{min-height:100vh;position:relative;overflow-x:hidden}
     body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(var(--sa-rgb),.14),transparent 38%),radial-gradient(circle at 85% 90%,rgba(251,191,36,.10),transparent 40%),#070b18;z-index:0;pointer-events:none}
+    /* NAMED (Nov 28 2026, CB1B): BEFORE the legal footer (not positioned) painted under body::before (fixed, z-index 0,
+       opaque), so above 760 px only its dots showed. AFTER it sits above it, as css/bf-phone.css already does on phones and
+       listing.html does since CB1. Its place does not move. */
+    .bf-legal-footer{position:relative;z-index:1}
     .page{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 0 80px}
     .top-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:32px 24px;flex-wrap:wrap;max-width:900px;margin:0 auto}
     .back-link{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid rgba(34,211,238,.25);background:rgba(12,18,38,.6);color:#22d3ee;text-decoration:none;font-size:.875rem;font-weight:600;transition:all .25s;backdrop-filter:blur(12px)}
@@ -504,6 +508,8 @@ function renderVideoCard(v) {
 
 function renderStorefront(data) {
   var seller = data.seller || {};
+  // NAMED (Nov 28 2026, CB1): the seller, for the free-account Buy sheet's Message (scripts/bf-access.js)
+  if (seller.user_id) document.body.setAttribute("data-bf-page-seller", seller.user_id);
   setAccent(seller.accent_color);
   // The seller's support links (rebuilt by the server) and Support with BizCash (scripts/bf-support.js).
   if (window.BFSupport) window.BFSupport.mountPublic(document.getElementById("sec-support"), {

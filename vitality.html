@@ -17,6 +17,10 @@
   html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e8e8ff;background:#070b18}
   body{min-height:100vh;position:relative;overflow-x:hidden;display:flex;align-items:center;justify-content:center;padding:32px 20px}
   body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(0,229,255,.14),transparent 38%),radial-gradient(circle at 85% 90%,rgba(52,211,153,.14),transparent 40%),#070b18;z-index:0;pointer-events:none}
+  /* NAMED (Nov 28 2026, CB1B): BEFORE the legal footer (not positioned) painted under body::before (fixed, z-index 0,
+     opaque), so above 760 px only its dots showed. AFTER it sits above it, as css/bf-phone.css already does on phones and
+     listing.html does since CB1. Its place does not move. */
+  .bf-legal-footer{position:relative;z-index:1}
   .wrap{position:relative;z-index:1;width:100%;max-width:560px}
   .card{background:rgba(12,18,38,0.72);border:1px solid rgba(34,211,238,0.22);border-radius:22px;padding:40px 32px;backdrop-filter:blur(14px);box-shadow:0 24px 80px rgba(0,0,0,0.5)}
   .eyebrow{text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#22d3ee;margin-bottom:16px}

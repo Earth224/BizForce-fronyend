@@ -97,6 +97,7 @@
     .status-active{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#34d399}
     .status-paused{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fbbf24}
     .status-sold{background:rgba(136,146,184,.08);border:1px solid rgba(136,146,184,.2);color:#8892b8}
+    .status-pending{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fbbf24}
     .status-purchased{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.35);color:#34d399}
     .create-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;border:1px solid rgba(var(--bf-accent-b-rgb, 168,85,247),.4);background:rgba(var(--bf-accent-b-rgb, 168,85,247),.12);color:var(--bf-accent-b, #a855f7);font-size:.875rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
     .create-btn:hover{background:rgba(var(--bf-accent-b-rgb, 168,85,247),.22);border-color:rgba(var(--bf-accent-b-rgb, 168,85,247),.6);box-shadow:0 0 20px rgba(var(--bf-accent-b-rgb, 168,85,247),.2)}
@@ -110,12 +111,6 @@
     .load-error-sub{font-size:.84rem;color:#8892b8;line-height:1.6;max-width:440px;margin:0 auto 18px}
     .load-error-retry{background:rgba(var(--bf-accent-b-rgb, 168,85,247),.12);border:1px solid rgba(var(--bf-accent-b-rgb, 168,85,247),.4);color:var(--bf-accent-b, #a855f7);border-radius:12px;padding:10px 20px;font-size:.84rem;font-weight:700;font-family:inherit;cursor:pointer}
     .load-error-detail{font-size:.74rem;color:#8892b8;margin-top:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-    .purchase-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;margin-bottom:20px;border-radius:12px;font-size:.9rem;font-weight:600;line-height:1.5}
-    .purchase-banner-success{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.35);color:#34d399}
-    .purchase-banner-cancelled{background:rgba(136,146,184,.08);border:1px solid rgba(136,146,184,.2);color:#8892b8}
-    .purchase-banner a{color:inherit;font-weight:800;text-decoration:underline}
-    .purchase-banner-close{background:none;border:none;color:inherit;font-size:1.25rem;line-height:1;font-family:inherit;cursor:pointer;padding:0 4px;opacity:.7;transition:opacity .2s}
-    .purchase-banner-close:hover{opacity:1}
     /* Modal */
     .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s}
     .modal-overlay.open{opacity:1;pointer-events:all}
@@ -197,8 +192,6 @@
     <button class="tab-btn my-tab" data-cat="mine" onclick="selectTab(this)">My Listings</button>
     <a href="garage-sale.html" class="tab-btn" style="color:#34d399;border-color:#34d399;text-decoration:none">Garage Sale →</a>
   </div>
-
-  <div id="purchaseBanner"></div>
 
   <div class="feed-header">
     <div class="feed-header-left">
@@ -543,7 +536,8 @@ function renderCard(l) {
   var desc = l.description ? l.description.slice(0, 180) + (l.description.length > 180 ? "…" : "") : "";
   var tags = (l.tags || []).slice(0, 4).map(function(t) { return '<span class="listing-tag">' + escapeHtml(t) + '</span>'; }).join("");
   var date = new Date(l.created_at).toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"});
-  var statusHtml = isOwn ? '<span class="status-badge status-' + escapeHtml(l.status) + '">' + escapeHtml(l.status) + '</span>' : "";
+  // NAMED (Nov 28 2026, CB1): BEFORE the raw status. AFTER a listing held for review (status pending) reads "Waiting for review"
+  var statusHtml = isOwn ? '<span class="status-badge status-' + escapeHtml(l.status) + '">' + escapeHtml(l.status === "pending" ? "Waiting for review" : l.status) + '</span>' : "";
   var purchasedHtml = (!isOwn && purchasedListingIds.has(l.id)) ? '<span class="status-badge status-purchased">PURCHASED</span>' : "";
   var catName = categoryName(l.category_slug);   // NAMED (Nov 23 2026, P3-3): from the one list; none is shown when the listing has none
   var catBadge = catName ? '<span class="listing-cat-badge">' + escapeHtml(catName) + '</span>' : "";
@@ -574,8 +568,8 @@ function renderCard(l) {
         '<button type="button" class="btn-sm btn-delete"' + idAttr + '>Delete</button>' +
       '</div>'
     : '<div class="listing-actions">' +
-        (l.price_bfc > 0 ? '<button type="button" class="btn-sm btn-buy"' + idAttr + '>Buy ' + price + '</button>' : '<span class="not-for-sale">Not for sale until the seller sets a BizCash price</span>') +
-        '<button type="button" class="btn-sm btn-message" data-seller-id="' + escapeHtml(l.seller_id) + '">Message</button>' +
+        (l.price_bfc > 0 ? '<button type="button" class="btn-sm btn-buy"' + idAttr + ' data-seller-id="' + escapeHtml(l.seller_id) + '"' + '>Buy ' + price + '</button>' : '<span class="not-for-sale">Not for sale until the seller sets a BizCash price</span>') +
+        '<button type="button" class="btn-sm btn-message"' + idAttr + ' data-seller-id="' + escapeHtml(l.seller_id) + '">Message</button>' +   // NAMED (Nov 28 2026, CB1B): + the listing id
       '</div>';
   // slug is null on rows created before slugs existed; the /listing/:id route resolves both.
   var listingRef = l.slug || l.id;
@@ -796,7 +790,11 @@ async function submitListing() {
       throw new Error(e.error || "Failed");
     }
     closeModal();
-    showToast(editingId ? "Listing updated!" : "Service listed!", "success");
+    // NAMED (Nov 28 2026, CB1): BEFORE "Service listed!" for every new listing. AFTER "Product listed!" or "Service listed!" by its kind,
+    // and the server's sentence when it is waiting for review
+    var saved = await res.json().catch(function () { return {}; });
+    // NAMED (Nov 28 2026, CB1B): an edit held for review says the server's sentence too (BEFORE always "Listing updated!")
+    showToast((saved && saved.review && saved.message) ? saved.message : editingId ? "Listing updated!" : (createKind === "service" ? "Service listed!" : "Product listed!"), "success");
     await loadListings();
   } catch (e) {
     showToast(e.message, "error");
@@ -871,33 +869,6 @@ document.getElementById("listingDigitalFile").addEventListener("change", functio
   setDigitalUploadStatus(file.name + " · " + formatDigitalFileSize(file.size), "success");
 });
 
-function dismissPurchaseBanner() {
-  var host = document.getElementById("purchaseBanner");
-  if (host) host.innerHTML = "";
-}
-
-function showPurchaseResultBanner() {
-  var params = new URLSearchParams(window.location.search);
-  var purchase = params.get("purchase");
-  if (purchase !== "success" && purchase !== "cancelled") return;
-  var host = document.getElementById("purchaseBanner");
-  if (!host) return;
-
-  var variant = purchase === "success" ? "purchase-banner-success" : "purchase-banner-cancelled";
-  var message = purchase === "success"
-    ? 'Purchase complete. Your file is available on the <a href="my-purchases.html">My Purchases</a> page.'
-    : 'Checkout was cancelled. Nothing was charged.';
-
-  host.innerHTML = '<div class="purchase-banner ' + variant + '">' +
-      '<span>' + message + '</span>' +
-      '<button type="button" class="purchase-banner-close" onclick="dismissPurchaseBanner()" aria-label="Dismiss">&times;</button>' +
-    '</div>';
-
-  params.delete("purchase");
-  var qs = params.toString();
-  window.history.replaceState({}, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
-}
-
 // Delegated listeners. These are bound once to containers that persist across
 // every re-render (renderGrid replaces only the container's innerHTML), so
 // they survive tab switches, category filters, search, and the reload that
@@ -910,7 +881,10 @@ document.getElementById("listingsGrid").addEventListener("click", function(e) {
   if (btn.classList.contains("btn-delete")) { deleteListing(id); return; }
   if (btn.classList.contains("btn-buy")) { buyListing(id); return; }
   if (btn.classList.contains("btn-message")) {
-    window.location.href = "messages.html?to=" + btn.getAttribute("data-seller-id");
+    /* NAMED (Nov 28 2026, CB1B, the owner's choice A): BEFORE messages.html?to=<seller>. AFTER the Inbox conversation about this
+       listing (scripts/bf-access.js messageSellerUrl), which a free account may start too. */
+    var sellerId = btn.getAttribute("data-seller-id");
+    window.location.href = (window.bfAccess && window.bfAccess.messageSellerUrl && window.bfAccess.messageSellerUrl(sellerId, id)) || "/inbox.html?with=" + encodeURIComponent(sellerId || "");
   }
 });
 
@@ -931,7 +905,6 @@ document.getElementById("mediaPreview").addEventListener("click", function(e) {
 
 renderCategoryFilter();
 loadCategories();
-showPurchaseResultBanner();
 loadListings();
 openCreateFromLink();
 /* NAMED (Nov 25 2026, LR-4): marketplace.html?edit=<listing id> (Lead Radar's Get found, "Fix" on a listing that needs a photo,
