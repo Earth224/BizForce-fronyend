@@ -132,6 +132,7 @@
     .digital-toggle-row{display:flex;align-items:center;gap:10px}
     .digital-toggle-row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--bf-accent-b, #a855f7);cursor:pointer;flex-shrink:0}
     .digital-toggle-row .form-label{margin-bottom:0;text-transform:none;letter-spacing:0;font-size:.85rem;color:#e8e8ff;cursor:pointer}
+    #fPickup + .form-label{flex:1;min-height:44px;display:flex;align-items:center}   /* NAMED (Nov 29 2026, CB2B): Local pickup's label is its 44 px tap target */
     .digital-upload-status{display:inline-block;font-size:.78rem;margin-top:8px}
     .digital-upload-status.status-uploading{color:#8892b8}
     .digital-upload-status.status-success{color:#34d399}
@@ -229,6 +230,18 @@
       <label class="form-label">Price (BFC) *</label>
       <input class="form-input" id="fPrice" type="number" min="1" step="1" placeholder="0">
       <p class="field-hint">Priced in BizCash (BFC). BizForce Market trades in BizCash only.</p>
+    </div>
+    <!-- NAMED (Nov 29 2026, CB2B, the owner's answer 5): how many are left (blank is no limit, 0 to 9999; migration 211a) and
+         whether the buyer collects it (211e-1: no ship-to asked at checkout) -->
+    <div class="form-group">
+      <label class="form-label" for="fStock">Stock <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <input class="form-input" id="fStock" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="No limit">
+    </div>
+    <div class="form-group">
+      <div class="digital-toggle-row">
+        <input type="checkbox" id="fPickup">
+        <label class="form-label" for="fPickup">Local pickup</label>
+      </div>
     </div>
     <div class="form-group">
       <label class="form-label">Tags <span style="font-weight:400;text-transform:none;letter-spacing:0">(comma-separated, optional)</span></label>
@@ -603,6 +616,8 @@ function openCreateModal() {
   document.getElementById("fDesc").value = "";
   setCategory("");
   document.getElementById("fPrice").value = "";
+  document.getElementById("fStock").value = "";        // NAMED (Nov 29 2026, CB2B)
+  document.getElementById("fPickup").checked = false;  // NAMED (Nov 29 2026, CB2B)
   document.getElementById("fTags").value = "";
   listingMedia = [];
   renderMediaPreview();
@@ -620,6 +635,8 @@ function openEditModal(id) {
   document.getElementById("fDesc").value = listing.description || "";
   setCategory(listing.category_slug || "");   // NAMED (Nov 23 2026, P3-3): none chosen when the listing has none; Save asks for one
   document.getElementById("fPrice").value = listing.price_bfc || "";
+  document.getElementById("fStock").value = Number.isInteger(listing.stock) ? String(listing.stock) : "";   // NAMED (Nov 29 2026, CB2B)
+  document.getElementById("fPickup").checked = listing.local_pickup === true;                               // NAMED (Nov 29 2026, CB2B)
   document.getElementById("fTags").value = (listing.tags || []).join(", ");
   /* P2-2 (fix a): the listing's own photos and videos are loaded, so saving an edit keeps them. BEFORE the form opened with
      no media and the save sent media: [], which emptied the listing. The save now sends media only when it changed. */
@@ -730,6 +747,10 @@ async function submitListing() {
     showToast(CAT_TEXT.none, "error"); return;
   }
   if (price <= 0) { showToast("Set a BizCash (BFC) price above 0. Listings are priced in BizCash only.", "error"); return; }
+  // NAMED (Nov 29 2026, CB2B, answer 5): blank is no limit; otherwise a whole number from 0 to 9999 (the server's words if not)
+  var stockRaw = document.getElementById("fStock").value.trim();
+  var stock = stockRaw === "" ? null : Number(stockRaw);
+  if (stock !== null && !(Number.isInteger(stock) && stock >= 0 && stock <= 9999)) { showToast("Stock is a whole number from 0 to 9999, or empty for no limit.", "error"); return; }
 
   var isDigital = document.getElementById("listingIsDigital").checked;
   var digitalFile = document.getElementById("listingDigitalFile").files[0];
@@ -769,6 +790,8 @@ async function submitListing() {
     var method = editingId ? "PUT" : "POST";
     var body = { title, description: desc, category, price_bfc: price, tags: tagsRaw, media: mediaForSave() };
     if (!editingId && createKind) body.listing_kind = createKind;
+    body.stock = stock;                                                // NAMED (Nov 29 2026, CB2B): null is no limit
+    body.local_pickup = document.getElementById("fPickup").checked;    // NAMED (Nov 29 2026, CB2B)
     if (isDigital && digitalUpload) {
       body.is_digital = true;
       body.digital_file_path = digitalUpload.path;
@@ -818,22 +841,10 @@ async function deleteListing(id) {
 }
 
 async function buyListing(id) {
-  if (!confirm("Buy this listing?")) return;
-  try {
-    var res = await fetch(API_URL + "/api/marketplace/listings/" + id + "/buy", {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + token }
-    });
-    var data = await res.json();
-    if (res.ok && data.balance !== undefined) {
-      alert("Purchase complete. New balance: " + data.balance + " BFC");
-      await loadListings();
-    } else {
-      alert(data.error);
-    }
-  } catch (e) {
-    alert("Something went wrong. Please try again.");
-  }
+  /* NAMED (Nov 29 2026, CB2B): BEFORE the card's Buy posted /buy with no address, which the CB2 server refuses for an item that
+     ships ("Add where it ships"). AFTER Buy opens the listing page, where Buy with BizCash opens the Checkout sheet with the
+     ship-to the item needs (the owner's decision: the listing page buys). */
+  window.location.href = "/listing/" + encodeURIComponent(id);
 }
 
 function showToast(msg, type) {

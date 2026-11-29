@@ -28,6 +28,12 @@
     .back-link:hover{border-color:rgba(0,229,255,.55);box-shadow:0 0 20px rgba(0,229,255,.18)}
     .back-link svg{width:16px;height:16px;flex-shrink:0}
     .brand-badge{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#22d3ee,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+    /* NAMED (Nov 28 2026, CB2): Share beside the brand, in the back link's style; the phone shows it as the board's icon */
+    .top-end{display:inline-flex;align-items:center;gap:16px}
+    .share-btn{font-family:inherit;cursor:pointer}
+    .share-btn[hidden]{display:none !important}   /* .back-link's inline-flex would otherwise show it before the listing has loaded */
+    .share-note{font-size:.8rem;color:#8892b8}
+    .share-note:empty{display:none}
     .listing-category{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.08);color:#22d3ee;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
     .listing-head{display:flex;align-items:flex-start;gap:12px}
     .listing-head .listing-title{flex:1;min-width:0}
@@ -44,17 +50,86 @@
     .buy-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,255,.3)}
     .state{text-align:center;padding:64px 20px;color:#8892b8;font-size:.95rem;line-height:1.7}
     .state.error{color:#f87171}
+    /* ── NAMED (Nov 28 2026, CB2): the boards "ListingPage" / CB2Listing. The desktop keeps the page's own style: the photos,
+       the category line with how it reaches you, the seller's city and the stock, Pay your way, and Ask beside Buy. ── */
+    .gallery{position:relative;margin:0 0 24px}
+    /* the desktop moves by the arrows (scrollTo), so no scrollbar shows; a phone swipes (overflow-x auto below). css/bizforce-ui.css styles every scrollbar */
+    .gallery-track{display:flex;overflow-x:hidden;scroll-snap-type:x mandatory;border-radius:16px;background:#0b1022;height:360px}
+    .gallery-slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center}
+    .gallery-slide img,.gallery-slide video{display:block;width:100%;height:100%;object-fit:cover}
+    .gallery-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
+    .gallery-dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.4)}
+    .gallery-dots i.on{background:#fff}
+    .gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(7,11,24,.6);color:#e6edf3;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px)}
+    .gallery-arrow[disabled]{opacity:.35;cursor:default}
+    .gallery-arrow.prev{left:12px}.gallery-arrow.next{right:12px}
+    .gallery-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:32px;border:0;background:rgba(7,11,24,.62);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .gallery-play[hidden]{display:none}
+    .listing-meta{color:#9aa3cc;font-weight:400}
+    .pay-label{margin:0 0 10px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8892b8}
+    /* three rows' room: BizCash now; Dollars and Hybrid arrive in CB5 in the two places kept below it, so nothing else moves */
+    /* NAMED (Nov 29 2026, CB2B, the owner's answer 6): BEFORE the room for three ways to pay at every width, which put Ask and
+       Buy below the first screen at 1440 x 900. AFTER the room is kept on phones only (the rule in the phone block below). */
+    .pay-ways{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
+    .pay-row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:48px;padding:0 16px;border-radius:12px;border:1px solid #22d3ee;background:rgba(10,15,35,.82)}
+    .pay-note{color:#8892b8;font-size:.85rem;font-weight:400}
+    .listing-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .ask-btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 28px;border-radius:12px;border:1px solid rgba(0,229,255,.25);background:rgba(12,18,38,.6);color:#e6edf3;font-size:.92rem;font-weight:700;font-family:inherit;text-decoration:none;cursor:pointer}
+    .ask-btn:hover{border-color:rgba(0,229,255,.55)}
+    .buy-own{color:#8892b8;font-size:.95rem}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    @media (min-width:761px){.back-link .sr-only{position:static;width:auto;height:auto;overflow:visible;clip:auto}.share-btn svg{display:none}}
+    @media (max-width:760px){
+      .page{padding:0 16px 24px}
+      .top-nav{flex-wrap:nowrap;gap:8px;margin:0 -4px;padding:12px 0 4px}
+      .top-nav .back-link,.top-nav .share-btn{width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:0;background:transparent;color:#E6EAF5;backdrop-filter:none;justify-content:center;box-shadow:none}
+      .top-nav .back-link svg{width:22px;height:22px}
+      .top-nav .share-btn .share-word{display:none}
+      .top-nav .brand-badge{display:none}
+      .top-end{gap:0}
+      .share-note{position:absolute;right:16px;top:52px;z-index:2}
+      .gallery{margin:0}
+      .gallery-track{height:270px;overflow-x:auto}
+      .gallery-arrow{display:none}
+      .listing-category{display:block;margin:12px 0 0;padding:0;border:0;border-radius:0;background:none;color:#8E9BBF;font-size:11px;font-weight:600;letter-spacing:1.6px;line-height:normal}
+      .listing-head{margin-top:6px;align-items:center}
+      .listing-title{margin:0;font-size:22px;font-weight:700;letter-spacing:0;line-height:1.25;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#E6EAF5}
+      .listing-seller{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 0;font-size:12.5px;color:#A9B3CC}
+      .listing-seller a{min-height:44px;margin:-12px 0;gap:10px;font-size:14px;color:#E6EAF5}
+      .listing-description{margin:10px 0 0;font-size:14px;line-height:1.55;color:#A9B3CC}
+      .pay-label{margin:14px 0 0;font-size:11px;font-weight:600;letter-spacing:1.6px;color:#8E9BBF}
+      .pay-ways{margin:8px 0 0;min-height:calc(3 * 42px + 2 * 8px)}
+      .pay-row{height:42px;padding:10px 12px;border-radius:16px;background:#0B1022;color:#E6EAF5}
+      .pay-note{color:#A9B3CC;font-size:12.5px}
+      .listing-price{display:none}
+      .listing-actions{position:fixed;left:0;right:0;bottom:0;z-index:20;flex-wrap:nowrap;align-items:flex-start;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px));background:#070B18;border-top:1px solid #141B33}
+      html.bf-tabbar-on .listing-actions{bottom:calc(56px + env(safe-area-inset-bottom, 0px));padding-bottom:12px}
+      .ask-btn{width:110px;height:44px;padding:0;border:1px solid #2B3A6B;border-radius:12px;background:transparent;color:#E6EAF5;font-size:14px;font-weight:600}
+      .listing-actions .buy-btn{flex:1;height:48px;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#22D3EE,#8B5CF6);color:#070B18;font-size:15px;font-weight:800;letter-spacing:0}
+      .listing-actions .buy-own{flex:1;line-height:44px;text-align:center}
+      html.has-buybar body{padding-bottom:calc(73px + env(safe-area-inset-bottom, 0px))}
+      /* .page (position:relative; z-index:1) holds the fixed bar, and the legal footer (z-index:1) comes after it, so it drew over
+         the bar and took its taps; one level up keeps the bar on top while the footer is under it */
+      html.has-buybar .page{z-index:2}
+    }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
 <body>
 <div class="page">
   <nav class="top-nav">
-    <a href="/marketplace.html" class="back-link">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      Back to marketplace
+    <a href="/marketplace.html" class="back-link" id="backLink" aria-label="Back to marketplace">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="sr-only">Back to marketplace</span>
     </a>
-    <span class="brand-badge">BizForce AI</span>
+    <span class="top-end">
+      <span class="share-note" id="shareNote" role="status"></span>
+      <button type="button" class="back-link share-btn" id="shareBtn" aria-label="Share this listing" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>
+        <span class="share-word">Share</span>
+      </button>
+      <span class="brand-badge">BizForce AI</span>
+    </span>
   </nav>
 
   <div id="listingRoot">
@@ -70,6 +145,8 @@
      already in its BUY_ACTIONS) went to the Market and never offered "Message the seller instead". AFTER it does: the Buy with BizCash
      sheet, and its Message opens the conversation with this listing named (messageSellerUrl). Signed out it does nothing; a member is unchanged. -->
 <script src="/scripts/bf-access.js" defer></script>
+<script src="/scripts/bf-checkout.js" defer></script>
+<script src="/scripts/bf-tabbar.js" defer></script><!-- NAMED (Nov 29 2026, CB2B, answer 4): the bottom bar for a signed-in member (Ask and Buy sit above it); never for a visitor --><!-- NAMED (Nov 28 2026, CB2): the Checkout sheet (a member's Buy with BizCash) -->
 <script>
 var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
 
@@ -106,6 +183,85 @@ function showState(message, isError) {
     '<div class="state' + (isError ? " error" : "") + '">' + escapeHtml(message) + "</div>";
 }
 
+// NAMED (Nov 28 2026, CB2): signed in, the read sends the token, so the answer carries the seller's id (Ask, Buy) and whether it is the viewer's own
+function bfToken() { try { return localStorage.getItem("bf_token"); } catch (e) { return null; } }
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function signInHere() {
+  try { localStorage.setItem("bf_return_to", window.location.href); } catch (e) { /* signs in to the dashboard */ }
+  window.location.href = "/app.html";
+}
+// the category's name from the one list (GET /api/categories), else the slug in words
+function categoryName(slug, fallback) {
+  var words = String(fallback || slug || "").replace(/[_-]+/g, " ").trim();
+  words = words ? words.charAt(0).toUpperCase() + words.slice(1) : "";
+  if (!slug) return Promise.resolve(words);
+  return fetch(API_URL + "/api/categories").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var hit = d && Array.isArray(d.categories) ? d.categories.filter(function (c) { return c && (c.slug === slug); })[0] : null;
+    return hit && hit.name ? String(hit.name) : words;
+  }).catch(function () { return words; });
+}
+function mediaKind(m) {
+  var t = String(m && m.type || "").toLowerCase(), u = String(m && m.url || "").toLowerCase().split("?")[0];
+  if (/^video\//.test(t) || /\.(mp4|mov|webm|m4v)$/.test(u)) return "video";
+  return "photo";
+}
+
+function galleryHtml(media, title) {
+  if (!media.length) return "";
+  var slides = media.map(function (m, i) {
+    if (mediaKind(m) === "video") {
+      // the first frame (#t=0.1 makes iOS draw it), a play button; it plays inline, muted until the video itself is tapped
+      return '<div class="gallery-slide" data-i="' + i + '"><video src="' + escapeHtml(m.url) + '#t=0.1" muted playsinline preload="metadata" aria-label="Video of ' + escapeHtml(title) + '"></video>' +
+        '<button type="button" class="gallery-play" aria-label="Play the video"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>';
+    }
+    return '<div class="gallery-slide" data-i="' + i + '"><img src="' + escapeHtml(m.url) + '" alt="' + escapeHtml(i === 0 ? title : title + ", photo " + (i + 1)) + '"' + (i ? ' loading="lazy"' : "") + '></div>';
+  }).join("");
+  var dots = media.length > 1 ? '<div class="gallery-dots" aria-hidden="true">' + media.map(function (m, i) { return '<i' + (i === 0 ? ' class="on"' : "") + '></i>'; }).join("") + "</div>" : "";
+  var arrows = media.length > 1 ? '<button type="button" class="gallery-arrow prev" aria-label="Previous photo" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+    '<button type="button" class="gallery-arrow next" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' : "";
+  return '<div class="gallery" id="gallery"><div class="gallery-track" id="galleryTrack" tabindex="0" aria-label="Photos">' + slides + "</div>" + dots + arrows + "</div>";
+}
+function wireGallery() {
+  var g = document.getElementById("gallery");
+  if (!g) return;
+  var track = document.getElementById("galleryTrack"), dots = g.querySelectorAll(".gallery-dots i");
+  var prev = g.querySelector(".gallery-arrow.prev"), next = g.querySelector(".gallery-arrow.next"), count = track.children.length;
+  function at() { return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); }
+  function mark() {
+    var i = at();
+    Array.prototype.forEach.call(dots, function (d, k) { d.classList.toggle("on", k === i); });
+    if (prev) prev.disabled = i === 0;
+    if (next) next.disabled = i === count - 1;
+    Array.prototype.forEach.call(track.querySelectorAll("video"), function (v) { if (v.closest(".gallery-slide").getAttribute("data-i") !== String(i) && !v.paused) v.pause(); });
+  }
+  function go(i) { track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); }
+  track.addEventListener("scroll", function () { window.requestAnimationFrame(mark); }, { passive: true });
+  if (prev) prev.addEventListener("click", function () { go(Math.max(0, at() - 1)); });
+  if (next) next.addEventListener("click", function () { go(Math.min(count - 1, at() + 1)); });
+  Array.prototype.forEach.call(track.querySelectorAll(".gallery-slide video"), function (v) {
+    var play = v.parentNode.querySelector(".gallery-play");
+    play.addEventListener("click", function () { v.muted = true; v.currentTime = 0; v.play().catch(function () {}); play.hidden = true; });
+    v.addEventListener("click", function () {
+      if (play && !play.hidden) return;
+      if (v.muted) { v.muted = false; return; }   // the first tap on the playing video turns the sound on
+      if (v.paused) v.play().catch(function () {}); else v.pause();
+    });
+    v.addEventListener("ended", function () { play.hidden = false; });
+  });
+}
+function wireShare(title) {
+  var b = document.getElementById("shareBtn"), note = document.getElementById("shareNote");
+  if (!b) return;
+  b.hidden = false;
+  b.addEventListener("click", function () {
+    var url = window.location.href.split("#")[0];
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+    var done = function () { note.textContent = "Link copied"; setTimeout(function () { note.textContent = ""; }, 2400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { note.textContent = url; });
+    else note.textContent = url;
+  });
+}
+
 async function loadListing() {
   if (!listingId) {
     showState("This listing link is incomplete.", true);
@@ -113,7 +269,8 @@ async function loadListing() {
   }
 
   try {
-    var res = await fetch(API_URL + "/api/marketplace/listings/" + encodeURIComponent(listingId));
+    var tk = bfToken();
+    var res = await fetch(API_URL + "/api/marketplace/listings/" + encodeURIComponent(listingId), tk ? { headers: { "Authorization": "Bearer " + tk } } : undefined);
 
     if (res.status === 404) {
       showState("That listing could not be found.", false);
@@ -137,27 +294,61 @@ async function loadListing() {
 
     // Priced in BizCash only. A listing with no BFC price is shown, not sold.
     var forSale = Number(listing.price_bfc) > 0;
+    var priceText = escapeHtml(String(Math.round(Number(listing.price_bfc)))) + " BFC";
     var priceHtml = forSale
-      ? '<span class="price-bfc">' + escapeHtml(String(Math.round(Number(listing.price_bfc)))) + " BFC</span>"
+      ? '<span class="price-bfc">' + priceText + "</span>"
       : '<span class="price-none">Not for sale until the seller sets a BizCash price</span>';
 
-    // Buying is in BizCash on the marketplace, signed in; nothing is bought on this page.
-    // Root-relative: this page is served at /listing/<id>.
-    var buyHref = "/marketplace.html";
+    // NAMED (Nov 28 2026, CB2): BEFORE Buy went to the Market ("nothing is bought on this page"). AFTER this page buys: a member gets
+    // the Checkout sheet (scripts/bf-checkout.js), a free account CB1's Buy with BizCash sheet (bf-access.js, [data-bf-buy]), signed out signs in.
+    var sellerId = d && typeof d.seller_id === "string" && UUID_RE.test(d.seller_id) ? d.seller_id : (typeof listing.seller_id === "string" ? listing.seller_id : "");
+    var media = (Array.isArray(listing.media) ? listing.media : []).filter(function (m) { return m && typeof m.url === "string" && /^https:\/\//.test(m.url); });
+    var firstPhoto = media.filter(function (m) { return mediaKind(m) === "photo"; })[0];
+    var sellerName = (d && (d.display_name || (d.handle ? "@" + d.handle : ""))) || "";
+    /* NAMED (Nov 29 2026, CB2B, answer 5): BEFORE Local pickup only for a garage sale item, and Ships for a service. AFTER the
+       server's rule (lib/buyFlow.js needsAddress): Local pickup when local_pickup is set or it is a garage sale item; a service
+       ships nothing, so it carries neither word. */
+    var isService = listing.listing_kind === "service";
+    var how = listing.is_digital === true ? "Digital" : (isService ? "" : (listing.local_pickup === true || listing.category_slug === "garage_sale" || listing.category === "garage_sale" ? "Local pickup" : "Ships"));
+    var stock = Number.isInteger(listing.stock) ? listing.stock : null;
+    var meta = [d && d.seller_place ? String(d.seller_place) : "", stock !== null && stock > 0 ? stock + " left" : ""].filter(Boolean);
+    var askHref = sellerId && window.bfAccess && window.bfAccess.messageSellerUrl ? window.bfAccess.messageSellerUrl(sellerId, listing.id) :
+      (sellerId ? "/inbox.html?with=" + encodeURIComponent(sellerId) + (listing.id ? "&listing=" + encodeURIComponent(listing.id) : "") : "");
+    var own = !!(d && d.is_own);
 
-    var categoryHtml = listing.category
-      ? '<div class="listing-category">' + escapeHtml(listing.category) + "</div>"
-      : "";
+    var catName = await categoryName(listing.category_slug || listing.category, listing.category);
+    var categoryHtml = '<div class="listing-category">' + escapeHtml([catName, how].filter(Boolean).join(" · ")) + "</div>";
+
+    var actionsHtml = !forSale ? "" : own
+      ? '<div class="listing-actions"><span class="buy-own">This is your listing.</span></div>'
+      : '<div class="listing-actions"><a class="ask-btn" id="askBtn" href="' + escapeHtml(askHref || "/inbox.html") + '">Ask</a>' +
+        '<button type="button" class="buy-btn" id="buyBtn" data-bf-buy' + (sellerId ? ' data-seller-id="' + escapeHtml(sellerId) + '"' : "") + (listing.id ? ' data-listing-id="' + escapeHtml(listing.id) + '"' : "") + '>Buy with BizCash</button></div>';
 
     document.getElementById("listingRoot").innerHTML =
+      galleryHtml(media, listing.title) +
       categoryHtml +
       '<div class="listing-head"><h1 class="listing-title">' + escapeHtml(listing.title) + '</h1><span id="listingMenu"></span></div>' +
-      // NAMED (Nov 21 2026, P3-2): the seller, by name, with the Verified badge (scripts/bf-verified.js)
-      (d && d.handle ? '<p class="listing-seller">Sold by <a href="/@' + encodeURIComponent(d.handle) + '">' + escapeHtml(d.display_name || ("@" + d.handle)) +
-        (window.bfVerified ? window.bfVerified.html(d.verified) : "") + '</a></p>' : "") +
+      // NAMED (Nov 21 2026, P3-2): the seller, by name, with the Verified badge (scripts/bf-verified.js). NAMED (Nov 28 2026, CB2): + the city and the stock
+      (d && d.handle ? '<p class="listing-seller"><span>Sold by</span> <a href="/@' + encodeURIComponent(d.handle) + '">' + escapeHtml(d.display_name || ("@" + d.handle)) +
+        (window.bfVerified ? window.bfVerified.html(d.verified) : "") + '</a>' + (meta.length ? ' <span class="listing-meta">· ' + escapeHtml(meta.join(" · ")) + "</span>" : "") + '</p>' : "") +
       '<p class="listing-description">' + escapeHtml(listing.description || "") + "</p>" +
-      '<div class="listing-price">' + priceHtml + "</div>" +
-      (forSale ? '<a class="buy-btn" href="' + escapeHtml(buyHref) + '"' + (listing.seller_id ? ' data-seller-id="' + escapeHtml(listing.seller_id) + '"' : "") + (listing.id ? ' data-listing-id="' + escapeHtml(listing.id) + '"' : "") + '>Buy with BizCash</a>' : "");   // NAMED (Nov 28 2026, CB1): + data-seller-id (the free-account Buy sheet's Message); NAMED (Nov 28 2026, CB1B): + data-listing-id (that message names the listing)
+      (forSale ? '<div class="pay-label">Pay your way</div><div class="pay-ways" id="payWays"><div class="pay-row" data-way="bizcash"><span>BizCash <span class="pay-note">(members)</span></span><b>' + priceText + "</b></div></div>"
+        : '<div class="listing-price">' + priceHtml + "</div>") +
+      actionsHtml;
+    if (actionsHtml && !own) document.documentElement.classList.add("has-buybar");
+    wireGallery();
+    wireShare(String(listing.title));
+
+    var buyBtn = document.getElementById("buyBtn"), askBtn = document.getElementById("askBtn");
+    if (askBtn) askBtn.addEventListener("click", function (e) { if (!bfToken()) { e.preventDefault(); signInHere(); } });
+    if (buyBtn) buyBtn.addEventListener("click", function () {
+      if (!bfToken()) { signInHere(); return; }
+      var ready = window.bfAccess && window.bfAccess.ready ? window.bfAccess.ready : Promise.resolve({ tier: "member" });
+      ready.then(function (a) {
+        if (a && a.tier === "free") { if (window.bfAccess.showBuySheet) window.bfAccess.showBuySheet(buyBtn); return; }   // CB1's members sheet
+        if (window.BFCheckout) window.BFCheckout.open({ listing: listing, sellerName: sellerName, photo: firstPhoto ? firstPhoto.url : null, opener: buyBtn });
+      });
+    });
     // P2-2: Report, Block and Mute (scripts/bf-safety.js); signed out, Report asks to sign in
     if (window.BFSafety && listing.id) {
       window.BFSafety.mount(document.getElementById("listingMenu"), { type: "listing", id: listing.id, handle: (d && d.handle) || null,

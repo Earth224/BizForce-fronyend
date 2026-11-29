@@ -16,8 +16,9 @@
    dialog on a desktop (home.html's "Make your first post" opens it there).
 
    NOT SHOWN on the sign-in and account pages, the legal pages, the music
-   pop-out, the public pages (a card, a blog, a listing, a storefront, the
-   server's /campaign, /c, /card, /support and /blog pages), every Oracle page
+   pop-out, the public pages (a card, a blog, a storefront signed out, the
+   server's /campaign, /c, /card, /support and /blog pages; a listing only to
+   a visitor signed out, CB2B), every Oracle page
    (oracle, mychart, calendar, synastry, the-third: held as they are), any
    page that sets data-bf-tabbar="off" on <html>, and to anyone signed out.
    HIDDEN_PAGES and HIDDEN_PREFIXES below are the whole list.
@@ -59,7 +60,10 @@
   ];
   var SIGNED_OUT_HIDDEN = ["listing.html", "seller.html"];
   // NAMED (Nov 20 2026, P2-3): "/p/", a post's public page, which has its own buttons
-  var HIDDEN_PREFIXES = ["/campaign/", "/c/", "/card/", "/support/", "/blog/", "/listing/", "/p/"];
+  /* NAMED (Nov 29 2026, CB2B, the owner's answer 4): BEFORE "/listing/" was here, so a listing never had the bar. AFTER a
+     signed-in member sees the bar on a listing (/listing/<id> and listing.html), with Ask and Buy above it, as the board
+     "ListingPage" shows; a visitor signed out still never sees it (wanted() needs a token). */
+  var HIDDEN_PREFIXES = ["/campaign/", "/c/", "/card/", "/support/", "/blog/", "/p/"];
   var TABS = [
     { key: "home", label: "Home", href: "/home.html" },
     { key: "hq", label: "HQ", href: "/dashboard.html" },

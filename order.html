@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+<script src="/scripts/bf-session.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="robots" content="noindex"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>BizForce AI — Your order</title>
+  <script>
+var token = localStorage.getItem("bf_token");
+if (!token) {
+    window.location.replace("/app.html");
+}
+  </script>
+  <link rel="stylesheet" href="/css/bizforce-ui.css"/>
+  <!-- NAMED (Nov 28 2026, CB2): the order page, built to the owner-approved board "BuyerOrder" (CB2Order) on a phone; the desktop
+       has the same content in My Purchases' style. Linked from My Purchases, from the buyer's "Your order is in" notice, from the
+       seller's "You made a sale" notice, and from checkout (?new=1 shows the "Thank you" banner). The buyer and the seller only
+       (GET /api/marketplace/orders/:id). "Mark delivered" and "Open a dispute" arrive in CB3. -->
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e8e8ff;background:#070b18}
+    body{min-height:100vh;position:relative;overflow-x:hidden}
+    /* The backdrop is the token rule in scripts/bf-theme.js. */
+    .page{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:32px 24px 80px}
+    .top-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+    .back-link{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid rgba(var(--bf-accent-a3-rgb, 0,229,255),.25);background:rgba(12,18,38,.6);color:var(--bf-accent-a, #22d3ee);text-decoration:none;font-size:.875rem;font-weight:600;transition:all .25s;backdrop-filter:blur(12px)}
+    .back-link:hover{border-color:rgba(var(--bf-accent-a3-rgb, 0,229,255),.55);box-shadow:0 0 20px rgba(var(--bf-accent-a3-rgb, 0,229,255),.18)}
+    .back-link svg{width:16px;height:16px;flex-shrink:0}
+    .brand-badge{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,var(--bf-mark-a, #22d3ee)var(--bf-mark-mid, ),var(--bf-mark-b, #a855f7));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .order-title{order:3;flex-basis:100%;margin:8px 0 0;font-size:clamp(1.8rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,var(--bf-accent-a3, #00e5ff) 0%,var(--bf-accent-b3, #7b2ff7) 60%,var(--bf-accent-b, #a855f7) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .order-body{display:flex;flex-direction:column;gap:18px}
+    .o-card{background:rgba(10,15,35,.82);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px}
+    .o-thanks{border-color:rgba(var(--bf-accent-a3-rgb, 0,229,255),.35);background:rgba(11,26,40,.85)}
+    .o-thanks b{color:#67e8f9;font-size:1.05rem}
+    .o-muted{color:#8892b8}
+    .o-small{font-size:.85rem;line-height:1.5}
+    .o-item{display:flex;align-items:center;gap:16px}
+    .o-photo{width:72px;height:72px;flex:none;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.06);display:block}
+    .o-item b{display:block;font-size:1.05rem;color:#f4f7ff}
+    .o-label{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8892b8}
+    .o-step{display:flex;gap:12px;align-items:flex-start}
+    .o-dot{width:24px;height:24px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;background:rgba(255,255,255,.08);color:#8892b8}
+    .o-step.done .o-dot{background:var(--bf-accent-a, #22d3ee);color:#070b18}
+    .o-step b{font-size:.95rem}
+    .o-step:not(.done) b{color:#8892b8}
+    .o-line{width:2px;height:18px;margin-left:11px;background:rgba(255,255,255,.08)}
+    .o-line.done{background:var(--bf-accent-a, #22d3ee)}
+    .o-ship{margin-top:8px;line-height:1.5}
+    .o-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .o-btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#e8e8ff;font-size:.9rem;font-weight:700;font-family:inherit;text-decoration:none;cursor:pointer}
+    .o-btn:hover{border-color:rgba(var(--bf-accent-a3-rgb, 0,229,255),.55)}
+    .state{text-align:center;padding:64px 24px;color:#8892b8}
+    .state a{color:var(--bf-accent-a, #22d3ee);font-weight:700;text-decoration:none}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    @media (min-width:761px){.back-link .sr-only{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
+    /* the board: top row (back, "Your order"), then the cards 16 px in, 14 px apart */
+    @media (max-width:760px){
+      .page{padding:0 0 24px}
+      .top-nav{flex-wrap:nowrap;justify-content:flex-start;gap:8px;margin:0;padding:12px 12px 4px}
+      .top-nav .back-link{width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:0;background:transparent;color:#E6EAF5;backdrop-filter:none;justify-content:center;box-shadow:none;flex:none}
+      .top-nav .back-link svg{width:22px;height:22px}
+      .top-nav .brand-badge{display:none}
+      .order-title{order:0;flex:1;flex-basis:auto;margin:0;font-size:18px;font-weight:700;letter-spacing:0;line-height:1.3;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#E6EAF5}
+      .page > .top-nav{gap:8px}   /* bf-boombox.js's [data-bfm-row=true]{gap:10px} comes later at the same weight; the board's gap is 8 */
+      .order-body{gap:14px;padding:4px 16px;color:#E6EAF5}
+      .page > .bfc-notice{margin:16px 16px 0}   /* .page has no side padding on phones: the notice keeps the cards' 16 px inset */
+      .o-card{border-color:#1B2547;border-radius:16px;background:#0B1022;padding:14px}
+      .o-thanks{border-color:#155E75;background:#0B1A28}
+      .o-thanks b{color:#67E8F9;font-size:16px}
+      .o-muted{color:#A9B3CC}
+      .o-small{font-size:12.5px;line-height:normal}
+      .o-thanks .o-small{margin-top:4px}
+      .o-item{gap:10px}
+      .o-photo{width:56px;height:56px}
+      .o-item b{font-size:16px;color:#E6EAF5}
+      .o-label{font-size:11px;font-weight:600;letter-spacing:1.6px;color:#8E9BBF}
+      .o-step{gap:10px}
+      .o-dot{width:22px;height:22px;border-radius:11px;font-size:11px;background:#1B2547;color:#8E9BBF}
+      .o-step.done .o-dot{background:var(--bf-accent-a, #22D3EE);color:#070B18}
+      .o-step b{font-size:14px}
+      .o-step:not(.done) b{color:#8E9BBF}
+      .o-line{height:16px;margin-left:10px;background:#1B2547}
+      .o-line.done{background:var(--bf-accent-a, #22D3EE)}
+      .o-shipcard{padding:12px}
+      .o-ship{margin-top:6px;font-size:12.5px;line-height:normal;color:#E6EAF5}
+      .o-actions{gap:10px}
+      .o-btn{width:100%;height:44px;padding:0;border:1px solid #2B3A6B;border-radius:12px;color:#E6EAF5;font-size:14px;font-weight:600}
+    }
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
+</head>
+<body>
+<div class="page">
+  <nav class="top-nav">
+    <a href="/my-purchases.html" class="back-link" id="backLink" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="sr-only" id="backWords">My Purchases</span>
+    </a>
+    <h1 class="order-title" id="orderTitle">Your order</h1>
+    <span class="brand-badge" data-bf-boombox-anchor>BizForce AI</span>
+  </nav>
+  <div class="order-body" id="orderBody"><div class="state">Loading your order...</div></div>
+  <p class="bfc-notice" data-bfc-notice></p>
+  <script src="/scripts/bf-bfc-notice.js"></script>
+</div>
+<script>
+var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+var query = new URLSearchParams(window.location.search);
+var orderId = query.get("id") || "";
+var fresh = query.get("new") === "1";
+function dayText(iso) {
+  var d = new Date(iso);
+  return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+function messageUrl(other, listingId) {
+  if (window.bfAccess && window.bfAccess.messageSellerUrl) return window.bfAccess.messageSellerUrl(other, listingId) || "/inbox.html";
+  return UUID_RE.test(other || "") ? "/inbox.html?with=" + encodeURIComponent(other) + (UUID_RE.test(listingId || "") ? "&listing=" + encodeURIComponent(listingId) : "") : "/inbox.html";
+}
+function render(v) {
+  var buyer = v.role === "buyer";
+  var title = buyer ? "Your order" : "Your sale";
+  document.getElementById("orderTitle").textContent = title;
+  document.title = "BizForce AI — " + title;
+  if (!buyer) { var b = document.getElementById("backLink"); b.href = "/receipts.html"; document.getElementById("backWords").textContent = "Receipts"; }
+  var who = v.other && v.other.name ? v.other.name : (buyer ? "The seller" : "The buyer");
+  var thanks = buyer && fresh
+    ? '<div class="o-card o-thanks" id="orderThanks"><b>Thank you. Your order is in.</b><div class="o-muted o-small">' + escapeHtml(who) +
+      (v.is_digital ? " has been told. Your download is in My Purchases." : " has been told. You will get a notice when it ships.") + "</div></div>"
+    : "";
+  var item = '<div class="o-item">' + (v.photo ? '<img class="o-photo" src="' + escapeHtml(v.photo) + '" alt="">' : '<span class="o-photo" aria-hidden="true"></span>') +
+    '<div style="flex:1;min-width:0"><b>' + escapeHtml(v.title || "Your purchase") + '</b><div class="o-muted o-small">' +
+    escapeHtml([v.number ? "Order " + v.number : "", Number(v.amount_bfc) > 0 ? Math.round(v.amount_bfc).toLocaleString("en-US") + " BFC" : ""].filter(Boolean).join(" · ")) + "</div></div></div>";
+  var steps = (v.timeline || []).map(function (s, i, all) {
+    var line = i ? '<div class="o-line' + (s.done ? " done" : "") + '" aria-hidden="true"></div>' : "";
+    return line + '<div class="o-step' + (s.done ? " done" : "") + '"><div class="o-dot" aria-hidden="true">' + (s.done ? "&#10003;" : String(i + 1)) + "</div><div><b>" + escapeHtml(s.label) + "</b>" +
+      (s.done && s.at ? '<div class="o-muted o-small">' + escapeHtml(dayText(s.at)) + "</div>" : '<span class="sr-only">' + (s.done ? "done" : "not yet") + "</span>") + "</div></div>";
+  }).join("");
+  var timeline = '<div class="o-card" aria-label="Order progress">' + steps + "</div>";
+  var ship = v.ship_to ? '<div class="o-card o-shipcard"><div class="o-label">Ship to</div><div class="o-ship">' + escapeHtml(v.ship_to) + "</div></div>" : "";
+  var actions = '<div class="o-actions"><a class="o-btn" id="messageOther" href="' + escapeHtml(messageUrl(v.other && v.other.id, v.listing_id)) + '">' + (buyer ? "Message seller" : "Message buyer") + "</a>" +
+    (buyer && v.is_digital ? '<a class="o-btn" href="/my-purchases.html">Download</a>' : "") + "</div>";
+  document.getElementById("orderBody").innerHTML = thanks + item + timeline + ship + actions;
+  // the banner is for arriving from checkout; a reload of this address shows the order without it
+  if (fresh && window.history && history.replaceState) history.replaceState(null, "", "/order.html?id=" + encodeURIComponent(orderId));
+}
+async function loadOrder() {
+  var body = document.getElementById("orderBody");
+  if (!UUID_RE.test(orderId)) { body.innerHTML = '<div class="state">This order link is incomplete. <a href="/my-purchases.html">My Purchases</a></div>'; return; }
+  try {
+    var res = await fetch(API_URL + "/api/marketplace/orders/" + encodeURIComponent(orderId), { headers: { "Authorization": "Bearer " + token } });
+    if (res.status === 404) { body.innerHTML = '<div class="state">That order could not be found. <a href="/my-purchases.html">My Purchases</a></div>'; return; }
+    if (!res.ok) throw new Error("load");
+    var d = await res.json();
+    if (!d || !d.view) throw new Error("load");
+    render(d.view);
+  } catch (e) {
+    body.innerHTML = '<div class="state">Could not load your order. Please try again.</div>';
+  }
+}
+loadOrder();
+</script>
+<script src="/scripts/termaximus-presence.js"></script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>
