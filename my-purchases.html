@@ -118,12 +118,15 @@ function renderGrid() {
 
 function renderCard(p, idx) {
   var date = new Date(p.created_at).toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"});
-  var statusClass = p.status === "completed" ? "status-completed" : "status-other";
+  /* NAMED (Nov 29 2026, CB3, migration 212): BEFORE the raw status, green for completed only. AFTER the words for the CB3 statuses
+     (paid, shipped, delivered, picked_up, done, refunded; completed is the status before 212), green once it arrived. */
+  var statusWords = { paid: "Paid", shipped: "Shipped", delivered: "Delivered", picked_up: "Picked up", done: "Done", refunded: "Refunded", completed: "completed" };
+  var statusClass = ["completed", "delivered", "picked_up", "done"].indexOf(p.status) !== -1 ? "status-completed" : "status-other";
   var downloadArea = p.is_digital === true
     ? '<button class="btn-sm btn-download" id="dl-btn-' + idx + '" onclick="downloadPurchase(' + idx + ')">Download</button>'
     : '<span class="no-download">—</span>';
   return '<div class="purchase-card">' +
-    '<span class="status-tag ' + statusClass + '">' + escapeHtml(p.status || "unknown") + '</span>' +
+    '<span class="status-tag ' + statusClass + '">' + escapeHtml(statusWords[p.status] || p.status || "unknown") + '</span>' +
     '<h3 class="purchase-title"><a class="purchase-link" href="/order.html?id=' + encodeURIComponent(p.id) + '">' + escapeHtml(p.listing_title || "Untitled") + '</a></h3>' +   // NAMED (Nov 28 2026, CB2): BEFORE the title alone
     '<div class="purchase-amount-row">' +
       '<span class="purchase-amount">' + escapeHtml(formatPurchaseAmount(p)) + '</span>' +

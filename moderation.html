@@ -73,6 +73,48 @@
     .vs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
     .vs-who{min-width:0;font-size:.9rem;color:#e6edf3;overflow-wrap:anywhere}
     .vs-who small{display:block;color:#8892b8;font-size:.8rem}
+    /* NAMED (Nov 29 2026, CB3): Disputes (the board CB3ModDispute). The desktop in this page's style; the phone rules are the board's. */
+    .md-sub{margin:22px 0 10px;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8892b8}
+    .md-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .md-back{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#cfd3ea;cursor:pointer}
+    .md-h{margin:0;font-size:1.15rem;font-weight:800;color:#f4f7ff}
+    .md-body{display:flex;flex-direction:column;gap:12px;max-width:720px}
+    .md-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .md-lbl{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8892b8}
+    .md-tag{font-size:.66rem;font-weight:800;letter-spacing:.08em;color:#070B18;background:#F2DC9A;border-radius:6px;padding:3px 8px}
+    .md-card{background:rgba(10,15,35,.82);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 18px}
+    .md-card b{color:#f4f7ff}
+    .md-small{font-size:.88rem;line-height:1.55}
+    .md-muted{color:#8892b8}
+    .md-text{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .md-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .md-thumbs a{display:block}
+    .md-thumbs img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#111830;display:block}
+    .md-pbtn,.md-gbtn{min-height:44px;padding:0 18px;border-radius:12px;font-size:.88rem;font-weight:700;font-family:inherit;cursor:pointer;align-self:flex-start}
+    .md-pbtn{border:0;color:var(--bf-btn-text, #070b18);background:linear-gradient(135deg,var(--bf-btn-a, #00e5ff),var(--bf-btn-b, #7b2ff7))}
+    .md-pbtn.md-red{background:linear-gradient(90deg,#F87171,#DB2777)}
+    .md-gbtn{color:#cfd3ea;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+    .md-pbtn:disabled,.md-gbtn:disabled{opacity:.5;cursor:not-allowed}
+    @media (max-width:760px){
+      body.md-open .page{padding:0}
+      body.md-open .top-nav,body.md-open .hero,body.md-open .storage,body.md-open .tabs{display:none}
+      .md-top{gap:8px;margin:0;padding:12px 12px 4px}
+      .md-back{border:0;border-radius:0;background:transparent;color:#E6EAF5}
+      .md-h{flex:1;font-size:18px;font-weight:700;line-height:1.3;color:#E6EAF5}
+      .md-body{max-width:none;padding:4px 16px;color:#E6EAF5}
+      .md-lbl{font-size:11px;font-weight:600;letter-spacing:1.6px;color:#8E9BBF;line-height:normal}
+      .md-tag{align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 6px;line-height:normal}
+      .md-card{border-color:#1B2547;background:#0B1022;padding:12px}
+      .md-card b{font-size:14px;color:#E6EAF5}
+      .md-small{font-size:12.5px;line-height:normal}
+      .md-muted{color:#A9B3CC}
+      .md-thumbs{gap:6px}
+      .md-thumbs img{width:44px;height:44px;border-radius:12px}
+      .md-pbtn,.md-gbtn{align-self:stretch;width:100%;padding:0}
+      .md-pbtn{height:48px;border-radius:14px;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #8B5CF6));font-size:15px;font-weight:800}
+      .md-pbtn.md-red{background:linear-gradient(90deg,#F87171,#DB2777)}
+      .md-gbtn{height:44px;border:1px solid #2B3A6B;background:transparent;color:#E6EAF5;font-size:14px;font-weight:600}
+    }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -126,6 +168,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="waiting" aria-selected="true">Waiting</button>
       <button type="button" class="tab-btn" role="tab" data-tab="reports" aria-selected="false">Reports</button>
       <button type="button" class="tab-btn" role="tab" data-tab="copyright" aria-selected="false">Copyright</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="disputes" aria-selected="false">Disputes</button><!-- NAMED (Nov 29 2026, CB3): order disputes -->
       <button type="button" class="tab-btn" role="tab" data-tab="decided" aria-selected="false">Decided</button>
     </div>
     <div id="area" role="tabpanel"><p class="empty-state">Loading...</p></div>
@@ -214,6 +257,8 @@ function noticeCard(x) {
 function loadTab() {
   var area = document.getElementById("area");
   area.innerHTML = '<p class="empty-state">Loading...</p>';
+  document.body.classList.remove("md-open");
+  if (current === "disputes") { loadDisputes(); return; }   // NAMED (Nov 29 2026, CB3)
   call("GET", "/api/admin/moderation?tab=" + encodeURIComponent(current)).then(function (r) {
     if (r.status === 401 || r.status === 403) { showOwnerOnly(); return; }
     showOwnerView();
@@ -307,6 +352,101 @@ function decide(id, act, author) {
   }).catch(function () { again(); msg.className = "msg error"; msg.textContent = "That did not save. Check your connection."; });
 }
 
+/* ── NAMED (Nov 29 2026, CB3, migration 212): Disputes (the board CB3ModDispute) ──
+   The Disputes tab lists the disputes waiting for a decision (open, and asked for more), oldest first, then the decided ones.
+   Opening one shows the board: "Dispute", Order BF-<n> · <amount> with its tag, the buyer's case (name, what happened, the
+   details, photos), the seller's answer (text, photos), any replies after "Ask both for more", the Timeline (Paid, Shipped
+   with the carrier, Delivered, Dispute), then Refund the buyer in full (asks for a second tap: it moves BizCash), Side with
+   the seller, and Ask both for more (once). Photos are 10-minute signed links from the server; nothing here is public. On a
+   phone the page above the dispute steps aside while it is open, so the screen is the board's. */
+var DISPUTE_STATUS = { open: "OPEN", info_requested: "MORE ASKED", refunded: "REFUNDED", seller_won: "SELLER" };
+function dayOnly(iso) { var d = new Date(iso || ""); return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+function bfcWords(n) { return Math.round(Number(n) || 0).toLocaleString("en-US") + " BFC"; }
+function disputeTitle(x) { return [x.order.number ? "Order " + x.order.number : "Order", bfcWords(x.order.amount_bfc)].join(" · "); }
+function disputeCard(x) {
+  var d = x.dispute;
+  return '<article class="card"><div class="card-head"><div class="card-title">' + esc(disputeTitle(x)) + ': ' + esc(x.order.title || "an order") + '</div>' +
+    '<div class="badges"><span class="badge' + (d.status === "open" ? " p1" : (d.decided_at ? " ok" : " hidden")) + '">' + esc(DISPUTE_STATUS[d.status] || d.status) + '</span></div></div>' +
+    '<dl class="facts">' + fact("Buyer", esc(x.buyer.name)) + fact("Seller", esc(x.seller.name)) + fact("What happened", esc(d.reason_label)) +
+    fact(d.decided_at ? "Decided" : "Opened", when(d.decided_at || d.created_at)) + fact("Seller answered", d.seller_reply ? "Yes" : "Not yet") + '</dl>' +
+    '<div class="row-actions"><button type="button" class="btn btn-primary" data-dispute="' + esc(d.id) + '">Open</button></div></article>';
+}
+function loadDisputes() {
+  var area = document.getElementById("area");
+  Promise.all([call("GET", "/api/admin/disputes?tab=waiting"), call("GET", "/api/admin/disputes?tab=decided")]).then(function (rs) {
+    var w = rs[0], d = rs[1];
+    if (w.status === 401 || w.status === 403) { showOwnerOnly(); return; }
+    showOwnerView();
+    if (!w.ok || !Array.isArray(w.body.disputes)) { area.innerHTML = failText("The disputes"); return; }
+    var waiting = w.body.disputes, decided = d.ok && Array.isArray(d.body.disputes) ? d.body.disputes : [];
+    area.innerHTML = (waiting.length ? '<div class="list">' + waiting.map(disputeCard).join("") + '</div>' : '<p class="empty-state">No disputes are waiting.</p>') +
+      (decided.length ? '<h3 class="md-sub">Decided</h3><div class="list">' + decided.map(disputeCard).join("") + '</div>' : "");
+    Array.prototype.forEach.call(area.querySelectorAll("[data-dispute]"), function (b) { b.addEventListener("click", function () { openDispute(b.getAttribute("data-dispute")); }); });
+  }).catch(function () { showOwnerView(); area.innerHTML = failText("The disputes"); });
+}
+function mdThumbs(urls) {
+  return (urls || []).length ? '<div class="md-thumbs">' + urls.map(function (u, i) {
+    return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(u) + '" alt=""></a>';
+  }).join("") + '</div>' : "";
+}
+function mdPart(who, extra, text, photos) {
+  return '<div class="md-card"><b>' + esc(who) + '</b>' + (extra ? '<span class="md-muted md-small"> &middot; ' + esc(extra) + '</span>' : "") +
+    '<div class="md-small md-text">' + esc(text) + '</div>' + mdThumbs(photos) + '</div>';
+}
+function closeDispute() { document.body.classList.remove("md-open"); loadDisputes(); window.scrollTo(0, 0); }
+function openDispute(id, okText) {
+  var area = document.getElementById("area");
+  area.innerHTML = '<p class="empty-state">Loading...</p>';
+  call("GET", "/api/admin/disputes/" + encodeURIComponent(id)).then(function (r) {
+    if (r.status === 401 || r.status === 403) { showOwnerOnly(); return; }
+    if (!r.ok || !r.body.dispute) { area.innerHTML = failText("That dispute"); return; }
+    var x = r.body, d = x.dispute, o = x.order, open = d.status === "open" || d.status === "info_requested";
+    var tl = ["Paid " + dayOnly(o.paid_at)];
+    if (o.shipped_at) tl.push("Shipped " + dayOnly(o.shipped_at) + (o.carrier_label && o.carrier !== "other" ? " (" + o.carrier_label + ")" : ""));
+    if (o.delivered_at) tl.push((o.status === "picked_up" ? "Picked up " : (o.status === "done" ? "Done " : "Delivered ")) + dayOnly(o.delivered_at));
+    tl.push("Dispute " + dayOnly(d.created_at));
+    if (d.info_asked_at) tl.push("More asked " + dayOnly(d.info_asked_at));
+    if (d.decided_at) tl.push("Decided " + dayOnly(d.decided_at));
+    var decided = d.status === "refunded" ? "Decided: the buyer was refunded in full." : (d.status === "seller_won" ? "Decided: sided with the seller." : "");
+    document.body.classList.add("md-open");
+    area.innerHTML = '<section class="md" id="disputeView" aria-labelledby="mdTitle">' +
+      '<div class="md-top"><button type="button" class="md-back" id="mdBack" aria-label="Back to the disputes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="md-h" id="mdTitle">Dispute</h2></div>' +
+      '<div class="md-body">' +
+      '<div class="md-row"><span class="md-lbl">' + esc(disputeTitle(x)) + '</span><span class="md-tag">' + esc(DISPUTE_STATUS[d.status] || d.status) + '</span></div>' +
+      mdPart(x.buyer.name + " (buyer)", d.reason_label, d.details, d.photos) +
+      (d.seller_reply ? mdPart(x.seller.name + " (seller)", "", d.seller_reply, d.seller_photos) : '<div class="md-card"><b>' + esc(x.seller.name) + ' (seller)</b><div class="md-small md-muted md-text">No answer yet.</div></div>') +
+      (d.buyer_more ? mdPart(x.buyer.name + " (buyer)", "more", d.buyer_more, d.buyer_more_photos) : "") +
+      (d.seller_more ? mdPart(x.seller.name + " (seller)", "more", d.seller_more, d.seller_more_photos) : "") +
+      '<div class="md-card"><div class="md-lbl">Timeline</div><div class="md-small md-muted md-text">' + esc(tl.join(" · ")) + '</div></div>' +
+      (decided ? '<div class="md-card"><div class="md-small md-text">' + esc(decided) + (d.decision_note ? " " + esc(d.decision_note) : "") + '</div></div>' : "") +
+      (open ? '<button type="button" class="md-pbtn md-red" data-decide="refund">Refund the buyer in full</button>' +
+        '<button type="button" class="md-gbtn" data-decide="seller">Side with the seller</button>' +
+        (d.status === "open" ? '<button type="button" class="md-gbtn" data-decide="ask">Ask both for more</button>' : "") : "") +
+      '<p class="msg" id="mdMsg" role="status" aria-live="polite"></p></div></section>';
+    document.getElementById("mdBack").addEventListener("click", closeDispute);
+    var armed = null;
+    Array.prototype.forEach.call(area.querySelectorAll("[data-decide]"), function (b) {
+      b.addEventListener("click", function () {
+        var act = b.getAttribute("data-decide"), msg = document.getElementById("mdMsg");
+        if (act === "refund" && armed !== b) {
+          armed = b; b.textContent = "Tap again to refund " + bfcWords(o.amount_bfc);
+          setTimeout(function () { if (armed === b) { armed = null; b.textContent = "Refund the buyer in full"; } }, 6000);
+          return;
+        }
+        var all = area.querySelectorAll("[data-decide]");
+        Array.prototype.forEach.call(all, function (x) { x.disabled = true; });
+        call("POST", "/api/admin/disputes/" + encodeURIComponent(d.id) + "/decide", { action: act }).then(function (res) {
+          if (!res.ok) { Array.prototype.forEach.call(all, function (x) { x.disabled = false; }); msg.className = "msg error"; msg.textContent = res.body.error || "That did not save."; return; }
+          openDispute(d.id, act === "ask" ? "Both sides were asked for one more reply." :
+            (act === "seller" ? "Sided with the seller. Both sides were told." : "Refunded." + (res.body.owed > 0 ? " The seller was short by " + bfcWords(res.body.owed) + "; it is taken as soon as they have it, and their listings are paused until then." : " Both sides were told.")));
+        }).catch(function () { Array.prototype.forEach.call(all, function (x) { x.disabled = false; }); msg.className = "msg error"; msg.textContent = "That did not save. Check your connection."; });
+      });
+    });
+    if (okText) { var ok = document.getElementById("mdMsg"); ok.className = "msg ok"; ok.textContent = okText; }
+    window.scrollTo(0, 0);
+  }).catch(function () { area.innerHTML = failText("That dispute"); });
+}
+
 /* ── NAMED (Nov 21 2026, P3-2): Verified sellers ── */
 function verifiedSay(text, kind) { var m = document.getElementById("verifiedMsg"); m.className = "msg" + (kind ? " " + kind : ""); m.textContent = text; }
 function loadVerified() {
@@ -355,7 +495,8 @@ document.getElementById("verifiedForm").addEventListener("submit", function (e) 
 });
 
 if (!token) showOwnerOnly();
-else { loadTab(); loadStorage(false); loadVerified(); }
+// NAMED (Nov 29 2026, CB3): BEFORE loadTab() always; AFTER ?tab=disputes opens the Disputes tab
+else { if (new URLSearchParams(window.location.search).get("tab") === "disputes") selectTab("disputes"); else loadTab(); loadStorage(false); loadVerified(); }
 </script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>

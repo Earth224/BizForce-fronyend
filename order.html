@@ -17,7 +17,9 @@ if (!token) {
   <!-- NAMED (Nov 28 2026, CB2): the order page, built to the owner-approved board "BuyerOrder" (CB2Order) on a phone; the desktop
        has the same content in My Purchases' style. Linked from My Purchases, from the buyer's "Your order is in" notice, from the
        seller's "You made a sale" notice, and from checkout (?new=1 shows the "Thank you" banner). The buyer and the seller only
-       (GET /api/marketplace/orders/:id). "Mark delivered" and "Open a dispute" arrive in CB3. -->
+       (GET /api/marketplace/orders/:id). NAMED (Nov 29 2026, CB3): BEFORE "Mark delivered" and "Open a dispute" arrive in CB3.
+       AFTER the order after the sale (shipping, delivery, pickup, services, the seller's refund, disputes), built to the boards
+       CB3SellerShip, CB3BuyerShipped, CB3Pickup, CB3Refund and CB3Dispute (see the script). -->
   <style>
     *,*::before,*::after{box-sizing:border-box}
     html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e8e8ff;background:#070b18}
@@ -55,6 +57,55 @@ if (!token) {
     .state a{color:var(--bf-accent-a, #22d3ee);font-weight:700;text-decoration:none}
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     @media (min-width:761px){.back-link .sr-only{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
+    /* NAMED (Nov 29 2026, CB3): the order after the sale, built to CB3SellerShip, CB3BuyerShipped, CB3Pickup, CB3Refund and
+       CB3Dispute. The desktop keeps the page's own style; the phone rules below are the boards'. */
+    .o-step.current .o-dot{background:rgba(var(--bf-accent-a3-rgb, 0,229,255),.12);border:2px solid var(--bf-accent-a, #22d3ee);color:var(--bf-accent-a, #22d3ee)}
+    .o-step.current b{color:#f4f7ff}
+    .o-step .o-note{margin-top:2px}
+    .o-track{color:var(--bf-accent-a, #22d3ee);font-weight:700;text-decoration:none}
+    .o-pbtn{display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--bf-btn-a, #00e5ff),var(--bf-btn-b, #7b2ff7));color:var(--bf-btn-text, #070b18);font-size:.95rem;font-weight:800;font-family:inherit;cursor:pointer}
+    .o-pbtn.o-red{background:linear-gradient(90deg,#F87171,#DB2777);color:#070b18}
+    .o-pbtn:disabled,.o-btn:disabled{opacity:.55;cursor:not-allowed}
+    .o-refund{color:#FCA5A5;border-color:#5B2333}
+    .o-row{display:flex;gap:12px;flex-wrap:wrap}
+    .o-row > .o-btn{flex:1}
+    .o-fld{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#070b18;color:#e8e8ff;font:15px/1.4 inherit;font-family:inherit}
+    .o-fld::placeholder{color:#6B7699}
+    textarea.o-fld{width:100%;min-height:110px;padding:10px 12px;resize:vertical}
+    .o-shiprow{display:flex;gap:8px}
+    .o-shiprow select{width:110px;flex:none}
+    .o-shiprow input{flex:1;min-width:0}
+    .o-center{text-align:center}
+    .o-cyan{color:var(--bf-accent-a, #22d3ee);font-weight:700;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+    .o-msg{margin:0;font-size:.88rem;line-height:1.5;color:#f87171}
+    .o-msg:empty{display:none}
+    .o-msg.ok{color:#34d399}
+    .o-intro{margin:0;font-size:.95rem;line-height:1.55}
+    .o-chips{display:flex;gap:8px;flex-wrap:wrap}
+    .o-chip{min-height:44px;padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer}
+    .o-chip span{display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:rgba(14,20,40,.8);color:#C9D1E6;font-size:.85rem;font-weight:500}
+    .o-chip[aria-pressed="true"] span{border-color:var(--bf-accent-a, #22D3EE);background:#0F2A3A;color:var(--bf-accent-a, #22D3EE)}
+    .o-photos{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .o-add{width:56px;height:56px;flex:none;border:1px dashed #2B3A6B;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8E9BBF;font-size:22px;cursor:pointer;background:transparent}
+    .o-thumb{width:56px;height:56px;flex:none;border-radius:12px;object-fit:cover;display:block;background:rgba(255,255,255,.06)}
+    .o-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .o-thumbs a{display:block}
+    .o-thumbs img{width:44px;height:44px;border-radius:12px;object-fit:cover;display:block}
+    .o-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;color:#070B18;background:#F2DC9A;border-radius:6px;padding:2px 6px}
+    .o-dhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .o-dpart{margin-top:10px}
+    .o-dpart b{font-size:.95rem;color:#f4f7ff}
+    .o-text{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .o-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    .o-dim{position:fixed;inset:0;z-index:60;background:rgba(3,5,12,.62)}
+    .o-sheet{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100% - 32px));border-radius:18px;background:#0D1328;border:1px solid #2B3A6B;padding:22px}
+    .o-grab{display:none}
+    .o-sheet h2{margin:0;font-size:1.2rem;font-weight:800;color:#f4f7ff}
+    .o-sheet p{margin:10px 0 12px;font-size:.95rem;line-height:1.55}
+    .o-sheet input{width:100%;margin-top:8px}
+    .o-sheet .o-pbtn,.o-sheet .o-btn{width:100%}
+    .o-sheet .o-pbtn{margin-top:14px}
+    .o-sheet .o-btn{margin-top:10px}
     /* the board: top row (back, "Your order"), then the cards 16 px in, 14 px apart */
     @media (max-width:760px){
       .page{padding:0 0 24px}
@@ -75,7 +126,8 @@ if (!token) {
       .o-item{gap:10px}
       .o-photo{width:56px;height:56px}
       .o-item b{font-size:16px;color:#E6EAF5}
-      .o-label{font-size:11px;font-weight:600;letter-spacing:1.6px;color:#8E9BBF}
+      /* NAMED (Nov 29 2026, CB3): BEFORE the label took the page's line height; AFTER line-height normal, as the boards' font shorthand sets it */
+      .o-label{font-size:11px;font-weight:600;letter-spacing:1.6px;color:#8E9BBF;line-height:normal}
       .o-step{gap:10px}
       .o-dot{width:22px;height:22px;border-radius:11px;font-size:11px;background:#1B2547;color:#8E9BBF}
       .o-step.done .o-dot{background:var(--bf-accent-a, #22D3EE);color:#070B18}
@@ -87,6 +139,38 @@ if (!token) {
       .o-ship{margin-top:6px;font-size:12.5px;line-height:normal;color:#E6EAF5}
       .o-actions{gap:10px}
       .o-btn{width:100%;height:44px;padding:0;border:1px solid #2B3A6B;border-radius:12px;color:#E6EAF5;font-size:14px;font-weight:600}
+      /* NAMED (Nov 29 2026, CB3): the CB3 boards' rules. .cb3 is on every state but CB2's own board (the buyer's paid order that
+         ships, CB2Order), which keeps its 14 px gaps and connectors as approved in CB2. */
+      .order-body.cb3{gap:12px}
+      .cb3 .o-line,.cb3 .o-line.done{height:14px;background:#1B2547}
+      .o-step.current .o-dot{background:#0F2A3A;border:2px solid var(--bf-accent-a, #22D3EE);color:var(--bf-accent-a, #22D3EE)}
+      .o-step.current b{color:#E6EAF5}
+      .o-step .o-note{margin-top:0}
+      .o-track{color:var(--bf-accent-a, #22D3EE);font-weight:400}
+      .o-pbtn{width:100%;height:48px;padding:0;border-radius:14px;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #8B5CF6));color:var(--bf-btn-text, #070B18);font-size:15px;font-weight:800}
+      .o-pbtn.o-red{background:linear-gradient(90deg,#F87171,#DB2777)}
+      .o-row{gap:10px;flex-wrap:nowrap}
+      .o-row > .o-btn{flex:1;width:auto}
+      .o-btn.o-refund{color:#FCA5A5;border-color:#5B2333}
+      .o-fld{height:44px;min-height:44px;border-color:#2B3A6B;background:#0B1022;color:#E6EAF5;font-size:15px}
+      textarea.o-fld{height:110px;min-height:110px;resize:none}
+      .o-shiprow{gap:8px}
+      .o-center{font-size:12.5px;color:#A9B3CC}
+      .o-cyan{color:var(--bf-accent-a, #22D3EE);font-weight:400}
+      .o-intro{font-size:14px;line-height:1.55;color:#A9B3CC}
+      /* a chip is 36 px as the board draws it, inside a 44 px tap target: 4 px above and below, rows 0 apart, the row pulled 4 px */
+      .o-chips{gap:0 8px;margin:-4px 0}
+      .o-chip{height:44px;min-height:44px;padding:4px 0;border:0;border-radius:0;background:transparent}
+      .o-chip span{display:flex;align-items:center;height:38px;padding:0 14px;border-radius:18px;border:1px solid #2B3A6B;background:rgba(14,20,40,.8);color:#C9D1E6;font-size:13.5px;font-weight:500;box-sizing:border-box}
+      .o-chip[aria-pressed="true"] span{border-color:var(--bf-accent-a, #22D3EE);background:#0F2A3A;color:var(--bf-accent-a, #22D3EE)}
+      .o-add{width:58px;height:58px}   /* the board's 56 px tile inside its 1 px dashed border */
+      .o-dpart b{font-size:14px;color:#E6EAF5}
+      .o-dim{z-index:1000}
+      .o-sheet{z-index:1001;left:0;right:0;top:auto;bottom:0;transform:none;width:auto;border-radius:22px 22px 0 0;border:0;border-top:1px solid #2B3A6B;padding:10px 16px 24px;color:#E6EAF5}
+      .o-grab{display:block;width:40px;height:5px;border-radius:3px;background:#2B3A6B;margin:0 auto 12px}
+      .o-sheet h2{font-size:18px;font-weight:700;color:#E6EAF5}
+      .o-sheet p{font-size:14px;line-height:1.55;color:#A9B3CC}
+      .o-sheet input{margin-top:8px}
     }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
@@ -126,33 +210,286 @@ function messageUrl(other, listingId) {
   if (window.bfAccess && window.bfAccess.messageSellerUrl) return window.bfAccess.messageSellerUrl(other, listingId) || "/inbox.html";
   return UUID_RE.test(other || "") ? "/inbox.html?with=" + encodeURIComponent(other) + (UUID_RE.test(listingId || "") ? "&listing=" + encodeURIComponent(listingId) : "") : "/inbox.html";
 }
-function render(v) {
+/* NAMED (Nov 29 2026, CB3, migration 212): BEFORE the page drew CB2's order: the item, Paid / Shipped / Delivered (never done)
+   and Message seller. AFTER it draws the order after the sale from the server's view (lib/buyFlow.js orderView), as the
+   owner-approved CB3 boards show it:
+     the seller, an order that ships, paid (CB3SellerShip): "Ship it", the ship-to, TRACKING NUMBER (OPTIONAL) with the carrier
+       (USPS by default) and "Paste the tracking number", Mark shipped, then Message buyer and Refund in full;
+     the buyer, shipped (CB3BuyerShipped): Shipped with the date, carrier, number and Track (the carrier's page; none for
+       Other), Mark delivered, Message seller, the 14-day line and "Problem with this order? Open a dispute";
+     the buyer, local pickup (CB3Pickup): Picked up, LOCAL PICKUP, I picked it up; the seller has Handed over; a service is
+       Paid, then Done ("It is done"); a digital order Paid, then Download;
+     Refund in full opens the sheet (CB3Refund); Open a dispute opens the form (CB3Dispute, #dispute); the seller's page shows
+       the dispute with an Answer box (text and up to 4 photos), and each side adds one more after "Ask both for more".
+   Every action posts to the server, which answers the order's view again; the page redraws from it. */
+var CARRIERS = [["usps", "USPS"], ["ups", "UPS"], ["fedex", "FedEx"], ["dhl", "DHL"], ["other", "Other"]];
+var REASONS = [["never_arrived", "Never arrived"], ["not_as_described", "Not as described"], ["damaged", "Damaged"], ["other", "Other"]];
+var PHOTOS_MAX = 4, LONG_EDGE = 1080, PHOTO_MAX_BYTES = 600 * 1024;
+var current = null;
+function bfcText(n) { return Math.round(Number(n) || 0).toLocaleString("en-US") + " BFC"; }
+function grouped(num) { return String(num || "").replace(/(.{4})/g, "$1 ").trim(); }
+function say(text, ok) { var m = document.getElementById("orderMsg"); if (m) { m.className = "o-msg" + (ok ? " ok" : ""); m.textContent = text || ""; } }
+function inDispute() { return window.location.hash === "#dispute"; }
+function api(method, path, body) {
+  var opts = { method: method, headers: { "Authorization": "Bearer " + token } };
+  if (body instanceof FormData) opts.body = body;
+  else if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  return fetch(API_URL + path, opts).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, body: d || {} }; });
+  });
+}
+function after(r, okText) {
+  if (r.ok && r.body && r.body.view) { current = r.body.view; draw(); if (okText) say(okText, true); return true; }
+  say((r.body && r.body.error) || "That did not save. Try again.");
+  return false;
+}
+function itemRow(v, buyer) {
+  var bits = [v.number ? "Order " + v.number : ""];
+  if (Number(v.amount_bfc) > 0) bits.push((buyer ? "" : "+") + Math.round(v.amount_bfc).toLocaleString("en-US") + " BFC");
+  if (!buyer && v.stock_left !== null && v.stock_left !== undefined) bits.push(v.stock_left > 0 ? v.stock_left + " left" : "Sold out");
+  if (v.kind === "pickup") bits.push("Local pickup");
+  if (v.kind === "service") bits.push("Service");
+  return '<div class="o-item">' + (v.photo ? '<img class="o-photo" src="' + escapeHtml(v.photo) + '" alt="">' : '<span class="o-photo" aria-hidden="true"></span>') +
+    '<div style="flex:1;min-width:0"><b>' + escapeHtml(v.title || "Your purchase") + '</b><div class="o-muted o-small">' +
+    escapeHtml(bits.filter(Boolean).join(" · ")) + "</div></div></div>";
+}
+function stepNote(v, s) {
+  if (s.state === "done") {
+    var day = escapeHtml(dayText(s.at));
+    if (s.step === "shipped" && v.tracking) {
+      var t = v.tracking, words = [day];
+      if (t.carrier !== "other") words.push(escapeHtml(t.label) + (t.number ? " " + escapeHtml(grouped(t.number)) : ""));
+      else if (t.number) words.push(escapeHtml(grouped(t.number)));
+      return '<div class="o-muted o-small o-note">' + words.filter(Boolean).join(" · ") +
+        (t.url ? ' <a class="o-track" href="' + escapeHtml(t.url) + '" target="_blank" rel="noopener noreferrer">Track</a>' : "") + "</div>";
+    }
+    return day ? '<div class="o-muted o-small o-note">' + day + "</div>" : '<span class="sr-only">done</span>';
+  }
+  if (s.state === "current") return '<div class="o-muted o-small o-note">' + escapeHtml(s.note || "") + "</div>";
+  return '<span class="sr-only">not yet</span>';
+}
+function timelineCard(v) {
+  var steps = (v.timeline || []).map(function (s, i) {
+    var line = i ? '<div class="o-line' + (s.done ? " done" : "") + '" aria-hidden="true"></div>' : "";
+    return line + '<div class="o-step' + (s.done ? " done" : "") + (s.state === "current" ? " current" : "") + '"><div class="o-dot" aria-hidden="true">' +
+      (s.done ? "&#10003;" : String(i + 1)) + "</div><div><b>" + escapeHtml(s.label) + "</b>" + stepNote(v, s) + "</div></div>";
+  }).join("");
+  return '<div class="o-card" aria-label="Order progress">' + steps + "</div>";
+}
+function photoLinks(urls) {
+  return (urls || []).length ? '<div class="o-thumbs">' + urls.map(function (u, i) {
+    return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Photo ' + (i + 1) + '"><img src="' + escapeHtml(u) + '" alt=""></a>';
+  }).join("") + "</div>" : "";
+}
+var DISPUTE_TAG = { open: "OPEN", info_requested: "MORE ASKED", refunded: "REFUNDED", seller_won: "DECIDED" };
+function disputeCard(v, buyer) {
+  var d = v.dispute;
+  var part = function (who, text, photos) { return text ? '<div class="o-dpart"><b>' + escapeHtml(who) + '</b><div class="o-small o-text">' + escapeHtml(text) + "</div>" + photoLinks(photos) + "</div>" : ""; };
+  var sellerWord = buyer ? "The seller" : "You";
+  var html = '<div class="o-card" id="orderDispute"><div class="o-dhead"><span class="o-label">Dispute</span><span class="o-tag">' + escapeHtml(DISPUTE_TAG[d.status] || "OPEN") + "</span></div>" +
+    part((buyer ? "You" : "The buyer") + " · " + (d.reason_label || "Other"), d.details, d.photos) +
+    part(sellerWord + " answered", d.seller_reply, d.seller_photos) +
+    (d.info_asked_at ? '<div class="o-dpart o-muted o-small">BizForce asked both sides for one more reply.</div>' : "") +
+    part((buyer ? "You" : "The buyer") + " added", d.buyer_more, d.buyer_more_photos) +
+    part(sellerWord + " added", d.seller_more, d.seller_more_photos) +
+    (d.status === "refunded" ? '<div class="o-dpart o-small">Decided: the buyer was refunded in full.</div>' : "") +
+    (d.status === "seller_won" ? '<div class="o-dpart o-small">Decided: BizForce sided with the seller. The order is closed.</div>' : "") +
+    (d.decision_note ? '<div class="o-dpart o-muted o-small o-text">BizForce: ' + escapeHtml(d.decision_note) + "</div>" : "");
+  if (d.can_answer) {
+    var first = !buyer && !d.seller_reply;
+    html += '<div class="o-dpart"><div class="o-label">' + (first ? "Answer" : "Add one more reply") + '</div>' +
+      '<textarea class="o-fld" id="answerText" maxlength="2000" style="margin-top:8px" placeholder="' + (first ? "Your side (what you sent, when, any receipt)" : "What BizForce asked for") + '" aria-label="' + (first ? "Your answer" : "One more reply") + '"></textarea>' +
+      photoPicker("answer") + '<button type="button" class="o-pbtn" id="answerSend" style="margin-top:12px">Send to BizForce</button></div>';
+  }
+  return html + "</div>";
+}
+function photoPicker(key) {
+  return '<div class="o-photos" style="margin-top:10px" id="' + key + 'Photos"><button type="button" class="o-add" id="' + key + 'Add" aria-label="Add a photo">+</button>' +
+    '<span class="o-muted o-small">Add up to 4 photos</span><input type="file" class="o-file" id="' + key + 'File" accept="image/jpeg,image/png,image/webp" multiple tabindex="-1" aria-hidden="true"></div>';
+}
+var picked = { answer: [], dispute: [] };
+function wirePicker(key) {
+  var add = document.getElementById(key + "Add"), file = document.getElementById(key + "File");
+  if (!add || !file) return;
+  add.addEventListener("click", function () { file.click(); });
+  file.addEventListener("change", function () {
+    var files = Array.prototype.slice.call(file.files || []);
+    file.value = "";
+    files.slice(0, PHOTOS_MAX - picked[key].length).forEach(function (f) {
+      shrink(f).then(function (blob) {
+        if (blob.size > PHOTO_MAX_BYTES) { say("A photo is at most 600 KB. Try another photo."); return; }
+        picked[key].push(blob); showPicked(key);
+      }).catch(function () { say("That file is not a picture this browser can open."); });
+    });
+    if (files.length + picked[key].length > PHOTOS_MAX) say("Add up to 4 photos.");
+  });
+  showPicked(key);
+}
+function showPicked(key) {
+  var box = document.getElementById(key + "Photos");
+  if (!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll(".o-thumb"), function (n) { n.parentNode.removeChild(n); });
+  var add = document.getElementById(key + "Add");
+  picked[key].forEach(function (b) { var img = document.createElement("img"); img.className = "o-thumb"; img.alt = ""; img.src = URL.createObjectURL(b); box.insertBefore(img, add); });
+  add.hidden = picked[key].length >= PHOTOS_MAX;
+}
+function shrink(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, LONG_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale)); c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("prepare")); }, "image/jpeg", 0.82);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("open")); };
+    img.src = url;
+  });
+}
+function withPhotos(key, fields) {
+  var fd = new FormData();
+  Object.keys(fields).forEach(function (k) { fd.append(k, fields[k]); });
+  picked[key].forEach(function (b, i) { fd.append("photos", b, "photo" + (i + 1) + ".jpg"); });
+  return fd;
+}
+function busy(id, on) { var b = document.getElementById(id); if (b) b.disabled = !!on; }
+
+function drawOrder(v) {
+  var buyer = v.role === "buyer", a = v.actions || {};
+  var who = v.other && v.other.name ? v.other.name : (buyer ? "The seller" : "The buyer");
+  var cb2 = buyer && v.kind === "ship" && (v.status === "paid" || v.status === "completed") && !v.dispute;
+  var told = v.is_digital ? " has been told. Your download is in My Purchases." : (v.kind === "pickup" ? " has been told. Arrange the pickup by message." :
+    (v.kind === "service" ? " has been told. Arrange the service by message." : " has been told. You will get a notice when it ships."));
+  var thanks = buyer && fresh ? '<div class="o-card o-thanks" id="orderThanks"><b>Thank you. Your order is in.</b><div class="o-muted o-small">' + escapeHtml(who) + told + "</div></div>" : "";
+  var ship = "";
+  if (v.ship_to) {
+    var name = v.ship_name || "", rest = v.ship_rest || "";
+    ship = '<div class="o-card o-shipcard"><div class="o-label">Ship to</div><div class="o-ship">' +
+      (cb2 || !name ? escapeHtml(v.ship_to) : escapeHtml(name) + "<br>" + escapeHtml(rest)) + "</div></div>";
+  }
+  var pickup = v.kind === "pickup" && v.status !== "refunded" ? '<div class="o-card o-shipcard"><div class="o-label">Local pickup</div><div class="o-ship">Arrange the time and place with the ' +
+    (buyer ? "seller" : "buyer") + " by message.</div></div>" : "";
+  var refund = v.refund ? '<div class="o-card o-shipcard"><div class="o-label">Refunded</div><div class="o-ship">' + escapeHtml(bfcText(v.refund.amount_bfc)) + " went back to " +
+    (buyer ? "you" : escapeHtml(who)) + (v.refund.at ? " on " + escapeHtml(dayText(v.refund.at)) : "") + "." + (v.refund.reason ? "<br>Reason: " + escapeHtml(v.refund.reason) : "") + "</div></div>" : "";
+  var form = a.ship ? '<div class="o-label" id="trackLabel">Tracking number (optional)</div><div class="o-shiprow"><select class="o-fld" id="shipCarrier" aria-label="Carrier">' +
+    CARRIERS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + "</option>"; }).join("") + '</select><input class="o-fld" id="shipTrack" type="text" inputmode="text" autocomplete="off" maxlength="60" placeholder="Paste the tracking number" aria-labelledby="trackLabel"></div>' +
+    '<button type="button" class="o-pbtn" id="orderShip">Mark shipped</button>' : "";
+  var primary = a.deliver ? ["deliver", "Mark delivered"] : (a.picked_up ? ["picked_up", "I picked it up"] : (a.handed_over ? ["handed_over", "Handed over"] : (a.done ? ["done", "It is done"] : null)));
+  var primaryBtn = primary ? '<button type="button" class="o-pbtn" id="orderStep" data-step="' + primary[0] + '">' + primary[1] + "</button>" : "";
+  var message = '<a class="o-btn" id="messageOther" href="' + escapeHtml(messageUrl(v.other && v.other.id, v.listing_id)) + '">' + (buyer ? "Message seller" : "Message buyer") + "</a>";
+  var actions = buyer ? '<div class="o-actions">' + message + (a.download ? '<a class="o-btn" href="/my-purchases.html">Download</a>' : "") + "</div>"
+    : '<div class="o-actions o-row">' + message + (a.refund ? '<button type="button" class="o-btn o-refund" id="orderRefund">Refund in full</button>' : "") + "</div>";
+  var foot = [];
+  if (v.auto_note) foot.push(escapeHtml(v.auto_note));
+  if (a.dispute) foot.push('Problem with this order? <a class="o-cyan" id="orderDisputeOpen" href="#dispute">Open a dispute</a>');
+  var footer = foot.length ? '<div class="o-muted o-small o-center">' + foot.join("<br>") + "</div>" : "";
+  var body = document.getElementById("orderBody");
+  body.className = "order-body" + (cb2 ? "" : " cb3");
+  body.innerHTML = thanks + itemRow(v, buyer) + timelineCard(v) + ship + pickup + refund + (v.dispute ? disputeCard(v, buyer) : "") + form + primaryBtn + actions + footer +
+    '<p class="o-msg" id="orderMsg" role="status" aria-live="polite"></p>';
+  var shipBtn = document.getElementById("orderShip");
+  if (shipBtn) shipBtn.addEventListener("click", function () {
+    say(""); busy("orderShip", true);
+    api("POST", "/api/marketplace/orders/" + encodeURIComponent(orderId) + "/step", { step: "ship", carrier: document.getElementById("shipCarrier").value, tracking_number: document.getElementById("shipTrack").value })
+      .then(function (r) { if (!after(r, "Marked shipped. The buyer was told.")) busy("orderShip", false); }).catch(function () { busy("orderShip", false); say("That did not save. Check your connection."); });
+  });
+  var stepBtn = document.getElementById("orderStep");
+  if (stepBtn) stepBtn.addEventListener("click", function () {
+    say(""); busy("orderStep", true);
+    api("POST", "/api/marketplace/orders/" + encodeURIComponent(orderId) + "/step", { step: stepBtn.getAttribute("data-step") })
+      .then(function (r) { if (!after(r, "Saved.")) busy("orderStep", false); }).catch(function () { busy("orderStep", false); say("That did not save. Check your connection."); });
+  });
+  var refundBtn = document.getElementById("orderRefund");
+  if (refundBtn) refundBtn.addEventListener("click", function () { openRefund(v, who); });
+  var send = document.getElementById("answerSend");
+  if (send) {
+    picked.answer = []; wirePicker("answer");
+    send.addEventListener("click", function () {
+      var text = document.getElementById("answerText").value.trim();
+      if (!text) { say("Write your answer first."); return; }
+      say(""); busy("answerSend", true);
+      api("POST", "/api/marketplace/orders/" + encodeURIComponent(orderId) + "/dispute/answer", withPhotos("answer", { text: text }))
+        .then(function (r) { if (after(r, "Sent to BizForce.")) picked.answer = []; else busy("answerSend", false); }).catch(function () { busy("answerSend", false); say("That did not send. Check your connection."); });
+    });
+  }
+}
+function openRefund(v, who) {
+  closeRefund();
+  var dim = document.createElement("div"); dim.className = "o-dim"; dim.id = "refundDim";
+  var sheet = document.createElement("div"); sheet.className = "o-sheet"; sheet.id = "refundSheet";
+  sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-labelledby", "refundTitle");
+  var amount = bfcText(v.amount_bfc);
+  sheet.innerHTML = '<div class="o-grab" aria-hidden="true"></div><h2 id="refundTitle" tabindex="-1">Refund in full?</h2>' +
+    '<p class="o-muted">' + escapeHtml(amount) + " goes back to " + escapeHtml(who) + " and the order is closed as refunded. The item goes back on sale if it has stock. This cannot be undone.</p>" +
+    '<div class="o-label" id="refundWhy">Reason (optional, the buyer sees it)</div><input class="o-fld" id="refundReason" type="text" maxlength="300" placeholder="Out of stock, damaged, other" aria-labelledby="refundWhy">' +
+    '<button type="button" class="o-pbtn o-red" id="refundGo">Refund ' + escapeHtml(amount) + '</button><button type="button" class="o-btn" id="refundCancel">Cancel</button>' +
+    '<p class="o-msg" id="refundMsg" role="status" aria-live="polite" style="margin-top:10px"></p>';
+  document.body.appendChild(dim); document.body.appendChild(sheet);
+  dim.addEventListener("click", closeRefund);
+  document.getElementById("refundCancel").addEventListener("click", closeRefund);
+  document.getElementById("refundGo").addEventListener("click", function () {
+    var go = document.getElementById("refundGo"), msg = document.getElementById("refundMsg");
+    go.disabled = true; msg.textContent = "";
+    api("POST", "/api/marketplace/orders/" + encodeURIComponent(orderId) + "/refund", { reason: document.getElementById("refundReason").value })
+      .then(function (r) {
+        if (r.ok && r.body && r.body.view) { closeRefund(); current = r.body.view; draw(); say("Refunded. The buyer was told.", true); return; }
+        go.disabled = false; msg.textContent = (r.body && r.body.error) || "The refund did not go through. Try again.";
+      }).catch(function () { go.disabled = false; msg.textContent = "The refund did not go through. Check your connection."; });
+  });
+  document.getElementById("refundTitle").focus();   // the dialog's heading: no keyboard over the sheet (CB3Refund)
+}
+function closeRefund() { ["refundSheet", "refundDim"].forEach(function (id) { var n = document.getElementById(id); if (n) n.parentNode.removeChild(n); }); }
+function drawDispute(v) {
+  document.getElementById("orderTitle").textContent = "Open a dispute";
+  document.title = "BizForce AI — Open a dispute";
+  var back = document.getElementById("backLink"); back.href = "/order.html?id=" + encodeURIComponent(orderId); document.getElementById("backWords").textContent = "Your order";
+  var body = document.getElementById("orderBody");
+  body.className = "order-body cb3";
+  body.innerHTML = itemRow(v, true) +
+    '<p class="o-intro o-muted">Tell BizForce what went wrong. The seller sees this and can answer. BizForce reviews both sides and decides.</p>' +
+    '<div class="o-label" id="whatLabel">What happened</div><div class="o-chips" role="group" aria-labelledby="whatLabel">' +
+    REASONS.map(function (r, i) { return '<button type="button" class="o-chip" data-reason="' + r[0] + '" aria-pressed="' + (i ? "false" : "true") + '"><span>' + r[1] + "</span></button>"; }).join("") + "</div>" +
+    '<textarea class="o-fld" id="disputeDetails" maxlength="2000" placeholder="Details (what you expected, what you got)" aria-label="Details"></textarea>' +
+    photoPicker("dispute").replace(' style="margin-top:10px"', "") +
+    '<button type="button" class="o-pbtn" id="disputeSend">Send to BizForce</button><div class="o-muted o-small o-center">Open within 30 days of paying.</div>' +
+    '<p class="o-msg" id="orderMsg" role="status" aria-live="polite"></p>';
+  Array.prototype.forEach.call(body.querySelectorAll(".o-chip"), function (c) {
+    c.addEventListener("click", function () { Array.prototype.forEach.call(body.querySelectorAll(".o-chip"), function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); }); });
+  });
+  picked.dispute = []; wirePicker("dispute");
+  document.getElementById("disputeSend").addEventListener("click", function () {
+    var on = body.querySelector('.o-chip[aria-pressed="true"]'), details = document.getElementById("disputeDetails").value.trim();
+    if (!details) { say("Tell BizForce what happened first."); return; }
+    say(""); busy("disputeSend", true);
+    api("POST", "/api/marketplace/orders/" + encodeURIComponent(orderId) + "/dispute", withPhotos("dispute", { reason: on ? on.getAttribute("data-reason") : "other", details: details }))
+      .then(function (r) {
+        if (r.ok && r.body && r.body.view) { current = r.body.view; picked.dispute = []; if (window.history && history.replaceState) history.replaceState(null, "", "/order.html?id=" + encodeURIComponent(orderId)); draw(); say("Sent to BizForce. The seller can answer, and you will get a notice when it is decided.", true); return; }
+        busy("disputeSend", false); say((r.body && r.body.error) || "That did not send. Try again.");
+      }).catch(function () { busy("disputeSend", false); say("That did not send. Check your connection."); });
+  });
+}
+function draw() {
+  var v = current;
+  if (!v) return;
   var buyer = v.role === "buyer";
+  if (inDispute() && buyer && v.actions && v.actions.dispute) { drawDispute(v); return; }
   var title = buyer ? "Your order" : "Your sale";
   document.getElementById("orderTitle").textContent = title;
   document.title = "BizForce AI — " + title;
-  if (!buyer) { var b = document.getElementById("backLink"); b.href = "/receipts.html"; document.getElementById("backWords").textContent = "Receipts"; }
-  var who = v.other && v.other.name ? v.other.name : (buyer ? "The seller" : "The buyer");
-  var thanks = buyer && fresh
-    ? '<div class="o-card o-thanks" id="orderThanks"><b>Thank you. Your order is in.</b><div class="o-muted o-small">' + escapeHtml(who) +
-      (v.is_digital ? " has been told. Your download is in My Purchases." : " has been told. You will get a notice when it ships.") + "</div></div>"
-    : "";
-  var item = '<div class="o-item">' + (v.photo ? '<img class="o-photo" src="' + escapeHtml(v.photo) + '" alt="">' : '<span class="o-photo" aria-hidden="true"></span>') +
-    '<div style="flex:1;min-width:0"><b>' + escapeHtml(v.title || "Your purchase") + '</b><div class="o-muted o-small">' +
-    escapeHtml([v.number ? "Order " + v.number : "", Number(v.amount_bfc) > 0 ? Math.round(v.amount_bfc).toLocaleString("en-US") + " BFC" : ""].filter(Boolean).join(" · ")) + "</div></div></div>";
-  var steps = (v.timeline || []).map(function (s, i, all) {
-    var line = i ? '<div class="o-line' + (s.done ? " done" : "") + '" aria-hidden="true"></div>' : "";
-    return line + '<div class="o-step' + (s.done ? " done" : "") + '"><div class="o-dot" aria-hidden="true">' + (s.done ? "&#10003;" : String(i + 1)) + "</div><div><b>" + escapeHtml(s.label) + "</b>" +
-      (s.done && s.at ? '<div class="o-muted o-small">' + escapeHtml(dayText(s.at)) + "</div>" : '<span class="sr-only">' + (s.done ? "done" : "not yet") + "</span>") + "</div></div>";
-  }).join("");
-  var timeline = '<div class="o-card" aria-label="Order progress">' + steps + "</div>";
-  var ship = v.ship_to ? '<div class="o-card o-shipcard"><div class="o-label">Ship to</div><div class="o-ship">' + escapeHtml(v.ship_to) + "</div></div>" : "";
-  var actions = '<div class="o-actions"><a class="o-btn" id="messageOther" href="' + escapeHtml(messageUrl(v.other && v.other.id, v.listing_id)) + '">' + (buyer ? "Message seller" : "Message buyer") + "</a>" +
-    (buyer && v.is_digital ? '<a class="o-btn" href="/my-purchases.html">Download</a>' : "") + "</div>";
-  document.getElementById("orderBody").innerHTML = thanks + item + timeline + ship + actions;
-  // the banner is for arriving from checkout; a reload of this address shows the order without it
-  if (fresh && window.history && history.replaceState) history.replaceState(null, "", "/order.html?id=" + encodeURIComponent(orderId));
+  var b = document.getElementById("backLink"), w = document.getElementById("backWords");
+  if (buyer) { b.href = "/my-purchases.html"; w.textContent = "My Purchases"; } else { b.href = "/receipts.html"; w.textContent = "Receipts"; }
+  drawOrder(v);
 }
+function render(v) {
+  current = v;
+  draw();
+  // the banner is for arriving from checkout; a reload of this address shows the order without it
+  if (fresh && window.history && history.replaceState) history.replaceState(null, "", "/order.html?id=" + encodeURIComponent(orderId) + window.location.hash);
+  fresh = false;
+}
+window.addEventListener("hashchange", function () { say(""); draw(); window.scrollTo(0, 0); });
 async function loadOrder() {
   var body = document.getElementById("orderBody");
   if (!UUID_RE.test(orderId)) { body.innerHTML = '<div class="state">This order link is incomplete. <a href="/my-purchases.html">My Purchases</a></div>'; return; }
