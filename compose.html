@@ -24,6 +24,16 @@
     .compose-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:22px;color:#e6eaf5;text-decoration:none}
     .compose-close svg{width:24px;height:24px}
     .compose-post{flex:none;display:flex;justify-content:flex-end;min-width:44px}
+    /* NAMED (Nov 30 2026, CB4, the owner's boards CB4Offer and CB4OfferExisting), phones only: BEFORE Close (an X) at the left,
+       "New post" centred, the gradient Post pill. AFTER the boards' header: Back (a chevron, 44 px) at the left, "New post"
+       (18 px) beside it, and Post a solid 36 px pill (800 14 px). The desktop keeps its header. */
+    .compose-close .compose-back{display:none}
+    @media (max-width: 760px){
+      .compose-top h1{text-align:left;font-size:18px;font-weight:700}
+      .compose-close .compose-x{display:none}
+      .compose-close .compose-back{display:block}
+      .compose-top .bfc-pill{height:36px;padding:0 16px;border-radius:18px;background:var(--bf-accent-a, #22d3ee);font-size:14px}
+    }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -31,7 +41,8 @@
 <div class="page">
   <header class="compose-top">
     <a class="compose-close" href="/home.html" aria-label="Close and go to Home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <svg class="compose-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <svg class="compose-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     </a>
     <h1>New post</h1>
     <span class="compose-post" id="composePost"></span>
@@ -40,7 +51,9 @@
 </div>
 <script src="/scripts/bf-composer.js"></script>
 <script>
-  window.BFComposer.mount(document.getElementById("composer"), { postSlot: document.getElementById("composePost") });
+  // NAMED (Nov 30 2026, CB4): ?intent=offer or ?intent=need (the Create sheet's Offer and Need) opens the composer on that intent
+  var composeIntent = (new URLSearchParams(location.search).get("intent") || "").toLowerCase();
+  window.BFComposer.mount(document.getElementById("composer"), { postSlot: document.getElementById("composePost"), intent: composeIntent });
 </script>
 <script src="/scripts/termaximus-presence.js"></script>
 <!-- NAMED (Nov 20 2026, FX1): the legal footer every page carries (backend scripts/checkLegalPages.js H1); P2-3 left it out of this page -->

@@ -76,24 +76,35 @@
     "inbox.html": "inbox", "messages.html": "inbox", "proposals.html": "inbox",
     "profile.html": "profile", "settings.html": "profile"
   };
+  /* NAMED (Nov 30 2026, CB4, the owner's board CB4Hub): BEFORE eight entries (Post, Video, Product listing, Service, Ask an agent,
+     Campaign, Garage sale item, Business card) with their own lines. AFTER the board's ten, in its order, each a title and one line:
+     Post, Video, Offer, Need, Product, Service, Garage item, Campaign, Business card, Ask an agent. Offer opens the composer on
+     Offer with "New listing" chosen (compose.html?intent=offer; a desktop's modal), Need the composer on Need; every other entry
+     opens what it opened before. THE VIDEO ENTRY IS EXACTLY AS BEFORE (the owner's decision: "Coming soon", not tappable, until
+     video posts are built); the board's "Coming next" and "Up to 60 seconds" are not used. */
   var CREATE = [
-    { key: "post", title: "Post", sub: "Photo or text to your followers", href: "/compose.html", color: "var(--bf-accent-a, #22d3ee)",
+    { key: "post", title: "Post", sub: "Words and up to 4 photos", href: "/compose.html", color: "var(--bf-accent-a, #22d3ee)",
       icon: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>' },
     { key: "video", title: "Video", sub: "Short videos for your followers", soon: true, color: "#f472b6",
       icon: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>' },
-    { key: "product", members: true, title: "Product listing", sub: "Sell for BizCash", href: "/marketplace.html?create=product", color: "#b79cfa",
+    { key: "offer", members: true, title: "Offer", sub: "Sell something. Makes the listing too", href: "/compose.html?intent=offer", intent: "offer", color: "#6ee7b7",
+      icon: '<path d="M3 12V4h8l10 10-8 8z"/><path d="M12 9v6M9 12h6"/>' },
+    { key: "need", title: "Need", sub: "Ask for what you are looking for", href: "/compose.html?intent=need", intent: "need", color: "var(--bf-accent-a, #22d3ee)",
+      icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>' },
+    { key: "product", members: true, title: "Product", sub: "A listing in the Market", href: "/marketplace.html?create=product", color: "#b79cfa",
       icon: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>' },
-    { key: "service", members: true, title: "Service", sub: "Offer your skills to members", href: "/marketplace.html?create=service", color: "#6ee7b7",
+    { key: "service", members: true, title: "Service", sub: "A service you sell", href: "/marketplace.html?create=service", color: "#6ee7b7",
       icon: '<path d="M4 7h16v12H4zM9 7V4h6v3"/>' },
-    { key: "agent", members: true, title: "Ask an agent", sub: "An agent drafts it; you approve it", href: "/run.html", color: "var(--bf-accent-a, #22d3ee)", featured: true,
-      icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>' },
-    { key: "campaign", members: true, title: "Campaign", sub: "Raise BizCash from members", href: "/campaigns.html?create=campaign", color: "#f5c46b",
-      icon: '<path d="M4 20V10l8-6 8 6v10M9 20v-5h6v5"/>' },
-    { key: "garage", members: true, title: "Garage sale item", sub: "Sell something you own", href: "/garage-sale.html?create=item", color: "#5fa6f0",
+    { key: "garage", members: true, title: "Garage item", sub: "A quick local sale", href: "/garage-sale.html?create=item", color: "#5fa6f0",
       icon: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4"/>' },
-    { key: "card", members: true, title: "Business card", sub: "Make or share your digital card", href: "/digital-cards.html", color: "#a9b3cc",
-      icon: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h4"/>' }
+    { key: "campaign", members: true, title: "Campaign", sub: "Raise BizCash support", href: "/campaigns.html?create=campaign", color: "#f5c46b",
+      icon: '<path d="M4 20V10l8-6 8 6v10M9 20v-5h6v5"/>' },
+    { key: "card", members: true, title: "Business card", sub: "Your digital card", href: "/digital-cards.html", color: "#a9b3cc",
+      icon: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h4"/>' },
+    { key: "agent", members: true, title: "Ask an agent", sub: "Let an agent draft it", href: "/run.html", color: "var(--bf-accent-a, #22d3ee)",
+      icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>' }
   ];
+  var CREATE_NOTE = "Member items unlock with membership";   // NAMED (Nov 30 2026, CB4): the board's line beside "Create"
   var ICONS = {
     home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',
     hq: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>',
@@ -173,10 +184,31 @@
     // NAMED (Nov 21 2026, P3-1B): a free account's "Members" tag on the members-only entries
     "#bf-create .bf-create-members{align-self:flex-start;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--bf-accent-a, #22d3ee);",
     "padding:3px 8px;border-radius:999px;border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.4)}",
+    // NAMED (Nov 30 2026, CB4): the line beside "Create" (a desktop's dialog keeps its own look)
+    "#bf-create .bf-create-note{font-size:.8rem;color:#a9b3cc;text-align:right}",
     "@media " + BREAKPOINT + "{",
     "#bf-create{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:calc(100dvh - 40px);border-radius:24px 24px 0 0;",
     "padding:10px 16px calc(20px + env(safe-area-inset-bottom, 0px));box-shadow:0 -12px 40px rgba(0,0,0,.55)}",
     "#bf-create .bf-create-grip{display:block;align-self:center;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}",
+    /* NAMED (Nov 30 2026, CB4, the owner's board CB4Hub): BEFORE the sheet sat over the bar, 24 px corners, 104 px tiles with icons.
+       AFTER the board: the sheet sits on the bar (which stays lit above the dim), #0d1328 with a 1 px #2b3a6b top line and 22 px
+       corners, padded 10/16/16; the grip 40 x 5 #2b3a6b, 12 px over "Create" (18 px, 700) and the line (12.5 px #a9b3cc), 12 px
+       over a two-column grid, 10 px apart, of tiles 84 px or taller (#0b1022, 1 px #2b3a6b, radius 14, padded 12, 6 px apart):
+       a 14 px 700 title and an 11.5/1.35 #a9b3cc line, no icon. Close stays for keys and screen readers, out of sight. The
+       Video entry keeps its own icon, line and "Coming soon" tag, exactly as before. */
+    "html.bf-tabbar-on #bf-create{bottom:calc(56px + env(safe-area-inset-bottom, 0px));max-height:calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));padding-bottom:16px}",
+    "html.bf-create-open.bf-tabbar-on #bf-tabbar{z-index:2147483302}",
+    "#bf-create{gap:0;background:#0d1328;border:0;border-top:1px solid #2b3a6b;border-radius:22px 22px 0 0;padding-top:10px}",
+    "#bf-create .bf-create-grip{margin:0 auto 12px;background:#2b3a6b}",
+    "#bf-create .bf-create-head{justify-content:space-between;gap:10px;margin-bottom:12px}",
+    "#bf-create h2{flex:none;font-size:18px;font-weight:700;letter-spacing:0;color:#e6eaf5}",
+    "#bf-create .bf-create-note{font-size:12.5px;color:#a9b3cc}",
+    "#bf-create .bf-create-close{position:absolute;width:1px;height:1px;min-width:0;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}",
+    "#bf-create .bf-create-grid{gap:10px}",
+    "#bf-create .bf-create-opt{min-height:84px;padding:12px;gap:6px;border-radius:14px;background:#0b1022;border:1px solid #2b3a6b}",
+    "#bf-create a.bf-create-opt .bf-create-ic{display:none}",
+    "#bf-create .bf-create-t{font-size:14px;font-weight:700;color:#e6eaf5}",
+    "#bf-create .bf-create-s{font-size:11.5px;line-height:1.35}",
     "}",
     "#bf-create .bf-create-grip{display:none}",
     "@media " + BREAKPOINT + "{#bf-create .bf-create-grip{display:block}}"
@@ -275,7 +307,7 @@
       return '<li><a class="bf-create-opt' + (c.featured ? " is-featured" : "") + '" data-create="' + c.key + '"' + (c.members ? ' data-members="true"' : "") + ' href="' + c.href + '">' + inner + '</a></li>';
     }).join("");
     sheet.innerHTML = '<span class="bf-create-grip" aria-hidden="true"></span>' +
-      '<div class="bf-create-head"><h2 id="bf-create-title">Create</h2>' +
+      '<div class="bf-create-head"><h2 id="bf-create-title">Create</h2><span class="bf-create-note">' + CREATE_NOTE + '</span>' +   // NAMED (Nov 30 2026, CB4): + the line
       '<button type="button" class="bf-create-close" aria-label="Close">' + svg('<path d="M6 6l12 12M18 6L6 18"/>', 18, 2.4) + '</button></div>' +
       '<ul class="bf-create-grid">' + items + '</ul>';
     sheet.querySelector(".bf-create-close").addEventListener("click", closeCreate);
@@ -286,6 +318,17 @@
       e.preventDefault();
       closeCreate();
       openComposer();
+    });
+    // NAMED (Nov 30 2026, CB4): Offer and Need the same way, the composer opening on that intent (a free account's Offer is stopped
+    // first by bf-access.js, which opens the members panel)
+    CREATE.forEach(function (c) {
+      var it = c.intent && sheet.querySelector('a[data-create="' + c.key + '"]');
+      if (it) it.addEventListener("click", function (e) {
+        if (e.defaultPrevented || (window.matchMedia && window.matchMedia(BREAKPOINT).matches)) return;
+        e.preventDefault();
+        closeCreate();
+        openComposer({ intent: c.intent });
+      });
     });
     sheet.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); closeCreate(); return; }
@@ -313,12 +356,13 @@
   }
 
   /* NAMED (Nov 20 2026, P2-3): the composer modal (scripts/bf-composer.js, loaded the first time it is wanted). */
-  function openComposer() {
-    if (window.BFComposer) { window.BFComposer.openModal(); return; }
+  // NAMED (Nov 30 2026, CB4): + opts ({ intent: "offer" | "need" }), passed to the modal
+  function openComposer(opts) {
+    if (window.BFComposer) { window.BFComposer.openModal(opts); return; }
     var s = document.createElement("script");
     s.src = "/scripts/bf-composer.js";
-    s.onload = function () { if (window.BFComposer) window.BFComposer.openModal(); };
-    s.onerror = function () { location.href = "/compose.html"; };
+    s.onload = function () { if (window.BFComposer) window.BFComposer.openModal(opts); };
+    s.onerror = function () { location.href = "/compose.html" + (opts && opts.intent ? "?intent=" + opts.intent : ""); };
     document.head.appendChild(s);
   }
 
@@ -327,6 +371,7 @@
     addStyle();
     if (!sheet) buildSheet();
     lastFocus = from || document.activeElement;
+    document.documentElement.classList.add("bf-create-open");   // NAMED (Nov 30 2026, CB4): the bar stays lit above the dim
     backdrop.hidden = false;
     sheet.hidden = false;
     var first = sheet.querySelector("a.bf-create-opt");
@@ -336,6 +381,7 @@
     if (!sheet || sheet.hidden) return;
     sheet.hidden = true;
     backdrop.hidden = true;
+    document.documentElement.classList.remove("bf-create-open");   // NAMED (Nov 30 2026, CB4)
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* gone */ } }
   }
 
@@ -348,7 +394,8 @@
     wanted: wanted,
     HIDDEN_PAGES: HIDDEN_PAGES.slice(),
     HIDDEN_PREFIXES: HIDDEN_PREFIXES.slice(),
-    CREATE: CREATE.map(function (c) { return { key: c.key, title: c.title, href: c.href || null, soon: !!c.soon, members: !!c.members }; })
+    CREATE: CREATE.map(function (c) { return { key: c.key, title: c.title, href: c.href || null, soon: !!c.soon, members: !!c.members }; }),
+    CREATE_NOTE: CREATE_NOTE   // NAMED (Nov 30 2026, CB4)
   };
 
   function start() {
