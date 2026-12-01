@@ -240,6 +240,9 @@
       var ph = (p.photos || [])[0];
       var badge = p.status === "pending" ? '<span class="pfs-cell-badge">In review</span>' : (p.photos || []).length > 1 ? '<span class="pfs-cell-badge">' + p.photos.length + '</span>' : "";
       // NAMED (Nov 20 2026, FX1): the approved design's small label at a tile's bottom left (a phone only): what the post is
+      // NAMED (Nov 30 2026, CB6): a video post's tile is its preview picture (a clip's first frame, a link's thumbnail), labelled Video
+      var vpic = p.video ? (p.video.kind === "clip" ? p.video.poster_url : p.video.thumb_url) : "";
+      if (p.kind === "video" && safeUrl(vpic)) return '<li><a class="pfs-cell" data-post-tile="' + esc(p.id) + '" href="' + href + '"><img src="' + esc(vpic) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' + badge + '<span class="pfs-cell-label" aria-hidden="true">Video</span></a></li>';
       if (ph && safeUrl(ph.thumb_url)) return '<li><a class="pfs-cell" data-post-tile="' + esc(p.id) + '" href="' + href + '"><img src="' + esc(ph.thumb_url) + '" alt="' + esc(ph.alt || "") + '" loading="lazy">' + badge + '<span class="pfs-cell-label" aria-hidden="true">Photo</span></a></li>';
       return '<li><a class="pfs-cell is-text" data-post-tile="' + esc(p.id) + '" href="' + href + '"><span>' + esc(String(p.body || "").slice(0, 160)) + '</span>' + badge + '<span class="pfs-cell-label" aria-hidden="true">Post</span></a></li>';
     }).join("") + '</ul>';

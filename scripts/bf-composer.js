@@ -228,6 +228,47 @@
     ".bfc-ph-g,.bfc-ph-p{flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;font-size:14.5px;font-weight:700;text-decoration:none}",
     ".bfc-ph-g{border:1px solid #2b3a6b;color:#e6eaf5}",
     ".bfc-ph-p{border-radius:14px;background:linear-gradient(90deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b, #8b5cf6));color:#070b18}",
+    /* NAMED (Nov 30 2026, CB6, the owner's boards CB6Upload, CB6Shrinking, CB6Link): VIDEO MODE (compose.html?video=1, the Create
+       sheet's Video). The video first (Upload a clip / YouTube or TikTok link, the 300 px preview or the link and its card, the
+       line under it), then the caption (56 px, no label or count), then Share / Offer / Need, the category chips wrapped as in an
+       Offer, and Public / Followers as chips. The form's gap is the boards' 11 px. Text a member types is 16 px (the boards 15). */
+    ".bfc-form.is-video{gap:11px}",
+    ".bfc-form.is-video #bfcVideo{order:-2}",
+    ".bfc-form.is-video #bfcTextSec{order:-1}",
+    ".bfc-form.is-video .bfc-ichips{margin:-4px 0}",
+    ".bfc-form.is-video #bfcTextL,.bfc-form.is-video .bfc-count,.bfc-form.is-video #bfcCatL{display:none}",
+    ".bfc-form.is-video .bfc-text{height:56px;min-height:56px;padding:10px 12px;resize:none}",
+    ".bfc-form.is-video .bfc-chips{flex-wrap:wrap;overflow:visible;gap:0 8px;margin:-4px 0}",
+    ".bfc-form.is-video .bfc-chip .bfc-face{height:36px;border-radius:18px;padding:0 14px;font-size:13.5px;font-weight:500;background:rgba(14,20,40,.8)}",
+    ".bfc-form.is-video .bfc-aud{height:auto;padding:0;margin:-4px 0;gap:0 8px;background:none;box-shadow:none;border-radius:0}",
+    ".bfc-form.is-video .bfc-aud .bfc-opt{flex:none;align-items:center;min-height:44px;padding:0}",
+    ".bfc-form.is-video .bfc-aud .bfc-opt .bfc-face{width:auto;height:36px;padding:0 14px;border-radius:18px;border:1px solid #2b3a6b;background:rgba(14,20,40,.8);color:#c9d1e6;font-size:13.5px;font-weight:500}",
+    ".bfc-form.is-video .bfc-aud .bfc-opt input:checked+.bfc-face{background:#0f2a3a;border-color:var(--bf-accent-a, #22d3ee);color:var(--bf-accent-a, #22d3ee);font-weight:500}",
+    ".bfc-video{display:flex;flex-direction:column;gap:11px}",
+    ".bfc-vpane{display:flex;flex-direction:column;gap:11px}",
+    ".bfc-vbox{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:300px;border-radius:16px;overflow:hidden;",
+    "background:linear-gradient(160deg,#1b2a4a,#0b1022 60%,#2a1a3a);color:#e6eaf5}",
+    ".bfc-vposter,.bfc-vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}",
+    ".bfc-vplay{position:relative;display:flex;align-items:center;justify-content:center;width:60px;height:60px;padding:0;border:0;border-radius:30px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}",
+    ".bfc-vplay:focus-visible,.bfc-vpick:focus-visible,.bfc-vchange:focus-visible{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
+    ".bfc-vpick{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;border-radius:16px;font-size:15px;font-weight:700;cursor:pointer}",
+    ".bfc-vlen,.bfc-vchange span{font-size:12px;font-weight:600;line-height:15px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff}",
+    ".bfc-vlen{position:absolute;left:12px;bottom:12px}",
+    ".bfc-vchange{position:absolute;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:flex-end;min-width:44px;min-height:44px;padding:12px;box-sizing:border-box;cursor:pointer}",
+    ".bfc-vwork{font-size:15px;font-weight:700}",
+    ".bfc-vbar{width:220px;height:8px;border-radius:4px;background:#1b2547;overflow:hidden}",
+    ".bfc-vbar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b, #8b5cf6))}",
+    ".bfc-vnote{font-size:12.5px;line-height:15px}",
+    ".bfc-vcard{border:1px solid #1b2547;border-radius:16px;background:#0b1022;overflow:hidden}",
+    ".bfc-vthumb{position:relative;display:flex;align-items:center;justify-content:center;height:180px;background:linear-gradient(160deg,#2a1a1a,#0b1022 60%,#1a2a3a)}",
+    ".bfc-vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+    ".bfc-vtag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;line-height:14px;padding:3px 7px;border-radius:6px;background:#e11d48;color:#fff}",
+    ".bfc-vtag.is-tiktok{background:#000;box-shadow:-1px -1px 0 #25f4ee,1px 1px 0 #fe2c55}",
+    ".bfc-vmeta{display:flex;flex-direction:column;gap:2px;padding:10px 12px}",
+    ".bfc-vmeta b{font-size:14px;font-weight:700;color:#e6eaf5}",
+    ".bfc-vmeta span{font-size:12.5px;color:#a9b3cc}",
+    ".bfc-verr{margin:0;font-size:13px;line-height:1.4;color:#fca5a5}",
+    ".bfc-verr:empty{display:none}",
     // NAMED (Nov 30 2026, CB4B, the owner's decision on the CB4 board comparison): on a phone, the boards' own measures.
     // BEFORE the chips 36 px, the add-photo tile 56 px (radius 10), Ships / Local pickup 30 px (radius 15, 13 px, padded 12),
     // View post 14.5 px 700. AFTER every composer chip 38 px (Share / Offer / Need, the two modes, the kinds, and the category
@@ -378,6 +419,30 @@
     mine: "Choose the listing this Offer is for.",
     noMine: "You have no active listings yet. Choose New listing to make one here."
   };
+  /* NAMED (Nov 30 2026, CB6): the video mode's words (the boards'), and its refusals. The server's limits come with GET
+     /api/posts/composer (video); VIDEO_LIMITS is what is used until they arrive, the same values. */
+  var VIDEO = {
+    title: "New video", clip: "Upload a clip", link: "YouTube or TikTok link",
+    clipNote: "Up to 60 seconds. Your phone makes it smaller before it uploads",
+    keepOpen: "Keep this screen open. You can write your caption while it works.",
+    linkNote: "Any length. It plays in the BizForce feed; YouTube or TikTok hosts it.",
+    linkHint: "Paste a YouTube or TikTok link", caption: "Write a caption", choose: "Choose a video",
+    shrinking: "Making it smaller", uploading: "Uploading", reading: "Reading the video",
+    shrinking2: "Making it smaller (second pass)"   // NAMED (Dec 1 2026, CB6B, the owner's decision 1): the second pass's line
+  };
+  var VMSG = {
+    tooLong: "A clip is at most 60 seconds. For a longer video, post a YouTube or TikTok link instead.",
+    tooBig: "This clip is still over 15 MB after making it smaller. Post a YouTube or TikTok link instead.",
+    cantShrink: "This phone can't make this clip smaller, and it is over 15 MB as it is. Post a YouTube or TikTok link instead.",
+    unread: "This file isn't a video this phone can open. Choose an MP4 or WebM clip, or post a YouTube or TikTok link.",
+    upload: "The video couldn't be uploaded. Check your connection and choose it again.",
+    choose: "Choose a clip to post, or paste a YouTube or TikTok link.",
+    wait: "Your video is still being prepared. Post it when it's ready.",
+    link: "Paste a YouTube or TikTok video link.",
+    linkDown: "The link couldn't be checked just now. You can still post it."
+  };
+  var VIDEO_LIMITS = { max_bytes: 15728640, max_ms: 60000, short_edge: 720, bitrate: 1200000, audio_bitrate: 96000, poster_max_bytes: 307200, types: ["video/mp4", "video/webm"] };
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function bfcText(n) { return Number(n) + " BFC"; }
   function usdText(cents) { var c = Math.round(Number(cents) || 0); return "$" + (c % 100 ? (c / 100).toFixed(2) : String(c / 100)); }
@@ -404,7 +469,19 @@
     var lphotos = [];  // NAMED (Nov 30 2026, CB4): the listing's photos, { url, type, name } once uploaded, or { uploading: true, preview }
     var formId = "bfcForm" + (forms++ ? forms : "");
     var startIntent = opts.intent === "offer" || opts.intent === "need" ? opts.intent : "share";
-    el.innerHTML = '<form class="bfc-form" id="' + formId + '" novalidate>' +
+    var isVideo = opts.video === true;   // NAMED (Nov 30 2026, CB6)
+    el.innerHTML = '<form class="bfc-form' + (isVideo ? " is-video" : "") + '" id="' + formId + '" novalidate>' +
+      // NAMED (Nov 30 2026, CB6): THE VIDEO (video mode only)
+      (isVideo ? '<div class="bfc-video" id="bfcVideo">' +
+      '<div class="bfc-ichips" id="bfcVSrc" role="radiogroup" aria-label="Where the video comes from">' + radios("bfcVSrc", [["clip", VIDEO.clip], ["link", VIDEO.link]], "bfc-ichip", "clip") + '</div>' +
+      '<div class="bfc-vpane" id="bfcVClip"><div class="bfc-vbox" id="bfcVBox" aria-live="polite"></div>' +
+      '<input type="file" id="bfcVFile" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>' +
+      '<p class="bfc-verr" id="bfcVErr" role="alert"></p>' +
+      '<p class="bfc-sub bfc-vnote" id="bfcVNote">' + esc(VIDEO.clipNote + ".") + '</p></div>' +
+      '<div class="bfc-vpane" id="bfcVLink" hidden><input type="url" id="bfcVUrl" class="bfc-fld" inputmode="url" autocomplete="off" maxlength="500" placeholder="' + esc(VIDEO.linkHint) + '" aria-label="' + esc(VIDEO.link) + '">' +
+      '<div class="bfc-vcard" id="bfcVCard" hidden></div>' +
+      '<p class="bfc-verr" id="bfcVLErr" role="alert"></p>' +
+      '<p class="bfc-sub bfc-vnote">' + esc(VIDEO.linkNote) + '</p></div></div>' : "") +
       '<div class="bfc-ichips" id="bfcIntent" role="radiogroup" aria-label="What is this post?">' + radios("bfcIntent", INTENTS.map(function (i) { return [i[0], i[1]]; }), "bfc-ichip", startIntent) + '</div>' +
       '<div class="bfc-ichips bfc-modes" id="bfcModes" role="radiogroup" aria-label="Which listing" hidden>' + radios("bfcMode", MODES, "bfc-ichip", "new") + '</div>' +
       '<div class="bfc-mine" id="bfcMine" role="radiogroup" aria-label="One of my listings" hidden></div>' +
@@ -486,7 +563,7 @@
       offerBox.hidden = it !== "offer" || mode() !== "mine";
       needSec.hidden = it !== "need";
       needBox.hidden = !(it === "need" && audienceNow() === "public");
-      freeNote.hidden = !(tier === "free" && it === "share" && !photos.length);
+      freeNote.hidden = !(tier === "free" && it === "share" && !photos.length) || isVideo;   // NAMED (Nov 30 2026, CB6): a free account's video needs no photo
       seoBox.hidden = !(tier === "member" && audienceNow() === "public");
       // NAMED (Nov 30 2026, CB4): an Offer's two ways, the listing card, and what an Offer leaves out
       var isOffer = it === "offer", isNew = offerNew();
@@ -497,9 +574,10 @@
       lcard.hidden = !isNew;
       stepNote.hidden = !isNew;
       catSec.hidden = isOffer && !isNew;
-      photosSec.hidden = isOffer;
+      photosSec.hidden = isOffer || isVideo;   // NAMED (Nov 30 2026, CB6): a video post carries no photos
       if (isOffer) { text.placeholder = OFFER_LINE; text.setAttribute("aria-label", OFFER_LINE); } else text.removeAttribute("aria-label");
-      catNote.hidden = isOffer && catNote.textContent === CAT_NOTE;
+      if (isVideo && it === "share") { text.placeholder = VIDEO.caption; text.setAttribute("aria-label", VIDEO.caption); }   // NAMED (Nov 30 2026, CB6)
+      catNote.hidden = (isOffer || isVideo) && catNote.textContent === CAT_NOTE;   // NAMED (Nov 30 2026, CB6): + video mode
       var k = kind();
       digital.hidden = k !== "digital";
       ship.hidden = k !== "product";
@@ -605,6 +683,7 @@
       if (info.place && !placeEdited && !place.value) place.value = String(info.place).slice(0, NEED_PLACE_MAX);
       var offers = Array.isArray(info.offers) ? info.offers : [];
       if (offers.length && !listing.value) listing.value = offers[0].id;
+      if (info.video && typeof info.video === "object" && info.video.max_bytes) vlimits = Object.assign({}, VIDEO_LIMITS, info.video);   // NAMED (Nov 30 2026, CB6)
       if (info.market && typeof info.market === "object") { market = { dollars: info.market.dollars === true, payout_connected: info.market.payout_connected === true, connect_url: info.market.connect_url || null }; drawPay(); }
       drawMine();
       if (intent() === "offer") linkedCategory();
@@ -704,6 +783,168 @@
       if (gone && gone.preview) { try { URL.revokeObjectURL(gone.preview); } catch (x) { /* fine */ } }
       draw();
     });
+    /* NAMED (Nov 30 2026, CB6): THE VIDEO. A clip: its length read here (over 60 seconds refused, a link suggested); made smaller by
+       scripts/bf-video-shrink.js unless it already fits (at most 720p, about 1.2 Mbps, under 15 MB, MP4 or WebM), and, NAMED (Dec 1 2026,
+       CB6B, the owner's decision 1), made smaller a SECOND time when the first pass comes out over 15 MB (BFVideoShrink.secondPass
+       chooses a lower bitrate and, if needed, 540p; the line says "Making it smaller (second pass)"); only a second pass still over
+       15 MB is refused as too big, with the link suggestion. Its first frame
+       made the preview picture, then both sent to the two upload addresses POST /api/posts/video/upload-url gives; Post waits until
+       they are up. A phone that can't make it smaller sends it as it is only when it already fits. Choosing another clip abandons
+       the work on the first. A link: read by POST /api/posts/video/link for its card (title, channel, thumbnail). */
+    var vlimits = Object.assign({}, VIDEO_LIMITS), vjob = 0, vbusy = false, vready = null, vlink = null, vlinkFor = "", vtimer = null, vpreview = "";
+    var vbox = el.querySelector("#bfcVBox"), vfile = el.querySelector("#bfcVFile"), verr = el.querySelector("#bfcVErr"), vnote = el.querySelector("#bfcVNote");
+    var vurl = el.querySelector("#bfcVUrl"), vcard = el.querySelector("#bfcVCard"), vlerr = el.querySelector("#bfcVLErr");
+    function vsrc() { return val("bfcVSrc", "clip"); }
+    function mmss(ms) { var t = Math.round(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+    function aboutMb(bytes) { return Math.max(1, Math.round(bytes / 1048576)); }
+    function setBusy(on) { vbusy = on; post.disabled = on; }
+    function vEmpty() {
+      vbox.innerHTML = '<label class="bfc-vpick" for="bfcVFile" role="button" tabindex="0"><span class="bfc-vplay" aria-hidden="true">' + PLAY_SVG + '</span>' + esc(VIDEO.choose) + '</label>';
+      var p = vbox.querySelector(".bfc-vpick");
+      p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vfile.click(); } });
+    }
+    function vWork(title, share, line) {
+      var pc = Math.max(0, Math.min(100, Math.round(share * 100)));
+      vbox.innerHTML = '<b class="bfc-vwork">' + esc(title) + '</b><div class="bfc-vbar" role="progressbar" aria-label="' + esc(title) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pc + '">' +
+        '<i style="width:' + pc + '%"></i></div><span class="bfc-sub bfc-vnote">' + esc(pc + "% · " + line) + '</span>';
+    }
+    function vReady(ms) {
+      vbox.innerHTML = (vpreview ? '<img class="bfc-vposter" src="' + esc(vpreview) + '" alt="">' : "") +
+        '<button type="button" class="bfc-vplay" aria-label="Play the clip">' + PLAY_SVG + '</button>' +
+        '<span class="bfc-vlen">' + esc(mmss(ms)) + '</span>' +
+        '<label class="bfc-vchange" for="bfcVFile" role="button" tabindex="0"><span>Change video</span></label>';
+      vbox.querySelector(".bfc-vchange").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vfile.click(); } });
+      vbox.querySelector(".bfc-vplay").addEventListener("click", function () {
+        if (!vready || !vready.blobUrl) return;
+        var v = document.createElement("video");
+        v.src = vready.blobUrl; v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.autoplay = true;
+        vbox.insertBefore(v, vbox.firstChild);
+        this.hidden = true;
+      });
+    }
+    function vFail(msg, job) {
+      if (job !== vjob) return;
+      setBusy(false); vready = null; verr.textContent = msg; vnote.textContent = VIDEO.clipNote + ".";
+      vEmpty();
+    }
+    function loadShrink() {
+      if (window.BFVideoShrink) return Promise.resolve(window.BFVideoShrink);
+      return new Promise(function (ok, bad) {
+        var sc = document.createElement("script"); sc.src = "/scripts/bf-video-shrink.js";
+        sc.onload = function () { if (window.BFVideoShrink) ok(window.BFVideoShrink); else bad(new Error(VMSG.unread)); };
+        sc.onerror = function () { bad(new Error(VMSG.upload)); };
+        document.head.appendChild(sc);
+      });
+    }
+    function putFile(url, blob, type, onp) {
+      return new Promise(function (ok, bad) {
+        var x = new XMLHttpRequest();
+        x.open("PUT", url);
+        x.setRequestHeader("Content-Type", type);
+        x.upload.onprogress = function (e) { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
+        x.onload = function () { if (x.status >= 200 && x.status < 300) ok(); else bad(new Error(VMSG.upload)); };
+        x.onerror = function () { bad(new Error(VMSG.upload)); };
+        x.send(blob);
+      });
+    }
+    function vChoose(f) {
+      var job = ++vjob, S = null, info = null, est = 0;
+      if (vready && vready.blobUrl) { try { URL.revokeObjectURL(vready.blobUrl); } catch (x) { /* gone */ } }
+      if (vpreview) { try { URL.revokeObjectURL(vpreview); } catch (x) { /* gone */ } vpreview = ""; }
+      vready = null; verr.textContent = ""; err.textContent = "";
+      setBusy(true);
+      vWork(VIDEO.reading, 0, VIDEO.keepOpen);
+      vnote.textContent = VIDEO.keepOpen;
+      loadShrink().then(function (x) { S = x; return S.probe(f); }).then(function (i) {
+        if (job !== vjob) return null;
+        info = i;
+        var plan = S.plan(info, vlimits);
+        if (plan.action === "too_long") throw new Error(VMSG.tooLong);
+        if (plan.action !== "as_is" && plan.action !== "shrink") throw new Error(VMSG.unread);
+        var fits = info.bytes <= vlimits.max_bytes && vlimits.types.indexOf(info.type) !== -1;
+        var asIs = { blob: f, type: info.type, width: info.width, height: info.height, duration_ms: info.duration_ms, path: "as_is" };
+        if (plan.action === "as_is") { est = info.bytes; return asIs; }
+        est = Math.round(info.duration_ms / 1000 * (vlimits.bitrate + vlimits.audio_bitrate) / 8);
+        vWork(VIDEO.shrinking, 0, "then uploading about " + aboutMb(est) + " MB");
+        return S.shrink(f, info, vlimits, function (share) { if (job === vjob) vWork(VIDEO.shrinking, share, "then uploading about " + aboutMb(est) + " MB"); })
+          .catch(function () { if (fits) { est = info.bytes; return asIs; } throw new Error(VMSG.cantShrink); })
+          .then(function (first) {
+            if (!first || job !== vjob || first.path === "as_is") return first;
+            var two = S.secondPass(info, vlimits, first.blob.size);
+            if (!two) return first;
+            var line = "then uploading about " + aboutMb(two.target_bytes) + " MB";
+            vWork(VIDEO.shrinking2, 0, line);
+            return S.shrink(f, info, two.L, function (share) { if (job === vjob) vWork(VIDEO.shrinking2, share, line); })
+              .catch(function () { throw new Error(VMSG.tooBig); });
+          });
+      }).then(function (out) {
+        if (!out || job !== vjob) return null;
+        if (out.blob.size > vlimits.max_bytes) throw new Error(VMSG.tooBig);
+        return S.poster(f).then(function (pic) { return { out: out, pic: pic }; });
+      }).then(function (got) {
+        if (!got || job !== vjob) return null;
+        var out = got.out, pic = got.pic;
+        vWork(VIDEO.uploading, 0, "about " + aboutMb(out.blob.size) + " MB");
+        return postJson("/api/posts/video/upload-url", { mime: out.type, bytes: out.blob.size, duration_ms: out.duration_ms, width: out.width, height: out.height,
+          poster_mime: pic.type, poster_bytes: pic.blob.size }).then(function (d) {
+          if (job !== vjob) return null;
+          var total = out.blob.size + pic.blob.size;
+          return putFile(d.clip.upload_url, out.blob, out.type, function (share) {
+            if (job === vjob) vWork(VIDEO.uploading, share * out.blob.size / total, "about " + aboutMb(out.blob.size) + " MB");
+          }).then(function () { return putFile(d.poster.upload_url, pic.blob, pic.type); }).then(function () {
+            if (job !== vjob) return null;
+            vpreview = URL.createObjectURL(pic.blob);
+            vready = { path: d.clip.path, poster_path: d.poster.path, duration_ms: out.duration_ms, width: out.width, height: out.height,
+              blobUrl: URL.createObjectURL(out.blob), bytes: out.blob.size, how: out.path };
+            setBusy(false);
+            vnote.textContent = VIDEO.clipNote + " (about " + aboutMb(out.blob.size) + " MB).";
+            vReady(out.duration_ms);
+            return vready;
+          });
+        });
+      }).catch(function (e) { vFail((e && e.message) || VMSG.upload, job); });
+    }
+    function vCard(v) {
+      var yt = v.provider === "youtube", name = yt ? "YouTube" : "TikTok";
+      var meta = (v.channel ? v.channel + " · " : "") + "Plays from " + name;
+      vcard.innerHTML = '<div class="bfc-vthumb">' + (v.thumb_url ? '<img src="' + esc(v.thumb_url) + '" alt="" referrerpolicy="no-referrer">' : "") +
+        '<span class="bfc-vplay" aria-hidden="true">' + PLAY_SVG + '</span><span class="bfc-vtag' + (yt ? "" : " is-tiktok") + '">' + name + '</span></div>' +
+        '<div class="bfc-vmeta"><b>' + esc(v.title || name + " video") + '</b><span>' + esc(meta) + '</span></div>';
+      vcard.hidden = false;
+    }
+    function vCheckLink() {
+      var u = vurl.value.trim();
+      if (u === vlinkFor) return;
+      vlinkFor = u; vlink = null; vcard.hidden = true; vlerr.textContent = "";
+      if (!u) return;
+      postJson("/api/posts/video/link", { url: u }).then(function (d) {
+        if (vurl.value.trim() !== u) return;
+        vlink = d.video; vCard(d.video);
+      }).catch(function (e) { if (vurl.value.trim() === u) vlerr.textContent = (e && e.message) || VMSG.link; });
+    }
+    if (isVideo) {
+      vEmpty();
+      vfile.addEventListener("change", function () { var f = vfile.files && vfile.files[0]; vfile.value = ""; if (f) vChoose(f); });
+      vurl.addEventListener("input", function () { err.textContent = ""; clearTimeout(vtimer); vtimer = setTimeout(vCheckLink, 450); });
+      vurl.addEventListener("change", vCheckLink);
+      el.querySelector("#bfcVSrc").addEventListener("change", function () {
+        var link = vsrc() === "link";
+        el.querySelector("#bfcVClip").hidden = link; el.querySelector("#bfcVLink").hidden = !link;
+        err.textContent = "";
+        post.disabled = !link && vbusy;
+      });
+    }
+    /* What a video post adds to its request, or a refusal's words. */
+    function videoPart() {
+      if (vsrc() === "link") {
+        var u = vurl.value.trim();
+        if (!u) return { error: VMSG.link, focus: vurl };
+        return { body: { kind: "video", video_link: u, media: [] } };
+      }
+      if (vbusy) return { error: VMSG.wait };
+      if (!vready) return { error: VMSG.choose, focus: vbox.querySelector(".bfc-vpick") };
+      return { body: { kind: "video", media: [], video: { path: vready.path, poster_path: vready.poster_path, duration_ms: vready.duration_ms, width: vready.width, height: vready.height } } };
+    }
     function stop(msg, focusEl) { err.textContent = msg; if (focusEl && focusEl.focus) { try { focusEl.focus(); } catch (x) { /* fine */ } } }
     function postJson(path, payload) {
       return window.fetch(api() + path, { method: "POST", headers: { "Authorization": "Bearer " + token(), "Content-Type": "application/json" }, body: JSON.stringify(payload) })
@@ -742,6 +983,7 @@
       var dpick = dfile.files && dfile.files[0];
       if (k === "digital" && !dpick) return stop(OMSG.file, digital.querySelector("label"));
       var postBody = { body: body, audience: audience };
+      if (isVideo) { var vp = videoPart(); if (vp.error) return stop(vp.error, vp.focus); Object.assign(postBody, vp.body); }   // NAMED (Nov 30 2026, CB6)
       if (tier === "member" && audience === "public") { postBody.search_visible = !!searchOn.checked; postBody.seo_title = seoTitle.value.trim() || null; postBody.seo_description = seoDesc.value.trim() || null; }
       post.disabled = true;
       Promise.all(lphotos.map(function (p) { return p.ready; })).then(function () {
@@ -797,11 +1039,11 @@
       var body = text.value.trim(), it = intent();
       // NAMED (Nov 30 2026, CB4): an Offer's line is optional; empty, it is sent as the listing's title (a post needs words)
       if (it === "offer" && !body) body = offerNew() ? ltitle.value.replace(/\s+/g, " ").trim() : ((chosenMine() || {}).title || "");
-      if (!body && !photos.length && !(it === "offer" && offerNew())) { stop(it === "offer" ? OMSG.mine : "Write something or add a photo to post.", text); return; }
+      if (!body && !photos.length && !(it === "offer" && offerNew()) && !isVideo) { stop(it === "offer" ? OMSG.mine : "Write something or add a photo to post.", text); return; }   // NAMED (Nov 30 2026, CB6): a video's caption is optional
       if (chars(body) > BODY_MAX) { stop("A post is at most " + BODY_MAX + " characters.", text); return; }
       var audience = audienceNow();
       // NAMED (Nov 21 2026, P3-1B): a free account's share post without a photo is not sent; the note says why
-      if (tier === "free" && intent() === "share" && !photos.length) { err.textContent = FREE_PHOTO_NOTE; freeNote.hidden = false; return; }
+      if (tier === "free" && intent() === "share" && !photos.length && !isVideo) { err.textContent = FREE_PHOTO_NOTE; freeNote.hidden = false; return; }   // NAMED (Nov 30 2026, CB6): a free account may post a video
       if (membersOffer()) { rules(); return; }
       if (offerNew()) { postOfferNew(body, audience); return; }   // NAMED (Nov 30 2026, CB4)
       // NAMED (Nov 23 2026, P3-3): an Offer names its listing; every post names a category; a Need's Where and When
@@ -817,6 +1059,7 @@
         extra.need_when = val("bfcWhen", "any");
       }
       if (tier === "member" && audience === "public") { extra.search_visible = !!searchOn.checked; extra.seo_title = seoTitle.value.trim() || null; extra.seo_description = seoDesc.value.trim() || null; }
+      if (isVideo) { var vpart = videoPart(); if (vpart.error) { stop(vpart.error, vpart.focus); return; } Object.assign(extra, vpart.body); }   // NAMED (Nov 30 2026, CB6)
       post.disabled = true;
       var media = [];
       var sending = it === "offer" ? [] : photos;   // NAMED (Nov 30 2026, CB4): an Offer carries its listing's photos, not post photos
@@ -839,13 +1082,13 @@
         return postJson("/api/posts", Object.assign({ kind: media.length ? "photo" : "text", body: body, audience: audience, media: media }, extra));
       });
       chain.then(done).catch(function (e2) {
-        post.disabled = false;
+        post.disabled = isVideo && vsrc() === "clip" && vbusy;
         status.textContent = "";
         err.textContent = e2.message || "Your post wasn't saved. Try again.";
       });
     });
     draw();
-    if (startIntent !== "offer") setTimeout(function () { try { text.focus({ preventScroll: true }); } catch (e) { /* fine */ } }, 0);
+    if (startIntent !== "offer" && !isVideo) setTimeout(function () { try { text.focus({ preventScroll: true }); } catch (e) { /* fine */ } }, 0);   // NAMED (Nov 30 2026, CB6): video mode starts on its video
     return { form: form, post: post };
   }
 
@@ -858,7 +1101,9 @@
   }
   function openModal(opts) {
     var into = opts && (opts.intent === "offer" || opts.intent === "need") ? opts.intent : "";   // NAMED (Nov 30 2026, CB4): the Create sheet's Offer and Need
-    if (window.matchMedia && window.matchMedia(BREAKPOINT).matches) { window.location.href = "/compose.html" + (into ? "?intent=" + into : ""); return; }
+    var vid = !!(opts && opts.video);   // NAMED (Nov 30 2026, CB6): the Create sheet's Video
+    var q = [into ? "intent=" + into : "", vid ? "video=1" : ""].filter(Boolean).join("&");
+    if (window.matchMedia && window.matchMedia(BREAKPOINT).matches) { window.location.href = "/compose.html" + (q ? "?" + q : ""); return; }
     addStyle();
     from = document.activeElement;
     if (!modal) {
@@ -869,11 +1114,11 @@
       document.body.appendChild(back); document.body.appendChild(modal);
     }
     // NAMED (Nov 23 2026, P3-3): Post sits in the head, beside Close, as on the board's header
-    modal.innerHTML = '<div class="bfc-head"><h2 id="bfc-modal-title">New post</h2><span class="bfc-head-post" id="bfcModalPost"></span><button type="button" class="bfc-x" aria-label="Close">' +
+    modal.innerHTML = '<div class="bfc-head"><h2 id="bfc-modal-title">' + (vid ? VIDEO.title : "New post") + '</h2><span class="bfc-head-post" id="bfcModalPost"></span><button type="button" class="bfc-x" aria-label="Close">' +
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="bfcModalBody"></div>';
     modal.querySelector(".bfc-x").addEventListener("click", closeModal);
     back.onclick = closeModal;
-    mount(modal.querySelector("#bfcModalBody"), { intent: into, postSlot: modal.querySelector("#bfcModalPost"), onDone: function (post, d) {
+    mount(modal.querySelector("#bfcModalBody"), { intent: into, video: vid, postSlot: modal.querySelector("#bfcModalPost"), onDone: function (post, d) {
       closeModal();
       if (opts && typeof opts.onDone === "function") { opts.onDone(post, d); return; }
       if (window.BFHome && typeof window.BFHome.added === "function") window.BFHome.added(post, d);
@@ -886,5 +1131,6 @@
     THUMB_EDGE: THUMB_EDGE, WEBP_QUALITY: WEBP_Q, JPEG_QUALITY: JPEG_Q, PHOTO_MAX_BYTES: PHOTO_MAX_BYTES,
     SEO_TITLE_MAX: SEO_TITLE_MAX, SEO_DESCRIPTION_MAX: SEO_DESCRIPTION_MAX, FREE_PHOTO_NOTE: FREE_PHOTO_NOTE, firstWords: firstWords,   // NAMED (Nov 21 2026, P3-1B)
     NEED_PLACE_MAX: NEED_PLACE_MAX, INTENTS: INTENTS, TEXT_LABEL: TEXT_LABEL, TEXT_HINT: TEXT_HINT, WHENS: WHENS, CAT_NOTE: CAT_NOTE, NEED_BOX: NEED_BOX, MSG: MSG,   // NAMED (Nov 23 2026, P3-3)
-    OFFER_LINE: OFFER_LINE, OFFER_STEP: OFFER_STEP, KINDS: KINDS, MODES: MODES, LISTING_PHOTOS_MAX: LISTING_PHOTOS_MAX, STOCK_MAX: STOCK_MAX, PAY: PAY, POSTED: POSTED, OMSG: OMSG, pricesText: pricesText };   // NAMED (Nov 30 2026, CB4)
+    OFFER_LINE: OFFER_LINE, OFFER_STEP: OFFER_STEP, KINDS: KINDS, MODES: MODES, LISTING_PHOTOS_MAX: LISTING_PHOTOS_MAX, STOCK_MAX: STOCK_MAX, PAY: PAY, POSTED: POSTED, OMSG: OMSG, pricesText: pricesText,
+    VIDEO: VIDEO, VMSG: VMSG, VIDEO_LIMITS: VIDEO_LIMITS };   // NAMED (Nov 30 2026, CB6)   // NAMED (Nov 30 2026, CB4)
 })();

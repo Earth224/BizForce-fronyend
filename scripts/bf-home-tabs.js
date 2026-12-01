@@ -724,6 +724,7 @@
     }).join("");
     if (kind === "posts") return '<div class="bfh-grid">' + items.map(function (p) {
       var ph = (p.photos || [])[0];
+      if (!ph && p.video) ph = { url: p.video.kind === "clip" ? p.video.poster_url : p.video.thumb_url };   // NAMED (Nov 30 2026, CB6): a video's preview picture
       return '<a class="bfh-tile" href="home.html?post=' + encodeURIComponent(p.id) + '" aria-label="' + esc(((p.author && p.author.name) || "A member") + ": " + String(p.body || "").slice(0, 80)) + '">' +
         (ph && safeUrl(ph.thumb_url || ph.url) ? '<img src="' + esc(ph.thumb_url || ph.url) + '" alt="" loading="lazy">' : '<span>' + esc(String(p.body || "").slice(0, 90)) + '</span>') + '</a>';
     }).join("") + '</div>';

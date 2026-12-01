@@ -265,11 +265,22 @@
         return html;
     }
 
+    /* NAMED (Nov 30 2026, CB6): the post videos storage meter (backend lib/postVideos.js meter): the bytes of every stored clip
+       against the 1 GB storage plan, [alert, words]; alert from 80%, when an ops alert is raised too. */
+    function mb(bytes) { var m = (Number(bytes) || 0) / 1048576; return m >= 1024 ? (m / 1024).toFixed(2) + " GB" : (m >= 10 ? Math.round(m) : m.toFixed(1)) + " MB"; }
+    function videoMeterChip(pv) {
+        if (!pv || pv.unavailable || typeof pv.bytes !== "number") return [true, "Post videos storage could not be read"];
+        return [pv.alerting === true, "Post videos: " + mb(pv.bytes) + " of " + mb(pv.limit_bytes) + " (" + pv.percent + "%)"];
+    }
     function renderPlatform(d) {
         if (!d || !Array.isArray(d.job_runs) || !Array.isArray(d.radar_status)) {
             return errorBox("the answer did not carry the jobs and the radar");
         }
-        var html = '<div class="cc-sub">Background jobs</div>';
+        var vm = videoMeterChip(d.post_videos);   // NAMED (Nov 30 2026, CB6)
+        var html = '<div class="cc-sub">Post videos storage</div><p class="' + (vm[0] ? "cc-error" : "cc-muted") + '" data-cc-video-meter>' + esc(vm[1] +
+            (d.post_videos && typeof d.post_videos.clips === "number" ? ", " + d.post_videos.clips + " clip" + (d.post_videos.clips === 1 ? "" : "s") : "") +
+            (vm[0] && d.post_videos && !d.post_videos.unavailable ? ". Over 80% of the plan: an ops alert is raised." : "")) + '</p>';
+        html += '<div class="cc-sub">Background jobs</div>';
         html += !d.job_runs.length ? '<p class="cc-muted">No job has recorded a run.</p>' : '<ul>' + d.job_runs.map(function(j) {
             return '<li><strong>' + esc(j.job_name) + '</strong> last ran ' + esc(j.last_run_on || "never") + ' <span class="cc-muted">finished ' + esc(when(j.finished_at)) + '</span>' +
                 (j.last_error ? '<div class="cc-error">' + esc(j.last_error) + '</div>' : '') + '</li>';
@@ -383,6 +394,9 @@
                 var pf = section("platform"), c = pf.data && pf.data.ceiling;
                 if (pf.error || !c || c.unavailable) { out.push([true, "Platform ceiling could not be read"]); }
                 else { out.push([c.spent_usd >= c.cap_usd * 0.8, "Platform ceiling today: " + money(c.spent_usd) + " of " + money(c.cap_usd)]); }
+                // NAMED (Nov 30 2026, CB6): the storage meter, post videos against the 1 GB plan, an alert from 80%
+                var pv = pf.data && pf.data.post_videos;
+                if (!pf.error && pf.data) out.push(videoMeterChip(pv));
             }
             out.forEach(function (x) { chips.appendChild(el("span", "cc-chip" + (x[0] ? " is-alert" : ""), x[1])); });
         }

@@ -116,6 +116,25 @@
     ".bfp-textcard{display:flex;align-items:center;justify-content:center;min-height:220px;padding:28px 22px;border-radius:14px;background:linear-gradient(135deg,#12204a,#2a1650);",
     "font-size:1.2rem;font-weight:700;line-height:1.45;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;color:#f4f7ff}",
     ".bfp-status{margin:0;font-size:.8rem;color:#fbbf24}",
+    /* NAMED (Nov 30 2026, CB6, the owner's boards CB6Feed and CB6FeedLink): A VIDEO POST. On a card: the clip at its own shape
+       (at most 70% of the screen tall) or the link's player box (16:9 for YouTube, 9:16 for TikTok), rounded like a photo, the
+       mute button at its top left, the provider's tag beside it, a thin progress line at a clip's foot. */
+    ".bfp-video{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#000}",
+    ".bfp-video video,.bfp-video iframe,.bfp-vthumb{display:block;width:100%;max-height:70vh;border:0;background:#000}",
+    ".bfp-video video{object-fit:contain}",
+    ".bfp-video.is-link{aspect-ratio:16/9}",
+    ".bfp-video.is-tiktok{aspect-ratio:9/16;max-height:70vh;width:auto;margin:0 auto}",
+    ".bfp-video.is-link iframe,.bfp-video.is-link .bfp-vthumb{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}",
+    ".bfp-vthumb{background:linear-gradient(170deg,#3a2020 0%,#1a1014 45%,#05070f 100%)}",
+    ".bfp-mute{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:#fff;cursor:pointer}",
+    ".bfp-mute span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;background:rgba(0,0,0,.5)}",
+    ".bfp-mute:focus-visible{outline:none}",
+    ".bfp-mute:focus-visible span{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
+    ".bfp-vtag{position:absolute;left:58px;top:19px;z-index:3;font:700 11px/14px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;padding:3px 7px;border-radius:6px;background:#e11d48;color:#fff;pointer-events:none}",
+    ".bfp-vtag.is-tiktok{background:#000;box-shadow:-1px -1px 0 #25f4ee,1px 1px 0 #fe2c55}",
+    ".bfp-vprog{position:absolute;left:0;right:0;bottom:0;z-index:3;height:3px;background:rgba(255,255,255,.15);pointer-events:none}",
+    ".bfp-vprog i{display:block;width:0;height:3px;background:#fff}",
+    ".bfp-vgone{display:flex;align-items:center;justify-content:center;min-height:160px;padding:20px;border-radius:14px;background:#0b1230;color:#a9b3cc;font-size:.9rem}",
     ".bfp-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}",
     ".bfp-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#c9d1e6;",
     "font:700 .85rem system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}",
@@ -171,6 +190,15 @@
     ".bfp-feed.is-full .bfp-photo img{height:100%;aspect-ratio:auto;object-fit:cover}",
     ".bfp-feed.is-full .bfp-textcard{width:100%;height:100%;border-radius:0;padding:80px 84px 140px 22px;font-size:1.35rem}",
     ".bfp-feed.is-full .bfp-dots{position:absolute;left:0;right:0;top:64px;margin:0}",
+    /* NAMED (Nov 30 2026, CB6, the boards CB6Feed and CB6FeedLink): full-bleed; the mute button 14 px in and 124 px down (under the
+       tabs), a 40 px circle inside its 44 px target; the provider tag 8 px after it; the 3 px progress line on the post's foot,
+       just above the tab bar. A link's player takes no touches here, so a swipe over it still moves the feed (a tap is sound). */
+    ".bfp-feed.is-full .bfp-video{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;width:auto;max-height:none;margin:0}",
+    ".bfp-feed.is-full .bfp-video video{width:100%;height:100%;max-height:none;object-fit:cover}",
+    ".bfp-feed.is-full .bfp-video.is-link iframe{pointer-events:none}",
+    ".bfp-feed.is-full .bfp-mute{left:12px;top:calc(122px + env(safe-area-inset-top, 0px))}",
+    ".bfp-feed.is-full .bfp-vtag{left:62px;top:calc(133px + env(safe-area-inset-top, 0px))}",
+    ".bfp-feed.is-full .bfp-vgone{position:absolute;inset:0;border-radius:0;padding:80px 84px 140px 22px}",
     /* NAMED (Nov 20 2026, FX1): the approved design (backend scripts/designSpec.js FEED.META and FEED.RAIL). The bottom-left
        block: 14 px from the left, its right edge 80 px from the screen's, its bottom 16 px above the bar, 8 px gaps: the
        author's name (17 px bold), the caption (15 px, line height 1.4). The author's picture, Follow and the time are in
@@ -422,6 +450,113 @@
         '<img src="' + esc(safeUrl(ph.thumb_url) || safeUrl(ph.url)) + '" alt="' + esc(ph.alt || "") + '" loading="' + (i ? "lazy" : "eager") + '"></button>';
     }).join("") + '</div>' + (list.length > 1 ? '<div class="bfp-dots" aria-hidden="true">' + list.map(function (_, i) { return '<span class="bfp-dot' + (i ? "" : " is-on") + '"></span>'; }).join("") + '</div>' : "");
   }
+  /* NAMED (Nov 30 2026, CB6, the owner's rules for video posts). A VIDEO LOADS ONLY WHEN IT IS ON SCREEN: a clip's <video> has
+     preload="none" and no src until at least 60% of it is in view; a link's player (youtube-nocookie.com, or TikTok's own
+     embed player) is not made until then, and is removed when it leaves. It PLAYS MUTED (the mute button, or a tap on the
+     video, turns sound on, and on stays on for the next video until turned off), STOPS WHEN SCROLLED AWAY, and ONE PLAYS AT A
+     TIME: the one most in view. A clip's poster is its first frame; a link shows its thumbnail until its player is made. */
+  var MUTED_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg>';
+  var SOUND_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>';
+  var video = { sound: false, active: null, io: null, seen: new Map() };
+  function videoHtml(p) {
+    var v = p.video;
+    if (!v || (v.kind !== "clip" && v.kind !== "link")) return '<div class="bfp-vgone">' + esc(p.body || "This video is no longer available.") + '</div>';
+    var mute = '<button type="button" class="bfp-mute" aria-label="Turn sound on" aria-pressed="false"><span>' + MUTED_SVG + '</span></button>';
+    if (v.kind === "clip") {
+      var ratio = v.width > 0 && v.height > 0 ? ' style="aspect-ratio:' + Number(v.width) + "/" + Number(v.height) + '"' : "";
+      return '<div class="bfp-video is-clip" data-video="clip" data-src="' + esc(safeUrl(v.url)) + '">' +
+        '<video preload="none" muted playsinline loop' + ratio + (safeUrl(v.poster_url) ? ' poster="' + esc(v.poster_url) + '"' : "") + ' aria-label="Video"></video>' +
+        mute + '<span class="bfp-vprog" aria-hidden="true"><i></i></span></div>';
+    }
+    var yt = v.provider === "youtube", name = yt ? "YouTube" : "TikTok";
+    return '<div class="bfp-video is-link' + (yt ? "" : " is-tiktok") + '" data-video="link" data-provider="' + (yt ? "youtube" : "tiktok") + '" data-embed="' + esc(safeUrl(v.embed_url)) + '">' +
+      (safeUrl(v.thumb_url) ? '<img class="bfp-vthumb" src="' + esc(v.thumb_url) + '" alt="' + esc(v.title || name + " video") + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="bfp-vthumb" aria-hidden="true"></span>') +
+      mute + '<span class="bfp-vtag' + (yt ? "" : " is-tiktok") + '">' + name + '</span></div>';
+  }
+  function setSoundButton(box) {
+    var b = box && box.querySelector(".bfp-mute");
+    if (!b) return;
+    b.setAttribute("aria-pressed", video.sound ? "true" : "false");
+    b.setAttribute("aria-label", video.sound ? "Turn sound off" : "Turn sound on");
+    b.firstChild.innerHTML = video.sound ? SOUND_SVG : MUTED_SVG;
+  }
+  function tell(frame, provider, cmd) {   // the provider player's own messages: YouTube's IFrame API commands, TikTok's player messages
+    if (!frame || !frame.contentWindow) return;
+    var msg = provider === "youtube" ? JSON.stringify({ event: "command", func: cmd === "unmute" ? "unMute" : cmd === "mute" ? "mute" : cmd === "play" ? "playVideo" : "pauseVideo", args: [] })
+      : { type: cmd === "unmute" ? "unMute" : cmd, "x-tiktok-player": true };
+    try { frame.contentWindow.postMessage(msg, provider === "youtube" ? "https://www.youtube-nocookie.com" : "https://www.tiktok.com"); } catch (e) { /* gone */ }
+  }
+  function applySound(box) {
+    if (!box) return;
+    setSoundButton(box);
+    var vid = box.querySelector("video");
+    if (vid) vid.muted = !video.sound;
+    var fr = box.querySelector("iframe");
+    if (fr) tell(fr, box.getAttribute("data-provider"), video.sound ? "unmute" : "mute");
+  }
+  function startVideo(box) {
+    if (video.active && video.active !== box) stopVideo(video.active);
+    video.active = box;
+    if (box.getAttribute("data-video") === "clip") {
+      var vid = box.querySelector("video");
+      if (!vid.getAttribute("src") && box.getAttribute("data-src")) { vid.setAttribute("preload", "auto"); vid.src = box.getAttribute("data-src"); }
+      vid.muted = !video.sound;
+      var pl = vid.play();
+      if (pl && pl.catch) pl.catch(function () { if (!vid.muted) { vid.muted = true; video.sound = false; setSoundButton(box); vid.play().catch(function () { /* the browser refuses */ }); } });
+    } else if (!box.querySelector("iframe") && box.getAttribute("data-embed")) {
+      var yt = box.getAttribute("data-provider") === "youtube";
+      var fr = document.createElement("iframe");
+      fr.src = box.getAttribute("data-embed") + (yt ? "&autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=" + encodeURIComponent((box.getAttribute("data-embed").match(/embed\/([^?]+)/) || [])[1] || "") + "&origin=" + encodeURIComponent(location.origin)
+        : "&autoplay=1&loop=1");
+      fr.title = (yt ? "YouTube" : "TikTok") + " video";
+      fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+      fr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      fr.setAttribute("allowfullscreen", "");
+      fr.addEventListener("load", function () { if (video.sound && video.active === box) setTimeout(function () { tell(fr, yt ? "youtube" : "tiktok", "unmute"); }, 400); });
+      box.insertBefore(fr, box.querySelector(".bfp-mute"));
+    }
+    setSoundButton(box);
+  }
+  function stopVideo(box) {
+    if (!box) return;
+    if (video.active === box) video.active = null;
+    var vid = box.querySelector("video");
+    if (vid) { try { vid.pause(); } catch (e) { /* fine */ } }
+    var fr = box.querySelector("iframe");
+    if (fr) fr.parentNode.removeChild(fr);   // the player goes with the post off screen
+  }
+  function pickActive() {
+    var best = null, share = 0.6;
+    video.seen.forEach(function (r, box) { if (r >= share && box.isConnected) { best = box; share = r; } });
+    if (best && best !== video.active) startVideo(best);
+    if (!best && video.active) stopVideo(video.active);
+  }
+  function watchVideo(box) {
+    if (!box || !box.getAttribute("data-video")) return;
+    var vid = box.querySelector("video"), bar = box.querySelector(".bfp-vprog i");
+    if (vid && bar) vid.addEventListener("timeupdate", function () { bar.style.width = (vid.duration ? Math.min(100, vid.currentTime / vid.duration * 100) : 0) + "%"; });
+    function toggle(e) { e.preventDefault(); e.stopPropagation(); video.sound = !video.sound; applySound(box); if (video.active !== box) startVideo(box); }
+    box.querySelector(".bfp-mute").addEventListener("click", toggle);
+    if (vid) vid.addEventListener("click", toggle);
+    box.addEventListener("click", function (e) { if (e.target === box || e.target.classList.contains("bfp-vthumb")) toggle(e); });
+    if (!window.IntersectionObserver) return;   // no observer: nothing loads or plays on its own; the button starts it
+    if (!video.io) {
+      video.io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (x) {
+          video.seen.set(x.target, x.isIntersecting ? x.intersectionRatio : 0);
+          if (!x.isIntersecting && video.active === x.target) stopVideo(x.target);
+          if (!x.target.isConnected) video.seen.delete(x.target);
+        });
+        pickActive();
+      }, { threshold: [0, 0.25, 0.6, 0.8, 1] });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden && video.active) stopVideo(video.active);
+        else if (!document.hidden) pickActive();
+      });
+    }
+    video.io.observe(box);
+  }
+
   function postEl(p) {
     posts[p.id] = p;
     var a = p.author || {};
@@ -431,7 +566,9 @@
     el.className = "bfp-post";
     el.setAttribute("data-post", p.id);
     el.setAttribute("data-kind", p.kind);
-    var textPost = !(p.photos || []).length;
+    // NAMED (Nov 30 2026, CB6): BEFORE a post without photos was a text post. AFTER a video post is drawn by videoHtml
+    var isVideo = p.kind === "video";
+    var textPost = !(p.photos || []).length && !isVideo;
     var needText = textPost && p.intent === "need";   // NAMED (Nov 23 2026, P3-3): the backdrop on the stage, the text in the caption
     var head = '<div class="bfp-head">' +
       '<a class="bfp-av-link" href="' + esc(safeUrl(a.link) || "#") + '">' + avatarHtml(a, "bfp-av") + '</a>' +
@@ -439,7 +576,8 @@
       (a.username ? '<span class="bfp-handle">@' + esc(a.username) + '</span>' : "") + '</a>' +
       (showFollow ? '<button type="button" class="bfp-follow" data-follow="' + esc(a.id) + '" aria-label="Follow ' + esc(a.name || "this member") + '">Follow</button>' : "") +
       '<span class="bfp-menu"></span></div>';
-    var stage = needText ? '<div class="bfp-stage"><div class="bfp-needbg" aria-hidden="true"></div></div>'
+    var stage = isVideo ? '<div class="bfp-stage">' + videoHtml(p) + '</div>'   // NAMED (Nov 30 2026, CB6)
+      : needText ? '<div class="bfp-stage"><div class="bfp-needbg" aria-hidden="true"></div></div>'
       : textPost ? '<div class="bfp-stage"><div class="bfp-textcard">' + esc(p.body) + '</div></div>' : '<div class="bfp-stage">' + photosHtml(p) + '</div>';
     var status = p.status === "pending" ? '<p class="bfp-status">Waiting for review. Only you can see it.</p>'
       : p.status === "hidden" ? '<p class="bfp-status">Hidden by review. Only you can see it.</p>' : "";
@@ -448,6 +586,7 @@
       '<div class="bfp-info">' + (textPost && !needText ? "" : (p.body ? '<p class="bfp-text">' + esc(p.body) + '</p>' : "")) + status + stripHtml(p) + helpHtml(p) + '</div></div>' +
       actionsHtml(p) + '<p class="bfp-note" role="status"></p>';
     mountMenu(el, p);
+    if (isVideo) watchVideo(el.querySelector(".bfp-video"));   // NAMED (Nov 30 2026, CB6)
     var strip = el.querySelector(".bfp-photos");
     if (strip && (p.photos || []).length > 1) {
       strip.addEventListener("scroll", function () {
@@ -983,5 +1122,6 @@
 
   window.BFFeed = { WHEN_WORDS: WHEN_WORDS, HELP: HELP, FOUND_TEXT: FOUND_TEXT, kindHtml: kindHtml, helpHtml: helpHtml,   // NAMED (Nov 23 2026, P3-3)
     mount: mount, postEl: postEl, openTalk: openTalk, closeTalk: closeTalk, openPhoto: openPhoto, share: share, call: call, soon: soon, closeSoon: closeSoon, initials: initials,
+    videoHtml: videoHtml, video: video,   // NAMED (Nov 30 2026, CB6)
     addStyle: addStyle, follow: follow, setMember: setMember, stripHtml: stripHtml, ICON: ICON, svg: svg, esc: esc, safeUrl: safeUrl, COMMENT_MAX: COMMENT_MAX, BODY_MAX: BODY_MAX };
 })();

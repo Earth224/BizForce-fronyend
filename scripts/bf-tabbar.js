@@ -37,8 +37,8 @@
 
    THE CREATE SHEET. NAMED (Nov 20 2026, P2-3): Post opens the composer: on a
    phone the full-screen page compose.html, on a desktop a modal over the page
-   (scripts/bf-composer.js). BEFORE: Post said "Coming soon". Video still says
-   "Coming soon" and does nothing (video posts arrive in P2-8). Every other item opens the real
+   (scripts/bf-composer.js). BEFORE: Post said "Coming soon". NAMED (Nov 30 2026, CB6): BEFORE Video
+   said "Coming soon" and did nothing. AFTER it opens the composer in video mode (compose.html?video=1; a desktop's modal). Every other item opens the real
    creator that exists today: a product or a service listing
    (marketplace.html?create=product|service), a campaign
    (campaigns.html?create=campaign), a garage sale item
@@ -80,12 +80,12 @@
      Campaign, Garage sale item, Business card) with their own lines. AFTER the board's ten, in its order, each a title and one line:
      Post, Video, Offer, Need, Product, Service, Garage item, Campaign, Business card, Ask an agent. Offer opens the composer on
      Offer with "New listing" chosen (compose.html?intent=offer; a desktop's modal), Need the composer on Need; every other entry
-     opens what it opened before. THE VIDEO ENTRY IS EXACTLY AS BEFORE (the owner's decision: "Coming soon", not tappable, until
-     video posts are built); the board's "Coming next" and "Up to 60 seconds" are not used. */
+     opens what it opened before. NAMED (Nov 30 2026, CB6): BEFORE the Video entry was "Coming soon", not tappable, until video
+     posts were built. AFTER it is "Video" / "Up to 60 seconds" (the board's line) and opens the composer in video mode. */
   var CREATE = [
     { key: "post", title: "Post", sub: "Words and up to 4 photos", href: "/compose.html", color: "var(--bf-accent-a, #22d3ee)",
       icon: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>' },
-    { key: "video", title: "Video", sub: "Short videos for your followers", soon: true, color: "#f472b6",
+    { key: "video", title: "Video", sub: "Up to 60 seconds", href: "/compose.html?video=1", modal: { video: true }, color: "#f472b6",
       icon: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>' },
     { key: "offer", members: true, title: "Offer", sub: "Sell something. Makes the listing too", href: "/compose.html?intent=offer", intent: "offer", color: "#6ee7b7",
       icon: '<path d="M3 12V4h8l10 10-8 8z"/><path d="M12 9v6M9 12h6"/>' },
@@ -195,7 +195,8 @@
        corners, padded 10/16/16; the grip 40 x 5 #2b3a6b, 12 px over "Create" (18 px, 700) and the line (12.5 px #a9b3cc), 12 px
        over a two-column grid, 10 px apart, of tiles 84 px or taller (#0b1022, 1 px #2b3a6b, radius 14, padded 12, 6 px apart):
        a 14 px 700 title and an 11.5/1.35 #a9b3cc line, no icon. Close stays for keys and screen readers, out of sight. The
-       Video entry keeps its own icon, line and "Coming soon" tag, exactly as before. */
+       Video entry kept its own icon, line and "Coming soon" tag. NAMED (Nov 30 2026, CB6): AFTER video posts are built it is a tile
+       like the others (a link, so no icon), "Up to 60 seconds". */
     "html.bf-tabbar-on #bf-create{bottom:calc(56px + env(safe-area-inset-bottom, 0px));max-height:calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));padding-bottom:16px}",
     "html.bf-create-open.bf-tabbar-on #bf-tabbar{z-index:2147483302}",
     "#bf-create{gap:0;background:#0d1328;border:0;border-top:1px solid #2b3a6b;border-radius:22px 22px 0 0;padding-top:10px}",
@@ -322,12 +323,12 @@
     // NAMED (Nov 30 2026, CB4): Offer and Need the same way, the composer opening on that intent (a free account's Offer is stopped
     // first by bf-access.js, which opens the members panel)
     CREATE.forEach(function (c) {
-      var it = c.intent && sheet.querySelector('a[data-create="' + c.key + '"]');
+      var it = (c.intent || c.modal) && sheet.querySelector('a[data-create="' + c.key + '"]');   // NAMED (Nov 30 2026, CB6): + Video (c.modal)
       if (it) it.addEventListener("click", function (e) {
         if (e.defaultPrevented || (window.matchMedia && window.matchMedia(BREAKPOINT).matches)) return;
         e.preventDefault();
         closeCreate();
-        openComposer({ intent: c.intent });
+        openComposer(c.intent ? { intent: c.intent } : c.modal);
       });
     });
     sheet.addEventListener("keydown", function (e) {
@@ -362,7 +363,7 @@
     var s = document.createElement("script");
     s.src = "/scripts/bf-composer.js";
     s.onload = function () { if (window.BFComposer) window.BFComposer.openModal(opts); };
-    s.onerror = function () { location.href = "/compose.html" + (opts && opts.intent ? "?intent=" + opts.intent : ""); };
+    s.onerror = function () { location.href = "/compose.html" + (opts && opts.intent ? "?intent=" + opts.intent : opts && opts.video ? "?video=1" : ""); };   // NAMED (Nov 30 2026, CB6): + video
     document.head.appendChild(s);
   }
 
