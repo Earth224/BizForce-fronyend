@@ -259,11 +259,24 @@
     ".bfc-vbar{width:220px;height:8px;border-radius:4px;background:#1b2547;overflow:hidden}",
     ".bfc-vbar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b, #8b5cf6))}",
     ".bfc-vnote{font-size:12.5px;line-height:15px}",
+    /* NAMED (Dec 1 2026, CB7, the owner's boards CB7Preparing, CB7SecondPass, CB7Stalled, CB7TapStart, CB7SetAside): the working
+       box padded 0 24px and centred (the boards'), the Start and Choose a video buttons (44 px, cyan, 800 14px), the tap and
+       set-aside lines (260 and 270 px wide), and the step log of compose.html?video=1&vlog=1 (drawn only then). */
+    ".bfc-vbox.is-cb7{padding:0 24px;text-align:center;box-sizing:border-box}",
+    ".bfc-vstart{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--bf-accent-a, #22d3ee);color:#070b18;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}",
+    ".bfc-vstart:focus-visible{outline:2px solid #fff;outline-offset:2px}",
+    ".bfc-vtap{max-width:260px}",
+    ".bfc-vaside{max-width:270px}",
+    ".bfc-vlog{margin:0;padding:8px 10px 8px 28px;border:1px solid #1b2547;border-radius:10px;background:#0b1022;color:#a9b3cc;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:260px;overflow:auto}",
+    ".bfc-vlog li{word-break:break-word}",
     ".bfc-vcard{border:1px solid #1b2547;border-radius:16px;background:#0b1022;overflow:hidden}",
     ".bfc-vthumb{position:relative;display:flex;align-items:center;justify-content:center;height:180px;background:linear-gradient(160deg,#2a1a1a,#0b1022 60%,#1a2a3a)}",
     ".bfc-vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
-    ".bfc-vtag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;line-height:14px;padding:3px 7px;border-radius:6px;background:#e11d48;color:#fff}",
-    ".bfc-vtag.is-tiktok{background:#000;box-shadow:-1px -1px 0 #25f4ee,1px 1px 0 #fe2c55}",
+    /* NAMED (Dec 1 2026, CB7, the owner's board CB7LinkBadge): BEFORE YouTube red (#e11d48, white words, padded 3px 7px) and TikTok
+       black with its two-colour edge. AFTER both in BizForce's colours: #0f2a3a, cyan words, a 1 px cyan border, radius 6. The
+       board pads it 2px 7px; with the border that would be 2 px wider, so it is padded 2px 6px and the box stays exactly as before
+       (3 + 7 then, 1 + 2 and 1 + 6 now). */
+    ".bfc-vtag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;line-height:14px;padding:2px 6px;border:1px solid var(--bf-accent-a, #22d3ee);border-radius:6px;background:#0f2a3a;color:var(--bf-accent-a, #22d3ee)}",
     ".bfc-vmeta{display:flex;flex-direction:column;gap:2px;padding:10px 12px}",
     ".bfc-vmeta b{font-size:14px;font-weight:700;color:#e6eaf5}",
     ".bfc-vmeta span{font-size:12.5px;color:#a9b3cc}",
@@ -423,17 +436,28 @@
      /api/posts/composer (video); VIDEO_LIMITS is what is used until they arrive, the same values. */
   var VIDEO = {
     title: "New video", clip: "Upload a clip", link: "YouTube or TikTok link",
-    clipNote: "Up to 60 seconds. Your phone makes it smaller before it uploads",
+    // NAMED (Dec 1 2026, CB7B, owner decision 1): BEFORE "Up to 60 seconds. Your phone makes it smaller before it uploads" with
+    // "." added where it is shown. AFTER exactly "Up to 60 seconds." as shown (a small H.264 clip now goes as it is)
+    clipNote: "Up to 60 seconds.",
     keepOpen: "Keep this screen open. You can write your caption while it works.",
     linkNote: "Any length. It plays in the BizForce feed; YouTube or TikTok hosts it.",
     linkHint: "Paste a YouTube or TikTok link", caption: "Write a caption", choose: "Choose a video",
-    shrinking: "Making it smaller", uploading: "Uploading", reading: "Reading the video",
-    shrinking2: "Making it smaller (second pass)"   // NAMED (Dec 1 2026, CB6B, the owner's decision 1): the second pass's line
+    // NAMED (Dec 1 2026, CB7, the owner's boards CB7Preparing and CB7SecondPass): BEFORE "Making it smaller" with "64% · then uploading
+    // about 8 MB", and "Making it smaller (second pass)". AFTER "Preparing your video" and "Preparing your video, almost there", the
+    // percent alone (no MB figure anywhere in the clip flow)
+    shrinking: "Preparing your video", uploading: "Uploading", reading: "Reading the video",
+    shrinking2: "Preparing your video, almost there",
+    // NAMED (Dec 1 2026, CB7, the owner's boards CB7Stalled, CB7TapStart, CB7SetAside and the line under a chosen clip)
+    stalled: "Still at 0%. Trying another way.", tapLine: "Your phone needs a tap to start. Keep this screen open.", tapButton: "Start",
+    setAside: "The clip was set aside when you chose a link. Choose it again to post it.", readyNote: "Up to 60 seconds."
   };
   var VMSG = {
     tooLong: "A clip is at most 60 seconds. For a longer video, post a YouTube or TikTok link instead.",
-    tooBig: "This clip is still over 15 MB after making it smaller. Post a YouTube or TikTok link instead.",
-    cantShrink: "This phone can't make this clip smaller, and it is over 15 MB as it is. Post a YouTube or TikTok link instead.",
+    // NAMED (Dec 1 2026, CB7B, owner decisions 2 and 3): BEFORE tooBig "This clip is still over 15 MB after making it smaller. Post
+    // a YouTube or TikTok link instead." and cantShrink "This phone can't make this clip smaller, and it is over 15 MB as it is. Post
+    // a YouTube or TikTok link instead." AFTER the words below; lib/postVideos.js MESSAGES says the same
+    tooBig: "This clip is still over 15 MB after preparing it. Post a YouTube or TikTok link instead.",
+    cantShrink: "This phone can't prepare this clip. Post a YouTube or TikTok link instead.",
     unread: "This file isn't a video this phone can open. Choose an MP4 or WebM clip, or post a YouTube or TikTok link.",
     upload: "The video couldn't be uploaded. Check your connection and choose it again.",
     choose: "Choose a clip to post, or paste a YouTube or TikTok link.",
@@ -477,7 +501,7 @@
       '<div class="bfc-vpane" id="bfcVClip"><div class="bfc-vbox" id="bfcVBox" aria-live="polite"></div>' +
       '<input type="file" id="bfcVFile" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>' +
       '<p class="bfc-verr" id="bfcVErr" role="alert"></p>' +
-      '<p class="bfc-sub bfc-vnote" id="bfcVNote">' + esc(VIDEO.clipNote + ".") + '</p></div>' +
+      '<p class="bfc-sub bfc-vnote" id="bfcVNote">' + esc(VIDEO.clipNote) + '</p></div>' +
       '<div class="bfc-vpane" id="bfcVLink" hidden><input type="url" id="bfcVUrl" class="bfc-fld" inputmode="url" autocomplete="off" maxlength="500" placeholder="' + esc(VIDEO.linkHint) + '" aria-label="' + esc(VIDEO.link) + '">' +
       '<div class="bfc-vcard" id="bfcVCard" hidden></div>' +
       '<p class="bfc-verr" id="bfcVLErr" role="alert"></p>' +
@@ -784,31 +808,84 @@
       draw();
     });
     /* NAMED (Nov 30 2026, CB6): THE VIDEO. A clip: its length read here (over 60 seconds refused, a link suggested); made smaller by
-       scripts/bf-video-shrink.js unless it already fits (at most 720p, about 1.2 Mbps, under 15 MB, MP4 or WebM), and, NAMED (Dec 1 2026,
-       CB6B, the owner's decision 1), made smaller a SECOND time when the first pass comes out over 15 MB (BFVideoShrink.secondPass
-       chooses a lower bitrate and, if needed, 540p; the line says "Making it smaller (second pass)"); only a second pass still over
-       15 MB is refused as too big, with the link suggestion. Its first frame
-       made the preview picture, then both sent to the two upload addresses POST /api/posts/video/upload-url gives; Post waits until
-       they are up. A phone that can't make it smaller sends it as it is only when it already fits. Choosing another clip abandons
-       the work on the first. A link: read by POST /api/posts/video/link for its card (title, channel, thumbnail). */
+       scripts/bf-video-shrink.js unless it already fits, and, NAMED (Dec 1 2026, CB6B, the owner's decision 1), made smaller a SECOND
+       time when the first pass comes out over 15 MB (BFVideoShrink.secondPass chooses a lower bitrate and, if needed, 540p); only a
+       second pass still over 15 MB is refused as too big, with the link suggestion. Its first frame made the preview picture, then
+       both sent to the two upload addresses POST /api/posts/video/upload-url gives; Post waits until they are up. Choosing another
+       clip abandons the work on the first. A link: read by POST /api/posts/video/link for its card (title, channel, thumbnail).
+       NAMED (Dec 1 2026, CB7, the owner's boards CB7Preparing, CB7SecondPass, CB7Stalled, CB7TapStart, CB7SetAside and decisions 2
+       to 4; CB6-IOS-READ2 found the iPhone stall):
+         AS IS   60 seconds or less and 15 MB or less, MP4 or WebM, or a QuickTime .mov whose video track is H.264 (read from its
+                 own boxes, BFVideoShrink.codecOf), sent as video/mp4; never HEVC. BEFORE: MP4 or WebM at most 720p and about 1.2 Mbps.
+         WORDS   "Preparing your video" (second pass: "Preparing your video, almost there"), the bar, the percent alone; when a way
+                 stalls "Still at 0%. Trying another way."; when the next way needs a tap "Your phone needs a tap to start. Keep
+                 this screen open." and a cyan Start (BFVideoShrink starts the recorder inside that tap); "Uploading" and its percent.
+                 A chosen clip's line is "Up to 60 seconds." No MB figure is shown in the clip flow. BEFORE "Making it smaller",
+                 "64% · then uploading about 8 MB", "Uploading" with "about N MB", and "(about N MB)" under a chosen clip.
+         CANCEL  switching to "YouTube or TikTok link" while a clip is being prepared or uploaded bumps vjob, aborts the work
+                 (vctl: the shrinker's AbortSignal; vxhr: the upload) and sets Post free; nothing is uploaded for that clip.
+                 Back on "Upload a clip" the set-aside screen (a cyan "Choose a video" and "The clip was set aside when you chose
+                 a link. Choose it again to post it.", "Up to 60 seconds." under it). setBusy only disables Post while the clip
+                 pane is showing. BEFORE the work ran on after the switch and could still upload.
+         LIMITS  every wait has a timer: the shrinker's script 20 s, the codec read and the probe their own, the shrinker's
+                 watchdog and cap, the poster 20 s, the upload address 20 s, each upload 30 s without progress.
+         VLOG    compose.html?video=1&vlog=1 draws the step log under the video (step, ms since the clip was chosen, result), so a
+                 real phone's run can be screenshot. Without vlog=1 nothing is drawn or kept. */
     var vlimits = Object.assign({}, VIDEO_LIMITS), vjob = 0, vbusy = false, vready = null, vlink = null, vlinkFor = "", vtimer = null, vpreview = "";
+    var vctl = null, vxhr = null, vaside = false;   // NAMED (Dec 1 2026, CB7): the job's AbortController, its upload, and the set-aside flag
+    var VLOAD_MS = 20000, VASK_MS = 20000, VPUT_STALL_MS = 30000;   // NAMED (Dec 1 2026, CB7)
     var vbox = el.querySelector("#bfcVBox"), vfile = el.querySelector("#bfcVFile"), verr = el.querySelector("#bfcVErr"), vnote = el.querySelector("#bfcVNote");
     var vurl = el.querySelector("#bfcVUrl"), vcard = el.querySelector("#bfcVCard"), vlerr = el.querySelector("#bfcVLErr");
+    /* NAMED (Dec 1 2026, CB7, the owner's decision 4): THE STEP LOG, only with vlog=1 in the address */
+    var vlogOn = isVideo && /[?&]vlog=1(&|$)/.test(String((window.location && window.location.search) || "")), vlogEl = null, vt0 = 0;
+    function vlog(stage, result) {
+      if (!vlogOn) return;
+      if (!vlogEl) {
+        vlogEl = document.createElement("ol"); vlogEl.className = "bfc-vlog"; vlogEl.id = "bfcVLog"; vlogEl.setAttribute("aria-label", "Video steps");
+        var vsec = el.querySelector("#bfcVideo"); vsec.appendChild(vlogEl);
+      }
+      var li = document.createElement("li");
+      li.textContent = stage + " · " + Math.round((window.performance && performance.now ? performance.now() : Date.now()) - vt0) + " ms · " + String(result === undefined ? "" : result);
+      vlogEl.appendChild(li);
+    }
     function vsrc() { return val("bfcVSrc", "clip"); }
     function mmss(ms) { var t = Math.round(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
-    function aboutMb(bytes) { return Math.max(1, Math.round(bytes / 1048576)); }
-    function setBusy(on) { vbusy = on; post.disabled = on; }
+    function setBusy(on) { vbusy = on; post.disabled = on && vsrc() === "clip"; }   // NAMED (Dec 1 2026, CB7): BEFORE post.disabled = on (in either pane)
     function vEmpty() {
+      vbox.className = "bfc-vbox";
       vbox.innerHTML = '<label class="bfc-vpick" for="bfcVFile" role="button" tabindex="0"><span class="bfc-vplay" aria-hidden="true">' + PLAY_SVG + '</span>' + esc(VIDEO.choose) + '</label>';
       var p = vbox.querySelector(".bfc-vpick");
       p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vfile.click(); } });
     }
+    // NAMED (Dec 1 2026, CB7): line given, the line alone (the reading step, the stall); none, the percent alone (the boards)
     function vWork(title, share, line) {
       var pc = Math.max(0, Math.min(100, Math.round(share * 100)));
+      vbox.className = "bfc-vbox is-cb7";
       vbox.innerHTML = '<b class="bfc-vwork">' + esc(title) + '</b><div class="bfc-vbar" role="progressbar" aria-label="' + esc(title) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pc + '">' +
-        '<i style="width:' + pc + '%"></i></div><span class="bfc-sub bfc-vnote">' + esc(pc + "% · " + line) + '</span>';
+        '<i style="width:' + pc + '%"></i></div><span class="bfc-sub bfc-vnote">' + esc(line === undefined ? pc + "%" : line) + '</span>';
+    }
+    // NAMED (Dec 1 2026, CB7, the owner's board CB7TapStart): start() runs inside the tap, before anything waits
+    function vTap(title, start) {
+      vbox.className = "bfc-vbox is-cb7";
+      vbox.innerHTML = '<b class="bfc-vwork">' + esc(title) + '</b><span class="bfc-sub bfc-vnote bfc-vtap">' + esc(VIDEO.tapLine) + '</span>' +
+        '<button type="button" class="bfc-vstart" id="bfcVStart">' + esc(VIDEO.tapButton) + '</button>';
+      var b = vbox.querySelector("#bfcVStart"), used = false;
+      b.addEventListener("click", function () {
+        if (used) return;
+        used = true; vlog("tap", "Start");
+        vWork(title, 0);   // drawn first, so progress the start reports at once is not drawn over
+        start();
+      });
+    }
+    // NAMED (Dec 1 2026, CB7, the owner's board CB7SetAside)
+    function vSetAside() {
+      vbox.className = "bfc-vbox is-cb7";
+      vbox.innerHTML = '<label class="bfc-vstart" for="bfcVFile" role="button" tabindex="0">' + esc(VIDEO.choose) + '</label><span class="bfc-sub bfc-vnote bfc-vaside">' + esc(VIDEO.setAside) + '</span>';
+      vbox.querySelector(".bfc-vstart").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vfile.click(); } });
+      vnote.textContent = VIDEO.readyNote;
     }
     function vReady(ms) {
+      vbox.className = "bfc-vbox";
       vbox.innerHTML = (vpreview ? '<img class="bfc-vposter" src="' + esc(vpreview) + '" alt="">' : "") +
         '<button type="button" class="bfc-vplay" aria-label="Play the clip">' + PLAY_SVG + '</button>' +
         '<span class="bfc-vlen">' + esc(mmss(ms)) + '</span>' +
@@ -824,85 +901,125 @@
     }
     function vFail(msg, job) {
       if (job !== vjob) return;
-      setBusy(false); vready = null; verr.textContent = msg; vnote.textContent = VIDEO.clipNote + ".";
+      vlog("refused", msg);
+      setBusy(false); vready = null; vctl = null; vxhr = null; verr.textContent = msg; vnote.textContent = VIDEO.clipNote;
       vEmpty();
+    }
+    /* NAMED (Dec 1 2026, CB7): a promise with a time limit */
+    function vWithin(p, ms, msg) {
+      return new Promise(function (ok, bad) {
+        var t = setTimeout(function () { bad(new Error(msg)); }, ms);
+        p.then(function (x) { clearTimeout(t); ok(x); }, function (e) { clearTimeout(t); bad(e); });
+      });
     }
     function loadShrink() {
       if (window.BFVideoShrink) return Promise.resolve(window.BFVideoShrink);
-      return new Promise(function (ok, bad) {
+      return vWithin(new Promise(function (ok, bad) {
         var sc = document.createElement("script"); sc.src = "/scripts/bf-video-shrink.js";
         sc.onload = function () { if (window.BFVideoShrink) ok(window.BFVideoShrink); else bad(new Error(VMSG.unread)); };
         sc.onerror = function () { bad(new Error(VMSG.upload)); };
         document.head.appendChild(sc);
-      });
+      }), VLOAD_MS, VMSG.upload);
     }
+    // NAMED (Dec 1 2026, CB7): the upload can be aborted (vxhr) and fails after VPUT_STALL_MS without progress
     function putFile(url, blob, type, onp) {
       return new Promise(function (ok, bad) {
-        var x = new XMLHttpRequest();
+        var x = new XMLHttpRequest(), t = null;
+        function arm() { clearTimeout(t); t = setTimeout(function () { try { x.abort(); } catch (e) { /* gone */ } bad(new Error(VMSG.upload)); }, VPUT_STALL_MS); }
+        vxhr = x;
         x.open("PUT", url);
         x.setRequestHeader("Content-Type", type);
-        x.upload.onprogress = function (e) { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
-        x.onload = function () { if (x.status >= 200 && x.status < 300) ok(); else bad(new Error(VMSG.upload)); };
-        x.onerror = function () { bad(new Error(VMSG.upload)); };
+        x.upload.onprogress = function (e) { arm(); if (e.lengthComputable && onp) onp(e.loaded / e.total); };
+        x.onload = function () { clearTimeout(t); if (vxhr === x) vxhr = null; if (x.status >= 200 && x.status < 300) ok(); else bad(new Error(VMSG.upload)); };
+        x.onerror = function () { clearTimeout(t); bad(new Error(VMSG.upload)); };
+        x.onabort = function () { clearTimeout(t); bad(new Error(VMSG.upload)); };
+        arm();
         x.send(blob);
       });
     }
     function vChoose(f) {
-      var job = ++vjob, S = null, info = null, est = 0;
+      if (vctl) { try { vctl.abort(); } catch (x) { /* done */ } }   // NAMED (Dec 1 2026, CB7): the previous clip's work stops
+      if (vxhr) { try { vxhr.abort(); } catch (x) { /* done */ } vxhr = null; }
+      var job = ++vjob, S = null, info = null, ctl = typeof AbortController === "function" ? new AbortController() : null;
+      vctl = ctl; vaside = false;
+      var signal = ctl ? ctl.signal : null, title = VIDEO.shrinking;
       if (vready && vready.blobUrl) { try { URL.revokeObjectURL(vready.blobUrl); } catch (x) { /* gone */ } }
       if (vpreview) { try { URL.revokeObjectURL(vpreview); } catch (x) { /* gone */ } vpreview = ""; }
       vready = null; verr.textContent = ""; err.textContent = "";
+      vt0 = window.performance && performance.now ? performance.now() : Date.now();
+      vlog("chosen", (f.type || "no type") + ", " + f.size + " bytes");
       setBusy(true);
-      vWork(VIDEO.reading, 0, VIDEO.keepOpen);
+      vWork(VIDEO.reading, 0, "0% · " + VIDEO.keepOpen);
       vnote.textContent = VIDEO.keepOpen;
-      loadShrink().then(function (x) { S = x; return S.probe(f); }).then(function (i) {
+      var opts = {
+        signal: signal,
+        log: vlogOn ? function (s, r) { if (job === vjob) vlog(s, r); } : null,
+        onStall: function () { if (job === vjob) vWork(title, 0, VIDEO.stalled); },
+        tap: function (start) { if (job === vjob) vTap(title, start); }
+      };
+      loadShrink().then(function (x) { S = x; vlog("shrinker", "loaded"); return S.probe(f); }).then(function (i) {
         if (job !== vjob) return null;
         info = i;
+        vlog("probe", info.duration_ms + " ms, " + info.width + "x" + info.height + ", " + info.type + ", sound " + info.has_audio);
+        return S.codecOf(f).then(function (c) { info.brand = c.brand; info.codec = c.codec; vlog("boxes", "brand " + c.brand + ", codec " + c.codec); return info; });
+      }).then(function (i) {
+        if (!i || job !== vjob) return null;
         var plan = S.plan(info, vlimits);
+        vlog("plan", plan.action);
         if (plan.action === "too_long") throw new Error(VMSG.tooLong);
         if (plan.action !== "as_is" && plan.action !== "shrink") throw new Error(VMSG.unread);
-        var fits = info.bytes <= vlimits.max_bytes && vlimits.types.indexOf(info.type) !== -1;
-        var asIs = { blob: f, type: info.type, width: info.width, height: info.height, duration_ms: info.duration_ms, path: "as_is" };
-        if (plan.action === "as_is") { est = info.bytes; return asIs; }
-        est = Math.round(info.duration_ms / 1000 * (vlimits.bitrate + vlimits.audio_bitrate) / 8);
-        vWork(VIDEO.shrinking, 0, "then uploading about " + aboutMb(est) + " MB");
-        return S.shrink(f, info, vlimits, function (share) { if (job === vjob) vWork(VIDEO.shrinking, share, "then uploading about " + aboutMb(est) + " MB"); })
-          .catch(function () { if (fits) { est = info.bytes; return asIs; } throw new Error(VMSG.cantShrink); })
+        if (plan.action === "as_is") return { blob: f, type: S.uploadType(info), width: info.width, height: info.height, duration_ms: info.duration_ms, path: "as_is" };
+        vWork(title, 0);
+        return S.shrink(f, info, vlimits, function (share) { if (job === vjob) vWork(title, share); }, opts)
+          .catch(function (e) { if (e && e.name === "AbortError") throw e; throw new Error(VMSG.cantShrink); })
           .then(function (first) {
             if (!first || job !== vjob || first.path === "as_is") return first;
             var two = S.secondPass(info, vlimits, first.blob.size);
             if (!two) return first;
-            var line = "then uploading about " + aboutMb(two.target_bytes) + " MB";
-            vWork(VIDEO.shrinking2, 0, line);
-            return S.shrink(f, info, two.L, function (share) { if (job === vjob) vWork(VIDEO.shrinking2, share, line); })
-              .catch(function () { throw new Error(VMSG.tooBig); });
+            vlog("second pass", two.short_edge + "p, " + two.bitrate + " bps, " + two.fps + " fps");
+            title = VIDEO.shrinking2;
+            vWork(title, 0);
+            return S.shrink(f, info, two.L, function (share) { if (job === vjob) vWork(title, share); }, opts)
+              .catch(function (e) { if (e && e.name === "AbortError") throw e; throw new Error(VMSG.tooBig); });
           });
       }).then(function (out) {
         if (!out || job !== vjob) return null;
         if (out.blob.size > vlimits.max_bytes) throw new Error(VMSG.tooBig);
-        return S.poster(f).then(function (pic) { return { out: out, pic: pic }; });
+        return S.poster(f, { signal: signal, log: opts.log }).then(function (pic) { return { out: out, pic: pic }; });
       }).then(function (got) {
         if (!got || job !== vjob) return null;
         var out = got.out, pic = got.pic;
-        vWork(VIDEO.uploading, 0, "about " + aboutMb(out.blob.size) + " MB");
-        return postJson("/api/posts/video/upload-url", { mime: out.type, bytes: out.blob.size, duration_ms: out.duration_ms, width: out.width, height: out.height,
-          poster_mime: pic.type, poster_bytes: pic.blob.size }).then(function (d) {
+        vWork(VIDEO.uploading, 0);
+        vlog("upload", out.type + ", " + out.blob.size + " bytes, " + out.path);
+        return vWithin(postJson("/api/posts/video/upload-url", { mime: out.type, bytes: out.blob.size, duration_ms: out.duration_ms, width: out.width, height: out.height,
+          poster_mime: pic.type, poster_bytes: pic.blob.size }), VASK_MS, VMSG.upload).then(function (d) {
           if (job !== vjob) return null;
           var total = out.blob.size + pic.blob.size;
           return putFile(d.clip.upload_url, out.blob, out.type, function (share) {
-            if (job === vjob) vWork(VIDEO.uploading, share * out.blob.size / total, "about " + aboutMb(out.blob.size) + " MB");
-          }).then(function () { return putFile(d.poster.upload_url, pic.blob, pic.type); }).then(function () {
+            if (job === vjob) vWork(VIDEO.uploading, share * out.blob.size / total);
+          }).then(function () { if (job !== vjob) return null; return putFile(d.poster.upload_url, pic.blob, pic.type); }).then(function () {
             if (job !== vjob) return null;
             vpreview = URL.createObjectURL(pic.blob);
             vready = { path: d.clip.path, poster_path: d.poster.path, duration_ms: out.duration_ms, width: out.width, height: out.height,
               blobUrl: URL.createObjectURL(out.blob), bytes: out.blob.size, how: out.path };
+            vctl = null;
             setBusy(false);
-            vnote.textContent = VIDEO.clipNote + " (about " + aboutMb(out.blob.size) + " MB).";
+            vnote.textContent = VIDEO.readyNote;
+            vlog("ready", out.path);
             vReady(out.duration_ms);
             return vready;
           });
         });
       }).catch(function (e) { vFail((e && e.message) || VMSG.upload, job); });
+    }
+    /* NAMED (Dec 1 2026, CB7): the clip set aside when the member chose a link: the work stops, nothing more is sent */
+    function vCancel() {
+      vjob++;
+      if (vctl) { try { vctl.abort(); } catch (x) { /* done */ } vctl = null; }
+      if (vxhr) { try { vxhr.abort(); } catch (x) { /* done */ } vxhr = null; }
+      vaside = true;
+      vlog("set aside", "the member chose a link");
+      setBusy(false);
     }
     function vCard(v) {
       var yt = v.provider === "youtube", name = yt ? "YouTube" : "TikTok";
@@ -931,6 +1048,8 @@
         var link = vsrc() === "link";
         el.querySelector("#bfcVClip").hidden = link; el.querySelector("#bfcVLink").hidden = !link;
         err.textContent = "";
+        if (link && vbusy) vCancel();   // NAMED (Dec 1 2026, CB7): switching to a link cancels the clip's work
+        if (!link && vaside) vSetAside();   // NAMED (Dec 1 2026, CB7, the owner's board CB7SetAside)
         post.disabled = !link && vbusy;
       });
     }

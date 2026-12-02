@@ -130,8 +130,10 @@
     ".bfp-mute span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;background:rgba(0,0,0,.5)}",
     ".bfp-mute:focus-visible{outline:none}",
     ".bfp-mute:focus-visible span{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
-    ".bfp-vtag{position:absolute;left:58px;top:19px;z-index:3;font:700 11px/14px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;padding:3px 7px;border-radius:6px;background:#e11d48;color:#fff;pointer-events:none}",
-    ".bfp-vtag.is-tiktok{background:#000;box-shadow:-1px -1px 0 #25f4ee,1px 1px 0 #fe2c55}",
+    /* NAMED (Dec 1 2026, CB7, the owner's board CB7FeedLinkBadge): BEFORE YouTube red (#e11d48, white words, padded 3px 7px) and TikTok
+       black with its two-colour edge. AFTER both in BizForce's colours: #0f2a3a, cyan words, a 1 px cyan border, radius 6. Padded
+       2px 6px so the border keeps the box exactly as before (the board's 2px 7px would make it 2 px wider). */
+    ".bfp-vtag{position:absolute;left:58px;top:19px;z-index:3;font:700 11px/14px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;padding:2px 6px;border:1px solid var(--bf-accent-a, #22d3ee);border-radius:6px;background:#0f2a3a;color:var(--bf-accent-a, #22d3ee);pointer-events:none}",
     ".bfp-vprog{position:absolute;left:0;right:0;bottom:0;z-index:3;height:3px;background:rgba(255,255,255,.15);pointer-events:none}",
     ".bfp-vprog i{display:block;width:0;height:3px;background:#fff}",
     ".bfp-vgone{display:flex;align-items:center;justify-content:center;min-height:160px;padding:20px;border-radius:14px;background:#0b1230;color:#a9b3cc;font-size:.9rem}",
