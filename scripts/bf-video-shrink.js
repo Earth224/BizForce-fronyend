@@ -17,6 +17,35 @@
                                   video track's sample entry: avc1, hvc1, ...),
                                   only the box headers and moov read; nulls when
                                   unknown.
+                                  NAMED (Dec 2 2026, CB8, the owner's rule "keep
+                                  the sound, no silent version"; CB7-SOUND-READ
+                                  found three iPhone clips posted with no sound
+                                  track): also sound (true: a trak whose hdlr is
+                                  soun; false: moov read and none; null: unknown,
+                                  a WebM, a moov over MOOV_READ_MAX, no answer),
+                                  sound_codec (the sound sample entry: mp4a when
+                                  any soun trak is AAC, else the first one's, such
+                                  as apac) and sound_bps (that AAC track's own
+                                  bits a second, from stsz and mdhd; null when it
+                                  has no samples in moov). BEFORE { brand, codec }.
+   BFVideoShrink.copySound(file)  NAMED (Dec 2 2026, CB8): THE CAMERA'S AAC AS IT
+                                  IS. The first soun trak whose sample entry is
+                                  mp4a: its AudioSpecificConfig (esds, also inside
+                                  a QuickTime wave box), stts, stsc, stsz and
+                                  stco or co64, its edit list (an empty edit, a
+                                  start offset), and its samples read with
+                                  blob.slice (never the whole file). No
+                                  decodeAudioData and no AudioEncoder. null when
+                                  there is none or it cannot be read.
+   BFVideoShrink.fitSound(track, startUs, durUs)
+                                  NAMED (Dec 2 2026, CB8): the copied track lined
+                                  up with the prepared video (which starts at
+                                  startUs of the original and lasts durUs):
+                                  samples wholly before it or from its end on are
+                                  left out, and an edit list (an empty edit, or a
+                                  media start inside the first sample, such as the
+                                  encoder's priming) keeps each sample at its
+                                  original time.
    BFVideoShrink.plan(info, L)    what to do with it (L = GET /api/posts/composer
                                   video: max_ms, max_bytes, short_edge, bitrate):
                                     too_long   over max_ms: refused here, a link
@@ -81,7 +110,33 @@
                                   composer's &vlog=1). onProgress(share 0..1).
                                   Resolves { blob, type, width, height,
                                   duration_ms, path }.
-   BFVideoShrink.secondPass(info, L, firstBytes)
+                                  NAMED (Dec 2 2026, CB8): THE SOUND IS KEPT. A
+                                  clip may come out without sound only when its
+                                  boxes say it has none (info.sound false), or,
+                                  when they cannot say (null), the browser says
+                                  so too (has_audio false): soundOptional(info).
+                                  Otherwise: (1) an AAC sound track is copied as
+                                  it is (copySound; "sound copied, mp4a, <n>
+                                  samples"; this needs no whole-file read, so a
+                                  file over 200 MB may use this way too); (2)
+                                  else decoded and encoded as before; (3) no
+                                  sound from either: "sound not decoded" and the
+                                  next way; (4) the encoder writing no sound
+                                  fails the way (no_sound_written); (5) every
+                                  result is read for its sound track before it
+                                  is accepted, and one without is "<way> failed:
+                                  no sound in the result" and the next way. With
+                                  no way left the existing refusal. A copied
+                                  result also carries sound_bps, which
+                                  secondPass counts. BEFORE a null sound went
+                                  through unless has_audio was exactly true, an
+                                  encoder that wrote nothing gave a video-only
+                                  MP4, and no result was read for its sound.
+   BFVideoShrink.secondPass(info, L, firstBytes, soundBps)
+                                  NAMED (Dec 2 2026, CB8): soundBps, the first
+                                  pass's copied sound in bits a second, is what
+                                  the sound is counted at; without it, as before,
+                                  L.audio_bitrate or 96000.
                                   NAMED (Dec 1 2026, CB6B, the owner's decision 1):
                                   THE SECOND SHRINK PASS. The phone's encoder can
                                   write well over the bitrate it is asked for on
@@ -264,25 +319,210 @@
     });
     return found;
   }
-  function codecOf(file) {
-    var size = file && file.size || 0, info = { brand: null, codec: null };
+  /* NAMED (Dec 2 2026, CB8): the top-level walk to moov, shared by codecOf and copySound; seen.brand is ftyp's brand as it
+     is passed. Resolves moov's body, or null (none, or over MOOV_READ_MAX). BEFORE this walk was inside codecOf. */
+  function findMoov(file, seen) {
+    var size = file && file.size || 0;
     function walk(pos, count) {
-      if (pos + 8 > size || count > 64) return Promise.resolve(info);
+      if (pos + 8 > size || count > 64) return Promise.resolve(null);
       return readBytes(file, pos, Math.min(size, pos + 16)).then(function (h) {
-        if (h.length < 8) return info;
+        if (h.length < 8) return null;
         var len = u32at(h, 0), type = str4(h, 4), head = 8;
-        if (len === 1) { if (h.length < 16) return info; len = u32at(h, 8) * 4294967296 + u32at(h, 12); head = 16; }
+        if (len === 1) { if (h.length < 16) return null; len = u32at(h, 8) * 4294967296 + u32at(h, 12); head = 16; }
         else if (len === 0) len = size - pos;
-        if (len < head) return info;
-        if (type === "ftyp" && h.length >= 12) info.brand = str4(h, 8);
+        if (len < head) return null;
+        if (type === "ftyp" && h.length >= 12) seen.brand = str4(h, 8);
         if (type === "moov") {
-          if (len - head > MOOV_READ_MAX) return info;
-          return readBytes(file, pos + head, Math.min(size, pos + len)).then(function (b) { info.codec = stsdCodec(b); return info; });
+          if (len - head > MOOV_READ_MAX) return null;
+          return readBytes(file, pos + head, Math.min(size, pos + len));
         }
         return walk(pos + len, count + 1);
       });
     }
-    return within(walk(0, 0), CODEC_MS, "codec").catch(function () { return info; });
+    return walk(0, 0);
+  }
+  function codecOf(file) {
+    var info = { brand: null, codec: null, sound: null, sound_codec: null, sound_bps: null };   // NAMED (Dec 2 2026, CB8): BEFORE { brand, codec }
+    return within(findMoov(file, info).then(function (b) {
+      if (b) { info.codec = stsdCodec(b); soundInto(info, b); }
+      return info;
+    }), CODEC_MS, "codec").catch(function () { return info; });
+  }
+  /* ── NAMED (Dec 2 2026, CB8): THE SOUND IN THE FILE'S OWN BOXES ── */
+  function fullAt(b, s) { return { v: b[s], at: s + 4 }; }   // a full box's version and where its fields start
+  function childOf(b, s, e, type) { var got = null; kids(b, s, e, function (t, s2, e2) { if (t === type) { got = [s2, e2]; return false; } }); return got; }
+  function pathOf(b, s, e, types) { var r = [s, e]; for (var i = 0; i < types.length && r; i++) r = childOf(b, r[0], r[1], types[i]); return r; }
+  /* every trak in moov's body: its handler, its first sample entry's type and where it is, and the box spans it needs */
+  function traks(b) {
+    var out = [];
+    kids(b, 0, b.length, function (t, s, e) {
+      if (t !== "trak") return;
+      var mdia = childOf(b, s, e, "mdia");
+      if (!mdia) return;
+      var hd = childOf(b, mdia[0], mdia[1], "hdlr"), stbl = pathOf(b, mdia[0], mdia[1], ["minf", "stbl"]);
+      var stsd = stbl && childOf(b, stbl[0], stbl[1], "stsd"), entry = null;
+      if (stsd && stsd[1] - stsd[0] >= 16) entry = { type: str4(b, stsd[0] + 12), s: stsd[0] + 8, e: Math.min(stsd[1], stsd[0] + 8 + u32at(b, stsd[0] + 8)) };
+      out.push({ handler: hd && hd[1] - hd[0] >= 12 ? str4(b, hd[0] + 8) : null, entry: entry, trak: [s, e], mdia: mdia, stbl: stbl });
+    });
+    return out;
+  }
+  /* mdhd: the track's timescale and length */
+  function mdhdOf(b, tr) {
+    var m = childOf(b, tr.mdia[0], tr.mdia[1], "mdhd");
+    if (!m) return null;
+    var f = fullAt(b, m[0]);
+    return f.v === 1 ? { timescale: u32at(b, f.at + 16), duration: u32at(b, f.at + 20) * 4294967296 + u32at(b, f.at + 24) } : { timescale: u32at(b, f.at + 8), duration: u32at(b, f.at + 12) };
+  }
+  /* stsz: each sample's size */
+  function sizesOf(b, stbl) {
+    var z = childOf(b, stbl[0], stbl[1], "stsz");
+    if (!z) return null;
+    var fixed = u32at(b, z[0] + 4), n = u32at(b, z[0] + 8), out = [];
+    if (!fixed && z[0] + 12 + 4 * n > z[1]) return null;
+    for (var i = 0; i < n; i++) out.push(fixed || u32at(b, z[0] + 12 + 4 * i));
+    return out;
+  }
+  function soundInto(info, b) {
+    var all = traks(b), soun = all.filter(function (x) { return x.handler === "soun"; });
+    info.sound = soun.length > 0;
+    if (!soun.length) return;
+    var aac = soun.filter(function (x) { return x.entry && x.entry.type === "mp4a"; })[0];
+    info.sound_codec = aac ? "mp4a" : (soun[0].entry ? soun[0].entry.type : null);
+    if (!aac || !aac.stbl) return;
+    var md = mdhdOf(b, aac), sz = sizesOf(b, aac.stbl);
+    if (md && md.timescale && md.duration && sz && sz.length) {
+      var bytes = sz.reduce(function (a, c) { return a + c; }, 0);
+      info.sound_bps = Math.round(bytes * 8 / (md.duration / md.timescale));
+    }
+  }
+  /* an MPEG-4 descriptor's length (1 to 4 bytes, 7 bits each) at i: [length, where its body starts] */
+  function descLen(b, i, e) { var n = 0, k = 0; while (i < e && k < 4) { var c = b[i++]; n = n * 128 + (c & 127); k++; if (!(c & 128)) return [n, i]; } return [-1, i]; }
+  /* esds (searched for under the sample entry, a QuickTime wave box included): the AudioSpecificConfig, for AAC only */
+  function ascOf(b, s, e) {
+    var found = null;
+    (function look(s2, e2) {
+      kids(b, s2, e2, function (t, s3, e3) {
+        if (t === "esds") { found = [s3, e3]; return false; }
+        if (t === "wave") look(s3, e3);
+        return found ? false : undefined;
+      });
+    })(s, e);
+    if (!found) return null;
+    var i = found[0] + 4, end = found[1];
+    if (b[i] !== 3) return null;
+    var l = descLen(b, i + 1, end); if (l[0] < 0) return null;
+    i = l[1]; var flags = b[i + 2]; i += 3;
+    if (flags & 128) i += 2;
+    if (flags & 64) i += 1 + b[i];
+    if (flags & 32) i += 2;
+    if (b[i] !== 4) return null;
+    l = descLen(b, i + 1, end); if (l[0] < 0) return null;
+    i = l[1];
+    if ([0x40, 0x66, 0x67, 0x68].indexOf(b[i]) === -1) return null;   // MPEG-4 or MPEG-2 AAC
+    i += 13;
+    if (b[i] !== 5) return null;
+    l = descLen(b, i + 1, end);
+    if (l[0] <= 0 || l[1] + l[0] > end) return null;
+    return b.slice(l[1], l[1] + l[0]);
+  }
+  var AAC_RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+  /* The AAC track's tables, in moov's body: null when there is none, or it is not complete */
+  function soundTable(b, fileSize) {
+    var tr = traks(b).filter(function (x) { return x.handler === "soun" && x.entry && x.entry.type === "mp4a" && x.stbl; })[0];
+    if (!tr) return null;
+    var md = mdhdOf(b, tr), sizes = sizesOf(b, tr.stbl), en = tr.entry;
+    if (!md || !md.timescale || md.timescale > 65535 || !sizes || !sizes.length) return null;
+    var ver = (b[en.s + 16] << 8) | b[en.s + 17], kidsAt = en.s + 36 + (ver === 1 ? 16 : ver === 2 ? 36 : 0);
+    var asc = ascOf(b, kidsAt, en.e);
+    if (!asc || asc.length < 2) return null;
+    var fi = (asc[1] >> 7) | ((asc[0] & 7) << 1), cc = (asc[1] >> 3) & 15, ch = cc >= 1 && cc <= 2 ? cc : ((b[en.s + 24] << 8) | b[en.s + 25]) || 2;
+    var stts = childOf(b, tr.stbl[0], tr.stbl[1], "stts"), stsc = childOf(b, tr.stbl[0], tr.stbl[1], "stsc");
+    var stco = childOf(b, tr.stbl[0], tr.stbl[1], "stco"), co64 = childOf(b, tr.stbl[0], tr.stbl[1], "co64");
+    if (!stts || !stsc || !(stco || co64)) return null;
+    var deltas = [], i, n = u32at(b, stts[0] + 4);
+    for (i = 0; i < n; i++) { var c = u32at(b, stts[0] + 8 + 8 * i), d = u32at(b, stts[0] + 12 + 8 * i); for (var k = 0; k < c && deltas.length < sizes.length; k++) deltas.push(d); }
+    if (deltas.length !== sizes.length) return null;
+    var chunks = [], nc = u32at(b, (stco || co64)[0] + 4);
+    for (i = 0; i < nc; i++) chunks.push(stco ? u32at(b, stco[0] + 8 + 4 * i) : u32at(b, co64[0] + 8 + 8 * i) * 4294967296 + u32at(b, co64[0] + 12 + 8 * i));
+    var runs = [], ns = u32at(b, stsc[0] + 4);
+    for (i = 0; i < ns; i++) runs.push({ first: u32at(b, stsc[0] + 8 + 12 * i), per: u32at(b, stsc[0] + 12 + 12 * i) });
+    var offsets = [], at = 0;
+    for (var r = 0; r < runs.length && at < sizes.length; r++) {
+      var last = r + 1 < runs.length ? runs[r + 1].first - 1 : chunks.length;
+      for (var ci = runs[r].first; ci <= last && at < sizes.length; ci++) {
+        var o = chunks[ci - 1];
+        if (o === undefined) return null;
+        for (var si = 0; si < runs[r].per && at < sizes.length; si++) { offsets.push(o); o += sizes[at]; at++; }
+      }
+    }
+    if (offsets.length !== sizes.length || offsets[offsets.length - 1] + sizes[sizes.length - 1] > fileSize) return null;
+    // the edit list: an empty edit first is a delay; the first media edit's start is where presentation begins
+    var empty = 0, mediaStart = 0, mvts = 1000, mv = childOf(b, 0, b.length, "mvhd");
+    if (mv) { var mf = fullAt(b, mv[0]); mvts = u32at(b, mf.at + (mf.v === 1 ? 16 : 8)) || 1000; }
+    var el = pathOf(b, tr.trak[0], tr.trak[1], ["edts", "elst"]);
+    if (el) {
+      var ef = fullAt(b, el[0]), ne = u32at(b, ef.at), w = ef.v === 1 ? 20 : 12;
+      for (i = 0; i < ne; i++) {
+        var p = ef.at + 4 + w * i, seg = ef.v === 1 ? u32at(b, p) * 4294967296 + u32at(b, p + 4) : u32at(b, p);
+        var mt = ef.v === 1 ? u32at(b, p + 12) : u32at(b, p + 4);   // the low word of a 64-bit time: -1 is all ones
+        if (mt === 4294967295) { empty += seg / mvts; continue; }
+        mediaStart = mt; break;
+      }
+    }
+    return { timescale: md.timescale, deltas: deltas, sizes: sizes, offsets: offsets, asc: asc, channels: ch, sampleRate: fi < AAC_RATES.length ? AAC_RATES[fi] : md.timescale,
+      emptyS: empty, mediaStart: mediaStart };
+  }
+  var COPY_MAX_BYTES = 32 * 1048576;
+  function copySound(file) {
+    var seen = {};
+    return findMoov(file, seen).then(function (b) {
+      var t = b ? soundTable(b, file.size) : null;
+      if (!t) return null;
+      var total = t.sizes.reduce(function (a, c) { return a + c; }, 0);
+      if (total > COPY_MAX_BYTES) return null;
+      // the samples' bytes, one read for each stretch of the file they fill without a gap
+      var spans = [], i;
+      for (i = 0; i < t.sizes.length; i++) {
+        var last = spans[spans.length - 1];
+        if (last && last.to === t.offsets[i]) { last.to += t.sizes[i]; last.n++; } else spans.push({ from: t.offsets[i], to: t.offsets[i] + t.sizes[i], n: 1 });
+      }
+      var data = [], k = 0;
+      function next(si) {
+        if (si >= spans.length) return Promise.resolve();
+        var sp = spans[si];
+        return readBytes(file, sp.from, sp.to).then(function (got) {
+          if (got.length !== sp.to - sp.from) throw new Error("short read");
+          for (var j = 0; j < sp.n; j++, k++) data.push(got.subarray(t.offsets[k] - sp.from, t.offsets[k] - sp.from + t.sizes[k]));
+          return next(si + 1);
+        });
+      }
+      return next(0).then(function () {
+        return { kind: "audio", copied: true, timescale: t.timescale, deltas: t.deltas, sizes: t.sizes, data: data, sampleRate: t.sampleRate, channels: t.channels, asc: t.asc,
+          emptyS: t.emptyS, mediaStart: t.mediaStart };
+      });
+    }).catch(function () { return null; });
+  }
+  /* The copied track for a video that starts startUs into the original and lasts durUs (see the header). null: nothing in it. */
+  function fitSound(src, startUs, durUs) {
+    if (!src || !src.sizes.length) return null;
+    var ts = src.timescale, startS = startUs / 1e6, endS = startS + durUs / 1e6, pres = [], t = 0, i;
+    for (i = 0; i < src.deltas.length; i++) { pres.push(src.emptyS + (t - src.mediaStart) / ts); t += src.deltas[i]; }
+    var first = -1, last = -1;
+    for (i = 0; i < pres.length; i++) {
+      if (first === -1 && pres[i] + src.deltas[i] / ts > startS + 1e-9) first = i;
+      if (pres[i] < endS - 1e-9) last = i;
+    }
+    if (first === -1 || last < first) return null;
+    // a video that starts where the sound begins keeps the samples before it too (the encoder's priming), behind the edit
+    if (startS <= src.emptyS + src.deltas[0] / ts) first = 0;
+    var keep = { kind: "audio", copied: true, timescale: ts, deltas: src.deltas.slice(first, last + 1), sizes: src.sizes.slice(first, last + 1), data: src.data.slice(first, last + 1),
+      sampleRate: src.sampleRate, channels: src.channels, asc: src.asc };
+    var lead = pres[first] - startS, emptyMs = lead > 0 ? Math.round(lead * 1000) : 0, mediaTime = lead < 0 ? Math.round(-lead * ts) : 0;
+    if (emptyMs || mediaTime) {
+      var media = keep.deltas.reduce(function (a, c) { return a + c; }, 0) - mediaTime;
+      keep.edit = { emptyMs: emptyMs, mediaTime: mediaTime, durMs: Math.max(1, Math.round(media * 1000 / ts)) };
+    }
+    return keep;
   }
 
   function isHevc(codec) { return codec === "hvc1" || codec === "hev1"; }
@@ -306,9 +546,10 @@
   }
   /* NAMED (Dec 1 2026, CB6B): the second pass (see the header). firstBytes is what the first pass wrote with L; the sound is
      counted at its own rate in both (a clip without sound only lands a little smaller). */
-  function secondPass(info, L, firstBytes) {
+  function secondPass(info, L, firstBytes, soundBps) {
     if (!(firstBytes > L.max_bytes) || !info || !(info.duration_ms > 0)) return null;
-    var s = info.duration_ms / 1000, audio = L.audio_bitrate || 96000;
+    // NAMED (Dec 2 2026, CB8): the copied sound at its own rate (soundBps); BEFORE always L.audio_bitrate || 96000
+    var s = info.duration_ms / 1000, audio = soundBps > 0 ? soundBps : (L.audio_bitrate || 96000);
     var wrote = Math.max(1, firstBytes * 8 / s - audio);           // what the encoder spent on the picture each second
     var over = Math.max(1, wrote / L.bitrate);                      // how far over its asked rate it went
     var room = Math.max(1, SECOND_TARGET_BYTES * 8 / s - audio);   // what the picture may spend to land near 14 MB
@@ -419,6 +660,13 @@
           : box("mp4a", u32(0), u16(0), u16(1), u32(0), u32(0), u16(t.channels), u16(16), u16(0), u16(0), u32(t.sampleRate << 16), esds(t.asc));
         var stsd = full("stsd", 0, 0, u32(1), entry);
         var media = vid ? full("vmhd", 0, 1, u16(0), u16(0), u16(0), u16(0)) : full("smhd", 0, 0, u16(0), u16(0));
+        // NAMED (Dec 2 2026, CB8): a copied sound track's edit list (fitSound): an empty edit, then the media from its start; its
+        // tkhd lasts what the edits last. Only a track with t.edit gets one, so every other output is byte for byte as before.
+        if (t.edit) {
+          var e = t.edit, list = (e.emptyMs ? [u32(e.emptyMs).concat(u32(0xffffffff), u16(1), u16(0))] : []).concat([u32(e.durMs).concat(u32(e.mediaTime), u16(1), u16(0))]);
+          tkhd = full("tkhd", 0, 3, u32(0), u32(0), u32(i + 1), u32(0), u32(e.emptyMs + e.durMs), u32(0), u32(0), u16(0), u16(0), u16(0x0100), u16(0), MATRIX, u32(0), u32(0));
+          return box("trak", tkhd, box("edts", full("elst", 0, 0, u32(list.length), [].concat.apply([], list))), box("mdia", mdhd, hdlr, box("minf", media, dinf(), stbl(t, stsd, offsets[i]))));
+        }
         return box("trak", tkhd, box("mdia", mdhd, hdlr, box("minf", media, dinf(), stbl(t, stsd, offsets[i]))));
       });
       var mvhd = full("mvhd", 0, 0, u32(0), u32(0), u32(1000), u32(Math.round(durationMs)), u32(0x10000), u16(0x0100), u16(0), u32(0), u32(0), MATRIX,
@@ -478,13 +726,22 @@
           if (!vt.sizes.length || !vt.avcC) throw new Error("The encoder gave no frames.");
           // each frame lasts until the next; the last one, one frame's time
           for (var i = 0; i < stamps.length; i++) vt.deltas.push(Math.max(1, (i + 1 < stamps.length ? stamps[i + 1] : stamps[i] + Math.round(1e6 / fps)) - stamps[i]));
+          // NAMED (Dec 2 2026, CB8): a copied AAC track is lined up with the video (fitSound); a decoded one is encoded as before
+          if (sound && sound.copied) {
+            var fit = fitSound(sound, stamps[0], vt.deltas.reduce(function (a, b) { return a + b; }, 0));
+            if (!fit) throw new Error("no_sound_written");
+            return fit;
+          }
           return encodeSound(sound, L);
         }).then(function (at2) {
           var tracks = [vt].concat(at2 ? [at2] : []);
           var dur = Math.min(info.duration_ms, Math.round(vt.deltas.reduce(function (a, b) { return a + b; }, 0) / 1000));
           var bytes = mp4(tracks, dur);
           dropWork(v);
-          ok({ blob: new Blob([bytes], { type: "video/mp4" }), type: "video/mp4", width: size.w, height: size.h, duration_ms: dur, path: "webcodecs", frames: vt.sizes.length, fps: fps });
+          var res = { blob: new Blob([bytes], { type: "video/mp4" }), type: "video/mp4", width: size.w, height: size.h, duration_ms: dur, path: "webcodecs", frames: vt.sizes.length, fps: fps };
+          // NAMED (Dec 2 2026, CB8): the copied sound's own bits a second, for secondPass
+          if (at2 && at2.copied) res.sound_bps = Math.round(at2.sizes.reduce(function (a, b) { return a + b; }, 0) * 8 / Math.max(0.001, dur / 1000));
+          ok(res);
         }).catch(bad);
       });
       // NAMED (Dec 1 2026, CB7): play() straight after loadedmetadata, then frames as they come. BEFORE: wait for loadeddata, then play()
@@ -520,7 +777,7 @@
       aenc.flush().then(function () {
         aenc.close();
         if (err) throw err;
-        if (!t.sizes.length) return ok(null);
+        if (!t.sizes.length) return bad(new Error("no_sound_written"));   // NAMED (Dec 2 2026, CB8): BEFORE return ok(null), a video-only MP4
         if (!t.asc) t.asc = new Uint8Array(rate === 48000 ? (ch === 1 ? [0x11, 0x88] : [0x11, 0x90]) : (ch === 1 ? [0x12, 0x08] : [0x12, 0x10]));
         ok(t);
       }).catch(bad);
@@ -556,7 +813,8 @@
         } catch (e) { routed = false; }
         v.muted = false; v.volume = 1;
         var p = v.play();
-        if (!routed && info.has_audio !== false) { if (p && p.catch) p.catch(noop); bad(new Error("no_sound_route")); return; }   // keeping the sound is the rule
+        // keeping the sound is the rule. NAMED (Dec 2 2026, CB8): the boxes first (soundOptional); BEFORE info.has_audio !== false alone
+        if (!routed && !soundOptional(info)) { if (p && p.catch) p.catch(noop); bad(new Error("no_sound_route")); return; }
         rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: L.bitrate, audioBitsPerSecond: L.audio_bitrate || 96000 });
         rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         rec.onstop = function () {
@@ -575,11 +833,18 @@
     });
   }
 
+  /* NAMED (Dec 2 2026, CB8, the owner's rule): may this clip come out without sound? Only when its boxes say it has none, or
+     when they cannot say and the browser says it has none. BEFORE the browser's has_audio alone. */
+  function soundOptional(info) { return !!info && (info.sound === false || (info.sound !== true && info.has_audio === false)); }
+  /* NAMED (Dec 2 2026, CB8): the result's own boxes: false when it has no sound track (a WebM or an unreadable file: null) */
+  function soundOf(blob) { return codecOf(blob).then(function (c) { return c.sound; }, function () { return null; }); }
+
   /* NAMED (Dec 1 2026, CB7): THE WAYS, THE WATCHDOG AND CANCEL (see the header) */
   function shrink(file, info, L, onProgress, opts) {
     opts = opts || {};
     var log = typeof opts.log === "function" ? opts.log : noop, signal = opts.signal || null;
     var size = sizeFor(info, L), CAP_MS = 3 * info.duration_ms + 30000;
+    var silentOk = soundOptional(info);   // NAMED (Dec 2 2026, CB8)
     return new Promise(function (ok, bad) {
       var over = false, capT = null, capLeft = CAP_MS, capAt = 0, current = null, noteT = null, steps = [];
       function end(err, out) {
@@ -633,8 +898,14 @@
         p.then(function (out) {
           if (over || settled) return;
           settled = true; m.stop(); current = null;
-          log(name, "done, " + out.blob.size + " bytes, " + out.width + "x" + out.height);
-          end(null, out);
+          // NAMED (Dec 2 2026, CB8): a clip that has sound is never accepted without it: the result's boxes are read first.
+          // BEFORE every result was accepted as it came.
+          (silentOk ? Promise.resolve(null) : api.soundOf(out.blob)).then(function (has) {
+            if (over) return;
+            if (has === false) { log(name, "failed: no sound in the result"); next(i + 1); return; }
+            log(name, "done, " + out.blob.size + " bytes, " + out.width + "x" + out.height);
+            end(null, out);
+          });
         }, function (e) {
           if (over || settled) return;
           settled = true; m.stop(); current = null;
@@ -642,12 +913,27 @@
           next(i + 1);
         });
       }
+      // NAMED (Dec 2 2026, CB8): the camera's AAC copied as it is first (no whole-file read, so before the 200 MB rule), then
+      // the decode; no sound from either is "sound not decoded" and the next way unless soundOptional. BEFORE: the decode alone,
+      // and a null sound went on to a video-only file unless has_audio was exactly true.
       function webStep(i) {
+        var copy = info.sound === true && info.sound_codec === "mp4a" ? within(api.copySound(file), SOUND_MS, "sound").catch(function () { return null; }) : Promise.resolve(null);
+        copy.then(function (track) {
+          if (over) return;
+          if (track) {
+            log("sound", "copied, mp4a, " + track.sizes.length + " samples");
+            run("webcodecs", function (ctx) { return api.methods.webcodecs(file, info, L, size, track, ctx); }, i);
+            return;
+          }
+          decodeStep(i);
+        });
+      }
+      function decodeStep(i) {
         if (file.size > BIG_READ_BYTES) { log("sound", "not read: the file is over 200 MB"); next(i + 1); return; }
         log("sound", "reading");
         api.decodeSound(file).then(function (sound) {
           if (over) return;
-          if (!sound && info.has_audio === true) { log("sound", "not decoded"); next(i + 1); return; }   // keeping the sound is the rule
+          if (!sound && !silentOk) { log("sound", "not decoded"); next(i + 1); return; }   // keeping the sound is the rule
           log("sound", sound ? "decoded, " + sound.numberOfChannels + " channels" : "none");
           run("webcodecs", function (ctx) { return api.methods.webcodecs(file, info, L, size, sound, ctx); }, i);
         }, function (e) { if (over) return; log("sound", (e && e.message) || "failed"); next(i + 1); });
@@ -720,6 +1006,7 @@
   var api = { probe: probe, codecOf: codecOf, plan: plan, uploadType: uploadType, isHevc: isHevc, sizeFor: sizeFor, shrink: shrink, secondPass: secondPass, poster: poster, mp4: mp4,
     recorderType: recorderType, canWebCodecs: canWebCodecs, caps: caps, decodeSound: decodeSound, methods: { webcodecs: viaWebCodecs, recorder: viaRecorder },
     workVideo: workVideo, keeper: keeper, stsdCodec: stsdCodec,
+    copySound: copySound, fitSound: fitSound, soundOf: soundOf, soundOptional: soundOptional, encodeSound: encodeSound,   // NAMED (Dec 2 2026, CB8)
     POSTER_EDGE: POSTER_EDGE, POSTER_MAX_BYTES: POSTER_MAX_BYTES, SECOND_TARGET_BYTES: SECOND_TARGET_BYTES, SECOND_FPS: SECOND_FPS,
     FIRST_FRAME_MS: FIRST_FRAME_MS, STALL_MS: STALL_MS, STALL_NOTE_MS: STALL_NOTE_MS, SOUND_MS: SOUND_MS, POSTER_MS: POSTER_MS, POSTER_SEEK_MS: POSTER_SEEK_MS, BIG_READ_BYTES: BIG_READ_BYTES };
   window.BFVideoShrink = api;

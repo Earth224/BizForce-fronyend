@@ -830,7 +830,12 @@
          LIMITS  every wait has a timer: the shrinker's script 20 s, the codec read and the probe their own, the shrinker's
                  watchdog and cap, the poster 20 s, the upload address 20 s, each upload 30 s without progress.
          VLOG    compose.html?video=1&vlog=1 draws the step log under the video (step, ms since the clip was chosen, result), so a
-                 real phone's run can be screenshot. Without vlog=1 nothing is drawn or kept. */
+                 real phone's run can be screenshot. Without vlog=1 nothing is drawn or kept.
+       NAMED (Dec 2 2026, CB8, the owner's rule "keep the sound, no silent version"; CB7-SOUND-READ): the clip's boxes also say
+       whether it has sound (info.sound, sound_codec, sound_bps; "boxes · ..., sound true mp4a"), the shrinker keeps the camera's
+       AAC as it is or refuses a soundless result, and the second pass counts the copied sound at its own rate. Its new step-log
+       lines are "sound copied, mp4a, <n> samples", "sound not decoded" and "<way> failed: no sound in the result". Nothing the
+       member sees otherwise changes: with no way left the existing refusal. */
     var vlimits = Object.assign({}, VIDEO_LIMITS), vjob = 0, vbusy = false, vready = null, vlink = null, vlinkFor = "", vtimer = null, vpreview = "";
     var vctl = null, vxhr = null, vaside = false;   // NAMED (Dec 1 2026, CB7): the job's AbortController, its upload, and the set-aside flag
     var VLOAD_MS = 20000, VASK_MS = 20000, VPUT_STALL_MS = 30000;   // NAMED (Dec 1 2026, CB7)
@@ -961,7 +966,14 @@
         if (job !== vjob) return null;
         info = i;
         vlog("probe", info.duration_ms + " ms, " + info.width + "x" + info.height + ", " + info.type + ", sound " + info.has_audio);
-        return S.codecOf(f).then(function (c) { info.brand = c.brand; info.codec = c.codec; vlog("boxes", "brand " + c.brand + ", codec " + c.codec); return info; });
+        // NAMED (Dec 2 2026, CB8): the sound in the file's own boxes too (true, false or null, and its codec), for the shrinker's
+        // rule; BEFORE the brand and the video codec alone ("boxes · brand ..., codec ...")
+        return S.codecOf(f).then(function (c) {
+          info.brand = c.brand; info.codec = c.codec;
+          info.sound = c.sound === true || c.sound === false ? c.sound : null; info.sound_codec = c.sound_codec || null; info.sound_bps = c.sound_bps || null;
+          vlog("boxes", "brand " + c.brand + ", codec " + c.codec + ", sound " + info.sound + (info.sound_codec ? " " + info.sound_codec : ""));
+          return info;
+        });
       }).then(function (i) {
         if (!i || job !== vjob) return null;
         var plan = S.plan(info, vlimits);
@@ -974,7 +986,7 @@
           .catch(function (e) { if (e && e.name === "AbortError") throw e; throw new Error(VMSG.cantShrink); })
           .then(function (first) {
             if (!first || job !== vjob || first.path === "as_is") return first;
-            var two = S.secondPass(info, vlimits, first.blob.size);
+            var two = S.secondPass(info, vlimits, first.blob.size, first.sound_bps);   // NAMED (Dec 2 2026, CB8): BEFORE (info, vlimits, first.blob.size)
             if (!two) return first;
             vlog("second pass", two.short_edge + "p, " + two.bitrate + " bps, " + two.fps + " fps");
             title = VIDEO.shrinking2;
