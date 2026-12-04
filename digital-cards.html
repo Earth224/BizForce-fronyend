@@ -138,6 +138,13 @@
     .card-switch-text{margin:0 0 18px;color:#e8e8ff;font-size:.95rem;line-height:1.55}
     .card-switch-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
     .btn-quiet{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14);color:#c9d1e6}
+    /* NAMED (Dec 4 2026, CF2B C): "Delete card", a saved card only; its row is 44 px, spaced by the panel's own gap (no margin). */
+    .card-del-row[hidden]{display:none}
+    .card-del-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:44px;padding:0 18px;border-radius:11px;border:1px solid #7F1D1D;background:transparent;color:#FCA5A5;font-size:.82rem;font-weight:700;font-family:inherit;cursor:pointer}
+    .card-del-btn:focus-visible{outline:2px solid #FCA5A5;outline-offset:2px}
+    .card-del-title{margin:0 0 8px;color:#e8e8ff;font-size:1.05rem;font-weight:800}
+    .card-del-go{background:#7F1D1D;border-color:#7F1D1D;color:#fff}
+    .card-del-go[disabled],.card-del-keep[disabled]{opacity:.6;cursor:default}
     .btn-dl{background:rgba(var(--bf-accent-a-rgb, 34,211,238),.1);border-color:rgba(var(--bf-accent-a-rgb, 34,211,238),.35);color:var(--bf-accent-a, #22d3ee)}
     .btn-dl:hover{background:rgba(var(--bf-accent-a-rgb, 34,211,238),.18)}
     .btn-vcf{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15);color:#8892b8}
@@ -1093,6 +1100,7 @@
           Share
         </button>
       </div>
+      <div class="card-del-row" id="cardDeleteRow" hidden><button type="button" class="card-del-btn" id="cardDeleteBtn" onclick="askCardDelete()">Delete card</button></div>
       <div id="supportOwnLink" class="sup-own" hidden></div>
       <div class="print-opts-row">
         <label class="bleed-check-label">
@@ -1645,6 +1653,100 @@ function askCardSwitch() {
   });
 }
 
+/* NAMED (Dec 4 2026, CF2B C): "Delete card". The row shows only once a card is saved (loaded, or saved here).
+   The confirm is a modal dialog like the card switch's: focus starts on "Keep it", Tab stays on its two buttons, and
+   Escape or a click outside keeps the card. "Keep it" sends nothing. "Delete card" sends one DELETE
+   /api/digital-cards/:id for the open card; on success the page opens again with no card in it, as for a member
+   with no card, and says "Card deleted."; on a refusal the card stays and the server's message shows. */
+var CARD_DELETED_PARAM = "card_deleted";
+function showCardDelete() {
+  var row = document.getElementById("cardDeleteRow");
+  if (row) row.hidden = !(activeCardId && cardLoadState === "ready");
+}
+function cardDeletedNote() {
+  var q = new URLSearchParams(window.location.search);
+  if (q.get(CARD_DELETED_PARAM) !== "1") return;
+  setStatus("Card deleted. You can make a new card any time.", "info");
+  q.delete(CARD_DELETED_PARAM);
+  var rest = q.toString();
+  try { history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash); } catch (e) { /* the note stays in the address */ }
+}
+function cardDeleteFailed(msg) {
+  var el = document.getElementById("saveStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "save-status err";
+}
+function askCardDelete() {
+  var id = activeCardId;
+  if (!id || cardLoadState !== "ready") return;
+  var back = document.createElement("div");
+  back.className = "card-switch-back";
+  var box = document.createElement("div");
+  box.className = "card-switch-box";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  var head = document.createElement("h2");
+  head.className = "card-del-title";
+  head.id = "cardDeleteTitle";
+  head.textContent = "Delete this card?";
+  var line = document.createElement("p");
+  line.className = "card-switch-text";
+  line.id = "cardDeleteText";
+  line.textContent = "Its link and QR code will stop working, and its visits and leads are deleted. Posts that showed it stay, without the card. This cannot be undone.";
+  box.setAttribute("aria-labelledby", head.id);
+  box.setAttribute("aria-describedby", line.id);
+  var acts = document.createElement("div");
+  acts.className = "card-switch-actions";
+  var keep = document.createElement("button");
+  keep.type = "button"; keep.className = "action-btn btn-quiet card-del-keep"; keep.textContent = "Keep it";
+  var go = document.createElement("button");
+  go.type = "button"; go.className = "action-btn card-del-go"; go.textContent = "Delete card";
+  acts.appendChild(keep); acts.appendChild(go);
+  box.appendChild(head); box.appendChild(line); box.appendChild(acts);
+  back.appendChild(box);
+  document.body.appendChild(back);
+  var trap = [keep, go], busy = false;
+  function close() {
+    document.removeEventListener("keydown", onKey, true);
+    if (back.parentNode) back.parentNode.removeChild(back);
+    var b = document.getElementById("cardDeleteBtn");
+    if (b && typeof b.focus === "function") b.focus();
+  }
+  function onKey(e) {
+    if (e.key === "Escape") { e.preventDefault(); if (!busy) close(); return; }
+    if (e.key !== "Tab") return;
+    e.preventDefault();
+    var at = trap.indexOf(document.activeElement);
+    var next = e.shiftKey ? (at <= 0 ? trap.length - 1 : at - 1) : (at === -1 || at === trap.length - 1 ? 0 : at + 1);
+    trap[next].focus();
+  }
+  document.addEventListener("keydown", onKey, true);
+  keep.addEventListener("click", function () { if (!busy) close(); });
+  back.addEventListener("click", function (e) { if (e.target === back && !busy) close(); });
+  go.addEventListener("click", async function () {
+    if (busy) return;
+    busy = true; keep.disabled = true; go.disabled = true;
+    var msg = null;
+    try {
+      var res = await fetch(API_URL + "/api/digital-cards/" + encodeURIComponent(id), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+      if (!res.ok) {
+        var body = null;
+        try { body = await res.json(); } catch (e) { body = null; }
+        msg = (body && typeof body.error === "string" && body.error) || ("The card could not be deleted (HTTP " + res.status + ").");
+      }
+    } catch (e) {
+      msg = "The card could not be deleted: could not reach the server.";
+    }
+    if (msg) { busy = false; close(); cardDeleteFailed(msg); return; }
+    window.location.replace(window.location.pathname + "?" + CARD_DELETED_PARAM + "=1");
+  });
+  keep.focus();
+}
+
 async function loadCard() {
   try {
     var res = await fetch(API_URL + "/api/digital-cards", {
@@ -1673,6 +1775,8 @@ async function loadCard() {
     }
     cardLoadState = "ready";
     cardBaseline = cardSnapshot();
+    showCardDelete();
+    cardDeletedNote();
   } catch(e) {
     generateQR();
     markCardLoadFailed("could not reach the server");
@@ -1878,6 +1982,7 @@ async function saveCard() {
       // NAMED (Nov 13 2026, S3): the picker shows the saved name, link and shape; saved means nothing unsaved.
       memberCards = memberCards.map(function (c) { return String(c.id) === String(saved.id) ? saved : c; });
       drawCardPicker();
+      showCardDelete();
       generateQR();
       loadCardStats();
       loadCardLeads();

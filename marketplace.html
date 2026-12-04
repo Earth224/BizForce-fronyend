@@ -349,6 +349,7 @@ function openCreateFromLink() {
 }
 /* NAMED (Dec 3 2026, CF1, board CFProduct): the form is shared by Product and Service. A product opened from the
    Create sheet reads "Product Title *" with a product example; every other opening keeps the Service words exactly.
+   CF2 A (Dec 4 2026): Edit Listing of a product reads the product words too (see openEditModal).
    BEFORE a product read "Service Title *" / "e.g. Complete SEO Audit & Strategy". */
 var TITLE_WORDS = {
   product: { label: "Product Title *", hint: "e.g. Hand-thrown ceramic mug" },
@@ -544,7 +545,7 @@ function renderGrid() {
 
   var grid = document.getElementById("listingsGrid");
   if (!items.length) {
-    grid.innerHTML = '<div class="empty-msg">' + (activeTab === "mine" ? 'You haven\'t listed any services yet.<br>Click "List a Service" to get started.' : 'No listings found. Be the first to list a service!') + '</div>';
+    grid.innerHTML = '<div class="empty-msg">' + (activeTab === "mine" ? 'You haven\'t listed anything yet.<br>List a product or a service to get started.' : 'No listings found. Be the first to list a service!') + '</div>';
     return;
   }
   grid.innerHTML = items.map(function(l) { return renderCard(l); }).join("");
@@ -643,7 +644,10 @@ function openEditModal(id) {
   var listing = myListings.find(function(l) { return l.id === id; });
   if (!listing) return;
   editingId = id;
-  setTitleWords("service");   // NAMED (Dec 3 2026, CF1): Edit Listing keeps its words as before
+  /* NAMED (Dec 4 2026, CF2 A): BEFORE Edit Listing always read "Service Title *" / "e.g. Complete SEO Audit & Strategy".
+     AFTER a product reads "Product Title *" / "e.g. Hand-thrown ceramic mug", as the Create sheet does; a service keeps its
+     words. Kind as the server reads it: "service" is a service, anything else a product (the column's default). */
+  setTitleWords(listing.listing_kind === "service" ? "service" : "product");
   document.getElementById("modalTitle").textContent = "Edit Listing";
   document.getElementById("submitBtn").textContent = "Save Changes";
   document.getElementById("fTitle").value = listing.title || "";
