@@ -213,7 +213,7 @@
       <button class="modal-close" onclick="closeModal()">✕</button>
     </div>
     <div class="form-group">
-      <label class="form-label">Service Title *</label>
+      <label class="form-label" id="fTitleLabel">Service Title *</label>
       <input class="form-input" id="fTitle" type="text" placeholder="e.g. Complete SEO Audit &amp; Strategy" maxlength="150">
     </div>
     <div class="form-group">
@@ -345,6 +345,19 @@ function openCreateFromLink() {
   createKind = kind;
   document.getElementById("modalTitle").textContent = kind === "product" ? "List a Product" : "List a Service";
   document.getElementById("submitBtn").textContent = kind === "product" ? "List Product" : "List Service";
+  setTitleWords(kind);
+}
+/* NAMED (Dec 3 2026, CF1, board CFProduct): the form is shared by Product and Service. A product opened from the
+   Create sheet reads "Product Title *" with a product example; every other opening keeps the Service words exactly.
+   BEFORE a product read "Service Title *" / "e.g. Complete SEO Audit & Strategy". */
+var TITLE_WORDS = {
+  product: { label: "Product Title *", hint: "e.g. Hand-thrown ceramic mug" },
+  service: { label: "Service Title *", hint: "e.g. Complete SEO Audit & Strategy" }
+};
+function setTitleWords(kind) {
+  var w = TITLE_WORDS[kind === "product" ? "product" : "service"];
+  document.getElementById("fTitleLabel").textContent = w.label;
+  document.getElementById("fTitle").setAttribute("placeholder", w.hint);
 }
 var searchTimer = null;
 
@@ -610,6 +623,7 @@ function openCreateModal() {
   editingId = null;
   editingMediaJson = null;
   createKind = null;
+  setTitleWords("service");   // NAMED (Dec 3 2026, CF1): back to the Service words after a product form
   document.getElementById("modalTitle").textContent = "List a Service";
   document.getElementById("submitBtn").textContent = "List Service";
   document.getElementById("fTitle").value = "";
@@ -629,6 +643,7 @@ function openEditModal(id) {
   var listing = myListings.find(function(l) { return l.id === id; });
   if (!listing) return;
   editingId = id;
+  setTitleWords("service");   // NAMED (Dec 3 2026, CF1): Edit Listing keeps its words as before
   document.getElementById("modalTitle").textContent = "Edit Listing";
   document.getElementById("submitBtn").textContent = "Save Changes";
   document.getElementById("fTitle").value = listing.title || "";

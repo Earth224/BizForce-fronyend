@@ -98,6 +98,11 @@
     ".pfs-cell.is-text{display:flex;align-items:center;justify-content:center;padding:10px;background:linear-gradient(135deg,#12204a,#2a1650);font-size:.78rem;font-weight:700;line-height:1.35;text-align:center;overflow:hidden}",
     ".pfs-cell.is-text span{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}",
     ".pfs-cell-badge{position:absolute;top:6px;right:6px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.6);font-size:.68rem;font-weight:800;color:#fff}",
+    // NAMED (Dec 3 2026, CF1, board CFGrid): an Offer, Need or Found post's corner tag; a Share post has none. The board's values.
+    ".pfs-cell-tag{position:absolute;left:6px;top:6px;z-index:1;padding:2px 6px;border-radius:6px;font:800 10px/1.4 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;letter-spacing:1px;color:#070b18;pointer-events:none}",
+    ".pfs-cell-tag.is-offer{background:var(--bf-accent-a, #22d3ee)}",
+    ".pfs-cell-tag.is-need{background:#f2dc9a}",
+    ".pfs-cell-tag.is-found{background:#8e9bbf}",
     ".pfs-stat.is-link{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px;padding:0;border-radius:10px}",
     ".pfs-stat.is-link:hover .pfs-lab,.pfs-stat.is-link:focus-visible .pfs-lab{color:#fff;text-decoration:underline}",
     ".pfs-btn.is-follow{background:linear-gradient(90deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b, #8b5cf6));color:#070b18;font-weight:800}",
@@ -231,6 +236,13 @@
   }
 
   /* NAMED (Nov 20 2026, P2-3): post tiles. A photo post shows its first thumbnail; a text post its first words. */
+  /* NAMED (Dec 3 2026, CF1, board CFGrid): OFFER, NEED or FOUND at a tile's top left (lib/posts.js intent and need.found); a Share post none.
+     BEFORE every tile read only its bottom label. */
+  var TAGS = { offer: ["OFFER", "is-offer"], need: ["NEED", "is-need"], found: ["FOUND", "is-found"] };
+  function tagOf(p) {
+    var key = p && p.intent === "offer" ? "offer" : p && p.intent === "need" ? (p.need && p.need.found ? "found" : "need") : null;
+    return key ? '<span class="pfs-cell-tag ' + TAGS[key][1] + '">' + TAGS[key][0] + '</span>' : "";
+  }
   function postTiles(list, failed, empty) {
     if (failed) return '<p class="pfs-empty">These could not be loaded just now. This is not a statement that there are none.</p>';
     if (!list) return '<p class="pfs-empty">Loading...</p>';
@@ -238,13 +250,16 @@
     return '<ul class="pfs-grid">' + list.map(function (p) {
       var href = token ? "/home.html?post=" + encodeURIComponent(p.id) : "/p/" + encodeURIComponent(p.id);
       var ph = (p.photos || [])[0];
-      var badge = p.status === "pending" ? '<span class="pfs-cell-badge">In review</span>' : (p.photos || []).length > 1 ? '<span class="pfs-cell-badge">' + p.photos.length + '</span>' : "";
+      var tag = tagOf(p);
+      // NAMED (Dec 3 2026, CF1, board CFGrid: "Before: every tile read 'Post'"): a tagged tile reads its tag, not the bottom label; a Share tile keeps its label
+      var label = function (word) { return tag ? "" : '<span class="pfs-cell-label" aria-hidden="true">' + word + '</span>'; };
+      var badge = tag + (p.status === "pending" ? '<span class="pfs-cell-badge">In review</span>' : (p.photos || []).length > 1 ? '<span class="pfs-cell-badge">' + p.photos.length + '</span>' : "");   // NAMED (Dec 3 2026, CF1): + the corner tag (tagOf)
       // NAMED (Nov 20 2026, FX1): the approved design's small label at a tile's bottom left (a phone only): what the post is
       // NAMED (Nov 30 2026, CB6): a video post's tile is its preview picture (a clip's first frame, a link's thumbnail), labelled Video
       var vpic = p.video ? (p.video.kind === "clip" ? p.video.poster_url : p.video.thumb_url) : "";
-      if (p.kind === "video" && safeUrl(vpic)) return '<li><a class="pfs-cell" data-post-tile="' + esc(p.id) + '" href="' + href + '"><img src="' + esc(vpic) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' + badge + '<span class="pfs-cell-label" aria-hidden="true">Video</span></a></li>';
-      if (ph && safeUrl(ph.thumb_url)) return '<li><a class="pfs-cell" data-post-tile="' + esc(p.id) + '" href="' + href + '"><img src="' + esc(ph.thumb_url) + '" alt="' + esc(ph.alt || "") + '" loading="lazy">' + badge + '<span class="pfs-cell-label" aria-hidden="true">Photo</span></a></li>';
-      return '<li><a class="pfs-cell is-text" data-post-tile="' + esc(p.id) + '" href="' + href + '"><span>' + esc(String(p.body || "").slice(0, 160)) + '</span>' + badge + '<span class="pfs-cell-label" aria-hidden="true">Post</span></a></li>';
+      if (p.kind === "video" && safeUrl(vpic)) return '<li><a class="pfs-cell" data-post-tile="' + esc(p.id) + '" href="' + href + '"><img src="' + esc(vpic) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' + badge + label("Video") + '</a></li>';
+      if (ph && safeUrl(ph.thumb_url)) return '<li><a class="pfs-cell" data-post-tile="' + esc(p.id) + '" href="' + href + '"><img src="' + esc(ph.thumb_url) + '" alt="' + esc(ph.alt || "") + '" loading="lazy">' + badge + label("Photo") + '</a></li>';
+      return '<li><a class="pfs-cell is-text" data-post-tile="' + esc(p.id) + '" href="' + href + '"><span>' + esc(String(p.body || "").slice(0, 160)) + '</span>' + badge + label("Post") + '</a></li>';
     }).join("") + '</ul>';
   }
 

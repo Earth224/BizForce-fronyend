@@ -218,7 +218,8 @@
     }).join("");
     var s = show("Options", '<ul class="bf-safety-list" id="bf-safety-menu">' + extra + reportRow +
       '<li data-slot="relation"></li>' +
-      '<li><a class="bf-safety-item" data-act="copyright" href="' + esc(copyrightHref) + '">Send a copyright notice</a></li></ul>' +
+      // NAMED (Dec 3 2026, CF1): not on the member's own post (item.own, or the relation's self below); still on everyone else's
+      (item.type === "post" && item.own === true ? "" : '<li><a class="bf-safety-item" data-act="copyright" href="' + esc(copyrightHref) + '">Send a copyright notice</a></li>') + '</ul>' +
       '<p class="bf-safety-msg" id="bf-safety-menu-msg" role="status"></p>');
     // signing in comes back here (app.html signInReturnTo accepts the storefront, profile and campaign pages)
     var si = s.querySelector('[data-act="signin"]');
@@ -240,6 +241,9 @@
       if (!slot) return;
       if (!r.ok || r.body.self) {
         if (r.body.self && rb) { rb.parentNode.parentNode.removeChild(rb.parentNode); }
+        // NAMED (Dec 3 2026, CF1): the member's own post (a page that did not know, as /p/) has no copyright notice row either
+        var cr = r.body.self && item.type === "post" ? sheet.querySelector('[data-act="copyright"]') : null;
+        if (cr) cr.parentNode.parentNode.removeChild(cr.parentNode);
         slot.parentNode.removeChild(slot);
         return;
       }

@@ -196,7 +196,8 @@
     ".bfc-connect-go{align-self:flex-start;color:#c9d1e6;font-size:14px;font-weight:700}",
     ".bfc-ship{gap:0 8px}",
     ".bfc-ship .bfc-face{height:30px;border-radius:15px;padding:0 12px;font-size:13px}",
-    ".bfc-form.is-offer .bfc-chips{flex-wrap:wrap;overflow:visible;gap:0 8px}",
+    // NAMED (Dec 3 2026, CF1, board CFOfferCats): the Offer category is one row you swipe, as Share and Need. BEFORE {flex-wrap:wrap;overflow:visible;gap:0 8px}: all 32 chips on many lines
+    ".bfc-form.is-offer .bfc-chips{gap:0 8px}",
     ".bfc-form.is-offer .bfc-chip .bfc-face{height:36px;border-radius:18px;padding:0 14px;font-size:13.5px}",
     ".bfc-form.is-offer #bfcCatL{font-size:11px;font-weight:600;letter-spacing:1.6px;color:#8e9bbf}",
     ".bfc-step{font-size:12.5px;line-height:1.4}",
@@ -601,7 +602,7 @@
       photosSec.hidden = isOffer || isVideo;   // NAMED (Nov 30 2026, CB6): a video post carries no photos
       if (isOffer) { text.placeholder = OFFER_LINE; text.setAttribute("aria-label", OFFER_LINE); } else text.removeAttribute("aria-label");
       if (isVideo && it === "share") { text.placeholder = VIDEO.caption; text.setAttribute("aria-label", VIDEO.caption); }   // NAMED (Nov 30 2026, CB6)
-      catNote.hidden = (isOffer || isVideo) && catNote.textContent === CAT_NOTE;   // NAMED (Nov 30 2026, CB6): + video mode
+      catNote.hidden = isVideo && catNote.textContent === CAT_NOTE;   // NAMED (Nov 30 2026, CB6): + video mode. NAMED (Dec 3 2026, CF1): BEFORE (isOffer || isVideo); an Offer now shows "Swipe for more." under its row
       var k = kind();
       digital.hidden = k !== "digital";
       ship.hidden = k !== "product";
@@ -632,6 +633,7 @@
       if (n === "bfcMine") { listing.value = e.target.value; err.textContent = ""; linkedCategory(); }
       if (n === "bfcMode" || n === "bfcKind" || n === "bfcShip") err.textContent = "";
       if (n === "bfcIntent" || n === "bfcAud" || n === "bfcCat" || n === "bfcWhen" || n === "bfcMode" || n === "bfcKind") rules();
+      if (n === "bfcIntent" || n === "bfcMode") showChosen();   // NAMED (Dec 3 2026, CF1): the chosen category in view when its row comes back
     });
     whenAccess(function (a) {
       tier = a && a.tier;

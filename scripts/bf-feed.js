@@ -309,6 +309,17 @@
     ".bfp-aud-f{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;border-radius:9px;color:#a9b3cc;font-size:16px}",
     ".bfp-aud-o input:checked+.bfp-aud-f{background:#1a2244;color:#e6eaf5;font-weight:800}",
     ".bfp-aud-o input:focus-visible+.bfp-aud-f{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
+    /* NAMED (Dec 3 2026, CF1, board CFEdit): Edit post's Category (one row you swipe, the chosen one in view) and a Need's Where and When.
+       The chips are the board's (36 px pills). */
+    // NAMED (Dec 3 2026, CF1 STEP 9): flex:none. #bfp-dialog is a column flex of fixed height, and a row with overflow set may shrink to
+    // nothing there (its automatic minimum height is 0): the chips were drawn in a 4 px row, clipped out of sight
+    ".bfp-edit-cats{position:relative;flex:none;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:2px 0}",
+    ".bfp-edit-when{display:flex;gap:8px;flex-wrap:wrap}",
+    ".bfp-edit-chip{position:relative;flex:none;display:flex;cursor:pointer}",
+    ".bfp-edit-chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0}",
+    ".bfp-edit-chip span{display:inline-flex;align-items:center;box-sizing:border-box;height:36px;padding:0 14px;border-radius:18px;border:1px solid #2b3a6b;background:rgba(14,20,40,.8);color:#c9d1e6;font:500 13.5px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;white-space:nowrap}",
+    ".bfp-edit-chip input:checked+span{border-color:var(--bf-accent-a, #22d3ee);background:#0f2a3a;color:var(--bf-accent-a, #22d3ee)}",
+    ".bfp-edit-chip input:focus-visible+span{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
     "@media " + BREAKPOINT + "{",
     "#bfp-talk{top:auto;left:0;right:0;width:auto;height:72dvh;border-left:0;border-top:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.22);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.55)}",
     "#bfp-talk .bfp-talk-grip{display:block;align-self:center;width:40px;height:5px;margin-top:8px;border-radius:3px;background:rgba(255,255,255,.18)}",
@@ -317,7 +328,8 @@
     /* a small dialog (edit, delete) and the photo viewer */
     "#bfp-dialog-backdrop{position:fixed;inset:0;z-index:2147483250;background:rgba(2,4,12,.6)}",
     "#bfp-dialog-backdrop[hidden]{display:none}",
-    "#bfp-dialog{position:fixed;z-index:2147483251;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:12px;",
+    // NAMED (Dec 3 2026, CF1): + max-height and overflow-y (Edit post grew Category, Where and When); a dialog that fits is unchanged
+    "#bfp-dialog{position:fixed;z-index:2147483251;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;",
     "padding:20px;border-radius:20px;background:#0b1022;border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.22);color:#e8e8ff;font-family:system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
     "#bfp-dialog h2{margin:0;font-size:1.15rem;font-weight:800;color:#f4f7ff}",
     "#bfp-dialog p{margin:0;font-size:.92rem;line-height:1.5;color:#c4cbe0}",
@@ -327,7 +339,29 @@
     ".bfp-danger{background:#f87171;color:#1a0505}",
     "#bfp-viewer{position:fixed;inset:0;z-index:2147483260;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center}",
     "#bfp-viewer img{max-width:100vw;max-height:100dvh;object-fit:contain}",
-    "#bfp-viewer .bfp-x{position:absolute;top:calc(12px + env(safe-area-inset-top, 0px));right:12px;background:rgba(0,0,0,.5);color:#fff}"
+    "#bfp-viewer .bfp-x{position:absolute;top:calc(12px + env(safe-area-inset-top, 0px));right:12px;background:rgba(0,0,0,.5);color:#fff}",
+    /* NAMED (Dec 3 2026, CF1, boards CFTipSheet and CFTipSent): Tip BizCash, a bottom sheet (BEFORE the Coming soon sheet), and the
+       sent note above the tab bar. The values are the boards'. */
+    "#bfp-tip-back{position:fixed;inset:0;z-index:2147483270;background:rgba(3,5,12,.62)}",
+    "#bfp-tip{position:fixed;z-index:2147483271;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;box-sizing:border-box;border-radius:22px 22px 0 0;background:#0d1328;border-top:1px solid #2b3a6b;",
+    "padding:10px 16px calc(28px + env(safe-area-inset-bottom, 0px));color:#e6eaf5;font-family:system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
+    "#bfp-tip[hidden],#bfp-tip-back[hidden],#bfp-tip-sent[hidden]{display:none}",
+    "#bfp-tip .bfp-tip-grab{width:40px;height:5px;border-radius:3px;background:#2b3a6b;margin:0 auto 12px}",
+    "#bfp-tip h2{margin:0 0 4px;font:700 18px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5}",
+    "#bfp-tip .bfp-tip-sub,#bfp-tip .bfp-tip-bal{margin:0 0 14px;font-size:12.5px;line-height:1.4;color:#a9b3cc}",
+    "#bfp-tip .bfp-tip-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}",
+    "#bfp-tip .bfp-tip-chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid #2b3a6b;background:rgba(14,20,40,.8);color:#c9d1e6;font:500 13.5px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;cursor:pointer}",
+    "#bfp-tip .bfp-tip-chip[aria-pressed=\"true\"]{border-color:var(--bf-accent-a, #22d3ee);background:#0f2a3a;color:var(--bf-accent-a, #22d3ee)}",
+    "#bfp-tip .bfp-tip-other{flex:1;min-width:0;height:36px;box-sizing:border-box;border:1px solid #2b3a6b;border-radius:18px;background:#0b1022;padding:0 12px;font:400 15px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5}",
+    "#bfp-tip .bfp-tip-other::placeholder{color:#6b7699}",
+    "#bfp-tip .bfp-tip-other.is-on{border-color:var(--bf-accent-a, #22d3ee)}",
+    "#bfp-tip .bfp-err{margin:-6px 0 12px}",
+    "#bfp-tip .bfp-err:empty{display:none}",
+    "#bfp-tip .bfp-tip-send{height:48px;width:100%;border-radius:14px;border:0;background:linear-gradient(90deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b2, #8b5cf6));color:#070b18;font:800 15px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;cursor:pointer}",
+    "#bfp-tip .bfp-tip-send:disabled{opacity:.55;cursor:default}",
+    "#bfp-tip-sent{position:fixed;z-index:2147483272;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom, 0px));margin:0 auto;max-width:448px;box-sizing:border-box;border-radius:14px;background:#0f2a3a;border:1px solid var(--bf-accent-a, #22d3ee);",
+    "color:#e6eaf5;padding:14px;font:600 14px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
+    "#bfp-tip-sent .bfp-tip-bal2{margin-top:4px;font-size:12.5px;font-weight:400;color:#a9b3cc}"
   ].join("");
 
   function addStyle() {
@@ -371,17 +405,22 @@
      AFTER the same for a free viewer or while the tier is unknown; a paid member's (bfAccess tier "member") is seen, gold, and
      opens the Coming soon sheet (the tip itself arrives in a later block). Nothing moves either way: the slot is always there. */
   var MEMBER = null;
-  function tipHtml() {
-    return MEMBER === true
-      ? '<button type="button" class="bfp-act bfp-tip is-member" data-act="tip" aria-label="Tip BFC">' + svg(ICON.coin, 22) + '<span>Tip BFC</span></button>'
-      : '<button type="button" class="bfp-act bfp-tip" data-act="tip" disabled tabindex="-1" aria-hidden="true">' + svg(ICON.coin, 22) + '<span>Tip BFC</span></button>';
+  /* NAMED (Dec 3 2026, CF1): the button works (seen, gold) only when the viewer is a paid member AND the post says can_tip (lib/postTips.js:
+     the author a member, not a test account, not the viewer). Otherwise its slot stays, unseen, exactly as a free viewer's does, so
+     the rail never moves. BEFORE tipHtml() took no post and every post showed it to a member. */
+  function tipHtml(p) {
+    var can = !!(p && p.can_tip === true);
+    return MEMBER === true && can
+      ? '<button type="button" class="bfp-act bfp-tip is-member" data-act="tip" data-tip="1" aria-label="Tip BFC">' + svg(ICON.coin, 22) + '<span>Tip BFC</span></button>'
+      : '<button type="button" class="bfp-act bfp-tip" data-act="tip"' + (can ? ' data-tip="1"' : "") + ' disabled tabindex="-1" aria-hidden="true">' + svg(ICON.coin, 22) + '<span>Tip BFC</span></button>';
   }
   function setMember(on) {
     MEMBER = on === true;
     Array.prototype.forEach.call(document.querySelectorAll(".bfp-tip"), function (b) {
-      b.classList.toggle("is-member", MEMBER);
-      b.disabled = !MEMBER;
-      if (MEMBER) { b.removeAttribute("tabindex"); b.removeAttribute("aria-hidden"); b.setAttribute("aria-label", "Tip BFC"); }
+      var live = MEMBER && b.getAttribute("data-tip") === "1";   // NAMED (Dec 3 2026, CF1): + the post's can_tip
+      b.classList.toggle("is-member", live);
+      b.disabled = !live;
+      if (live) { b.removeAttribute("tabindex"); b.removeAttribute("aria-hidden"); b.setAttribute("aria-label", "Tip BFC"); }
       else { b.setAttribute("tabindex", "-1"); b.setAttribute("aria-hidden", "true"); b.removeAttribute("aria-label"); }
     });
   }
@@ -437,7 +476,7 @@
     return '<div class="bfp-actions">' + railAvatar(p) +
       act("like", p.like_count, "Like", "Like, " + n(p.like_count), !!p.liked, svg(ICON.like, 22)) +
       act("talk", p.comment_count, "Talk", "Talk, " + n(p.comment_count) + " comments", undefined, svg(ICON.talk, 22)) +
-      tipHtml() +
+      tipHtml(p) +
       '<button type="button" class="bfp-act" data-act="save" aria-pressed="' + !!p.saved + '" aria-label="Save">' + svg(ICON.save, 22) + '<span>' + (p.saved ? "Saved" : "Save") + '</span></button>' +
       act("share", p.share_count, "Share", "Share, " + n(p.share_count), undefined,
         svg(ICON.share, 22).replace("<svg ", '<svg class="ic-desk" ') + svg(ICON.shareFill, 22).replace("<svg ", '<svg class="ic-phone" ')) +
@@ -614,7 +653,7 @@
       { label: "Delete", danger: true, run: function () { deletePost(el, p); } }
     ] : [];
     if (p.mine && p.intent === "need") extra.unshift(foundItem(el, p));   // NAMED (Nov 23 2026, P3-3)
-    window.BFSafety.mount(slot, { type: "post", id: p.id, userId: a.id, name: a.name, where: ORIGIN + "/p/" + p.id, extra: extra,
+    window.BFSafety.mount(slot, { type: "post", id: p.id, userId: a.id, name: a.name, where: ORIGIN + "/p/" + p.id, extra: extra, own: p.mine === true,   // NAMED (Dec 3 2026, CF1): + own
       onChange: function () { el.parentNode && el.parentNode.removeChild(el); } });
   }
 
@@ -724,6 +763,47 @@
   /* NAMED (Nov 25 2026, LR-4): Edit post's audience, Public or Followers, through the route P3-3B built (PATCH /api/posts/:id
      { audience }). Followers to Public needs a confirmed email (the server says so, and nothing is saved); the Need alerts
      of a Need made public this way are sent once, by the server (lib/needAlerts.js). */
+  /* NAMED (Dec 3 2026, CF1, board CFEdit): Edit post's Category for every post (the one list, GET /api/categories; until it loads,
+     the post's own category alone, chosen) and a Need's Where (at most 80 characters, as when posting) and When (Today / Week / Any).
+     Only a changed value is sent; the server checks each as when posting (lib/posts.js editIntentFields). Photos cannot be changed. */
+  var EDIT_PLACE_MAX = 80, EDIT_WHENS = [["today", "Today"], ["week", "Week"], ["any", "Any"]];
+  var catsCache = null;
+  function editChip(name, v, label, on) {
+    return '<label class="bfp-edit-chip"><input type="radio" name="' + name + '" value="' + esc(v) + '"' + (on ? " checked" : "") + '><span>' + esc(label) + '</span></label>';
+  }
+  function editCatHtml(p) {
+    var c = p.category;
+    return '<p class="bfp-aud-l" id="bfpEditCatL">Category</p><div class="bfp-edit-cats" id="bfpEditCats" role="radiogroup" aria-labelledby="bfpEditCatL">' +
+      (c && c.slug ? editChip("bfpEditCat", c.slug, c.name || c.slug, true) : "") + '</div>';
+  }
+  function editNeedHtml(p) {
+    if (p.intent !== "need") return "";
+    var nd = p.need || {}, when = nd.when || "any";
+    return '<label class="bfp-aud-l" for="bfpEditPlace">Where</label><input class="bfp-input" type="text" id="bfpEditPlace" maxlength="' + EDIT_PLACE_MAX + '" value="' + esc(nd.place || "") + '">' +
+      '<p class="bfp-aud-l" id="bfpEditWhenL">When</p><div class="bfp-edit-when" id="bfpEditWhen" role="radiogroup" aria-labelledby="bfpEditWhenL">' +
+      EDIT_WHENS.map(function (w) { return editChip("bfpEditWhen", w[0], w[1], w[0] === when); }).join("") + '</div>';
+  }
+  function chosenInView(row) {
+    var r = row && row.querySelector("input:checked");
+    var lab = r && r.closest("label");
+    if (lab) row.scrollLeft = Math.max(0, lab.offsetLeft - 16);
+  }
+  function fillEditCats(d, p) {
+    var row = d.querySelector("#bfpEditCats");
+    var draw = function (list) {
+      if (!row || !row.isConnected) return;
+      var was = d.querySelector('input[name="bfpEditCat"]:checked');
+      var on = was ? was.value : (p.category && p.category.slug);
+      row.innerHTML = list.map(function (c) { return editChip("bfpEditCat", c.slug, c.name, c.slug === on); }).join("");
+      chosenInView(row);
+    };
+    if (catsCache) { draw(catsCache); return; }
+    call("GET", "/api/categories").then(function (r) {
+      var list = r.ok && r.body && Array.isArray(r.body.categories) ? r.body.categories.filter(function (c) { return c && c.slug; }) : [];
+      if (!list.length) return;
+      catsCache = list; draw(list);
+    }).catch(function () { /* the post's own category stays, chosen */ });
+  }
   function editAudienceHtml(p) {
     var on = p.audience === "followers" ? "followers" : "public";
     var opt = function (v, label) {
@@ -749,11 +829,13 @@
   function editPost(el, p) {
     var d = dialog("Edit post",
       '<textarea class="bfp-input" id="bfpEditBody" maxlength="' + BODY_MAX + '">' + esc(p.body) + '</textarea>' +
-      '<span class="bfp-count" id="bfpEditCount"></span>' + editAudienceHtml(p) + editSeoHtml(p) + '<p class="bfp-err" id="bfpEditErr" role="alert"></p>' +
+      // NAMED (Dec 3 2026, CF1): + editCatHtml, editNeedHtml
+      '<span class="bfp-count" id="bfpEditCount"></span>' + editCatHtml(p) + editNeedHtml(p) + editAudienceHtml(p) + editSeoHtml(p) + '<p class="bfp-err" id="bfpEditErr" role="alert"></p>' +
       '<div class="bfp-dlg-acts"><button type="button" class="bfp-send" id="bfpEditSave">Save</button><button type="button" class="bfp-quiet" id="bfpEditCancel">Cancel</button></div>', "#bfpEditBody");
     var box = d.querySelector("#bfpEditBody"), count = d.querySelector("#bfpEditCount");
     var upd = function () { count.textContent = Array.from(box.value).length + " / " + BODY_MAX; };
     upd(); box.addEventListener("input", upd);
+    fillEditCats(d, p); chosenInView(d.querySelector("#bfpEditCats"));   // NAMED (Dec 3 2026, CF1)
     // NAMED (Nov 25 2026, LR-4): the audience; Show in Google is offered only while Public is chosen
     var audNow = function () { var c = d.querySelector('input[name="bfpEditAud"]:checked'); return c ? c.value : (p.audience === "followers" ? "followers" : "public"); };
     Array.prototype.forEach.call(d.querySelectorAll('input[name="bfpEditAud"]'), function (r) {
@@ -768,6 +850,13 @@
       if (aud !== (p.audience === "followers" ? "followers" : "public")) patch.audience = aud;
       var seoOn = d.querySelector("#bfpEditSearch");   // NAMED (Nov 21 2026, P3-1B)
       if (seoOn && aud === "public") { patch.search_visible = !!seoOn.checked; patch.seo_title = d.querySelector("#bfpEditSeoT").value.trim() || null; patch.seo_description = d.querySelector("#bfpEditSeoD").value.trim() || null; }
+      // NAMED (Dec 3 2026, CF1): the category and a Need's Where and When, each only when changed
+      var cat = d.querySelector('input[name="bfpEditCat"]:checked');
+      if (cat && cat.value !== (p.category && p.category.slug)) patch.category = cat.value;
+      var place = d.querySelector("#bfpEditPlace");
+      if (place && place.value.replace(/\s+/g, " ").trim() !== ((p.need && p.need.place) || "")) patch.need_place = place.value;
+      var when = d.querySelector('input[name="bfpEditWhen"]:checked');
+      if (when && when.value !== ((p.need && p.need.when) || "any")) patch.need_when = when.value;
       call("PATCH", "/api/posts/" + encodeURIComponent(p.id), patch).then(function (r) {
         btn.disabled = false;
         if (!r.ok) { editRefused(d, r.body); return; }
@@ -1002,7 +1091,7 @@
     var kind = act.getAttribute("data-act");
     if (kind === "like" || kind === "save") toggle(post, kind, act);
     else if (kind === "talk") openTalk(post.getAttribute("data-post"), act);
-    else if (kind === "tip") { if (MEMBER === true) soon("tip", act); }   // NAMED (Nov 21 2026, FX2)
+    else if (kind === "tip") { if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act); }   // NAMED (Dec 3 2026, CF1): BEFORE soon("tip", act)
     else if (kind === "share") { if (phone() && post.closest(".bfp-feed.is-full")) options(post, act); else share(post); }
   });
   /* NAMED (Nov 20 2026, FX1): the approved design has no three-dot menu on a full-screen post, so on a phone Share opens the
@@ -1013,8 +1102,107 @@
     var extra = [{ label: "Share link", run: function () { share(el); } }];
     if (p.mine && p.intent === "need") extra.push(foundItem(el, p));   // NAMED (Nov 23 2026, P3-3)
     if (p.mine) extra.push({ label: "Edit", run: function () { editPost(el, p); } }, { label: "Delete", danger: true, run: function () { deletePost(el, p); } });
-    window.BFSafety.openMenu({ type: "post", id: p.id, userId: a.id, name: a.name, where: ORIGIN + "/p/" + p.id, extra: extra,
+    window.BFSafety.openMenu({ type: "post", id: p.id, userId: a.id, name: a.name, where: ORIGIN + "/p/" + p.id, extra: extra, own: p.mine === true,   // NAMED (Dec 3 2026, CF1): + own
       onChange: function () { el.parentNode && el.parentNode.removeChild(el); } }, from);
+  }
+
+  /* ── NAMED (Dec 3 2026, CF1, boards CFTipSheet and CFTipSent): Tip BizCash ──
+     The sheet: the author's name, 10 / 25 / 50 / 100 (25 chosen, as the board) or Other, the member's own BizCash (GET /api/wallet),
+     and Send <n> BFC. POST /api/posts/:id/tip (lib/postTips.js holds every rule; the page only asks for a whole number from 1 to
+     1,000 and not more than the balance it read, with the server's own words). Sent: the sheet closes and a note above the tab bar
+     says "Sent <n> BFC to <name>." with the new balance, for four seconds. Tips are final. */
+  var TIP = {
+    chips: [10, 25, 50, 100], start: 25, min: 1, max: 1000,
+    title: "Tip BizCash", other: "Other",
+    // NAMED (Dec 3 2026, CF1): a name that already ends its sentence ("Marcus R.") takes no second period (the board: "Say thanks to Marcus R. It goes")
+    stop: function (name) { return /[.!?]$/.test(name) ? name : name + "."; },
+    sub: function (name) { return "Say thanks to " + TIP.stop(name) + " It goes straight to their BizCash."; },
+    bal: function (v) { return "Your BizCash: " + n(v) + " BFC"; },
+    balWait: "Your BizCash: reading...",
+    balDown: "Your BizCash could not be read just now.",
+    send: function (v) { return v ? "Send " + n(v) + " BFC" : "Send BFC"; },
+    sent: function (v, name) { return "Sent " + n(v) + " BFC to " + TIP.stop(name); },
+    amount: "A tip is a whole number of BizCash from 1 to 1,000 BFC. Nothing was sent.",
+    balance: "You do not have that much BizCash. Nothing was sent.",
+    failed: "The tip wasn't sent. Check your connection. Nothing was sent."
+  };
+  var tipEl = null, tipBack = null, tipFrom = null, tipSentEl = null;
+  function closeTip() {
+    if (!tipEl || tipEl.hidden) return;
+    tipEl.hidden = true; tipBack.hidden = true;
+    if (tipFrom && tipFrom.focus) { try { tipFrom.focus(); } catch (e) { /* gone */ } }
+  }
+  function tipSent(amount, name, balance) {
+    if (!tipSentEl) {
+      tipSentEl = document.createElement("div"); tipSentEl.id = "bfp-tip-sent"; tipSentEl.hidden = true;
+      tipSentEl.setAttribute("role", "status");
+      document.body.appendChild(tipSentEl);
+    }
+    tipSentEl.innerHTML = esc(TIP.sent(amount, name)) + (typeof balance === "number" ? '<div class="bfp-tip-bal2">' + esc(TIP.bal(balance)) + '</div>' : "");
+    tipSentEl.hidden = false;
+    clearTimeout(tipSentEl._t);
+    tipSentEl._t = setTimeout(function () { tipSentEl.hidden = true; }, 4000);
+  }
+  function tipAmount(raw) { return /^\s*\d{1,7}\s*$/.test(String(raw)) ? Number(raw) : null; }
+  function tipSheet(el, from) {
+    var p = posts[el.getAttribute("data-post")] || {};
+    if (p.can_tip !== true || MEMBER !== true) return;
+    var name = (p.author && p.author.name) || "the author";
+    addStyle();
+    if (!tipEl) {
+      tipBack = document.createElement("div"); tipBack.id = "bfp-tip-back"; tipBack.hidden = true;
+      tipBack.addEventListener("click", closeTip);
+      tipEl = document.createElement("div"); tipEl.id = "bfp-tip"; tipEl.hidden = true;
+      tipEl.setAttribute("role", "dialog"); tipEl.setAttribute("aria-modal", "true"); tipEl.setAttribute("aria-labelledby", "bfp-tip-title");
+      tipEl.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeTip(); } });
+      document.body.appendChild(tipBack); document.body.appendChild(tipEl);
+    }
+    tipFrom = from || document.activeElement;
+    tipEl.innerHTML = '<div class="bfp-tip-grab" aria-hidden="true"></div><h2 id="bfp-tip-title">' + esc(TIP.title) + '</h2>' +
+      '<p class="bfp-tip-sub">' + esc(TIP.sub(name)) + '</p>' +
+      '<div class="bfp-tip-row" role="group" aria-label="Amount">' + TIP.chips.map(function (v) {
+        return '<button type="button" class="bfp-tip-chip" data-v="' + v + '" aria-pressed="' + (v === TIP.start) + '">' + v + '</button>';
+      }).join("") + '<input type="text" class="bfp-tip-other" id="bfpTipOther" inputmode="numeric" maxlength="4" placeholder="' + esc(TIP.other) + '" aria-label="Other amount, in BFC"></div>' +
+      '<p class="bfp-tip-bal" id="bfpTipBal">' + esc(TIP.balWait) + '</p>' +
+      '<p class="bfp-err" id="bfpTipErr" role="alert"></p>' +
+      '<button type="button" class="bfp-tip-send" id="bfpTipSend">' + esc(TIP.send(TIP.start)) + '</button>';
+    var state = { amount: TIP.start, balance: null };
+    var other = tipEl.querySelector("#bfpTipOther"), btn = tipEl.querySelector("#bfpTipSend"), errEl = tipEl.querySelector("#bfpTipErr");
+    function show() { btn.textContent = TIP.send(state.amount); }
+    Array.prototype.forEach.call(tipEl.querySelectorAll(".bfp-tip-chip"), function (c) {
+      c.addEventListener("click", function () {
+        state.amount = Number(c.getAttribute("data-v"));
+        Array.prototype.forEach.call(tipEl.querySelectorAll(".bfp-tip-chip"), function (x) { x.setAttribute("aria-pressed", String(x === c)); });
+        other.value = ""; other.classList.remove("is-on"); errEl.textContent = ""; show();
+      });
+    });
+    other.addEventListener("input", function () {
+      var typed = other.value.trim() !== "";
+      if (typed) Array.prototype.forEach.call(tipEl.querySelectorAll(".bfp-tip-chip"), function (x) { x.setAttribute("aria-pressed", "false"); });
+      other.classList.toggle("is-on", typed);
+      state.amount = typed ? tipAmount(other.value) : null;
+      errEl.textContent = ""; show();
+    });
+    call("GET", "/api/wallet").then(function (r) {
+      var b = r.ok && r.body ? Number(r.body.balance) : NaN;
+      state.balance = Number.isFinite(b) ? b : null;
+      tipEl.querySelector("#bfpTipBal").textContent = state.balance === null ? TIP.balDown : TIP.bal(state.balance);
+    }).catch(function () { tipEl.querySelector("#bfpTipBal").textContent = TIP.balDown; });
+    btn.addEventListener("click", function () {
+      var v = state.amount;
+      if (!(Number.isInteger(v) && v >= TIP.min && v <= TIP.max)) { errEl.textContent = TIP.amount; return; }
+      if (state.balance !== null && v > state.balance) { errEl.textContent = TIP.balance; return; }
+      btn.disabled = true; errEl.textContent = "";
+      call("POST", "/api/posts/" + encodeURIComponent(p.id) + "/tip", { amount: v }).then(function (r) {
+        btn.disabled = false;
+        if (!r.ok) { errEl.textContent = r.body.error || TIP.failed; return; }
+        closeTip();
+        tipSent(r.body.sent || v, r.body.to || name, typeof r.body.balance === "number" ? r.body.balance : null);
+      }).catch(function () { btn.disabled = false; errEl.textContent = TIP.failed; });
+    });
+    tipBack.hidden = false; tipEl.hidden = false;
+    var chosen = tipEl.querySelector('.bfp-tip-chip[aria-pressed="true"]');
+    if (chosen) chosen.focus();
   }
 
   /* ── NAMED (Nov 20 2026, FX1): the Coming soon sheet, for what the design draws before its block is built ── */
@@ -1024,8 +1212,8 @@
     local: ["Local", "Posts from members near you who share their area."],
     market: ["Market", "Products and services from members, as posts you can buy from."],
     foryou: ["For You", "Posts from across BizForce, picked for you."],
-    reviews: ["Reviews", "Reviews from buyers, after a completed purchase."],
-    tip: ["Tip BFC", "Send the author BizCash to say thanks. Sending BizCash is for members."]   // NAMED (Nov 21 2026, FX2)
+    reviews: ["Reviews", "Reviews from buyers, after a completed purchase."]
+    // NAMED (Dec 3 2026, CF1): BEFORE + tip: ["Tip BFC", "Send the author BizCash to say thanks. Sending BizCash is for members."]; Tip BizCash is built (tipSheet)
   };
   var soonEl = null, soonBack = null, soonFrom = null;
   function closeSoon() {

@@ -43,7 +43,7 @@
    (marketplace.html?create=product|service), a campaign
    (campaigns.html?create=campaign), a garage sale item
    (garage-sale.html?create=item), a business card (digital-cards.html), and
-   Ask an agent (run.html, where an agent's work is drafted for approval).
+   Ask an agent (dashboard.html#aiTaskSection, HQ's AI Agent Tasks; CF1, BEFORE run.html, which needs a run id).
    Nothing here creates a record; the composer posts only when its Post button is pressed.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -101,7 +101,9 @@
       icon: '<path d="M4 20V10l8-6 8 6v10M9 20v-5h6v5"/>' },
     { key: "card", members: true, title: "Business card", sub: "Your digital card", href: "/digital-cards.html", color: "#a9b3cc",
       icon: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h4"/>' },
-    { key: "agent", members: true, title: "Ask an agent", sub: "Let an agent draft it", href: "/run.html", color: "var(--bf-accent-a, #22d3ee)",
+    // NAMED (Dec 3 2026, CF1): BEFORE href "/run.html", the viewer of one run, which needs ?id=<run> (with none it opened on its not-found line)
+    // AFTER HQ's AI Agent Tasks (dashboard.html #aiTaskSection), where a member picks an agent and tells it what to do (POST /api/ai/tasks)
+    { key: "agent", members: true, title: "Ask an agent", sub: "Let an agent draft it", href: "/dashboard.html#aiTaskSection", color: "var(--bf-accent-a, #22d3ee)",
       icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>' }
   ];
   var CREATE_NOTE = "Member items unlock with membership";   // NAMED (Nov 30 2026, CB4): the board's line beside "Create"
