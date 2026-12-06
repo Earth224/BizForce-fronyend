@@ -5,7 +5,13 @@
    it after bf-feed.js.
 
    THE TABS. Local, Following and Market (For You still opens its Coming soon
-   sheet). The active tab is underlined as drawn; the last one is kept on this
+   sheet). NAMED (Dec 4 2026, FL1): AND For You, on phones only as its button: GET
+   /api/feed/foryou through bf-feed.js (BFFeed.mount, foryou option), public posts
+   from people the viewer does not follow, as full-screen cards with the + on the
+   author's photo (the board Feed). No posts: FYEmpty, "Nothing new from people
+   you don't follow yet", with the suggestions; at the end: FYEnd, "You are all
+   caught up.", a last slide with the suggestions. BEFORE For You opened its
+   Coming soon sheet. The active tab is underlined as drawn; the last one is kept on this
    device (localStorage bf_home_tab). Swiping sideways does not change tabs:
    a vertical swipe stays the feed. The Market dot shows only when a member
    listed something since the viewer last opened Market (GET /api/home/tabs).
@@ -49,7 +55,7 @@
   var TAB_KEY = "bf_home_tab";
   var RECENT_KEY = "bf_recent_searches";
   var RECENT_MAX = 8;
-  var TABS = ["local", "following", "market"];
+  var TABS = ["local", "following", "market", "foryou"];   // NAMED (Dec 4 2026, FL1): + foryou. BEFORE ["local", "following", "market"]
   var REACH_WORDS = { city: "My city", "25": "Within 25 mi", anywhere: "Anywhere" };
   var SCOPES = [["all", "All"], ["people", "People"], ["listings", "Listings"], ["posts", "Posts"], ["needs", "Needs"]];
   var GROUPS = [["people", "PEOPLE"], ["listings", "LISTINGS"], ["posts", "POSTS"], ["needs", "NEEDS"]];
@@ -75,7 +81,12 @@
     none: "Nothing found.",
     searchHint: "Search people, listings, posts and Needs.",
     seeAll: "See all",
-    more: "More results"
+    more: "More results",
+    // NAMED (Dec 4 2026, FL1): For You's boards FYEmpty and FYEnd, word for word
+    fyEmptyTitle: "Nothing new from people you don't follow yet",
+    fyEmptySub: "Posts from across BizForce show here, newest first. Here are a few people near you and in what you do.",
+    fyEndTitle: "You are all caught up.",
+    fyEndSub: "You have seen every new post from people you do not follow. Here are a few more people to follow."
   };
 
   function api() { return (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK; }
@@ -138,6 +149,8 @@
     var css = [
       "body[data-home-tab=local] #feed,body[data-home-tab=market] #feed,body[data-home-tab=local] .feed-empty,body[data-home-tab=market] .feed-empty,",
       "body[data-home-tab=local] .find-people,body[data-home-tab=market] .find-people,body[data-home-tab=local] .first-post,body[data-home-tab=market] .first-post,",
+      /* NAMED (Dec 4 2026, FL1): For You too */
+      "body[data-home-tab=foryou] #feed,body[data-home-tab=foryou] .feed-empty,body[data-home-tab=foryou] .find-people,body[data-home-tab=foryou] .first-post,",
       "body.bfh-follow-empty #feed,body.bfh-follow-empty .feed-empty,body.bfh-follow-empty .find-people{display:none !important}",
       ".bfh-panel[hidden],.bfh-follow[hidden],.bfh-search[hidden],.bfh-sheet[hidden],.bfh-back[hidden]{display:none !important}",
       /* a chip is a 44 px target (the site's phone rule) holding the board's 34 px face, as LR-4's .lr-btnf */
@@ -239,6 +252,10 @@
          top as on the boards, the page's header and the starter sections out of the way */
       "body.bfh-board .top-nav,body.bfh-board .home-main>header,body.bfh-board .first-post,body.bfh-board .starter{display:none}",
       "body[data-home-tab=local] .starter,body[data-home-tab=market] .starter{display:none}",
+      /* NAMED (Dec 4 2026, FL1): For You: no starter sections; its empty board as Following's (FYEmpty); its end board a last full-screen slide (FYEnd) */
+      "body[data-home-tab=foryou] .starter{display:none}",
+      "body.bfh-board[data-home-tab=foryou] #homeForYouState{min-height:calc(100vh - 68px - 56px - env(safe-area-inset-bottom, 0px));margin:0 -16px;padding:16px 16px 0;background:#070b18}",
+      ".bfp-feed.is-full>.bfh-fy-end{box-sizing:border-box;padding:calc(84px + env(safe-area-inset-top, 0px)) 16px 16px;background:#070b18;overflow-y:auto}",
       "body.bfh-board .feed-top{position:fixed;top:0;left:0;right:0;z-index:41;padding:calc(12px + env(safe-area-inset-top, 0px)) 2px 0 9px;background:#070b18}",
       "body.bfh-board .page{padding-top:calc(68px + env(safe-area-inset-top, 0px))}",
       /* a full-screen tab: the chips under the tab row (12 px from the left, 64 px down, as drawn) */
@@ -278,15 +295,16 @@
   }
 
   /* ── state ── */
-  var S = { tab: "following", from: "following", state: null, local: null, localBody: null, followEmpty: false,
+  var S = { tab: "following", from: "following", state: null, local: null, localBody: null, followEmpty: false, fy: null,   // NAMED (Dec 4 2026, FL1): + fy
     market: { cat: null, cursor: null, loading: false, done: false, started: false, cats: null, io: null, list: {} },
     search: { q: "", scope: "all", cursor: null, seq: 0 } };
   var $ = function (id) { return document.getElementById(id); };
 
   /* ── the tabs ── */
-  function tabBtn(name) { return $(name === "local" ? "tabLocal" : name === "market" ? "tabMarket" : "tabFollowing"); }
+  function tabBtn(name) { return $(name === "local" ? "tabLocal" : name === "market" ? "tabMarket" : name === "foryou" ? "tabForYou" : "tabFollowing"); }   // NAMED (Dec 4 2026, FL1): + foryou
   function setTab(name, quiet) {
     if (TABS.indexOf(name) === -1) name = "following";
+    if (name === "foryou" && !phone()) name = "following";   // NAMED (Dec 4 2026, FL1): For You is a phone tab, as its button
     S.tab = name;
     document.body.setAttribute("data-home-tab", name);
     TABS.forEach(function (t) {
@@ -297,11 +315,13 @@
     if (feed) feed.hidden = name !== "following";
     $("homeLocal").hidden = name !== "local";
     $("homeMarket").hidden = name !== "market";
+    $("homeForYou").hidden = name !== "foryou";   // NAMED (Dec 4 2026, FL1)
     $("homeFollowEmpty").hidden = !(name === "following" && S.followEmpty);
     document.body.classList.toggle("bfh-follow-empty", name === "following" && S.followEmpty);
     keepTab(name);
     if (name === "local") startLocal();
     if (name === "market") startMarket();
+    if (name === "foryou") startForYou();   // NAMED (Dec 4 2026, FL1)
     syncFull();
     if (!quiet && window.scrollTo) window.scrollTo(0, 0);
   }
@@ -309,6 +329,7 @@
     if (!phone()) return false;
     if (S.tab === "local") return !!(S.local && S.local.el && S.local.el.classList.contains("is-full"));
     if (S.tab === "market") return $("homeMarketList").classList.contains("is-full");
+    if (S.tab === "foryou") return !!(S.fy && S.fy.el && S.fy.el.classList.contains("is-full"));   // NAMED (Dec 4 2026, FL1)
     return !S.followEmpty && !!$("feed") && $("feed").classList.contains("is-full");
   }
   function syncFull() {
@@ -470,6 +491,37 @@
         x.classList.add("is-on"); x.disabled = true; x.removeAttribute("data-hfollow"); x.removeAttribute("aria-label");
       });
     }).catch(function () { b.disabled = false; });
+  }
+
+  /* ── NAMED (Dec 4 2026, FL1): For You (GET /api/feed/foryou through bf-feed.js; the boards Feed, FYEmpty and FYEnd) ── */
+  function fyBoardHtml(title, sub, listId) {
+    return '<div class="bfh-follow-top"><span class="bfh-follow-ic">' + svg(ICON.people, 30) + '</span><h2 class="bfh-follow-t">' + esc(title) + '</h2>' +
+      '<p class="bfh-follow-s">' + esc(sub) + '</p></div><div class="bfh-lbl">' + esc(TEXT.suggested) + '</div><div id="' + listId + '"><p class="bfh-note">Loading...</p></div>';
+  }
+  function fySuggest(listId) {
+    call("GET", "/api/home/suggestions").then(function (r) {
+      var el = $(listId); if (!el) return;
+      var list = r.ok ? r.body.people || [] : null;
+      if (!list) { el.innerHTML = '<p class="bfh-note">' + esc(TEXT.loadErr) + '</p>'; return; }
+      el.innerHTML = list.length ? list.map(function (p) { return personRow(p, line([p.category, p.area])); }).join("") : '<p class="bfh-note">' + esc(TEXT.noSuggest) + '</p>';
+    }).catch(function () { var el = $(listId); if (el) el.innerHTML = '<p class="bfh-note">' + esc(TEXT.loadErr) + '</p>'; });
+  }
+  function startForYou() {
+    if (S.fy) return;
+    var st = $("homeForYouState");
+    S.fy = window.BFFeed.mount($("homeForYouFeed"), { full: true, foryou: true, onFirst: function (body) {
+      if (!body) { st.innerHTML = '<div class="bfh-card"><p>' + esc(TEXT.loadErr) + '</p></div>'; st.hidden = false; syncFull(); return; }
+      if (!(body.posts || []).length) { st.innerHTML = fyBoardHtml(TEXT.fyEmptyTitle, TEXT.fyEmptySub, "homeForYouSuggest"); st.hidden = false; fySuggest("homeForYouSuggest"); }
+      else st.hidden = true;
+      syncFull();
+    }, onEnd: function (el) {
+      var end = document.createElement("section");
+      end.className = "bfp-slide bfh-follow bfh-fy-end"; end.id = "homeForYouEnd"; end.setAttribute("aria-label", TEXT.fyEndTitle);
+      end.innerHTML = fyBoardHtml(TEXT.fyEndTitle, TEXT.fyEndSub, "homeForYouEndSuggest");
+      S.fy.append(end);
+      fySuggest("homeForYouEndSuggest");
+      void el;
+    } });
   }
 
   /* ── Market ── */
@@ -764,7 +816,7 @@
     var t = e.target;
     if (!t.closest) return;
     var tab = t.closest(".feed-tab:not([data-soon])");
-    if (tab && tab.closest(".feed-tabs")) { var name = tab.id === "tabLocal" ? "local" : tab.id === "tabMarket" ? "market" : "following"; if (name !== S.tab) setTab(name); return; }
+    if (tab && tab.closest(".feed-tabs")) { var name = tab.id === "tabLocal" ? "local" : tab.id === "tabMarket" ? "market" : tab.id === "tabForYou" ? "foryou" : "following";   /* NAMED (Dec 4 2026, FL1): + For You */ if (name !== S.tab) setTab(name); return; }
     if (t.closest("#feedSearch")) { e.preventDefault(); e.stopImmediatePropagation(); openSearch(); return; }
     if (t.closest("[data-bfh=change]")) { openChange(t.closest("[data-bfh=change]")); return; }
     if (t.closest("#homeSheetBack")) { closeSheet(); return; }
@@ -800,6 +852,7 @@
   window.addEventListener("resize", function () {
     var list = $("homeMarketList");
     if (list && Object.keys(S.market.list).length) list.classList.toggle("is-full", phone());
+    if (S.tab === "foryou" && !phone()) { setTab("following", true); return; }   // NAMED (Dec 4 2026, FL1): For You is on phones only
     syncFull();
   });
 

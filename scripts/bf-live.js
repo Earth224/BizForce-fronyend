@@ -1,0 +1,873 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   bf-live.js — BizForce Live (FL1, Dec 4 2026; the owner's boards LVNow,
+   LVEmpty, LVGoLive, LVOldPhone, LVHost, LVWatch, LVWaiting, LVEndHost,
+   LVEndViewer and LVResting; the backend's lib/live.js and migration 216).
+
+   THE SWITCH. Home's Live button calls BFLive.open(button). It asks GET
+   /api/live; while Live is off the server answers 404 and the button opens
+   today's Coming soon sheet exactly as before (BFFeed.soon("live")). Nothing
+   else on the page changes.
+
+   THE SCREENS are one layer over Home; the address never changes (an iPhone
+   host must not leave the page). Live now lists who is live (the red LIVE
+   tag); Go live opens the camera sheet; a phone that cannot encode AAC
+   (before iOS 26) gets LVOldPhone and can still watch.
+
+   THE HOST. The camera's frames are encoded with WebCodecs (H.264 720p at
+   1.2 Mbps, AAC at 96 kbps), cut into 1-second fragmented MP4 pieces with a
+   key frame at each piece start, and each piece is PUT straight to R2 by a
+   signed link; links come 10 at a time with the heartbeat. A screen Wake
+   Lock is held while live. Back from the background: the camera is asked for
+   again, the next frame is a key frame, and the stream carries on.
+
+   THE VIEWER. Pieces are read straight from R2 by signed links (60 at a
+   time) into ManagedMediaSource (disableRemotePlayback, appending only while
+   it is streaming) or MediaSource, a little behind the newest piece. Two
+   pieces missing in a row show "Waiting for <name>".
+
+   SAVE TO MY PHONE. The host's phone writes every piece's samples to its own
+   private storage (OPFS), never to memory and never to BizForce. At the end
+   "Save to my phone" offers one MP4 through the share sheet (or a download).
+   At most SAVE_MAX_MS (60 minutes) is kept; past that the end card says only
+   the first 60 minutes were kept. BizForce keeps nothing.
+
+   The MP4 box writer below is a COPY of scripts/bf-video-shrink.js lines
+   603-644 (u8 .. esds), unedited; the clip engine is not changed.
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof document === "undefined" || window.BFLive) return;
+
+  var API_FALLBACK = "https://dynamic-prosperity-production-5382.up.railway.app";
+  var PIECE_MS = 1000;
+  var VIDEO = { codec: "avc1.42001f", width: 1280, height: 720, bitrate: 1200000, framerate: 30, avc: { format: "avc" }, latencyMode: "realtime" };
+  var AUDIO_BPS = 96000;
+  var SAVE_MAX_MS = 60 * 60 * 1000;
+  var RETRY_MS = 150, GIVEUP_MS = 1200, MARGIN_S = 0.35;
+  var TEXT = {
+    now: "Live now", goLive: "Go live", back: "Back", live: "Live",
+    empty: "No one is live right now.", emptySub: "When members go live, they show here.",
+    titlePh: "Title, for example: Live from the studio", who: "Who can watch", everyone: "Everyone", followers: "Followers",
+    switchCam: "Switch camera", preview: "Camera preview",
+    oldPhone: "Going live needs iOS 26 or later. You can still watch.", close: "Close",
+    keepOpen: "Keep BizForce open while you are live.", endLive: "End live",
+    tapSound: "Tap for sound", waiting: function (n) { return "Waiting for " + n; },
+    endedHost: "Your live has ended", save: "Save to my phone", saveNote: "Your replay is saved only on your phone. BizForce keeps nothing.", done: "Done",
+    endedViewer: function (n) { return n + "'s live has ended"; }, follow: "Follow", following: "Following", backToNow: "Back to Live now",
+    resting: function (d) { return "Live is resting until " + d + "."; }, restingSub: "It comes back by itself at the start of the month.",
+    savedPart: "Only the first 60 minutes were kept on your phone.", saveFull: "Your phone ran out of room, so the replay stops where it filled up.",
+    noCamera: "BizForce could not open the camera. Allow the camera and microphone for this site, then try again.",
+    loadErr: "Live could not be loaded just now. Try again in a minute.", more: "More"
+  };
+
+  function api() { return (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK; }
+  function token() { try { return localStorage.getItem("bf_token") || ""; } catch (e) { return ""; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+  function call(method, path, body) {
+    var opts = { method: method, headers: { "Authorization": "Bearer " + token() } };
+    if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(api() + path, opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, body: d || {} }; }); });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms)); }); }
+  function initials(name) { var w = String(name || "?").trim().split(/\s+/); return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
+  function avatar(p, size) {
+    var s = size || 44;
+    return p && /^https:\/\//.test(p.avatar_url || "") ? '<img class="bflv-av" style="width:' + s + 'px;height:' + s + 'px" src="' + esc(p.avatar_url) + '" alt="">'
+      : '<span class="bflv-av" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true">' + esc(initials(p && p.name)) + '</span>';
+  }
+  function minutesAgo(ms) { var m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; }
+  function clock(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (x < 10 ? "0" : "") + x; }
+  function lengthWords(s) { var m = Math.round(s / 60); return m < 1 ? Math.max(0, Math.round(s)) + " seconds" : m === 1 ? "1 minute" : m + " minutes"; }
+  var ICON = {
+    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+  };
+
+  /* ── what this phone can do ── */
+  function canWatch() {
+    var MS = window.ManagedMediaSource || window.MediaSource;
+    return !!(MS && MS.isTypeSupported && MS.isTypeSupported('video/mp4; codecs="avc1.42001f,mp4a.40.2"'));
+  }
+  /* Going live needs H.264 and AAC encoding (WebCodecs); iPhones have AAC from iOS 26. */
+  function canHost() {
+    if (typeof VideoEncoder === "undefined" || typeof AudioEncoder === "undefined" || typeof VideoFrame === "undefined" || typeof AudioData === "undefined" ||
+      !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
+    return Promise.all([VideoEncoder.isConfigSupported(VIDEO), AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 1, bitrate: AUDIO_BPS })])
+      .then(function (r) { return !!(r[0].supported && r[1].supported); }).catch(function () { return false; });
+  }
+
+  /* ── the MP4 container: COPY of scripts/bf-video-shrink.js lines 603-644, unedited ── */
+  function u8(n) { return [n & 255]; }
+  function u16(n) { return [(n >> 8) & 255, n & 255]; }
+  function u32(n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]; }
+  function str(s) { return s.split("").map(function (c) { return c.charCodeAt(0); }); }
+  function flat(parts) {
+    var n = 0, i; for (i = 0; i < parts.length; i++) n += parts[i].length;
+    var out = new Uint8Array(n), at = 0;
+    for (i = 0; i < parts.length; i++) { out.set(parts[i], at); at += parts[i].length; }
+    return out;
+  }
+  function box(type) {
+    var body = flat(Array.prototype.slice.call(arguments, 1).map(function (p) { return p instanceof Uint8Array ? p : new Uint8Array(p); }));
+    return flat([new Uint8Array(u32(body.length + 8).concat(str(type))), body]);
+  }
+  function full(type, version, flags) {
+    var rest = Array.prototype.slice.call(arguments, 3);
+    return box.apply(null, [type, [version].concat(u32(flags).slice(1))].concat(rest));
+  }
+  var MATRIX = [].concat(u32(0x10000), u32(0), u32(0), u32(0), u32(0x10000), u32(0), u32(0), u32(0), u32(0x40000000));
+  function runs(deltas) {   // stts entries: [count, delta] runs
+    var out = [], i = 0;
+    while (i < deltas.length) { var j = i; while (j < deltas.length && deltas[j] === deltas[i]) j++; out.push([j - i, deltas[i]]); i = j; }
+    return out;
+  }
+  function stbl(t, stsd, offsets) {
+    var n = t.sizes.length;
+    var st = runs(t.deltas);
+    var parts = [stsd,
+      full("stts", 0, 0, u32(st.length), [].concat.apply([], st.map(function (e) { return u32(e[0]).concat(u32(e[1])); }))),
+      full("stsc", 0, 0, u32(1), u32(1), u32(1), u32(1)),
+      full("stsz", 0, 0, u32(0), u32(n), [].concat.apply([], t.sizes.map(u32))),
+      full("stco", 0, 0, u32(n), [].concat.apply([], offsets.map(u32)))];
+    if (t.sync) parts.splice(2, 0, full("stss", 0, 0, u32(t.sync.length), [].concat.apply([], t.sync.map(u32))));
+    return box.apply(null, ["stbl"].concat(parts));
+  }
+  function dinf() { return box("dinf", full("dref", 0, 0, u32(1), full("url ", 0, 1))); }
+  function esds(asc) {
+    var dsi = [0x05, asc.length].concat(Array.prototype.slice.call(asc));
+    var dcd = [0x04, 13 + dsi.length, 0x40, 0x15, 0, 0, 0].concat(u32(0), u32(0), dsi);
+    var es = [0x03, 3 + dcd.length + 3].concat(u16(1), [0], dcd, [0x06, 1, 0x02]);
+    return full("esds", 0, 0, es);
+  }
+  /* ── end of the copy ── */
+  void u8; void stbl;   // in the copy, unused here (the replay's tables are built as typed arrays below)
+
+  var VTS = 90000;
+  function u64(n) { var hi = Math.floor(n / 4294967296), lo = n % 4294967296; return u32(hi).concat(u32(lo)); }
+  function sampleEntry(k) {
+    var t = k.t;
+    return k.vid
+      ? box("avc1", u32(0), u16(0), u16(1), u16(0), u16(0), u32(0), u32(0), u32(0), u16(t.width), u16(t.height), u32(0x480000), u32(0x480000), u32(0), u16(1),
+          new Array(32).fill(0), u16(0x18), u16(0xffff), box("avcC", t.avcC))
+      : box("mp4a", u32(0), u16(0), u16(1), u32(0), u32(0), u16(t.channels), u16(16), u16(0), u16(0), u32(t.sampleRate << 16), esds(t.asc));
+  }
+  function trakHead(k, durTs) {
+    var t = k.t, vid = k.vid;
+    var tkhd = full("tkhd", 0, 3, u32(0), u32(0), u32(k.id), u32(0), u32(Math.round(durTs * 1000 / k.ts)), u32(0), u32(0), u16(0), u16(0),
+      u16(vid ? 0 : 0x0100), u16(0), MATRIX, u32(vid ? t.width << 16 : 0), u32(vid ? t.height << 16 : 0));
+    var mdhd = full("mdhd", 0, 0, u32(0), u32(0), u32(k.ts), u32(durTs), u16(0x55c4), u16(0));
+    var hdlr = full("hdlr", 0, 0, u32(0), str(vid ? "vide" : "soun"), u32(0), u32(0), u32(0), str(vid ? "VideoHandler" : "SoundHandler"), [0]);
+    var media = vid ? full("vmhd", 0, 1, u16(0), u16(0), u16(0), u16(0)) : full("smhd", 0, 0, u16(0), u16(0));
+    return { tkhd: tkhd, mdhd: mdhd, hdlr: hdlr, media: media, stsd: full("stsd", 0, 0, u32(1), sampleEntry(k)) };
+  }
+  /* The init piece: v { width, height, avcC }, a { asc, sampleRate, channels }. */
+  function liveInit(v, a) {
+    var ftyp = box("ftyp", str("iso5"), u32(512), str("iso5"), str("iso6"), str("mp41"), str("avc1"));
+    var tracks = [{ id: 1, vid: true, ts: VTS, t: v }, { id: 2, vid: false, ts: a.sampleRate, t: a }];
+    var traks = tracks.map(function (k) {
+      var h = trakHead(k, 0);
+      var stb = box("stbl", h.stsd, full("stts", 0, 0, u32(0)), full("stsc", 0, 0, u32(0)), full("stsz", 0, 0, u32(0), u32(0)), full("stco", 0, 0, u32(0)));
+      return box("trak", h.tkhd, box("mdia", h.mdhd, h.hdlr, box("minf", h.media, dinf(), stb)));
+    });
+    var mvhd = full("mvhd", 0, 0, u32(0), u32(0), u32(1000), u32(0), u32(0x10000), u16(0x0100), u16(0), u32(0), u32(0), MATRIX,
+      u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(3));
+    var mvex = box("mvex", full("trex", 0, 0, u32(1), u32(1), u32(0), u32(0), u32(0)), full("trex", 0, 0, u32(2), u32(1), u32(0), u32(0), u32(0)));
+    return flat([ftyp, box("moov", mvhd, traks[0], traks[1], mvex)]);
+  }
+  /* One piece: parts [{ id, base, samples: [{ dur, size, key, data }] }] -> moof + mdat. */
+  function livePiece(seq, parts) {
+    function moofWith(offsets) {
+      var trafs = parts.map(function (p, i) {
+        var rows = [];
+        p.samples.forEach(function (s) { rows.push(u32(s.dur), u32(s.size), u32(s.key ? 0x02000000 : 0x01010000)); });
+        return box("traf", full("tfhd", 0, 0x020000, u32(p.id)), full("tfdt", 1, 0, u64(p.base)),
+          full("trun", 0, 0x000701, u32(p.samples.length), u32(offsets[i]), flat(rows.map(function (r) { return new Uint8Array(r); }))));
+      });
+      return box.apply(null, ["moof", full("mfhd", 0, 0, u32(seq))].concat(trafs));
+    }
+    var len = moofWith(parts.map(function () { return 0; })).length;
+    var at = len + 8, offsets = parts.map(function (p) { var o = at; p.samples.forEach(function (s) { at += s.size; }); return o; });
+    var payload = [];
+    parts.forEach(function (p) { p.samples.forEach(function (s) { payload.push(s.data); }); });
+    var body = flat(payload);
+    return flat([moofWith(offsets), new Uint8Array(u32(body.length + 8).concat(str("mdat"))), body]);
+  }
+  /* A table of 32-bit numbers as bytes (typed arrays: a long replay has hundreds of thousands of samples). */
+  function u32s(list) { var b = new Uint8Array(list.length * 4), d = new DataView(b.buffer); for (var i = 0; i < list.length; i++) d.setUint32(i * 4, list[i] >>> 0); return b; }
+  function tableBox(k, t, base) {
+    var st = runs(t.deltas), sttsRows = [];
+    st.forEach(function (e) { sttsRows.push(e[0], e[1]); });
+    var parts = [full("stts", 0, 0, u32(st.length), u32s(sttsRows)), full("stsc", 0, 0, u32(1), u32(1), u32(1), u32(1))];
+    if (k.vid) parts.push(full("stss", 0, 0, u32(t.sync.length), u32s(t.sync)));
+    parts.push(full("stsz", 0, 0, u32(0), u32(t.sizes.length), u32s(t.sizes)), full("stco", 0, 0, u32(t.offsets.length), u32s(t.offsets.map(function (o) { return o + base; }))));
+    return parts;
+  }
+  /* The replay: ftyp, mdat (the samples as written to OPFS, in order), moov at the end. raw is a Blob (the OPFS file). */
+  function replayMp4(meta, raw) {
+    var ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
+    var base = ftyp.length + 8;
+    var tracks = [{ id: 1, vid: true, ts: VTS, t: meta.v, tab: meta.video }, { id: 2, vid: false, ts: meta.a.sampleRate, t: meta.a, tab: meta.audio }];
+    var traks = tracks.filter(function (k) { return k.tab.sizes.length; }).map(function (k) {
+      var dur = k.tab.deltas.reduce(function (x, y) { return x + y; }, 0);
+      var h = trakHead(k, dur);
+      return box("trak", h.tkhd, box("mdia", h.mdhd, h.hdlr, box("minf", h.media, dinf(), box.apply(null, ["stbl", h.stsd].concat(tableBox(k, k.tab, base))))));
+    });
+    var ms = Math.round(meta.video.deltas.reduce(function (x, y) { return x + y; }, 0) * 1000 / VTS);
+    var mvhd = full("mvhd", 0, 0, u32(0), u32(0), u32(1000), u32(ms), u32(0x10000), u16(0x0100), u16(0), u32(0), u32(0), MATRIX,
+      u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(3));
+    var moov = box.apply(null, ["moov", mvhd].concat(traks));
+    return new Blob([ftyp, new Uint8Array(u32(raw.size + 8).concat(str("mdat"))), raw, moov], { type: "video/mp4" });
+  }
+
+  /* ── the replay's private storage (OPFS): written as the pieces are made, never kept in memory ── */
+  function Keep(id) {
+    this.name = "bf-live-" + id + ".raw";
+    this.at = 0; this.ok = false; this.full = false; this.stopped = false; this.w = null; this.q = Promise.resolve();
+  }
+  Keep.prototype.open = function () {
+    var self = this;
+    if (!navigator.storage || !navigator.storage.getDirectory) return Promise.resolve(false);
+    return navigator.storage.getDirectory().then(function (dir) {
+      self.dir = dir;
+      // a replay left from an earlier stream that was never saved is removed
+      var gone = [];
+      if (dir.keys) {
+        return (async function () {
+          for await (var k of dir.keys()) if (/^bf-live-.*\.raw$/.test(k)) gone.push(k);
+          for (var g of gone) { try { await dir.removeEntry(g); } catch (e) { /* in use */ } }
+        })().then(function () { return dir; });
+      }
+      return dir;
+    }).then(function (dir) { return dir.getFileHandle(self.name, { create: true }); }).then(function (fh) {
+      self.fh = fh;
+      if (fh.createWritable) return fh.createWritable().then(function (w) { self.w = w; self.ok = true; return true; });
+      return self.openWorker();
+    }).catch(function () { self.ok = false; return false; });
+  };
+  /* Safari before createWritable: a small worker writes with a sync access handle. */
+  Keep.prototype.openWorker = function () {
+    var self = this;
+    var src = "var h=null;onmessage=async function(e){var m=e.data;try{if(m.open){var d=await navigator.storage.getDirectory();var f=await d.getFileHandle(m.open);h=await f.createSyncAccessHandle();postMessage({id:m.id,ok:true});return;}" +
+      "if(m.data){h.write(m.data,{at:m.at});postMessage({id:m.id,ok:true});return;}if(m.close){h.flush();h.close();postMessage({id:m.id,ok:true});}}catch(x){postMessage({id:m.id,ok:false,full:x&&x.name==='QuotaExceededError'});}};";
+    try { this.worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" }))); } catch (e) { return Promise.resolve(false); }
+    this.n = 0; this.wait = {};
+    this.worker.onmessage = function (e) { var f = self.wait[e.data.id]; delete self.wait[e.data.id]; if (f) f(e.data); };
+    return this.ask({ open: this.name }).then(function (r) { self.ok = !!r.ok; return self.ok; });
+  };
+  Keep.prototype.ask = function (m, transfer) {
+    var self = this; m.id = ++this.n;
+    return new Promise(function (ok) { self.wait[m.id] = ok; self.worker.postMessage(m, transfer || []); });
+  };
+  /* Appends these bytes; answers their offset, or -1 when nothing more can be kept. */
+  Keep.prototype.write = function (bytes) {
+    var self = this;
+    if (!this.ok || this.stopped) return -1;
+    var at = this.at; this.at += bytes.length;
+    this.q = this.q.then(function () {
+      if (self.stopped) return;
+      var p = self.w ? self.w.write({ type: "write", position: at, data: bytes }) : self.ask({ data: bytes, at: at }).then(function (r) { if (!r.ok) throw { name: r.full ? "QuotaExceededError" : "Error" }; });
+      return p.catch(function (e) { self.stopped = true; self.full = !!(e && e.name === "QuotaExceededError"); self.at = at; throw e; });
+    }).catch(function () { /* stopped */ });
+    return at;
+  };
+  Keep.prototype.close = function () {
+    var self = this;
+    return this.q.then(function () { return self.w ? self.w.close() : self.worker ? self.ask({ close: true }) : null; }).catch(function () { /* nothing kept */ })
+      .then(function () { return self.fh ? self.fh.getFile() : null; });
+  };
+  Keep.prototype.remove = function () { var self = this; if (this.dir) this.dir.removeEntry(this.name).catch(function () { /* in use */ }); if (this.worker) self.worker.terminate(); };
+
+  /* ══ THE HOST ══ */
+  function Host(opts) {
+    this.o = opts; this.stats = { pieces: 0, put_fail: 0, frames: 0, keys: 0, dropped: 0, errors: [], put_ms: [] };
+    this.urls = {}; this.nextFrom = 0; this.vq = []; this.aq = []; this.cut = 0; this.pending = []; this.stopping = false; this.forceKey = false;
+    this.meta = { video: { sizes: [], deltas: [], sync: [], offsets: [] }, audio: { sizes: [], deltas: [], offsets: [] } };
+    this.saved = { cut: false, full: false };
+  }
+  Host.prototype.camera = function (facing) {
+    var self = this;
+    if (this.stream) this.stream.getVideoTracks().forEach(function (t) { t.stop(); });
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: facing || "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }).then(function (s) {
+      if (self.stream) self.stream.getAudioTracks().forEach(function (t) { t.stop(); });
+      self.stream = s; self.facing = facing || "user";
+      self.video.srcObject = s;
+      return self.video.play().catch(function () { /* muted preview plays */ }).then(function () { if (self.live) { self.wireAudio(); self.forceKey = true; } return s; });
+    });
+  };
+  Host.prototype.preview = function (video, facing) { this.video = video; video.muted = true; video.playsInline = true; video.setAttribute("playsinline", ""); return this.camera(facing); };
+  Host.prototype.wireAudio = function () {
+    var self = this;
+    try { if (this.src) this.src.disconnect(); } catch (e) { /* gone */ }
+    if (!this.proc) {
+      this.proc = this.ac.createScriptProcessor(4096, 1, 1);
+      this.mute = this.ac.createGain(); this.mute.gain.value = 0;
+      this.proc.connect(this.mute); this.mute.connect(this.ac.destination);
+      this.proc.onaudioprocess = function (e) {
+        if (!self.live || self.stopping || !self.aenc || self.aenc.state !== "configured") return;
+        var d = new Float32Array(e.inputBuffer.getChannelData(0));
+        // the audio clock follows the wall clock; a jump (the phone was away) starts again from now
+        var ts = Math.round((performance.now() - self.p0) * 1000) - Math.round(d.length * 1e6 / self.ac.sampleRate);
+        if (self.aNext && Math.abs(ts - self.aNext) < 200000) ts = self.aNext;
+        self.aNext = ts + Math.round(d.length * 1e6 / self.ac.sampleRate);
+        var ad = new AudioData({ format: "f32-planar", sampleRate: self.ac.sampleRate, numberOfFrames: d.length, numberOfChannels: 1, timestamp: Math.max(0, ts), data: d });
+        try { self.aenc.encode(ad); } catch (x) { self.stats.errors.push("aenc " + x.message); }
+        ad.close();
+      };
+    }
+    this.src = this.ac.createMediaStreamSource(this.stream);
+    this.src.connect(this.proc);
+    if (this.ac.state === "suspended") this.ac.resume();
+  };
+  Host.prototype.start = function (title, audience) {
+    var self = this;
+    return call("POST", "/api/live/start", { title: title, audience: audience }).then(function (r) {
+      if (!r.ok) return r;
+      self.id = r.body.id; Object.assign(self.urls, r.body.urls); self.nextFrom = r.body.next_from;
+      self.keep = new Keep(self.id);
+      return self.keep.open().then(function () { return self.encoders(); }).then(function () { return r; });
+    });
+  };
+  Host.prototype.encoders = function () {
+    var self = this;
+    this.venc = new VideoEncoder({
+      output: function (chunk, meta) {
+        if (meta && meta.decoderConfig && meta.decoderConfig.description && !self.avcC) self.avcC = new Uint8Array(meta.decoderConfig.description);
+        var b = new Uint8Array(chunk.byteLength); chunk.copyTo(b);
+        self.vq.push({ ts: chunk.timestamp, key: chunk.type === "key", data: b }); if (chunk.type === "key") self.stats.keys++;
+        self.tryCut();
+      },
+      error: function (e) { self.stats.errors.push("venc " + e.message); }
+    });
+    this.venc.configure(VIDEO);
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!this.ac) this.ac = new AC({ sampleRate: 48000 });
+    this.rate = this.ac.sampleRate;
+    this.aenc = new AudioEncoder({
+      output: function (chunk, meta) {
+        if (meta && meta.decoderConfig && meta.decoderConfig.description && !self.asc) self.asc = new Uint8Array(meta.decoderConfig.description);
+        var b = new Uint8Array(chunk.byteLength); chunk.copyTo(b); self.aq.push({ ts: chunk.timestamp, data: b });
+        self.tryCut();
+      },
+      error: function (e) { self.stats.errors.push("aenc " + e.message); }
+    });
+    this.aenc.configure({ codec: "mp4a.40.2", sampleRate: this.rate, numberOfChannels: 1, bitrate: AUDIO_BPS });
+    this.p0 = performance.now(); this.t0 = Date.now(); this.live = true;
+    this.wireAudio();
+    this.fi = 0; this.lastPiece = -1;
+    this.timer = setInterval(function () { self.tick(); }, 8);
+    this.hb = setInterval(function () { self.heartbeat(); }, 5000);
+    return Promise.resolve();
+  };
+  Host.prototype.tick = function () {
+    if (this.stopping || !this.video || this.video.readyState < 2) return;
+    var ts = (performance.now() - this.p0) * 1000;
+    if (ts < this.fi * 1e6 / VIDEO.framerate) return;
+    this.fi = Math.floor(ts * VIDEO.framerate / 1e6) + 1;
+    var piece = Math.floor(ts / 1000 / PIECE_MS), key = piece !== this.lastPiece || this.forceKey;
+    if (this.venc.encodeQueueSize > 4 && !key) { this.stats.dropped++; return; }
+    this.lastPiece = piece; this.forceKey = false;
+    var f;
+    try { f = new VideoFrame(this.video, { timestamp: Math.round(ts) }); } catch (e) { return; }
+    this.venc.encode(f, { keyFrame: key }); f.close(); this.stats.frames++;
+  };
+  /* Cuts piece `cut` once the key frame that starts the next piece and the audio past its end have arrived. */
+  Host.prototype.tryCut = function () {
+    for (;;) {
+      var end = (this.cut + 1) * PIECE_MS * 1000, nextKey = null, i;
+      for (i = 0; i < this.vq.length; i++) if (this.vq[i].key && this.vq[i].ts >= end - 500) { nextKey = this.vq[i]; break; }
+      var aDone = this.aq.some(function (x) { return x.ts >= end; });
+      if (!nextKey || (!aDone && !this.stopping) || !this.avcC) return;
+      var vs = this.vq.filter(function (x) { return x.ts < nextKey.ts; }), as = this.aq.filter(function (x) { return x.ts < end; });
+      this.vq = this.vq.filter(function (x) { return x.ts >= nextKey.ts; }); this.aq = this.aq.filter(function (x) { return x.ts >= end; });
+      if (vs.length && vs[0].key) this.emit(this.cut, vs, as, nextKey.ts);
+      // a piece with no key frame at its start (the phone was away) is not sent: viewers skip it
+      this.cut = Math.max(this.cut + 1, Math.floor(nextKey.ts / 1000 / PIECE_MS));
+    }
+  };
+  Host.prototype.emit = function (k, vs, as, nextTs) {
+    var self = this, r90 = function (us) { return Math.round(us * 0.09); };
+    var vS = vs.map(function (x, j) { return { size: x.data.length, dur: Math.max(1, r90(j + 1 < vs.length ? vs[j + 1].ts : nextTs) - r90(x.ts)), key: x.key, data: x.data }; });
+    var parts = [{ id: 1, base: r90(vs[0].ts), samples: vS }];
+    if (as.length) parts.push({ id: 2, base: Math.round(as[0].ts * this.rate / 1e6), samples: as.map(function (x) { return { size: x.data.length, dur: 1024, key: true, data: x.data }; }) });
+    this.save(parts);
+    this.send(k, livePiece(k + 1, parts));
+  };
+  /* The replay: each sample's bytes go to OPFS as they are made; only their sizes and times are held here. */
+  Host.prototype.save = function (parts) {
+    if (!this.keep || !this.keep.ok || this.saved.cut || this.keep.stopped) { if (this.keep && this.keep.full) this.saved.full = true; return; }
+    if ((performance.now() - this.p0) > SAVE_MAX_MS) { this.saved.cut = true; return; }
+    var m = this.meta, self = this;
+    parts.forEach(function (p) {
+      var tab = p.id === 1 ? m.video : m.audio;
+      p.samples.forEach(function (s) {
+        var at = self.keep.write(s.data);
+        if (at < 0) return;
+        if (p.id === 1 && s.key) tab.sync.push(tab.sizes.length + 1);
+        tab.sizes.push(s.size); tab.deltas.push(s.dur); tab.offsets.push(at);
+      });
+    });
+  };
+  Host.prototype.link = function (k) {
+    var self = this;
+    if (this.urls[k]) return Promise.resolve(this.urls[k]);
+    return this.heartbeat().then(function () { return self.urls[k] || null; });
+  };
+  Host.prototype.heartbeat = function () {
+    var self = this;
+    if (this.hbBusy) return this.hbBusy;
+    if (!this.id || this.ended) return Promise.resolve();
+    // the next ten links only when fewer than six are left (the counter counts what is issued); otherwise only "still here"
+    var body = this.nextFrom - this.cut < 6 ? { from: this.nextFrom } : {};
+    this.hbBusy = call("POST", "/api/live/" + this.id + "/heartbeat", body).then(function (r) {
+      self.hbBusy = null;
+      if (r.ok && r.body.ended) { self.ended = r.body.by || "owner"; if (self.o.onEnded) self.o.onEnded(self.ended); return; }
+      if (r.ok) { Object.assign(self.urls, r.body.urls || {}); self.nextFrom = Math.max(self.nextFrom, r.body.next_from || 0); if (self.o.onWatching) self.o.onWatching(r.body.watching || 0); }
+    }).catch(function () { self.hbBusy = null; });
+    return this.hbBusy;
+  };
+  Host.prototype.send = function (k, bytes) {
+    var self = this;
+    if (!this.initP) {
+      this.initP = this.put(this.urls.init, liveInit({ width: VIDEO.width, height: VIDEO.height, avcC: this.avcC }, { asc: this.asc || new Uint8Array([0x11, 0x88]), sampleRate: this.rate, channels: 1 }))
+        .then(function () { return call("POST", "/api/live/" + self.id + "/begin", { elapsed_ms: Math.round(performance.now() - self.p0) }); });
+    }
+    if (this.nextFrom - k < 5) this.heartbeat();
+    var job = this.initP.then(function () { return self.link(k); }).then(function (u) {
+      if (!u) { self.stats.put_fail++; return; }
+      var t1 = performance.now();
+      return self.put(u, bytes).then(function (r) { self.stats.pieces++; self.stats.put_ms.push(Math.round(performance.now() - t1)); if (!r.ok) self.stats.put_fail++; });
+    }).catch(function (e) { self.stats.put_fail++; self.stats.errors.push("put " + k + " " + (e && e.message)); });
+    this.pending.push(job);
+    if (this.pending.length > 40) this.pending = this.pending.slice(-40);
+  };
+  Host.prototype.put = function (u, bytes) { return fetch(u, { method: "PUT", body: bytes, headers: { "Content-Type": "video/mp4" } }); };
+  /* Back from the background: the camera again, then a key frame. */
+  Host.prototype.resume = function () { if (!this.live || this.stopping) return Promise.resolve(); return this.camera(this.facing).catch(function () { /* asked again on the next return */ }); };
+  Host.prototype.end = function () {
+    var self = this;
+    this.stopping = true; clearInterval(this.timer); clearInterval(this.hb);
+    var flushed = Promise.all([this.venc ? this.venc.flush().catch(function () {}) : null, this.aenc ? this.aenc.flush().catch(function () {}) : null]);
+    return flushed.then(function () { self.tryCut(); return Promise.all(self.pending); }).then(function () {
+      self.live = false;
+      if (self.stream) self.stream.getTracks().forEach(function (t) { t.stop(); });
+      try { if (self.ac) self.ac.close(); } catch (e) { /* closed */ }
+      try { self.venc.close(); self.aenc.close(); } catch (e) { /* closed */ }
+      return self.ended && self.ended !== "host" ? null : call("POST", "/api/live/" + self.id + "/end", { last: self.cut - 1 });
+    }).then(function (r) {
+      return self.keep ? self.keep.close().then(function (file) { self.file = file; return r; }) : r;
+    });
+  };
+  Host.prototype.stopPreview = function () { if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); }); };
+  /* The replay as one MP4 (moov at the end), built from the OPFS file; nothing is read into memory but the tables. */
+  Host.prototype.replay = function () {
+    if (!this.file || !this.meta.video.sizes.length || !this.avcC) return null;
+    var raw = this.file.slice(0, this.keep.at);
+    var blob = replayMp4({ v: { width: VIDEO.width, height: VIDEO.height, avcC: this.avcC }, a: { asc: this.asc || new Uint8Array([0x11, 0x88]), sampleRate: this.rate, channels: 1 },
+      video: this.meta.video, audio: this.meta.audio }, raw);
+    var name = "BizForce-live-" + new Date().toISOString().slice(0, 10) + ".mp4";
+    try { return new File([blob], name, { type: "video/mp4" }); } catch (e) { blob.name = name; return blob; }
+  };
+
+  /* ══ THE VIEWER ══ */
+  function Viewer(opts) { this.o = opts; this.V = { gets: 0, misses: 0, skipped: [], appended: 0, stalls: 0, gap_jumps: 0, late_jumps: 0, seeks_ahead: 0, errors: [], waiting_shown: 0, samples: [] }; }
+  Viewer.prototype.run = async function (video, st) {
+    var self = this, V = this.V, id = st.id;
+    var MS = window.ManagedMediaSource || window.MediaSource;
+    V.mse = window.ManagedMediaSource ? "ManagedMediaSource" : "MediaSource";
+    var type = 'video/mp4; codecs="avc1.42001f,mp4a.40.2"';
+    var skew = st.server_now - Date.now();        // the server's clock less this phone's
+    var t0 = st.t0, P = st.piece_ms || PIECE_MS, last = null;
+    function now() { return Date.now() + skew; }
+    var urls = {}, batches = {};
+    function urlFor(k) {
+      var b = Math.floor(k / 60) * 60;
+      if (!batches[b]) batches[b] = call("GET", "/api/live/" + id + "/links?from=" + b).then(function (r) {
+        if (r.ok && r.body.ended) { last = r.body.last != null ? r.body.last : k - 1; self.stop = true; return; }
+        if (!r.ok) { delete batches[b]; return; }
+        Object.assign(urls, r.body.urls);
+      });
+      return batches[b].then(function () { return urls[k] || null; });
+    }
+    video.disableRemotePlayback = true;
+    var ms = new MS();
+    var streaming = true;
+    if (window.ManagedMediaSource && ms instanceof window.ManagedMediaSource) {
+      streaming = false;
+      ms.addEventListener("startstreaming", function () { streaming = true; });
+      ms.addEventListener("endstreaming", function () { streaming = false; });
+    }
+    video.src = URL.createObjectURL(ms);
+    await new Promise(function (r) { ms.addEventListener("sourceopen", r, { once: true }); });
+    if (window.ManagedMediaSource && ms instanceof window.ManagedMediaSource && ms.streaming) streaming = true;
+    var sb = ms.addSourceBuffer(type); sb.mode = "segments";
+    function append(buf) { return new Promise(function (ok, bad) { sb.addEventListener("updateend", ok, { once: true }); sb.addEventListener("error", bad, { once: true }); sb.appendBuffer(buf); }); }
+    async function untilStreaming() { var n = 0; while (!streaming && !self.stop && n++ < 100) await wait(50); }
+    async function get(u) {
+      V.gets++;
+      var r; try { r = await fetch(u); } catch (e) { return null; }
+      if (r.status === 404) { V.misses++; return null; }
+      if (!r.ok) return null;
+      return new Uint8Array(await r.arrayBuffer());
+    }
+    await urlFor(0);
+    var init = null, n0 = 0;
+    while (!self.stop && !(init = urls.init ? await get(urls.init) : null) && n0++ < 40) await wait(RETRY_MS * 2);
+    if (!init) throw new Error("no init");
+    await untilStreaming();
+    await append(init);
+    var slack = 700, fetchMs = 250, started = false, stallAt = 0;
+    var latest = function () { return Math.floor((now() - t0 - slack) / P) - 1; };
+    var k = Math.max(0, latest());
+    video.addEventListener("waiting", function () { if (started && !stallAt) { stallAt = Date.now(); V.stalls++; } });
+    video.addEventListener("playing", function () { stallAt = 0; });
+    this.head = setInterval(function () {
+      var b = sb.buffered; if (!b.length || !started || video.ended) return;
+      var ct = video.currentTime, i;
+      for (i = 0; i < b.length; i++) if (ct >= b.start(i) - 0.05 && ct <= b.end(i) + 0.05) break;
+      if (i === b.length) { for (i = 0; i < b.length; i++) if (b.start(i) > ct) { video.currentTime = b.start(i) + 0.01; V.gap_jumps++; return; } return; }
+      if (b.end(i) - ct < 0.1 && i + 1 < b.length) { video.currentTime = b.start(i + 1) + 0.01; V.gap_jumps++; return; }
+      var end = b.end(b.length - 1), lag = end - ct, p = P / 1000;
+      var delay = now() - (t0 + ct * 1000), target = P + slack + fetchMs + MARGIN_S * 1000;
+      V.delay_ms = Math.round(delay);
+      if (delay > target + 1500 && end - (p + MARGIN_S) > ct) { video.currentTime = end - (p + MARGIN_S); V.seeks_ahead++; video.playbackRate = 1; return; }
+      video.playbackRate = lag < 0.12 ? 0.9 : delay > target + 120 ? 1.1 : delay < target - 120 ? 0.95 : 1;
+      // keep at most 30 seconds behind the play head
+      if (!sb.updating && ct - b.start(0) > 40) { try { sb.remove(b.start(0), ct - 30); } catch (e) { /* busy */ } }
+    }, 100);
+    var missedInRow = 0;
+    for (;;) {
+      if (self.stop && (last === null || k > last)) break;
+      if (last !== null && k > last) break;
+      var due = t0 + (k + 1) * P + slack;
+      if (now() - due > 2 * P) { var j = Math.max(k + 1, latest()); if (j > k) { V.late_jumps++; k = j; continue; } }
+      await wait(due - now());
+      var u = await urlFor(k), buf = null, first = true;
+      if (!u && self.stop) break;
+      while (u) {
+        buf = await get(u);
+        if (buf) break;
+        first = false;
+        if (now() > due + GIVEUP_MS || self.stop) break;
+        await wait(RETRY_MS);
+      }
+      if (buf) {
+        missedInRow = 0; if (self.o.onWaiting) self.o.onWaiting(false);
+        var t1 = Date.now();
+        slack = !first ? Math.min(2500, slack + Math.max(50, (now() - due) - 150)) : Math.max(250, slack - 10);
+        await untilStreaming();
+        await append(buf); V.appended++; V.last_k = k;
+        fetchMs = 0.8 * fetchMs + 0.2 * (Date.now() - t1);
+        if (!started) { started = true; video.currentTime = sb.buffered.start(0) + 0.01; try { await video.play(); } catch (e) { V.errors.push("play " + e.message); } if (self.o.onPlaying) self.o.onPlaying(); }
+      } else {
+        V.skipped.push(k); missedInRow++;
+        // two pieces missing in a row: "Waiting for <name>"
+        if (missedInRow >= 2) { V.waiting_shown++; if (self.o.onWaiting) self.o.onWaiting(true); }
+      }
+      k++;
+    }
+    while (sb.updating) await wait(20);
+    try { ms.endOfStream(); } catch (e) { /* closed */ }
+    clearInterval(this.head);
+    V.eos = true;
+  };
+  Viewer.prototype.close = function () { this.stop = true; clearInterval(this.head); };
+
+  /* ══ THE SCREENS ══ */
+  var CSS = [
+    "#bflv{position:fixed;inset:0;z-index:85;background:#070B18;color:#E6EAF5;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}",
+    "#bflv[hidden]{display:none}",
+    "#bflv.bflv-list{bottom:calc(64px + env(safe-area-inset-bottom, 0px))}",
+    "#bflv.bflv-cover{z-index:2147483200}",
+    "html.bflv-open,html.bflv-open body{overflow:hidden}",
+    ".bflv-top{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top, 0px)) 12px 4px}",
+    ".bflv-ib{width:44px;height:44px;border:0;background:transparent;color:#E6EAF5;display:flex;align-items:center;justify-content:center;flex:none;padding:0;cursor:pointer;font-family:inherit}",
+    ".bflv-h{font:700 18px 'Space Grotesk',Inter,sans-serif;flex:1;margin:0}",
+    ".bflv-go{height:36px;padding:0 16px;border-radius:18px;border:0;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #8B5CF6));color:#070B18;font:800 14px Inter,sans-serif;font-family:inherit;cursor:pointer}",
+    ".bflv-tag{display:inline-block;font:800 11px/1.2 Inter,sans-serif;letter-spacing:1px;background:#E11D48;color:#fff;padding:3px 7px;border-radius:6px;white-space:nowrap}",
+    ".bflv-scroll{flex:1;overflow-y:auto;padding:4px 16px}",
+    ".bflv-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #1B2547;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;cursor:pointer;font-family:inherit}",
+    ".bflv-av{border-radius:50%;background:linear-gradient(135deg,var(--bf-accent-a, #22D3EE),var(--bf-btn-b, #8B5CF6));display:inline-flex;align-items:center;justify-content:center;font:800 14px Inter,sans-serif;color:#070B18;flex:none;object-fit:cover}",
+    ".bflv-name{font-size:14.5px;font-weight:700}",
+    ".bflv-title{font-size:13.5px;margin-top:2px}",
+    ".bflv-muted{color:#A9B3CC;font-size:12.5px}",
+    ".bflv-empty{padding:60px 24px;text-align:center}",
+    ".bflv-empty b{display:block;font:700 17px Inter,sans-serif;margin-bottom:6px}",
+    ".bflv-dim{position:fixed;inset:0;background:rgba(3,5,12,.62);z-index:2147483210}",
+    ".bflv-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2147483220;border-radius:22px 22px 0 0;background:#0D1328;border-top:1px solid #2B3A6B;padding:10px 16px calc(28px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;color:#E6EAF5;max-height:calc(100% - 90px);overflow-y:auto}",
+    ".bflv-grab{width:40px;height:5px;border-radius:3px;background:#2B3A6B;margin:0 auto 12px}",
+    ".bflv-prev{height:300px;border-radius:16px;background:linear-gradient(170deg,#3a2a1f 0%,#1b1410 50%,#0b0f1e 100%);position:relative;margin-bottom:12px;overflow:hidden}",
+    ".bflv-prev video{width:100%;height:100%;object-fit:cover;display:block}",
+    ".bflv-prev .bflv-muted{position:absolute;left:12px;top:12px}",
+    ".bflv-gbtn{height:44px;border-radius:12px;border:1px solid #2B3A6B;background:transparent;color:#E6EAF5;font:600 14px Inter,sans-serif;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 12px}",
+    ".bflv-prev .bflv-gbtn{position:absolute;right:12px;bottom:12px;height:36px;background:rgba(0,0,0,.5)}",
+    ".bflv-fld{width:100%;height:44px;box-sizing:border-box;border:1px solid #2B3A6B;border-radius:12px;background:#0B1022;padding:0 12px;font:400 15px Inter,sans-serif;font-family:inherit;color:#E6EAF5;margin-bottom:12px}",
+    ".bflv-fld::placeholder{color:#6B7699}",
+    ".bflv-lbl{font:600 11px Inter,sans-serif;letter-spacing:1.6px;color:#8E9BBF;text-transform:uppercase;margin-bottom:8px}",
+    ".bflv-chips{display:flex;gap:8px;margin-bottom:16px}",
+    ".bflv-chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid #2B3A6B;background:rgba(14,20,40,.8);color:#C9D1E6;font:500 13.5px Inter,sans-serif;font-family:inherit;cursor:pointer}",
+    ".bflv-chip[aria-pressed=true]{border-color:var(--bf-accent-a, #22D3EE);background:#0F2A3A;color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-pbtn{height:48px;border-radius:14px;border:0;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #8B5CF6));color:#070B18;font:800 15px Inter,sans-serif;font-family:inherit;display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer}",
+    ".bflv-pbtn[disabled]{opacity:.6}",
+    ".bflv-msg{font-size:13px;color:#FCA5A5;margin:-6px 0 12px;min-height:0}",
+    ".bflv-stage{position:absolute;inset:0;background:linear-gradient(170deg,#3a2a1f 0%,#1b1410 50%,#0b0f1e 100%)}",
+    ".bflv-stage video{width:100%;height:100%;object-fit:cover;display:block}",
+    ".bflv-bar{position:absolute;left:16px;right:16px;top:calc(52px + env(safe-area-inset-top, 0px));display:flex;align-items:center;gap:8px}",
+    ".bflv-eye{display:inline-flex;align-items:center;gap:4px;font:600 12px Inter,sans-serif;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px}",
+    ".bflv-end{height:36px;padding:0 14px;border-radius:18px;border:1px solid #7F1D1D;background:rgba(0,0,0,.55);color:#FCA5A5;font:800 13px Inter,sans-serif;font-family:inherit;cursor:pointer}",
+    ".bflv-keep{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:12.5px;color:#E6EAF5}",
+    ".bflv-pill{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);border-radius:20px;padding:10px 16px;font:700 14px Inter,sans-serif;font-family:inherit;color:#E6EAF5;border:0;cursor:pointer;white-space:nowrap}",
+    ".bflv-who{position:absolute;left:16px;right:16px;bottom:calc(40px + env(safe-area-inset-bottom, 0px));display:flex;align-items:center;gap:10px}",
+    ".bflv-who .bflv-sub{font-size:12.5px;color:#C9D1E6}",
+    ".bflv-follow{height:36px;padding:0 16px;border-radius:18px;border:0;background:var(--bf-accent-a, #22D3EE);color:#070B18;font:800 14px Inter,sans-serif;font-family:inherit;cursor:pointer;flex:none}",
+    ".bflv-follow[disabled]{opacity:.7}",
+    ".bflv-endwrap{padding:24px 20px;display:flex;flex-direction:column;gap:14px}",
+    ".bflv-card{border:1px solid #1B2547;border-radius:16px;background:#0B1022;text-align:center;padding:22px}",
+    ".bflv-card .bflv-h{display:block;margin:0 0 8px}",
+    ".bflv-note{text-align:center;color:#A9B3CC;font-size:12.5px}"
+  ].join("\n");
+  function addStyle() { if (document.getElementById("bflv-style")) return; var s = document.createElement("style"); s.id = "bflv-style"; s.textContent = CSS; document.head.appendChild(s); }
+
+  var S = { root: null, from: null, now: null, host: null, viewer: null, lock: null };
+  function root() {
+    if (S.root) return S.root;
+    addStyle();
+    var r = document.createElement("div"); r.id = "bflv"; r.setAttribute("role", "dialog"); r.setAttribute("aria-modal", "true"); r.setAttribute("aria-label", TEXT.live); r.hidden = true;
+    document.body.appendChild(r); S.root = r;
+    return r;
+  }
+  function show(html, mode) {
+    var r = root(); closeSheet();
+    r.className = mode === "cover" ? "bflv-cover" : "bflv-list";
+    r.innerHTML = html; r.hidden = false;
+    document.documentElement.classList.add("bflv-open");
+    return r;
+  }
+  function closeAll() {
+    if (S.viewer) { S.viewer.close(); S.viewer = null; }
+    if (S.statusTimer) { clearInterval(S.statusTimer); S.statusTimer = null; }
+    closeSheet();
+    if (S.root) { S.root.hidden = true; S.root.innerHTML = ""; }
+    document.documentElement.classList.remove("bflv-open");
+    if (S.from && S.from.focus) S.from.focus();
+  }
+  function head(title, withGo) {
+    return '<div class="bflv-top"><button type="button" class="bflv-ib" data-lv="back" aria-label="' + TEXT.back + '">' + ICON.back + '</button><h2 class="bflv-h">' + esc(title) + '</h2>' +
+      (withGo ? '<button type="button" class="bflv-go" data-lv="golive">' + TEXT.goLive + '</button>' : "") + '</div>';
+  }
+
+  /* Live now (LVNow, LVEmpty, LVResting) */
+  function renderNow(b) {
+    S.now = b;
+    var rest = b.why_not === "resting";
+    var html = head(TEXT.now, !rest);
+    var list = (b.streams || []).map(function (s) {
+      var started = Date.now() - Date.parse(s.started_at);
+      return '<button type="button" class="bflv-row" data-lvwatch="' + esc(s.id) + '">' + avatar(s.host, 44) + '<span style="flex:1;min-width:0;display:block">' +
+        '<span style="display:flex;align-items:center;gap:8px"><span class="bflv-name">' + esc(s.host && s.host.name) + '</span><span class="bflv-tag">LIVE</span></span>' +
+        (s.title ? '<span class="bflv-title" style="display:block">' + esc(s.title) + '</span>' : "") +
+        '<span class="bflv-muted" style="display:block">' + esc(s.watching) + ' watching &middot; started ' + minutesAgo(started) + '</span></span></button>';
+    }).join("");
+    if (rest) {
+      var d = new Date(b.resting_until + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+      html += '<div class="bflv-empty" style="padding:40px 24px"><b style="margin-bottom:8px">' + esc(TEXT.resting(d)) + '</b><div class="bflv-muted">' + TEXT.restingSub + '</div></div>' +
+        (list ? '<div class="bflv-scroll">' + list + '</div>' : "");
+    } else if (!list) html += '<div class="bflv-empty"><b>' + TEXT.empty + '</b><div class="bflv-muted">' + TEXT.emptySub + '</div></div>';
+    else html += '<div class="bflv-scroll">' + list + '</div>';
+    show(html, "list");
+  }
+  function open(btn) {
+    S.from = btn || null;
+    return call("GET", "/api/live").then(function (r) {
+      if (r.status === 404 || (!r.ok && r.status !== 503)) { if (window.BFFeed && window.BFFeed.soon) window.BFFeed.soon("live", btn); return "soon"; }
+      if (!r.ok) { show(head(TEXT.now, false) + '<div class="bflv-empty"><b>' + esc(r.body.error || TEXT.loadErr) + '</b></div>', "list"); return "error"; }
+      renderNow(r.body);
+      return "now";
+    }).catch(function () { if (window.BFFeed && window.BFFeed.soon) window.BFFeed.soon("live", btn); return "soon"; });
+  }
+
+  /* sheets: Go live (LVGoLive), the old phone (LVOldPhone) */
+  function sheet(html) {
+    closeSheet();
+    var d = document.createElement("div"); d.className = "bflv-dim"; d.setAttribute("data-lv", "sheetclose");
+    var s = document.createElement("div"); s.className = "bflv-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.innerHTML = '<div class="bflv-grab"></div>' + html;
+    document.body.appendChild(d); document.body.appendChild(s); S.sheet = [d, s];
+    return s;
+  }
+  function closeSheet() {
+    if (S.host && !S.host.live) { S.host.stopPreview(); S.host = null; }
+    if (S.sheet) { S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null; }
+  }
+  function goLive() {
+    var b = S.now || {};
+    if (b.why_not && b.why_not !== "resting" && b.why_not !== null) {
+      var words = { members_only: "Going live is for members.", banned: "This account can't go live.", test_account: "Test accounts can't go live." }[b.why_not] || TEXT.loadErr;
+      var s0 = sheet('<h2 class="bflv-h" style="margin-bottom:8px">' + TEXT.goLive + '</h2><p class="bflv-muted" style="font-size:14px;line-height:1.45;margin:0 0 16px">' + esc(words) + '</p><button type="button" class="bflv-gbtn" style="width:100%" data-lv="sheetclose">' + TEXT.close + '</button>');
+      s0.querySelector("button").focus(); return Promise.resolve("refused");
+    }
+    return canHost().then(function (ok) {
+      if (!ok) {
+        var s1 = sheet('<h2 class="bflv-h" style="margin-bottom:8px">' + TEXT.goLive + '</h2><p class="bflv-muted" style="font-size:14px;line-height:1.45;margin:0 0 16px">' + TEXT.oldPhone + '</p><button type="button" class="bflv-gbtn" style="width:100%" data-lv="sheetclose">' + TEXT.close + '</button>');
+        s1.querySelector("button").focus(); return "old";
+      }
+      var s = sheet('<h2 class="bflv-h" style="margin-bottom:12px">' + TEXT.goLive + '</h2>' +
+        '<div class="bflv-prev"><video id="bflvPrev" muted playsinline autoplay></video><span class="bflv-muted" id="bflvPrevLbl">' + TEXT.preview + '</span><button type="button" class="bflv-gbtn" data-lv="switch">' + TEXT.switchCam + '</button></div>' +
+        '<input class="bflv-fld" id="bflvTitle" maxlength="80" placeholder="' + esc(TEXT.titlePh) + '" aria-label="Title">' +
+        '<p class="bflv-msg" id="bflvMsg" role="status"></p>' +
+        '<div class="bflv-lbl">' + TEXT.who + '</div><div class="bflv-chips" role="group" aria-label="' + TEXT.who + '"><button type="button" class="bflv-chip" data-lvaud="public" aria-pressed="true">' + TEXT.everyone + '</button>' +
+        '<button type="button" class="bflv-chip" data-lvaud="followers" aria-pressed="false">' + TEXT.followers + '</button></div>' +
+        '<button type="button" class="bflv-pbtn" data-lv="start">' + TEXT.goLive + '</button>');
+      S.host = new Host({});
+      var v = s.querySelector("#bflvPrev");
+      S.host.preview(v, "user").then(function () { var l = document.getElementById("bflvPrevLbl"); if (l) l.hidden = true; })
+        .catch(function () { var m = document.getElementById("bflvMsg"); if (m) m.textContent = TEXT.noCamera; });
+      return "sheet";
+    });
+  }
+  function startLive() {
+    var s = S.sheet && S.sheet[1]; if (!s || !S.host) return;
+    var btn = s.querySelector('[data-lv="start"]'), msg = s.querySelector("#bflvMsg");
+    if (!S.host.stream) { msg.textContent = TEXT.noCamera; return; }
+    var aud = s.querySelector('[data-lvaud][aria-pressed="true"]').getAttribute("data-lvaud");
+    btn.disabled = true;
+    var h = S.host, title = s.querySelector("#bflvTitle").value;
+    h.o.onWatching = function (n) { var e = document.getElementById("bflvEye"); if (e) e.textContent = n; };
+    h.o.onEnded = function () { endHost(); };
+    h.start(title, aud).then(function (r) {
+      if (!r.ok) { btn.disabled = false; msg.textContent = r.body.error || TEXT.loadErr; return; }
+      var video = h.video;
+      S.sheet[1].querySelector(".bflv-prev").removeChild(video);
+      S.host = h; S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null;
+      var root2 = show('<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-tag" id="bflvClock">LIVE 0:00</span><span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">0</span></span>' +
+        '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div><div class="bflv-keep">' + TEXT.keepOpen + '</div>', "cover");
+      root2.querySelector("#bflvStage").appendChild(video); video.play().catch(function () {});
+      S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000); }, 500);
+      wake(true);
+    }).catch(function () { btn.disabled = false; msg.textContent = TEXT.loadErr; });
+  }
+  function wake(on) {
+    if (on && navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function (l) { S.lock = l; }).catch(function () { /* not given */ });
+    if (!on && S.lock) { S.lock.release().catch(function () {}); S.lock = null; }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || !S.host || !S.host.live) return;
+    wake(true); S.host.resume();
+  });
+  /* The host's end card (LVEndHost) */
+  function endHost() {
+    var h = S.host; if (!h || h.ending) return; h.ending = true;
+    clearInterval(S.clock); wake(false);
+    h.end().then(function (r) {
+      var b = r && r.ok ? r.body : { length_s: Math.round((performance.now() - h.p0) / 1000), peak_viewers: 0 };
+      var peak = b.peak_viewers || 0;
+      var file = h.replay();
+      S.replay = file;
+      var note = h.saved.cut ? TEXT.savedPart : h.saved.full || (h.keep && h.keep.full) ? TEXT.saveFull : "";
+      show(head(TEXT.live, false) + '<div class="bflv-endwrap"><div class="bflv-card"><h2 class="bflv-h">' + TEXT.endedHost + '</h2><div class="bflv-muted" style="font-size:14px">' +
+        lengthWords(b.length_s) + ' &middot; ' + peak + (peak === 1 ? " person" : " people") + ' at the most</div></div>' +
+        (file ? '<button type="button" class="bflv-pbtn" data-lv="save">' + TEXT.save + '</button><div class="bflv-note">' + TEXT.saveNote + (note ? " " + note : "") + '</div>' : '<div class="bflv-note">' + TEXT.saveNote + '</div>') +
+        '<button type="button" class="bflv-gbtn" data-lv="done">' + TEXT.done + '</button></div>', "list");
+    });
+  }
+  /* Save to my phone: the share sheet with the file, or a download; never an upload. */
+  function saveReplay() {
+    var f = S.replay; if (!f) return "none";
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: f.name }).catch(function () { /* closed */ }); return "share"; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name || "BizForce-live.mp4";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    return "download";
+  }
+  function done() {
+    if (S.host && S.host.keep) S.host.keep.remove();
+    S.host = null; S.replay = null;
+    return open(S.from);
+  }
+
+  /* Watching (LVWatch, LVWaiting, LVEndViewer) */
+  function watch(id) {
+    return call("GET", "/api/live/" + encodeURIComponent(id)).then(function (r) {
+      if (!r.ok) { show(head(TEXT.live, false) + '<div class="bflv-empty"><b>' + esc(r.body.error || TEXT.loadErr) + '</b></div>', "list"); return; }
+      var st = r.body;
+      if (st.state !== "live") { endViewer(st); return; }
+      if (!canWatch()) { show(head(TEXT.live, false) + '<div class="bflv-empty"><b>' + esc(TEXT.loadErr) + '</b></div>', "list"); return; }
+      var host = st.host || {};
+      var r2 = show('<div class="bflv-stage"><video id="bflvVideo" muted playsinline autoplay></video></div>' +
+        '<div class="bflv-bar"><button type="button" class="bflv-ib" style="width:36px;height:36px" data-lv="back" aria-label="' + TEXT.back + '">' + ICON.back + '</button><span class="bflv-tag">LIVE</span>' +
+        '<span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">' + esc(st.watching) + '</span></span><span style="flex:1"></span>' +
+        '<button type="button" class="bflv-ib" data-lv="more" aria-label="' + TEXT.more + '">' + ICON.more + '</button></div>' +
+        '<button type="button" class="bflv-pill" id="bflvPill" data-lv="sound">' + TEXT.tapSound + '</button>' +
+        '<div class="bflv-who">' + avatar(host, 44) + '<div style="flex:1;min-width:0"><b>' + esc(host.name) + '</b>' + (st.title ? '<div class="bflv-sub">' + esc(st.title) + '</div>' : "") + '</div>' +
+        (!st.following && !st.mine ? '<button type="button" class="bflv-follow" data-lvfollow="' + esc(host.id) + '">' + TEXT.follow + '</button>' : "") + '</div>', "cover");
+      S.watching = st;
+      var video = r2.querySelector("#bflvVideo"), pill = r2.querySelector("#bflvPill"), muted = true;
+      var v = new Viewer({
+        onWaiting: function (on) {
+          if (on) { pill.textContent = TEXT.waiting(host.name || "the host"); pill.hidden = false; pill.setAttribute("data-waiting", "1"); }
+          else if (pill.getAttribute("data-waiting")) { pill.removeAttribute("data-waiting"); pill.textContent = TEXT.tapSound; pill.hidden = !muted; }
+        }
+      });
+      S.viewer = v; S.video = video;
+      pill.addEventListener("click", function () { if (pill.getAttribute("data-waiting")) return; muted = false; video.muted = false; video.play().catch(function () {}); pill.hidden = true; });
+      S.statusTimer = setInterval(function () {
+        call("GET", "/api/live/" + encodeURIComponent(st.id)).then(function (x) {
+          if (!x.ok) return;
+          var e = document.getElementById("bflvEye"); if (e) e.textContent = x.body.watching;
+          if (x.body.state !== "live") { v.stop = true; clearInterval(S.statusTimer); S.statusTimer = null; setTimeout(function () { if (S.viewer === v) endViewer(x.body); }, 1500); }
+        });
+      }, 5000);
+      v.run(video, st).catch(function (e) { v.V.errors.push("viewer " + (e && e.message)); });
+    });
+  }
+  function endViewer(st) {
+    if (S.viewer) { S.viewer.close(); S.viewer = null; }
+    if (S.statusTimer) { clearInterval(S.statusTimer); S.statusTimer = null; }
+    var host = st.host || {};
+    show(head(TEXT.live, false) + '<div class="bflv-endwrap"><div class="bflv-card">' + avatar(host, 44) + '<h2 class="bflv-h" style="margin:10px 0 6px">' + esc(TEXT.endedViewer(host.name || "This member")) + '</h2></div>' +
+      (!st.following && !st.mine ? '<button type="button" class="bflv-pbtn" data-lvfollow="' + esc(host.id) + '">' + TEXT.follow + '</button>' : "") +
+      '<button type="button" class="bflv-gbtn" data-lv="tonow">' + TEXT.backToNow + '</button></div>', "list");
+  }
+  function follow(btn) {
+    var uid = btn.getAttribute("data-lvfollow"); btn.disabled = true;
+    call("POST", "/api/follows", { user_id: uid }).then(function (r) {
+      if (r.ok || r.status === 409) { btn.textContent = TEXT.following; } else btn.disabled = false;
+    }).catch(function () { btn.disabled = false; });
+  }
+  function more() {
+    var st = S.watching; if (!st || !window.BFSafety || !window.BFSafety.openMenu) return;
+    window.BFSafety.openMenu({ type: "live", id: st.id, userId: st.host && st.host.id, name: st.host && st.host.name, own: st.mine === true });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t.closest) return;
+    var a = t.closest("[data-lv]");
+    if (a && (S.root && S.root.contains(a) || S.sheet && S.sheet.some(function (x) { return x.contains(a); }))) {
+      var k = a.getAttribute("data-lv");
+      if (k === "back") { if (S.viewer || S.watching && S.root.querySelector("#bflvVideo")) { S.watching = null; if (S.viewer) S.viewer.close(); S.viewer = null; clearInterval(S.statusTimer); S.statusTimer = null; open(S.from); } else closeAll(); }
+      else if (k === "golive") goLive();
+      else if (k === "sheetclose") closeSheet();
+      else if (k === "switch" && S.host) S.host.camera(S.host.facing === "user" ? "environment" : "user").catch(function () {});
+      else if (k === "start") startLive();
+      else if (k === "endlive") endHost();
+      else if (k === "save") saveReplay();
+      else if (k === "done") done();
+      else if (k === "tonow") open(S.from);
+      else if (k === "more") more();
+      return;
+    }
+    var aud = t.closest("[data-lvaud]");
+    if (aud && S.sheet) { Array.prototype.forEach.call(S.sheet[1].querySelectorAll("[data-lvaud]"), function (x) { x.setAttribute("aria-pressed", x === aud ? "true" : "false"); }); return; }
+    var w = t.closest("[data-lvwatch]");
+    if (w && S.root && S.root.contains(w)) { watch(w.getAttribute("data-lvwatch")); return; }
+    var f = t.closest("[data-lvfollow]");
+    if (f && S.root && S.root.contains(f)) follow(f);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (S.sheet) { closeSheet(); return; }
+    if (S.root && !S.root.hidden && !(S.host && S.host.live)) closeAll();
+  });
+
+  window.BFLive = { TEXT: TEXT, PIECE_MS: PIECE_MS, VIDEO: VIDEO, SAVE_MAX_MS: SAVE_MAX_MS, open: open, close: closeAll, goLive: goLive, watch: watch, canHost: canHost, canWatch: canWatch,
+    Host: Host, Viewer: Viewer, Keep: Keep, liveInit: liveInit, livePiece: livePiece, replayMp4: replayMp4, saveReplay: saveReplay, endHost: endHost, state: function () { return S; } };
+})();

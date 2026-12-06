@@ -1260,7 +1260,8 @@
       state.loading = true;
       // NAMED (Nov 25 2026, H1): opts.local, the Local feed in the same shape (scripts/bf-home-tabs.js); BEFORE always Following
       var page = state.cursor ? "?cursor=" + encodeURIComponent(state.cursor) : "";
-      (opts.local === true ? call("GET", "/api/feed/local" + page) : call("GET", "/api/feed/following" + page)).then(function (r) {
+      // NAMED (Dec 4 2026, FL1): opts.foryou, the For You feed in the same shape (scripts/bf-home-tabs.js, the backend's lib/forYou.js)
+      (opts.foryou === true ? call("GET", "/api/feed/foryou" + page) : opts.local === true ? call("GET", "/api/feed/local" + page) : call("GET", "/api/feed/following" + page)).then(function (r) {
         state.loading = false;
         if (!r.ok) throw new Error(r.body.error || "HTTP " + r.status);
         var list = r.body.posts || [];
@@ -1276,7 +1277,9 @@
           if (opts.full && state.count) el.classList.add("is-full");
           if (typeof opts.onFirst === "function") opts.onFirst(r.body, el);
         }
-        if (state.done) {
+        // NAMED (Dec 4 2026, FL1): opts.onEnd(el), For You's end board (FYEnd) in place of the line; BEFORE always the line
+        if (state.done && state.count && typeof opts.onEnd === "function") { sentinel.className = "bfp-end"; sentinel.textContent = ""; sentinel.hidden = true; opts.onEnd(el); }
+        else if (state.done) {
           sentinel.className = "bfp-end";
           sentinel.textContent = state.count ? (opts.endText || "You are all caught up.") : "";
           if (!state.count) sentinel.hidden = true;

@@ -63,6 +63,13 @@
     .msg{margin:10px 0 0;font-size:.88rem;line-height:1.5}
     .msg.error{color:#f87171}
     .msg.ok{color:#34d399}
+    /* NAMED (Dec 4 2026, FL1): the Live tab (the board LVMod): the red LIVE tag and End stream */
+    .lv-tag{display:inline-block;font:800 11px/1 inherit;font-family:inherit;letter-spacing:1px;background:#E11D48;color:#fff;padding:3px 7px;border-radius:6px;vertical-align:middle}
+    .lv-lbl{font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#8E9BBF;margin:4px 0 0}
+    .lv-row{display:flex;align-items:center;gap:12px}
+    .lv-av{width:44px;height:44px;border-radius:22px;flex:none;object-fit:cover;background:linear-gradient(135deg,#14B8A6,var(--bf-accent-a, #22D3EE));display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#070B18}
+    .lv-end{min-height:36px;padding:0 12px;border-radius:12px;border:1px solid #7F1D1D;background:transparent;color:#FCA5A5;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;flex:none}
+    .lv-sub{color:#A9B3CC;font-size:.8rem;line-height:1.5}
     .empty-state{text-align:center;padding:40px 20px;color:#8892b8;font-size:.88rem;line-height:1.6;margin:auto}
     .empty-state.error{color:#f87171}
     /* NAMED (Nov 21 2026, P3-2): Verified sellers */
@@ -170,6 +177,7 @@
       <button type="button" class="tab-btn" role="tab" data-tab="copyright" aria-selected="false">Copyright</button>
       <button type="button" class="tab-btn" role="tab" data-tab="disputes" aria-selected="false">Disputes</button><!-- NAMED (Nov 29 2026, CB3): order disputes -->
       <button type="button" class="tab-btn" role="tab" data-tab="decided" aria-selected="false">Decided</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="live" aria-selected="false">Live</button><!-- NAMED (Dec 4 2026, FL1): BizForce Live (the board LVMod) -->
     </div>
     <div id="area" role="tabpanel"><p class="empty-state">Loading...</p></div>
   </div>
@@ -259,6 +267,7 @@ function loadTab() {
   area.innerHTML = '<p class="empty-state">Loading...</p>';
   document.body.classList.remove("md-open");
   if (current === "disputes") { loadDisputes(); return; }   // NAMED (Nov 29 2026, CB3)
+  if (current === "live") { loadLive(); return; }   // NAMED (Dec 4 2026, FL1)
   call("GET", "/api/admin/moderation?tab=" + encodeURIComponent(current)).then(function (r) {
     if (r.status === 401 || r.status === 403) { showOwnerOnly(); return; }
     showOwnerView();
@@ -285,6 +294,46 @@ function wire(area) {
       }).catch(function () { b.disabled = false; });
     });
   });
+}
+
+/* ── NAMED (Dec 4 2026, FL1): the Live tab (GET /api/admin/live; End stream: POST /api/admin/live/:id/end) ── */
+function lvInitials(n) { var w = String(n || "?").trim().split(/\s+/); return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
+function lvAv(p) { return p && /^https:\/\//.test(p.avatar_url || "") ? '<img class="lv-av" src="' + esc(p.avatar_url) + '" alt="">' : '<span class="lv-av" aria-hidden="true">' + esc(lvInitials(p && p.name)) + '</span>'; }
+function lvAgo(iso) { var m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? m + " min" : Math.round(m / 60) + " h"; }
+function lvNum(n) { return Math.round(Number(n) || 0).toLocaleString("en-US"); }
+function loadLive(done) {   // NAMED (Dec 5 2026, FL1 STEP 8): done, the message to show after the redraw (End stream)
+  var area = document.getElementById("area");
+  call("GET", "/api/admin/live").then(function (r) {
+    if (r.status === 401 || r.status === 403) { showOwnerOnly(); return; }
+    showOwnerView();
+    if (r.status === 404 || r.status === 503) { var t = String(r.body.error || "Live is not switched on"); area.innerHTML = '<p class="empty-state">' + esc(/\.$/.test(t) ? t : t + ".") + '</p>'; return; }
+    if (!r.ok) { area.innerHTML = failText("Live"); return; }
+    var d = r.body, m = d.month || {};
+    var html = '<div class="list"><p class="lv-lbl">Live now</p>' + ((d.live || []).length ? d.live.map(function (x) {
+      return '<article class="card lv-row">' + lvAv(x.host) + '<div style="flex:1;min-width:0"><strong>' + esc(x.host && x.host.name) + '</strong> <span class="lv-tag">LIVE</span>' +
+        '<div class="lv-sub">' + [x.title ? esc(x.title) : "", esc(x.watching) + " watching", lvAgo(x.started_at)].filter(Boolean).join(" &middot; ") + (x.reports ? " &middot; " + esc(x.reports) + (x.reports === 1 ? " report" : " reports") : "") + '</div></div>' +
+        '<button type="button" class="lv-end" data-lvend="' + esc(x.id) + '">End stream</button></article>';
+    }).join("") : '<p class="lv-sub">No one is live right now.</p>') +
+      '<p class="lv-lbl">Recent, with reports</p>' + ((d.recent || []).length ? d.recent.map(function (x) {
+        return '<article class="card"><strong>' + esc(x.host && x.host.name) + '</strong><div class="lv-sub">' + (x.state === "live" ? "Live now" : "Ended " + lvAgo(x.ended_at) + " ago") +
+          ' &middot; ' + esc(x.reports) + (x.reports === 1 ? " report" : " reports") + (x.title ? " &middot; " + esc(x.title) : "") + '</div></article>';
+      }).join("") : '<p class="lv-sub">No reports in the last 7 days.</p>') +
+      '<p class="lv-lbl">This month</p><article class="card" style="font-size:.85rem;line-height:1.6">Uploads ' + lvNum(m.class_a) + ' of ' + lvNum(m.stop_a) + '<br>Views ' + lvNum(m.class_b) + ' of ' + lvNum(m.stop_b) +
+      '<br><span class="lv-sub">About ' + lvNum(m.stream_hours_left) + ' stream-hours and ' + lvNum(m.viewer_hours_left) + ' viewer-hours left' + (m.resting ? "; new streams are resting until " + esc(m.resting_until) : "") + '</span></article>' +
+      '<p class="msg" id="lvMsg" role="status"></p></div>';
+    area.innerHTML = html;
+    if (done) { var dm = document.getElementById("lvMsg"); dm.className = "msg ok"; dm.textContent = done; }
+    Array.prototype.forEach.call(area.querySelectorAll("[data-lvend]"), function (b) {
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        call("POST", "/api/admin/live/" + encodeURIComponent(b.getAttribute("data-lvend")) + "/end").then(function (x) {
+          var msg = document.getElementById("lvMsg");
+          if (x.ok) { msg.className = "msg ok"; msg.textContent = "The stream has ended and its pieces are deleted."; loadLive(msg.textContent); }
+          else { b.disabled = false; msg.className = "msg error"; msg.textContent = x.body.error || "That did not work."; }
+        }).catch(function () { b.disabled = false; });
+      });
+    });
+  }).catch(function () { showOwnerView(); area.innerHTML = failText("Live"); });
 }
 
 /* ── one item ── */

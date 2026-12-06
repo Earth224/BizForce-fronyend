@@ -131,8 +131,11 @@
         </button>
         <!-- NAMED (Nov 25 2026, H1): Local and Market are built (scripts/bf-home-tabs.js; the owner's canvas row 7). BEFORE each
              opened a Coming soon sheet and Market always drew its dot; AFTER they are tabs, and the dot shows only for new listings.
-             For You still opens its Coming soon sheet. -->
-        <div class="feed-tabs" role="tablist" aria-label="Feeds"><button type="button" class="feed-tab" role="tab" id="tabLocal" aria-selected="false" aria-controls="homeLocal">Local</button><button type="button" class="feed-tab" role="tab" id="tabFollowing" aria-selected="true" aria-controls="feed">Following</button><button type="button" class="feed-tab" role="tab" id="tabMarket" aria-selected="false" aria-controls="homeMarket">Market</button><button type="button" class="feed-tab is-soon" role="tab" id="tabForYou" aria-selected="false" data-soon="foryou">For You</button></div>
+             For You still opens its Coming soon sheet.
+             NAMED (Dec 4 2026, FL1): For You is built (scripts/bf-home-tabs.js; the owner's boards Feed, FYEmpty, FYEnd). BEFORE it had
+             data-soon="foryou" and opened the Coming soon sheet; AFTER it is a tab. Its class is-soon stays: it keeps the tab on phones
+             only, as before, so the row does not move or change. -->
+        <div class="feed-tabs" role="tablist" aria-label="Feeds"><button type="button" class="feed-tab" role="tab" id="tabLocal" aria-selected="false" aria-controls="homeLocal">Local</button><button type="button" class="feed-tab" role="tab" id="tabFollowing" aria-selected="true" aria-controls="feed">Following</button><button type="button" class="feed-tab" role="tab" id="tabMarket" aria-selected="false" aria-controls="homeMarket">Market</button><button type="button" class="feed-tab is-soon" role="tab" id="tabForYou" aria-selected="false" aria-controls="homeForYou">For You</button></div>
         <button type="button" class="feed-search" id="feedSearch" aria-label="Search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         </button>
@@ -149,6 +152,11 @@
         <div class="bfh-chips" id="homeMarketChips" data-over role="group" aria-label="Categories"></div>
         <div id="homeMarketState" hidden></div>
         <div id="homeMarketList" class="bfm-list"></div>
+      </div>
+      <!-- NAMED (Dec 4 2026, FL1): For You: the feed, its empty board (FYEmpty) and, at its end, FYEnd (scripts/bf-home-tabs.js) -->
+      <div id="homeForYou" class="bfh-panel" role="tabpanel" aria-labelledby="tabForYou" hidden>
+        <section id="homeForYouState" class="bfh-follow" aria-label="People to follow" hidden></section>
+        <div id="homeForYouFeed"></div>
       </div>
       <section id="homeFollowEmpty" class="bfh-follow" aria-label="People to follow" hidden></section>
       <div id="homeSearch" class="bfh-search" role="dialog" aria-modal="true" aria-label="Search" hidden></div>
@@ -284,7 +292,8 @@ loadHome();
 <script src="/scripts/bf-safety.js"></script>
 <script src="/scripts/bf-verified.js"></script><!-- NAMED (Nov 21 2026, P3-2): the Verified badge, before the feed that draws it -->
 <script src="/scripts/bf-feed.js"></script>
-<script src="/scripts/bf-home-tabs.js"></script><!-- NAMED (Nov 25 2026, H1): Local, Market, the empty Following board and Search -->
+<script src="/scripts/bf-home-tabs.js"></script>
+<script src="/scripts/bf-live.js"></script><!-- NAMED (Dec 4 2026, FL1): BizForce Live --><!-- NAMED (Nov 25 2026, H1): Local, Market, the empty Following board and Search -->
 <script>
 /* NAMED (Nov 20 2026, P2-3): the Following feed. */
 var params = new URLSearchParams(window.location.search);
@@ -296,7 +305,9 @@ function phoneNow() { return !!(window.matchMedia && window.matchMedia("(max-wid
 /* NAMED (Nov 25 2026, H1): BEFORE Search opened the Coming soon sheet (a phone) or said "Search is coming." (a desktop); AFTER it
    opens the search screen on every width (scripts/bf-home-tabs.js). */
 document.getElementById("feedSearch").addEventListener("click", function () { if (window.BFHomeTabs) window.BFHomeTabs.openSearch(); });
-document.getElementById("feedLive").addEventListener("click", function () { window.BFFeed.soon("live", this); });
+// NAMED (Dec 4 2026, FL1): BizForce Live (scripts/bf-live.js). While Live is off the server answers 404 and BFLive.open shows the
+// same Coming soon sheet as before. BEFORE: document.getElementById("feedLive").addEventListener("click", function () { window.BFFeed.soon("live", this); });
+document.getElementById("feedLive").addEventListener("click", function () { if (window.BFLive) window.BFLive.open(this); else window.BFFeed.soon("live", this); });
 Array.prototype.forEach.call(document.querySelectorAll(".feed-tab[data-soon]"), function (t) {
   t.addEventListener("click", function () { window.BFFeed.soon(t.getAttribute("data-soon"), t); });
 });
