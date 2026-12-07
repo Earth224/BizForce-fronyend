@@ -57,7 +57,17 @@
     resting: function (d) { return "Live is resting until " + d + "."; }, restingSub: "It comes back by itself at the start of the month.",
     savedPart: "Only the first 60 minutes were kept on your phone.", saveFull: "Your phone ran out of room, so the replay stops where it filled up.",
     noCamera: "BizForce could not open the camera. Allow the camera and microphone for this site, then try again.",
-    loadErr: "Live could not be loaded just now. Try again in a minute.", more: "More"
+    loadErr: "Live could not be loaded just now. Try again in a minute.", more: "More",
+    // NAMED (Dec 6 2026, MG-A, boards TTViewer2, MAType, MARefused, MAViewerMenu, MAHostMenu, MATip)
+    watchingN: " watching", close2: "Close", addComment: "Add a comment...", send: "Send", tipBfc: "Tip BFC", share: "Share",
+    slow: "Slow down a little", adult: "That can't be posted on BizForce", cannot: "You can't comment on this live",
+    hide: "Hide this person", report: "Report", del: "Delete comment", mute: "Mute this person",
+    tipTitle: "Tip BizCash", tipSub: function (n) { return "Say thanks to " + (/[.!?]$/.test(n) ? n : n + ".") + " Everyone watching sees it."; },
+    tipped: function (v) { return "Tipped " + Number(v).toLocaleString("en-US") + " BFC"; }, you: "You", other: "Other",
+    bal: function (v) { return "Your BizCash: " + Number(v).toLocaleString("en-US") + " BFC"; }, balWait: "Your BizCash: reading...",
+    sendBfc: function (v) { return v ? "Send " + Number(v).toLocaleString("en-US") + " BFC" : "Send BFC"; }, poor: "Not enough BizCash",
+    tipAmount: "A tip is a whole number of BizCash from 1 to 1,000 BFC. Nothing was sent.", tipFailed: "The tip wasn't sent. Check your connection. Nothing was sent.",
+    copied: "Link copied"
   };
 
   function api() { return (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK; }
@@ -81,7 +91,11 @@
   var ICON = {
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-    more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+    more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+    // NAMED (Dec 6 2026, MG-A): the board TTViewer2's X, Tip BFC and Share
+    x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    coin: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.2 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2.2-3 1-3 2.3 1.3 2 3 2 3-.8 3-2"/></svg>',
+    share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>'
   };
 
   /* ── what this phone can do ── */
@@ -576,7 +590,9 @@
 
   /* ══ THE SCREENS ══ */
   var CSS = [
-    "#bflv{position:fixed;inset:0;z-index:85;background:#070B18;color:#E6EAF5;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}",
+    // NAMED (Dec 6 2026, MG-AB): the Live screens use the app's own font (no font is added or changed);
+    // BEFORE (FL1): the #bflv rule's font family was Inter, then system-ui, then sans-serif
+    "#bflv{position:fixed;inset:0;z-index:85;background:#070B18;color:#E6EAF5;font-family:inherit;display:flex;flex-direction:column;overflow:hidden}",
     "#bflv[hidden]{display:none}",
     "#bflv.bflv-list{bottom:calc(64px + env(safe-area-inset-bottom, 0px))}",
     "#bflv.bflv-cover{z-index:2147483200}",
@@ -625,7 +641,47 @@
     ".bflv-endwrap{padding:24px 20px;display:flex;flex-direction:column;gap:14px}",
     ".bflv-card{border:1px solid #1B2547;border-radius:16px;background:#0B1022;text-align:center;padding:22px}",
     ".bflv-card .bflv-h{display:block;margin:0 0 8px}",
-    ".bflv-note{text-align:center;color:#A9B3CC;font-size:12.5px}"
+    ".bflv-note{text-align:center;color:#A9B3CC;font-size:12.5px}",
+    // NAMED (Dec 6 2026, MG-A): the viewer screen TTViewer2 (without Join and the product card), MAType, MARefused, the comment menus and MATip
+    ".bflv-shade{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78));pointer-events:none}",
+    ".bflv-hpill{position:absolute;left:12px;top:calc(48px + env(safe-area-inset-top, 0px));max-width:calc(100% - 76px);box-sizing:border-box;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.45);border-radius:24px;padding:4px}",
+    ".bflv-hwho{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:transparent;color:inherit;padding:0;cursor:pointer;font-family:inherit;text-align:left}",
+    ".bflv-hname{font:700 13.5px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".bflv-hrow{display:flex;align-items:center;gap:6px}",
+    ".bflv-wc{font:600 11px Inter,sans-serif;color:#C9D1E6;white-space:nowrap}",
+    ".bflv-pfollow{height:30px;padding:0 12px;border-radius:15px;border:0;background:var(--bf-accent-a, #22D3EE);color:#070B18;font:800 12.5px Inter,sans-serif;font-family:inherit;margin-left:4px;flex:none;cursor:pointer}",
+    ".bflv-pfollow[disabled]{opacity:.7}",
+    ".bflv-x{position:absolute;right:8px;top:calc(48px + env(safe-area-inset-top, 0px))}",
+    ".bflv-desc{position:absolute;left:14px;right:60px;top:calc(100px + env(safe-area-inset-top, 0px));font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;text-shadow:0 1px 4px rgba(0,0,0,.6);margin:0}",
+    ".bflv-cmts{position:absolute;left:12px;width:170px;bottom:calc(80px + env(safe-area-inset-bottom, 0px));max-height:200px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}",
+    ".bflv-cmts.is-host{bottom:calc(72px + env(safe-area-inset-bottom, 0px))}",
+    ".bflv-cmts.is-refused{bottom:calc(110px + env(safe-area-inset-bottom, 0px))}",
+    ".bflv-cmts.is-typing{width:230px;max-height:150px}",
+    ".bflv-c{align-self:flex-start;flex:none;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;border:0;text-align:left;cursor:pointer;font-family:inherit;overflow-wrap:anywhere}",
+    ".bflv-c b{color:#9FB0D6;font-weight:700}",
+    ".bflv-c.is-gold{color:#F2DC9A}",
+    ".bflv-cbar{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom, 0px));display:flex;align-items:center;gap:8px}",
+    ".bflv-cbox{flex:1;min-width:0;height:42px;box-sizing:border-box;border-radius:21px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);padding:0 14px;color:#fff;font:400 14px Inter,sans-serif;font-family:inherit;outline:none}",
+    ".bflv-cbox::placeholder{color:#A9B3CC}",
+    ".bflv-cbar.is-typing .bflv-cbox{background:rgba(0,0,0,.6);border-color:var(--bf-accent-a, #22D3EE);caret-color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-cbar.is-typing{bottom:var(--bflv-kb, calc(24px + env(safe-area-inset-bottom, 0px)))}",
+    ".bflv-round{width:42px;height:42px;border-radius:21px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff;flex:none;border:0;padding:0;cursor:pointer}",
+    ".bflv-round.is-tip{color:#F2DC9A}",
+    ".bflv-send{height:42px;padding:0 16px;border-radius:21px;background:var(--bf-accent-a, #22D3EE);color:#070B18;font:800 14px Inter,sans-serif;font-family:inherit;border:0;flex:none;cursor:pointer}",
+    ".bflv-send[disabled]{opacity:.7}",
+    ".bflv-refused{position:absolute;left:24px;bottom:calc(72px + env(safe-area-inset-bottom, 0px));font:600 12.5px Inter,sans-serif;color:#FCA5A5;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:10px;margin:0}",
+    ".bflv-quote{background:#0B1022;border:1px solid #1B2547;border-radius:12px;padding:10px 12px;margin-bottom:10px;font:400 14px Inter,sans-serif;overflow-wrap:anywhere}",
+    ".bflv-quote b{color:#9FB0D6}",
+    ".bflv-mi{display:block;width:100%;padding:14px 4px;border:0;border-bottom:1px solid #1B2547;background:transparent;font:600 15px Inter,sans-serif;font-family:inherit;color:#E6EAF5;text-align:left;cursor:pointer}",
+    ".bflv-mi.is-red{color:#FCA5A5}",
+    ".bflv-tsub{font-size:12.5px;color:#A9B3CC;margin:0 0 12px}",
+    ".bflv-trow{display:flex;gap:8px;margin-bottom:12px}",
+    ".bflv-tother{flex:1;min-width:0;height:36px;box-sizing:border-box;border:1px solid #2B3A6B;border-radius:18px;background:#0B1022;padding:0 12px;font:400 15px Inter,sans-serif;font-family:inherit;color:#E6EAF5}",
+    ".bflv-tother::placeholder{color:#6B7699}",
+    ".bflv-tother.is-on{border-color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-gold{display:inline-block;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px Inter,sans-serif;color:#F2DC9A;margin-bottom:10px}",
+    ".bflv-tbal{font-size:12.5px;color:#A9B3CC;margin:0 0 14px}",
+    ".bflv-cbox[hidden],.bflv-send[hidden],.bflv-round[hidden],.bflv-refused[hidden]{display:none}"
   ].join("\n");
   function addStyle() { if (document.getElementById("bflv-style")) return; var s = document.createElement("style"); s.id = "bflv-style"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -645,6 +701,7 @@
     return r;
   }
   function closeAll() {
+    cmStop();   // NAMED (Dec 6 2026, MG-A): the event stream closes with the screen
     if (S.viewer) { S.viewer.close(); S.viewer = null; }
     if (S.statusTimer) { clearInterval(S.statusTimer); S.statusTimer = null; }
     closeSheet();
@@ -740,8 +797,9 @@
       S.sheet[1].querySelector(".bflv-prev").removeChild(video);
       S.host = h; S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null;
       var root2 = show('<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-tag" id="bflvClock">LIVE 0:00</span><span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">0</span></span>' +
-        '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div><div class="bflv-keep">' + TEXT.keepOpen + '</div>', "cover");
+        '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>', "cover");
       root2.querySelector("#bflvStage").appendChild(video); video.play().catch(function () {});
+      cmStart(h.id, true);   // NAMED (Dec 6 2026, MG-A): the live comments over the camera; the host sees every one and can delete, mute and report
       S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000); }, 500);
       wake(true);
     }).catch(function () { btn.disabled = false; msg.textContent = TEXT.loadErr; });
@@ -757,7 +815,7 @@
   /* The host's end card (LVEndHost) */
   function endHost() {
     var h = S.host; if (!h || h.ending) return; h.ending = true;
-    clearInterval(S.clock); wake(false);
+    clearInterval(S.clock); wake(false); cmStop();   // NAMED (Dec 6 2026, MG-A): the event stream closes
     h.end().then(function (r) {
       var b = r && r.ok ? r.body : { length_s: Math.round((performance.now() - h.p0) / 1000), peak_viewers: 0 };
       var peak = b.peak_viewers || 0;
@@ -784,6 +842,258 @@
     return open(S.from);
   }
 
+  /* ══ NAMED (Dec 6 2026, MG-A): live comments and tips (the backend's lib/liveRoom.js; migration 217) ══
+     The event stream is read with fetch (an EventSource cannot send the sign-in header). When it closes (about every 14 minutes,
+     or the connection drops) it opens again with ?last_event_id= so nothing is missed; past 500 streams on a live the server says
+     "poll" and the page reads the comments every 3 seconds. Before migration 217 the server answers 503: no comment box, no Tip. */
+  function Room(id, on) { this.id = id; this.on = on; this.last = 0; this.closed = false; this.tries = 0; this.stats = { opened: 0, resumed: 0, batches: 0, events: 0, polls: 0 }; }
+  Room.prototype.open = function () {
+    var self = this; if (this.closed) return;
+    var ctl = window.AbortController ? new AbortController() : null; this.ctl = ctl;
+    this.stats.opened++;
+    fetch(api() + "/api/live/" + encodeURIComponent(this.id) + "/events" + (this.last ? "?last_event_id=" + this.last : ""),
+      { headers: { "Authorization": "Bearer " + token(), "Accept": "text/event-stream" }, signal: ctl ? ctl.signal : undefined, cache: "no-store" }).then(function (r) {
+      if (!r.ok) {
+        return r.json().catch(function () { return {}; }).then(function (b) {
+          if (r.status === 429 && b.reason === "poll") return self.poll(b.poll_ms || 3000);
+          if (r.status === 503) return self.on("notready", b);
+          if (r.status === 410) return self.on("ended", b);
+          if (r.status === 404) return self.on("gone", b);
+          self.again();
+        });
+      }
+      self.tries = 0; self.buf = "";
+      if (!r.body || !r.body.getReader) return r.text().then(function (t) { self.feed(t + "\n\n"); self.again(); });
+      var rd = r.body.getReader(), dec = new TextDecoder();
+      function pump() { return rd.read().then(function (x) { if (x.done) { self.again(); return; } self.feed(dec.decode(x.value, { stream: true })); return pump(); }); }
+      return pump();
+    }).catch(function () { self.again(); });
+  };
+  Room.prototype.feed = function (text) {
+    this.buf = (this.buf || "") + text.replace(/\r\n/g, "\n");
+    var i;
+    while ((i = this.buf.indexOf("\n\n")) !== -1) {
+      var block = this.buf.slice(0, i), ev = "message", data = "", id = null;
+      this.buf = this.buf.slice(i + 2);
+      block.split("\n").forEach(function (line) {
+        if (!line || line.charAt(0) === ":") return;
+        var c = line.indexOf(":"), k = c === -1 ? line : line.slice(0, c), v = c === -1 ? "" : line.slice(c + 1).replace(/^ /, "");
+        if (k === "event") ev = v; else if (k === "data") data += (data ? "\n" : "") + v; else if (k === "id") id = v;
+      });
+      if (id !== null && Number(id) > 0) this.last = Number(id);
+      var obj = null; try { obj = data ? JSON.parse(data) : null; } catch (e) { obj = null; }
+      if (!obj) continue;
+      if (ev === "hello") { if (obj.resumed) this.stats.resumed++; this.on("hello", obj); }
+      else if (ev === "batch") { this.stats.batches++; for (var j = 0; j < obj.length; j++) { this.stats.events++; this.on(obj[j].type, obj[j].data, obj[j].id); } }
+    }
+  };
+  Room.prototype.again = function () {
+    var self = this; if (this.closed || this.polling) return;
+    var ms = this.tries === 0 ? 200 : Math.min(10000, 500 * Math.pow(2, this.tries)); this.tries++;
+    clearTimeout(this.t); this.t = setTimeout(function () { self.open(); }, ms);
+  };
+  Room.prototype.poll = function (every) {
+    var self = this; this.polling = true;
+    function go() {
+      if (self.closed) return;
+      self.stats.polls++;
+      call("GET", "/api/live/" + encodeURIComponent(self.id) + "/comments" + (self.last ? "?after=" + self.last : "")).then(function (r) {
+        if (self.closed) return;
+        if (r.ok) {
+          if (!self.helloed && r.body.flags) { self.helloed = true; self.on("hello", Object.assign({ comments: [] }, r.body.flags)); }
+          (r.body.events || []).forEach(function (e) { self.on(e.type, e.data, e.id); });
+          if (r.body.last_id) self.last = r.body.last_id;
+          if (r.body.ended) { self.on("ended", r.body); return; }
+        }
+        self.t = setTimeout(go, (r.ok && r.body.poll_ms) || every);
+      }).catch(function () { self.t = setTimeout(go, every); });
+    }
+    go();
+  };
+  Room.prototype.cut = function () { if (this.ctl) { try { this.ctl.abort(); } catch (e) { /* closed */ } } };   // a dropped connection: it opens again
+  Room.prototype.close = function () { this.closed = true; clearTimeout(this.t); this.cut(); };
+
+  function cmLayer(host) {
+    return '<div class="bflv-cmts' + (host ? " is-host" : "") + '" id="bflvCmts" aria-live="polite"></div>' + (host ? "" : '<p class="bflv-refused" id="bflvRefused" role="status" hidden></p>');
+  }
+  function cmStart(id, host) {
+    cmStop();
+    var C = S.cm = { id: id, host: host, me: null, ready: false, flags: null, hidden: {}, byId: {}, got: [], sent: [], typing: false, refused: "" };
+    C.room = new Room(id, cmOn); C.room.open();
+    var box = document.getElementById("bflvCbox");
+    if (box) {
+      box.addEventListener("focus", function () { cmTyping(true); });
+      box.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== box) cmTyping(false); }, 150); });
+      box.addEventListener("input", function () { if (C.refused) cmRefused(""); });
+      box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); cmSend(); } });
+      var send = S.root.querySelector('[data-lv="send"]');
+      if (send) send.addEventListener("pointerdown", function (e) { e.preventDefault(); });   // the keyboard stays up
+    }
+    return C;
+  }
+  function cmStop() { if (S.cm) { S.cm.room.close(); S.cm = null; } }
+  function cmOn(type, d, id) {
+    var C = S.cm; if (!C) return;
+    if (type === "hello") {
+      C.flags = d; C.ready = true; C.me = d.you || C.me; C.muted = !!d.muted;
+      if (!d.resumed) { var box = document.getElementById("bflvCmts"); if (box) box.innerHTML = ""; C.byId = {}; (d.comments || []).forEach(function (e) { cmAdd(e.data, e.id); }); }
+      cmBar(); return;
+    }
+    if (type === "comment" || type === "tip") { cmAdd(d, id); return; }
+    if (type === "deleted") { cmRemove(function (x) { return x.cid === d.cid; }); return; }
+    if (type === "muted") { C.muted = true; return; }
+    if (type === "watching") { var e = document.getElementById("bflvEye"); if (e) e.textContent = d.watching; return; }
+    if (type === "notready") { C.ready = false; cmBar(); return; }
+    if (type === "ended") { C.ended = true; if (!C.host && S.checkNow) S.checkNow(); }
+  }
+  function cmAdd(d, id) {
+    var C = S.cm, box = document.getElementById("bflvCmts"); if (!C || !box || !d) return;
+    if (!C.host && d.user && C.hidden[d.user.id] && d.user.id !== C.me) return;
+    if (d.cid && C.byId[d.cid]) return;
+    if (d.cid) C.byId[d.cid] = d;
+    C.got.push({ id: id, cid: d.cid, kind: d.kind, from: d.user && d.user.id, at: Date.parse(d.at), got: Date.now() }); if (C.got.length > 1000) C.got.shift();
+    var b = document.createElement("button"); b.type = "button"; b.className = "bflv-c" + (d.kind === "tip" ? " is-gold" : ""); b.setAttribute("data-lvc", d.cid || "");
+    b.innerHTML = "<b>" + esc(d.user && d.user.name) + "</b>&nbsp; " + esc(d.text); b._d = d;
+    box.appendChild(b);
+    while (box.children.length > 30) box.removeChild(box.firstChild);
+  }
+  function cmRemove(test) {
+    var box = document.getElementById("bflvCmts"); if (!box) return;
+    Array.prototype.slice.call(box.children).forEach(function (el) { if (el._d && test(el._d)) box.removeChild(el); });
+  }
+  /* The comment box and Tip: shown once the stream says hello (so never before migration 217); Tip only where CF1's rules allow it. */
+  function cmBar() {
+    var C = S.cm, r = S.root; if (!C || !r) return;
+    var box = r.querySelector("#bflvCbox"), tip = r.querySelector('[data-lv="tip"]');
+    if (box) box.hidden = !(C.ready && !C.host);
+    if (tip) tip.hidden = !(C.ready && C.flags && C.flags.can_tip === true) || C.typing;
+  }
+  function cmTyping(on) {
+    var C = S.cm, r = S.root; if (!C || !r) return;
+    C.typing = on;
+    var bar = r.querySelector("#bflvCbar"); if (!bar) return;
+    bar.classList.toggle("is-typing", on);
+    r.querySelector('[data-lv="send"]').hidden = !on;
+    r.querySelector('[data-lv="share"]').hidden = on;
+    cmBar(); cmLayout();
+  }
+  /* MAType: the bar rises above the keyboard (the visual viewport), the comments shorten above it. */
+  function cmLayout() {
+    var C = S.cm, r = S.root; if (!C || !r) return;
+    var bar = r.querySelector("#bflvCbar"), cm = r.querySelector("#bflvCmts"), rf = r.querySelector("#bflvRefused");
+    if (!bar || !cm) return;
+    var kb = 0, vv = window.visualViewport;
+    if (C.typing && vv) kb = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+    cm.classList.toggle("is-typing", C.typing);
+    cm.classList.toggle("is-refused", !!C.refused && !C.typing);
+    if (C.typing && kb > 0) {
+      bar.style.bottom = (kb + 10) + "px"; cm.style.bottom = (kb + 64 + (C.refused ? 30 : 0)) + "px"; if (rf) rf.style.bottom = (kb + 58) + "px";
+    } else { bar.style.bottom = ""; cm.style.bottom = C.typing && C.refused ? "calc(110px + env(safe-area-inset-bottom, 0px))" : ""; if (rf) rf.style.bottom = ""; }
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", cmLayout); window.visualViewport.addEventListener("scroll", cmLayout); }
+  /* MARefused: one short line above the box; the typed text stays. */
+  function cmRefused(text, quiet) {
+    var C = S.cm, rf = document.getElementById("bflvRefused"); if (!C || !rf) return;
+    C.refused = text; rf.textContent = text; rf.hidden = !text; rf.style.color = quiet ? "#E6EAF5" : "";
+    clearTimeout(C.rfT); if (quiet) C.rfT = setTimeout(function () { cmRefused(""); }, 3000);
+    cmLayout();
+  }
+  function cmSend() {
+    var C = S.cm, box = document.getElementById("bflvCbox"); if (!C || !box || C.host) return;
+    var text = box.value.trim(); if (!text || C.sending) return;
+    C.sending = true;
+    var t0 = Date.now();
+    call("POST", "/api/live/" + encodeURIComponent(C.id) + "/comments", { text: text }).then(function (r) {
+      C.sending = false;
+      if (r.ok) {
+        box.value = ""; cmRefused("");
+        var c = r.body.comment || {};
+        C.sent.push({ ms: Date.now() - t0, cid: c.data && c.data.cid });
+        if (c.data) cmAdd(c.data, c.id);
+        return;
+      }
+      var why = r.body.reason;
+      cmRefused(why === "slow" ? TEXT.slow : why === "adult" ? TEXT.adult : why === "muted" || why === "blocked" ? TEXT.cannot : (r.body.error || TEXT.loadErr));
+    }).catch(function () { C.sending = false; cmRefused(TEXT.loadErr); });
+  }
+  /* MAViewerMenu and MAHostMenu: tapping a comment. */
+  function cmMenu(el) {
+    var C = S.cm, d = el && el._d; if (!C || !d || !d.cid || !d.user) return;
+    var mine = d.user.id === C.me;
+    if (!C.host && mine) return;
+    var items = C.host ? (mine ? [["del", TEXT.del, true]] : [["del", TEXT.del, true], ["mute", TEXT.mute, false], ["report", TEXT.report, true]])
+      : [["hide", TEXT.hide, false], ["report", TEXT.report, true]];
+    sheet('<div class="bflv-quote"><b>' + esc(d.user.name) + '</b>&nbsp; ' + esc(d.text) + '</div>' +
+      items.map(function (x) { return '<button type="button" class="bflv-mi' + (x[2] ? " is-red" : "") + '" data-lvm="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join("") +
+      '<p class="bflv-msg" id="bflvMenuMsg" role="status" style="margin:10px 0 0"></p>');
+    S.menuFor = d;
+  }
+  function cmMenuAct(k) {
+    var C = S.cm, d = S.menuFor, msg = document.getElementById("bflvMenuMsg"); if (!C || !d) return;
+    function done(r) { if (r.ok) { closeSheet(); return true; } if (msg) msg.textContent = r.body.error || TEXT.loadErr; return false; }
+    if (k === "report") {
+      closeSheet();
+      if (window.BFSafety && window.BFSafety.openReport) window.BFSafety.openReport({ type: "comment", id: d.cid, name: d.user.name,
+        send: function (b) { return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/comments/" + encodeURIComponent(d.cid) + "/report", b); } });
+      return;
+    }
+    if (k === "hide") return call("POST", "/api/mutes", { user_id: d.user.id }).then(function (r) { if (done(r)) { C.hidden[d.user.id] = 1; cmRemove(function (x) { return x.user && x.user.id === d.user.id; }); } });
+    if (k === "del") return call("DELETE", "/api/live/" + encodeURIComponent(C.id) + "/comments/" + encodeURIComponent(d.cid)).then(function (r) { if (done(r)) cmRemove(function (x) { return x.cid === d.cid; }); });
+    if (k === "mute") return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/mute", { user_id: d.user.id }).then(done);
+  }
+  /* MATip: CF1's sheet on Live; the gold line comes back to everyone on the event stream. */
+  function cmTip() {
+    var C = S.cm, st = S.watching; if (!C || !C.flags || C.flags.can_tip !== true || !st) return;
+    var name = (st.host && st.host.name) || "the host", T = S.tip = { amount: 25, balance: null };
+    var s = sheet('<h2 class="bflv-h" style="margin:0 0 4px">' + TEXT.tipTitle + '</h2><p class="bflv-tsub">' + esc(TEXT.tipSub(name)) + '</p>' +
+      '<div class="bflv-trow" role="group" aria-label="Amount">' + [10, 25, 50, 100].map(function (v) { return '<button type="button" class="bflv-chip" data-lvtip="' + v + '" aria-pressed="' + (v === 25) + '">' + v + '</button>'; }).join("") +
+      '<input type="text" class="bflv-tother" id="bflvTipOther" inputmode="numeric" maxlength="4" placeholder="' + TEXT.other + '" aria-label="Other amount, in BFC"></div>' +
+      '<div><span class="bflv-gold" id="bflvTipGold"><b>' + TEXT.you + '</b>&nbsp; ' + TEXT.tipped(25) + '</span></div>' +
+      '<p class="bflv-tbal" id="bflvTipBal">' + TEXT.balWait + '</p><p class="bflv-msg" id="bflvTipMsg" role="alert" style="margin:-6px 0 12px"></p>' +
+      '<button type="button" class="bflv-pbtn" data-lv="tipsend" id="bflvTipSend">' + TEXT.sendBfc(25) + '</button>');
+    var other = s.querySelector("#bflvTipOther");
+    other.addEventListener("input", function () {
+      var typed = other.value.trim() !== "";
+      if (typed) Array.prototype.forEach.call(s.querySelectorAll("[data-lvtip]"), function (x) { x.setAttribute("aria-pressed", "false"); });
+      other.classList.toggle("is-on", typed);
+      T.amount = typed && /^\s*\d{1,4}\s*$/.test(other.value) ? Number(other.value) : null;
+      tipShow();
+    });
+    call("GET", "/api/wallet").then(function (r) { var b = r.ok ? Number(r.body.balance) : NaN; T.balance = Number.isFinite(b) ? b : null; tipShow(); }).catch(function () { tipShow(); });
+    return s;
+  }
+  function tipShow() {
+    var T = S.tip, s = S.sheet && S.sheet[1]; if (!T || !s || !s.querySelector("#bflvTipSend")) return;
+    var v = T.amount, ok = Number.isInteger(v) && v >= 1 && v <= 1000;
+    s.querySelector("#bflvTipSend").textContent = TEXT.sendBfc(ok ? v : 0);
+    s.querySelector("#bflvTipGold").innerHTML = "<b>" + TEXT.you + "</b>&nbsp; " + esc(TEXT.tipped(ok ? v : 0));
+    if (T.balance !== null) s.querySelector("#bflvTipBal").textContent = TEXT.bal(T.balance);
+    var poor = ok && T.balance !== null && v > T.balance;
+    s.querySelector("#bflvTipMsg").textContent = poor ? TEXT.poor : "";
+    s.querySelector("#bflvTipSend").disabled = poor;
+  }
+  function tipSend() {
+    var C = S.cm, T = S.tip, s = S.sheet && S.sheet[1]; if (!C || !T || !s) return;
+    var v = T.amount, msg = s.querySelector("#bflvTipMsg"), btn = s.querySelector("#bflvTipSend");
+    if (!(Number.isInteger(v) && v >= 1 && v <= 1000)) { msg.textContent = TEXT.tipAmount; return; }
+    if (T.balance !== null && v > T.balance) { msg.textContent = TEXT.poor; return; }
+    btn.disabled = true; msg.textContent = "";
+    call("POST", "/api/live/" + encodeURIComponent(C.id) + "/tip", { amount: v }).then(function (r) {
+      btn.disabled = false;
+      if (!r.ok) { msg.textContent = r.body.reason === "insufficient_balance" ? TEXT.poor : (r.body.error || TEXT.tipFailed); return; }
+      C.lastTip = r.body; closeSheet();
+    }).catch(function () { btn.disabled = false; msg.textContent = TEXT.tipFailed; });
+  }
+  /* Share: the phone's share sheet with a link that opens this live (home.html?live=<id>, opened below). */
+  function shareLink(id) { return location.origin + "/home.html?live=" + encodeURIComponent(id); }
+  function cmShare() {
+    var st = S.watching; if (!st) return "none";
+    var url = shareLink(st.id), name = (st.host && st.host.name) || TEXT.live;
+    if (navigator.share) { navigator.share({ title: name, text: st.title || name, url: url }).catch(function () { /* closed */ }); return "share"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function () { cmRefused(TEXT.copied, true); }).catch(function () { /* not allowed */ }); return "copy"; }
+    return "none";
+  }
+
   /* Watching (LVWatch, LVWaiting, LVEndViewer) */
   function watch(id) {
     return call("GET", "/api/live/" + encodeURIComponent(id)).then(function (r) {
@@ -792,14 +1102,25 @@
       if (st.state !== "live") { endViewer(st); return; }
       if (!canWatch()) { show(head(TEXT.live, false) + '<div class="bflv-empty"><b>' + esc(TEXT.loadErr) + '</b></div>', "list"); return; }
       var host = st.host || {};
-      var r2 = show('<div class="bflv-stage"><video id="bflvVideo" muted playsinline autoplay></video></div>' +
-        '<div class="bflv-bar"><button type="button" class="bflv-ib" style="width:36px;height:36px" data-lv="back" aria-label="' + TEXT.back + '">' + ICON.back + '</button><span class="bflv-tag">LIVE</span>' +
-        '<span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">' + esc(st.watching) + '</span></span><span style="flex:1"></span>' +
-        '<button type="button" class="bflv-ib" data-lv="more" aria-label="' + TEXT.more + '">' + ICON.more + '</button></div>' +
-        '<button type="button" class="bflv-pill" id="bflvPill" data-lv="sound">' + TEXT.tapSound + '</button>' +
-        '<div class="bflv-who">' + avatar(host, 44) + '<div style="flex:1;min-width:0"><b>' + esc(host.name) + '</b>' + (st.title ? '<div class="bflv-sub">' + esc(st.title) + '</div>' : "") + '</div>' +
-        (!st.following && !st.mine ? '<button type="button" class="bflv-follow" data-lvfollow="' + esc(host.id) + '">' + TEXT.follow + '</button>' : "") + '</div>', "cover");
+      /* NAMED (Dec 6 2026, MG-A): the viewer screen is the board TTViewer2 without Join and the product card (MG-C, MG-B): the host's pill
+         top left (picture, name, LIVE, "<n> watching", Follow; tapping the picture and name opens today's More menu, which reports the
+         live), the title under it, X top right (as Back did), the live comments bottom left, and the bar: Add a comment..., Tip BFC
+         (gold, only where CF1's rules allow) and Share. BEFORE: a top bar (Back, LIVE, the eye count, More) and the host's row at the
+         bottom (picture, name, title, Follow). */
+      var r2 = show('<div class="bflv-stage"><video id="bflvVideo" muted playsinline autoplay></video></div><div class="bflv-shade"></div>' +
+        '<div class="bflv-hpill"><button type="button" class="bflv-hwho" data-lv="more" aria-label="' + esc(host.name) + ", " + TEXT.more + '">' + avatar(host, 36) +
+        '<span style="display:block;min-width:0"><span class="bflv-hname" style="display:block">' + esc(host.name) + '</span><span class="bflv-hrow"><span class="bflv-tag">LIVE</span>' +
+        '<span class="bflv-wc"><span id="bflvEye">' + esc(st.watching) + '</span>' + TEXT.watchingN + '</span></span></span></button>' +
+        (!st.following && !st.mine ? '<button type="button" class="bflv-pfollow" data-lvfollow="' + esc(host.id) + '">' + TEXT.follow + '</button>' : "") + '</div>' +
+        '<button type="button" class="bflv-ib bflv-x" data-lv="back" aria-label="' + TEXT.close2 + '">' + ICON.x + '</button>' +
+        (st.title ? '<p class="bflv-desc">' + esc(st.title) + '</p>' : "") +
+        '<button type="button" class="bflv-pill" id="bflvPill" data-lv="sound">' + TEXT.tapSound + '</button>' + cmLayer(false) +
+        '<div class="bflv-cbar" id="bflvCbar"><input class="bflv-cbox" id="bflvCbox" type="text" maxlength="150" enterkeyhint="send" autocomplete="off" placeholder="' + esc(TEXT.addComment) + '" aria-label="' + esc(TEXT.addComment) + '" hidden>' +
+        '<button type="button" class="bflv-send" data-lv="send" hidden>' + TEXT.send + '</button>' +
+        '<button type="button" class="bflv-round is-tip" data-lv="tip" aria-label="' + TEXT.tipBfc + '" hidden>' + ICON.coin + '</button>' +
+        '<button type="button" class="bflv-round" data-lv="share" aria-label="' + TEXT.share + '">' + ICON.share + '</button></div>', "cover");
       S.watching = st;
+      cmStart(st.id, false);
       var video = r2.querySelector("#bflvVideo"), pill = r2.querySelector("#bflvPill"), muted = true;
       var v = new Viewer({
         onWaiting: function (on) {
@@ -809,17 +1130,20 @@
       });
       S.viewer = v; S.video = video;
       pill.addEventListener("click", function () { if (pill.getAttribute("data-waiting")) return; muted = false; video.muted = false; video.play().catch(function () {}); pill.hidden = true; });
-      S.statusTimer = setInterval(function () {
+      // NAMED (Dec 6 2026, MG-A): the check is also run at once when the event stream says the live ended (S.checkNow)
+      S.checkNow = function () {
         call("GET", "/api/live/" + encodeURIComponent(st.id)).then(function (x) {
-          if (!x.ok) return;
+          if (!x.ok || S.viewer !== v) return;
           var e = document.getElementById("bflvEye"); if (e) e.textContent = x.body.watching;
           if (x.body.state !== "live") { v.stop = true; clearInterval(S.statusTimer); S.statusTimer = null; setTimeout(function () { if (S.viewer === v) endViewer(x.body); }, 1500); }
         });
-      }, 5000);
+      };
+      S.statusTimer = setInterval(S.checkNow, 5000);
       v.run(video, st).catch(function (e) { v.V.errors.push("viewer " + (e && e.message)); });
     });
   }
   function endViewer(st) {
+    cmStop();   // NAMED (Dec 6 2026, MG-A): the event stream closes with the screen
     if (S.viewer) { S.viewer.close(); S.viewer = null; }
     if (S.statusTimer) { clearInterval(S.statusTimer); S.statusTimer = null; }
     var host = st.host || {};
@@ -843,7 +1167,7 @@
     var a = t.closest("[data-lv]");
     if (a && (S.root && S.root.contains(a) || S.sheet && S.sheet.some(function (x) { return x.contains(a); }))) {
       var k = a.getAttribute("data-lv");
-      if (k === "back") { if (S.viewer || S.watching && S.root.querySelector("#bflvVideo")) { S.watching = null; if (S.viewer) S.viewer.close(); S.viewer = null; clearInterval(S.statusTimer); S.statusTimer = null; open(S.from); } else closeAll(); }
+      if (k === "back") { if (S.viewer || S.watching && S.root.querySelector("#bflvVideo")) { S.watching = null; cmStop(); if (S.viewer) S.viewer.close(); S.viewer = null; clearInterval(S.statusTimer); S.statusTimer = null; open(S.from); } else closeAll(); }
       else if (k === "golive") goLive();
       else if (k === "sheetclose") closeSheet();
       else if (k === "switch" && S.host) S.host.camera(S.host.facing === "user" ? "environment" : "user").catch(function () {});
@@ -853,7 +1177,23 @@
       else if (k === "done") done();
       else if (k === "tonow") open(S.from);
       else if (k === "more") more();
+      // NAMED (Dec 6 2026, MG-A): the comment bar, Tip and Share
+      else if (k === "send") cmSend();
+      else if (k === "tip") cmTip();
+      else if (k === "tipsend") tipSend();
+      else if (k === "share") cmShare();
       return;
+    }
+    // NAMED (Dec 6 2026, MG-A): a comment (its menu), the menu's actions and the tip sheet's amounts
+    var lc = t.closest("[data-lvc]");
+    if (lc && S.root && S.root.contains(lc)) { cmMenu(lc); return; }
+    var lm = t.closest("[data-lvm]");
+    if (lm && S.sheet && S.sheet[1].contains(lm)) { cmMenuAct(lm.getAttribute("data-lvm")); return; }
+    var lt = t.closest("[data-lvtip]");
+    if (lt && S.sheet && S.tip && S.sheet[1].contains(lt)) {
+      Array.prototype.forEach.call(S.sheet[1].querySelectorAll("[data-lvtip]"), function (x) { x.setAttribute("aria-pressed", x === lt ? "true" : "false"); });
+      var oth = S.sheet[1].querySelector("#bflvTipOther"); if (oth) { oth.value = ""; oth.classList.remove("is-on"); }
+      S.tip.amount = Number(lt.getAttribute("data-lvtip")); tipShow(); return;
     }
     var aud = t.closest("[data-lvaud]");
     if (aud && S.sheet) { Array.prototype.forEach.call(S.sheet[1].querySelectorAll("[data-lvaud]"), function (x) { x.setAttribute("aria-pressed", x === aud ? "true" : "false"); }); return; }
@@ -868,6 +1208,16 @@
     if (S.root && !S.root.hidden && !(S.host && S.host.live)) closeAll();
   });
 
+  /* NAMED (Dec 6 2026, MG-A): Share's link. Home (home.html?live=<id>) opens that live straight away; the X goes to Live now as it does
+     from the list. No other page reads it. */
+  (function liveLink() {
+    var m = /[?&]live=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:&|$)/i.exec(location.search || "");
+    if (!m) return;
+    function go() { var b = document.getElementById("feedLive"); if (!b) return; S.from = b; watch(m[1]); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0);
+  })();
+
   window.BFLive = { TEXT: TEXT, PIECE_MS: PIECE_MS, VIDEO: VIDEO, SAVE_MAX_MS: SAVE_MAX_MS, open: open, close: closeAll, goLive: goLive, watch: watch, canHost: canHost, canWatch: canWatch,
-    Host: Host, Viewer: Viewer, Keep: Keep, liveInit: liveInit, livePiece: livePiece, replayMp4: replayMp4, saveReplay: saveReplay, endHost: endHost, state: function () { return S; } };
+    Host: Host, Viewer: Viewer, Keep: Keep, liveInit: liveInit, livePiece: livePiece, replayMp4: replayMp4, saveReplay: saveReplay, endHost: endHost, state: function () { return S; },
+    Room: Room, shareLink: shareLink, share: cmShare };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();

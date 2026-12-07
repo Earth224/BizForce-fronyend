@@ -287,7 +287,9 @@
       message(msg, "Sending...");
       var sent = { object_type: item.type, object_id: item.id, reason: picked.value, detail: detail.value };
       if (item.shareId && !item.id) { delete sent.object_id; sent.share_id = item.shareId; }   // NAMED (Nov 20 2026, P2-3)
-      call("POST", "/api/reports", sent)
+      // NAMED (Dec 6 2026, MG-A): a Live comment's report is sent by its own item.send (to the comment's route, which copies the
+      // comment's words into the detail); BEFORE every report went to /api/reports
+      (item.send ? item.send({ reason: sent.reason, detail: sent.detail }) : call("POST", "/api/reports", sent))
         .then(function (r) {
           if (r.ok) {
             message(msg, r.body.message || "Thanks. Your report was sent.", "ok");

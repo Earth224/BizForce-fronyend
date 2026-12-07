@@ -319,6 +319,8 @@ function loadLive(done) {   // NAMED (Dec 5 2026, FL1 STEP 8): done, the message
           ' &middot; ' + esc(x.reports) + (x.reports === 1 ? " report" : " reports") + (x.title ? " &middot; " + esc(x.title) : "") + '</div></article>';
       }).join("") : '<p class="lv-sub">No reports in the last 7 days.</p>') +
       '<p class="lv-lbl">This month</p><article class="card" style="font-size:.85rem;line-height:1.6">Uploads ' + lvNum(m.class_a) + ' of ' + lvNum(m.stop_a) + '<br>Views ' + lvNum(m.class_b) + ' of ' + lvNum(m.stop_b) +
+      // NAMED (Dec 6 2026, MG-A): what Live's comments sent this month (live_usage.comment_bytes, migration 217); null before 217
+      '<br>Comments ' + (m.comment_bytes == null ? 'not counted yet (migration 217)' : (Number(m.comment_bytes) / 1048576).toFixed(1) + ' MB sent') +
       '<br><span class="lv-sub">About ' + lvNum(m.stream_hours_left) + ' stream-hours and ' + lvNum(m.viewer_hours_left) + ' viewer-hours left' + (m.resting ? "; new streams are resting until " + esc(m.resting_until) : "") + '</span></article>' +
       '<p class="msg" id="lvMsg" role="status"></p></div>';
     area.innerHTML = html;
