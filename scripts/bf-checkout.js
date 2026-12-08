@@ -196,6 +196,8 @@
         method: "POST", headers: { "Authorization": "Bearer " + token(), "Content-Type": "application/json" }, body: JSON.stringify(body)
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (x) {
+          // NAMED (Dec 6 2026, MG-B): opened over a live (o.onBought), the sheet closes and the live goes on; otherwise the order page as before
+          if (x.ok && x.d && typeof x.d.order_id === "string" && typeof o.onBought === "function") { busy = false; close(); o.onBought(x.d); return; }
           if (x.ok && x.d && typeof x.d.order_id === "string") { window.location.href = "/order.html?id=" + encodeURIComponent(x.d.order_id) + "&new=1"; return; }
           busy = false; go.disabled = false; go.textContent = "Confirm purchase";
           err.textContent = (x.d && x.d.error) || "The purchase did not go through. Nothing was charged.";

@@ -13,8 +13,8 @@
    tag); Go live opens the camera sheet; a phone that cannot encode AAC
    (before iOS 26) gets LVOldPhone and can still watch.
 
-   THE HOST. The camera's frames are encoded with WebCodecs (H.264 720p at
-   1.2 Mbps, AAC at 96 kbps), cut into 1-second fragmented MP4 pieces with a
+   THE HOST. The camera's frames are encoded with WebCodecs (H.264 720p
+   portrait, 720 x 1280, at 1.2 Mbps, AAC at 96 kbps), cut into 1-second fragmented MP4 pieces with a
    key frame at each piece start, and each piece is PUT straight to R2 by a
    signed link; links come 10 at a time with the heartbeat. A screen Wake
    Lock is held while live. Back from the background: the camera is asked for
@@ -40,10 +40,16 @@
 
   var API_FALLBACK = "https://dynamic-prosperity-production-5382.up.railway.app";
   var PIECE_MS = 1000;
-  var VIDEO = { codec: "avc1.42001f", width: 1280, height: 720, bitrate: 1200000, framerate: 30, avc: { format: "avc" }, latencyMode: "realtime" };
+  /* NAMED (Dec 7 2026, MG-BB): the stream is portrait, 720 x 1280 (the approved boards are tall phone screens), at the same bitrates.
+     BEFORE: width: 1280, height: 720 (landscape). */
+  var VIDEO = { codec: "avc1.42001f", width: 720, height: 1280, bitrate: 1200000, framerate: 30, avc: { format: "avc" }, latencyMode: "realtime" };
   var AUDIO_BPS = 96000;
   var SAVE_MAX_MS = 60 * 60 * 1000;
   var RETRY_MS = 150, GIVEUP_MS = 1200, MARGIN_S = 0.35;
+  /* NAMED (Dec 6 2026, MG-B): a slow uplink lowers the stream from 1.2 to 0.8 Mbps (MG-READ2) and shows the host "Slow connection". The uploads are
+     behind when SLOW_BEHIND pieces or more are still uploading, or the middle of the last puts took longer than a piece lasts.
+     A photo is kept at most PHOTO_MAX pixels on its long side; the host's last PHOTOS_KEPT photos stay in the Photo sheet. */
+  var SLOW_BPS = 800000, SLOW_BEHIND = 3, SLOW_ON = 2, SLOW_OFF = 5, PHOTO_MAX = 1280, PHOTOS_KEPT = 8, SEL_MS = 2500;
   var TEXT = {
     now: "Live now", goLive: "Go live", back: "Back", live: "Live",
     empty: "No one is live right now.", emptySub: "When members go live, they show here.",
@@ -67,7 +73,16 @@
     bal: function (v) { return "Your BizCash: " + Number(v).toLocaleString("en-US") + " BFC"; }, balWait: "Your BizCash: reading...",
     sendBfc: function (v) { return v ? "Send " + Number(v).toLocaleString("en-US") + " BFC" : "Send BFC"; }, poor: "Not enough BizCash",
     tipAmount: "A tip is a whole number of BizCash from 1 to 1,000 BFC. Nothing was sent.", tipFailed: "The tip wasn't sent. Check your connection. Nothing was sent.",
-    copied: "Link copied"
+    copied: "Link copied",
+    // NAMED (Dec 6 2026, MG-B), boards MG1Photo, MBPhotoSel, MG2Corner, MG3Split, MBPicker, MBPickerEmpty, LV5Pick, LV5HostPinned, TTViewer2, MBBuy, MBSlow
+    photo: "Photo", layout: "Layout", product: "Product", yourCamera: "Your camera", yourPhotos: "Your photos",
+    layouts: [["full", "Full"], ["left", "Corner left"], ["right", "Corner right"], ["split", "Split"]],
+    remove: "Remove", pinchHint: "Pinch to resize, drag to move",
+    pinTitle: "Pin a product", pinSub: "Viewers see it on screen with a Buy button. One at a time.", pin: "Pin", unpin: "Unpin", pinnedWord: "pinned",
+    noListings: "You have no active listings", noListingsSub: "Add one from Create, then Product.", buy: "Buy",
+    bfc: function (v) { return Number(v).toLocaleString("en-US") + " BFC"; }, slowConn: "Slow connection",
+    // the words of Home's Market buy (scripts/bf-home-tabs.js), after a purchase over the live
+    bought: function (b) { return "Purchase complete." + (Number.isFinite(Number(b)) ? " New balance: " + Number(b).toLocaleString("en-US") + " BFC" : ""); }
   };
 
   function api() { return (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK; }
@@ -95,7 +110,11 @@
     // NAMED (Dec 6 2026, MG-A): the board TTViewer2's X, Tip BFC and Share
     x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     coin: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.2 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2.2-3 1-3 2.3 1.3 2 3 2 3-.8 3-2"/></svg>',
-    share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>'
+    share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',
+    // NAMED (Dec 6 2026, MG-B): the host's toolbar (Photo, Layout, Product)
+    plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    layout: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16"/></svg>',
+    bag: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
   };
 
   /* ── what this phone can do ── */
@@ -298,6 +317,8 @@
     this.urls = {}; this.nextFrom = 0; this.vq = []; this.aq = []; this.cut = 0; this.pending = []; this.stopping = false; this.forceKey = false;
     this.meta = { video: { sizes: [], deltas: [], sync: [], offsets: [] }, audio: { sizes: [], deltas: [], offsets: [] } };
     this.saved = { cut: false, full: false };
+    // NAMED (Dec 6 2026, MG-B): the camera layout, the photo on screen and the photos added during this live; the uploads in flight
+    this.lay = { cam: "full", photo: null, photos: [] }; this.inflight = 0; this.bps = VIDEO.bitrate; this.slowS = { bad: 0, good: 0, on: false };
   }
   Host.prototype.camera = function (facing) {
     var self = this;
@@ -372,6 +393,7 @@
     this.fi = 0; this.lastPiece = -1;
     this.timer = setInterval(function () { self.tick(); }, 8);
     this.hb = setInterval(function () { self.heartbeat(); }, 5000);
+    this.slowT = setInterval(function () { self.slowCheck(); }, 1000);   // NAMED (Dec 6 2026, MG-B)
     return Promise.resolve();
   };
   Host.prototype.tick = function () {
@@ -380,10 +402,16 @@
     if (ts < this.fi * 1e6 / VIDEO.framerate) return;
     this.fi = Math.floor(ts * VIDEO.framerate / 1e6) + 1;
     var piece = Math.floor(ts / 1000 / PIECE_MS), key = piece !== this.lastPiece || this.forceKey;
+    // NAMED (Dec 6 2026, MG-B): the frame is the host's composite (camera layout and photo), drawn for the host's screen even when a frame is dropped.
+    // BEFORE the frame was the camera's video element.
+    var drawn = this.compose();
+    // NAMED (Dec 7 2026, MG-BB): only the composite is ever sent; the camera's own frame (any shape) would be stretched to the stream's size by the encoder.
+    // BEFORE: a frame with no composite sent the camera's video element (new VideoFrame(drawn ? this.cv : this.video, ...)).
+    if (!drawn) return;
     if (this.venc.encodeQueueSize > 4 && !key) { this.stats.dropped++; return; }
     this.lastPiece = piece; this.forceKey = false;
     var f;
-    try { f = new VideoFrame(this.video, { timestamp: Math.round(ts) }); } catch (e) { return; }
+    try { f = new VideoFrame(this.cv, { timestamp: Math.round(ts) }); } catch (e) { return; }
     this.venc.encode(f, { keyFrame: key }); f.close(); this.stats.frames++;
   };
   /* Cuts piece `cut` once the key frame that starts the next piece and the audio past its end have arrived. */
@@ -448,12 +476,14 @@
         .then(function () { return call("POST", "/api/live/" + self.id + "/begin", { elapsed_ms: Math.round(performance.now() - self.p0) }); });
     }
     if (this.nextFrom - k < 5) this.heartbeat();
+    this.inflight++;   // NAMED (Dec 6 2026, MG-B): counted until the put settles
     var job = this.initP.then(function () { return self.link(k); }).then(function (u) {
       if (!u) { self.stats.put_fail++; return; }
       var t1 = performance.now();
       return self.put(u, bytes).then(function (r) { self.stats.pieces++; self.stats.put_ms.push(Math.round(performance.now() - t1)); if (!r.ok) self.stats.put_fail++; });
     }).catch(function (e) { self.stats.put_fail++; self.stats.errors.push("put " + k + " " + (e && e.message)); });
     this.pending.push(job);
+    job.then(function () { self.inflight--; });   // NAMED (Dec 6 2026, MG-B)
     if (this.pending.length > 40) this.pending = this.pending.slice(-40);
   };
   Host.prototype.put = function (u, bytes) { return fetch(u, { method: "PUT", body: bytes, headers: { "Content-Type": "video/mp4" } }); };
@@ -461,7 +491,7 @@
   Host.prototype.resume = function () { if (!this.live || this.stopping) return Promise.resolve(); return this.camera(this.facing).catch(function () { /* asked again on the next return */ }); };
   Host.prototype.end = function () {
     var self = this;
-    this.stopping = true; clearInterval(this.timer); clearInterval(this.hb);
+    this.stopping = true; clearInterval(this.timer); clearInterval(this.hb); clearInterval(this.slowT);   // NAMED (Dec 6 2026, MG-B): + slowT
     var flushed = Promise.all([this.venc ? this.venc.flush().catch(function () {}) : null, this.aenc ? this.aenc.flush().catch(function () {}) : null]);
     return flushed.then(function () { self.tryCut(); return Promise.all(self.pending); }).then(function () {
       self.live = false;
@@ -474,6 +504,106 @@
     });
   };
   Host.prototype.stopPreview = function () { if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); }); };
+
+  /* ══ NAMED (Dec 6 2026, MG-B): the host's composite. One canvas the size of the stream (VIDEO) is the host's screen (object-fit: cover, as viewers
+     see the video) and every frame sent. Full draws the camera over the whole frame (cover, MG-BB: never stretched); Corner
+     left or right puts the camera in a small rounded box at the top of what the host's screen shows, Split in its left half, both
+     over a dark background. The photo is drawn on top in its own rectangle; its outline, corner dots, hint and Remove are page
+     elements over the canvas, so they are never in the video. A PNG's see-through parts stay see-through. ══ */
+  Host.prototype.stageOn = function (stage, canvas) {
+    this.stage = stage; this.cv = canvas; canvas.width = VIDEO.width; canvas.height = VIDEO.height;
+    this.cg = canvas.getContext("2d", { alpha: false });
+  };
+  /* The canvas on the host's screen: its scale, offset and the part of the frame the screen shows (V, in frame pixels). */
+  Host.prototype.map = function () { return viewOf(this.stage ? this.stage.clientWidth : 0, this.stage ? this.stage.clientHeight : 0); };
+  Host.prototype.compose = function () {
+    var c = this.cv, g = this.cg, v = this.video; if (!c || !g || !v) return false;
+    var W = c.width, H = c.height, L = this.lay, V = this.map().V, vw = v.videoWidth || W, vh = v.videoHeight || H, r = camRect(L.cam, V, W, H);
+    // NAMED (Dec 7 2026, MG-BB): Full draws the camera with cover too (scaled to fill, centred, edges trimmed), never stretched, whatever its shape.
+    // BEFORE: if (L.cam === "full") g.drawImage(v, 0, 0, W, H);   (the camera stretched to the frame)
+    if (L.cam === "full") cover(g, v, vw, vh, [0, 0, W, H]);
+    else { g.fillStyle = "#0B0F1E"; g.fillRect(0, 0, W, H); if (L.cam === "split") cover(g, v, vw, vh, r); }
+    var p = L.photo; if (p) g.drawImage(p.img, p.x, p.y, p.w, p.h);
+    if (L.cam === "left" || L.cam === "right") { g.save(); rounded(g, r, Math.min(r[2], r[3]) * 0.1); g.clip(); cover(g, v, vw, vh, r); g.restore(); }
+    return true;
+  };
+  /* One photo on screen at a time: a new one replaces it, large first. */
+  Host.prototype.addPhoto = function (ph) {
+    var L = this.lay;
+    L.photos = [ph].concat(L.photos.filter(function (x) { return x !== ph; })).slice(0, PHOTOS_KEPT);
+    var b = photoSlot(L.cam, this.map().V, ph.nw, ph.nh);
+    L.photo = { src: ph, img: ph.img, x: b[0], y: b[1], w: b[2], h: b[3] };
+  };
+  Host.prototype.removePhoto = function () { this.lay.photo = null; };
+  /* Switching is instant: the next frame has the new layout; the photo moves to that layout's place. */
+  Host.prototype.setLayout = function (cam) {
+    var L = this.lay; if (!camRect(cam, { x: 0, y: 0, w: 1, h: 1 }, 1, 1)) return;
+    L.cam = cam;
+    if (L.photo) { var b = photoSlot(cam, this.map().V, L.photo.src.nw, L.photo.src.nh); L.photo.x = b[0]; L.photo.y = b[1]; L.photo.w = b[2]; L.photo.h = b[3]; }
+  };
+  /* MBSlow: shown after SLOW_ON slow seconds, hidden after SLOW_OFF good ones; the first time, the stream steps down to SLOW_BPS. */
+  Host.prototype.slowCheck = function () {
+    var s = this.slowS;
+    if (slowRule(this.inflight, this.stats.put_ms.slice(-5))) { s.bad++; s.good = 0; } else { s.good++; s.bad = 0; }
+    if (!s.on && s.bad >= SLOW_ON) { s.on = true; this.stepDown(); if (this.o.onSlow) this.o.onSlow(true); }
+    else if (s.on && s.good >= SLOW_OFF) { s.on = false; if (this.o.onSlow) this.o.onSlow(false); }
+  };
+  Host.prototype.stepDown = function () {
+    if (this.bps === SLOW_BPS || !this.venc || this.venc.state !== "configured") return;
+    try { this.venc.configure(Object.assign({}, VIDEO, { bitrate: SLOW_BPS })); this.bps = SLOW_BPS; this.forceKey = true; this.stats.stepped = Date.now(); }
+    catch (e) { this.stats.errors.push("rate " + e.message); }
+  };
+  function slowRule(inflight, recent) {
+    if (inflight >= SLOW_BEHIND) return true;
+    if (!recent || recent.length < 3) return false;
+    var s = recent.slice().sort(function (a, b) { return a - b; });
+    return s[Math.floor(s.length / 2)] > PIECE_MS;
+  }
+  function viewOf(sw, sh) {
+    var W = VIDEO.width, H = VIDEO.height; sw = sw || W; sh = sh || H;
+    var s = Math.max(sw / W, sh / H), ox = (sw - W * s) / 2, oy = (sh - H * s) / 2;
+    return { s: s, ox: ox, oy: oy, V: { x: -ox / s, y: -oy / s, w: sw / s, h: sh / s } };
+  }
+  /* The camera's rectangle in the frame. Corner: the boards' box (114 x 152 at 15 px from the side and 105 px from the top of a
+     390 x 844 screen), scaled to what the host's screen shows. */
+  function camRect(cam, V, W, H) {
+    if (cam === "full") return [0, 0, W, H];
+    if (cam === "split") return [V.x, V.y, V.w / 2, V.h];
+    if (cam !== "left" && cam !== "right") return null;
+    var w = V.w * 114 / 390, h = V.h * 152 / 844, y = V.y + V.h * 105 / 844;
+    return [cam === "left" ? V.x + V.w * 15 / 390 : V.x + V.w - V.w * 15 / 390 - w, y, w, h];
+  }
+  /* Where a photo first goes: large in Full (the camera around it), the main picture in a Corner, the right half in Split. */
+  function photoSlot(cam, V, nw, nh) {
+    var b = cam === "split" ? [V.x + V.w * 0.52, V.y + V.h * 0.22, V.w * 0.44, V.h * 0.34]
+      : cam === "left" || cam === "right" ? [V.x + V.w * 0.08, V.y + V.h * 0.22, V.w * 0.84, V.h * 0.52]
+      : [V.x + V.w * 0.11, V.y + V.h * 0.12, V.w * 0.78, V.h * 0.6];
+    return fitIn(b, nw, nh);
+  }
+  function fitIn(b, nw, nh) { var k = Math.min(b[2] / nw, b[3] / nh), w = nw * k, h = nh * k; return [b[0] + (b[2] - w) / 2, b[1] + (b[3] - h) / 2, w, h]; }
+  function cover(g, src, sw, sh, r) {
+    if (!sw || !sh) return;
+    var s = Math.max(r[2] / sw, r[3] / sh), cw = r[2] / s, ch = r[3] / s;
+    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, r[0], r[1], r[2], r[3]);
+  }
+  function rounded(g, r, k) {
+    var x = r[0], y = r[1], w = r[2], h = r[3];
+    g.beginPath(); g.moveTo(x + k, y); g.arcTo(x + w, y, x + w, y + h, k); g.arcTo(x + w, y + h, x, y + h, k); g.arcTo(x, y + h, x, y, k); g.arcTo(x, y, x + w, y, k); g.closePath();
+  }
+  /* A photo from the phone's picker: drawn once into a canvas at most PHOTO_MAX on its long side (alpha kept). Nothing is uploaded. */
+  function loadPhoto(file) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, PHOTO_MAX / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        ok({ img: cv, nw: cv.width, nh: cv.height, url: url });
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); no(new Error("not a photo")); };
+      im.src = url;
+    });
+  }
   /* The replay as one MP4 (moov at the end), built from the OPFS file; nothing is read into memory but the tables. */
   Host.prototype.replay = function () {
     if (!this.file || !this.meta.video.sizes.length || !this.avcC) return null;
@@ -632,7 +762,8 @@
     ".bflv-bar{position:absolute;left:16px;right:16px;top:calc(52px + env(safe-area-inset-top, 0px));display:flex;align-items:center;gap:8px}",
     ".bflv-eye{display:inline-flex;align-items:center;gap:4px;font:600 12px Inter,sans-serif;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px}",
     ".bflv-end{height:36px;padding:0 14px;border-radius:18px;border:1px solid #7F1D1D;background:rgba(0,0,0,.55);color:#FCA5A5;font:800 13px Inter,sans-serif;font-family:inherit;cursor:pointer}",
-    ".bflv-keep{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:12.5px;color:#E6EAF5}",
+    // NAMED (Dec 6 2026, MG-B): above the toolbar band (96 px, board MBSlow). BEFORE bottom:calc(40px + env(safe-area-inset-bottom, 0px))
+    ".bflv-keep{position:absolute;left:0;right:0;bottom:calc(102px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:12.5px;color:#E6EAF5}",
     ".bflv-pill{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);border-radius:20px;padding:10px 16px;font:700 14px Inter,sans-serif;font-family:inherit;color:#E6EAF5;border:0;cursor:pointer;white-space:nowrap}",
     ".bflv-who{position:absolute;left:16px;right:16px;bottom:calc(40px + env(safe-area-inset-bottom, 0px));display:flex;align-items:center;gap:10px}",
     ".bflv-who .bflv-sub{font-size:12.5px;color:#C9D1E6}",
@@ -654,7 +785,8 @@
     ".bflv-x{position:absolute;right:8px;top:calc(48px + env(safe-area-inset-top, 0px))}",
     ".bflv-desc{position:absolute;left:14px;right:60px;top:calc(100px + env(safe-area-inset-top, 0px));font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;text-shadow:0 1px 4px rgba(0,0,0,.6);margin:0}",
     ".bflv-cmts{position:absolute;left:12px;width:170px;bottom:calc(80px + env(safe-area-inset-bottom, 0px));max-height:200px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}",
-    ".bflv-cmts.is-host{bottom:calc(72px + env(safe-area-inset-bottom, 0px))}",
+    // NAMED (Dec 6 2026, MG-B): above the keep note and the toolbar band. BEFORE bottom:calc(72px + env(safe-area-inset-bottom, 0px))
+    ".bflv-cmts.is-host{bottom:calc(126px + env(safe-area-inset-bottom, 0px))}",
     ".bflv-cmts.is-refused{bottom:calc(110px + env(safe-area-inset-bottom, 0px))}",
     ".bflv-cmts.is-typing{width:230px;max-height:150px}",
     ".bflv-c{align-self:flex-start;flex:none;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;border:0;text-align:left;cursor:pointer;font-family:inherit;overflow-wrap:anywhere}",
@@ -681,7 +813,51 @@
     ".bflv-tother.is-on{border-color:var(--bf-accent-a, #22D3EE)}",
     ".bflv-gold{display:inline-block;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px Inter,sans-serif;color:#F2DC9A;margin-bottom:10px}",
     ".bflv-tbal{font-size:12.5px;color:#A9B3CC;margin:0 0 14px}",
-    ".bflv-cbox[hidden],.bflv-send[hidden],.bflv-round[hidden],.bflv-refused[hidden]{display:none}"
+    ".bflv-cbox[hidden],.bflv-send[hidden],.bflv-round[hidden],.bflv-refused[hidden]{display:none}",
+    // NAMED (Dec 6 2026, MG-B): the host's toolbar, the photo's selection, Your camera, the slow note, the product card and picker, Your photos
+    ".bflv-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}",
+    ".bflv-tools{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 12px calc(26px + env(safe-area-inset-bottom, 0px));background:rgba(5,7,15,.85)}",
+    ".bflv-tool{flex:1;min-width:0;height:60px;border-radius:12px;border:1px solid #2B3A6B;background:transparent;color:#E6EAF5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer}",
+    ".bflv-tool[aria-pressed=true]{border-color:var(--bf-accent-a, #22D3EE);background:#0F2A3A;color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-lay{position:absolute;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;border-radius:16px;border:1px solid #2B3A6B;background:rgba(5,7,15,.92);padding:12px 10px}",
+    "#bflv.lay-open .bflv-keep{visibility:hidden}",
+    ".bflv-lay .bflv-chips{margin:0;overflow-x:auto}",
+    ".bflv-ph{position:absolute;box-sizing:border-box;touch-action:none;cursor:grab}",
+    ".bflv-ph.is-sel{outline:1.5px solid var(--bf-accent-a, #22D3EE)}",
+    ".bflv-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--bf-accent-a, #22D3EE);display:none;pointer-events:none}",
+    ".bflv-rm{position:fixed;height:34px;padding:0 14px;border-radius:17px;border:1px solid #7F1D1D;background:rgba(0,0,0,.6);color:#FCA5A5;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;display:none}",
+    ".bflv-hint{position:fixed;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.6);border-radius:14px;padding:5px 12px;font-size:12.5px;font-weight:600;color:#E6EAF5;display:none;pointer-events:none}",
+    ".bflv-ph.is-sel .bflv-dot,.bflv-ph.is-sel .bflv-rm,.bflv-ph.is-sel .bflv-hint{display:block}",
+    ".bflv-slow{position:absolute;left:16px;top:calc(94px + env(safe-area-inset-top, 0px));margin:0;background:rgba(0,0,0,.55);border-radius:10px;padding:3px 10px;line-height:16px;font-size:12px;font-weight:600;color:#F2DC9A}",
+    ".bflv-prod{position:absolute;right:12px;bottom:calc(78px + env(safe-area-inset-bottom, 0px));width:min(216px,calc(100% - 174px));box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:7px;border-radius:12px;border:1px solid #2B3A6B;background:rgba(11,16,34,.9)}",
+    // LV5HostPinned's card on the host's screen: across the screen (16 px each side), 80 px, radius 14, the title on two lines, Buy 40 px
+    ".bflv-prod.is-host{left:16px;right:16px;width:auto;height:80px;bottom:calc(126px + env(safe-area-inset-bottom, 0px));padding:10px 12px;gap:12px;border-radius:14px;background:rgba(11,16,34,.92)}",
+    ".bflv-prod.is-host .bflv-pimg{width:44px;height:58px;border-radius:6px}",
+    ".bflv-prod.is-host .bflv-pt b{font-size:15px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
+    ".bflv-prod.is-host .bflv-pt span{font-size:13px;margin-top:2px}",
+    ".bflv-prod.is-host .bflv-buy{height:40px;padding:0 16px;border-radius:20px;font-size:14px}",
+    "#bflv.has-prod .bflv-cmts.is-host{bottom:calc(214px + env(safe-area-inset-bottom, 0px))}",
+    ".bflv-pimg{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#1B2547;flex:none;display:block}",
+    ".bflv-pt{flex:1;min-width:0}",
+    ".bflv-pt b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".bflv-pt span{display:block;font-size:11.5px;color:#A9B3CC}",
+    ".bflv-buy{height:30px;padding:0 12px;border-radius:15px;border:0;background:var(--bf-accent-a, #22D3EE);color:#070B18;display:inline-flex;align-items:center;font-family:inherit;font-size:12.5px;font-weight:800;flex:none;cursor:pointer}",
+    // a viewer's comments stop where the card starts (the board lets the card cover their last 20 px)
+    "#bflv.has-prod .bflv-cmts:not(.is-host){width:min(150px,calc(100% - 240px))}",
+    ".bflv-lrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1B2547}",
+    ".bflv-limg{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#1B2547;flex:none;display:block}",
+    ".bflv-lrow b{display:block;font-size:14.5px;font-weight:700}",
+    ".bflv-lrow .bflv-muted{display:block;margin-top:2px}",
+    ".bflv-pin{height:34px;padding:0 16px;border-radius:17px;border:1px solid #2B3A6B;background:transparent;color:#E6EAF5;font-family:inherit;font-size:14px;font-weight:600;flex:none;cursor:pointer}",
+    ".bflv-pin.is-red{border-color:#7F1D1D;color:#FCA5A5}",
+    ".bflv-pempty{text-align:center;padding:18px 0 8px}",
+    ".bflv-pempty b{display:block;font-size:15px;font-weight:700;margin-bottom:4px}",
+    ".bflv-prow{display:flex;gap:10px;overflow-x:auto;padding:2px}",
+    ".bflv-pth{width:64px;height:80px;border-radius:12px;border:1px solid #2B3A6B;background:#0B1022;padding:0;overflow:hidden;flex:none;cursor:pointer;color:#E6EAF5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-size:12px;font-weight:600}",
+    ".bflv-pth.is-add{border-style:dashed}",
+    ".bflv-pth[aria-pressed=true]{border:2px solid var(--bf-accent-a, #22D3EE)}",
+    ".bflv-pth img{width:100%;height:100%;object-fit:cover;display:block}",
+    ".bflv-ph[hidden],.bflv-lay[hidden],.bflv-slow[hidden],.bflv-prod[hidden],.bflv-prod.is-off{display:none}"
   ].join("\n");
   function addStyle() { if (document.getElementById("bflv-style")) return; var s = document.createElement("style"); s.id = "bflv-style"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -797,8 +973,13 @@
       S.sheet[1].querySelector(".bflv-prev").removeChild(video);
       S.host = h; S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null;
       var root2 = show('<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-tag" id="bflvClock">LIVE 0:00</span><span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">0</span></span>' +
-        '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>', "cover");
+        '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools(), "cover");
       root2.querySelector("#bflvStage").appendChild(video); video.play().catch(function () {});
+      // NAMED (Dec 6 2026, MG-B): the composite canvas over the camera; the photo's gestures; the slow note
+      var comp = document.createElement("canvas"); comp.id = "bflvComp"; comp.setAttribute("aria-hidden", "true");
+      root2.querySelector("#bflvStage").appendChild(comp); h.stageOn(root2.querySelector("#bflvStage"), comp);
+      h.o.onSlow = function (on) { var e = document.getElementById("bflvSlow"); if (e) e.hidden = !on; };
+      phWire();
       cmStart(h.id, true);   // NAMED (Dec 6 2026, MG-A): the live comments over the camera; the host sees every one and can delete, mute and report
       S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000); }, 500);
       wake(true);
@@ -903,6 +1084,7 @@
           if (!self.helloed && r.body.flags) { self.helloed = true; self.on("hello", Object.assign({ comments: [] }, r.body.flags)); }
           (r.body.events || []).forEach(function (e) { self.on(e.type, e.data, e.id); });
           if (r.body.last_id) self.last = r.body.last_id;
+          if (r.body.product !== undefined) self.on("product", { product: r.body.product });   // NAMED (Dec 6 2026, MG-B)
           if (r.body.ended) { self.on("ended", r.body); return; }
         }
         self.t = setTimeout(go, (r.ok && r.body.poll_ms) || every);
@@ -918,6 +1100,7 @@
   }
   function cmStart(id, host) {
     cmStop();
+    S.prod = null; S.prodKey = null;   // NAMED (Dec 6 2026, MG-B)
     var C = S.cm = { id: id, host: host, me: null, ready: false, flags: null, hidden: {}, byId: {}, got: [], sent: [], typing: false, refused: "" };
     C.room = new Room(id, cmOn); C.room.open();
     var box = document.getElementById("bflvCbox");
@@ -936,9 +1119,13 @@
     var C = S.cm; if (!C) return;
     if (type === "hello") {
       C.flags = d; C.ready = true; C.me = d.you || C.me; C.muted = !!d.muted;
+      // NAMED (Dec 6 2026, MG-B): the pinned product for late joiners; a host whose pin the server no longer holds (it restarted) pins it again
+      if (d.product !== undefined) prodShow(d.product);
+      if (C.host && !d.product && S.host && S.host.pinned) pinSet(S.host.pinned.id);
       if (!d.resumed) { var box = document.getElementById("bflvCmts"); if (box) box.innerHTML = ""; C.byId = {}; (d.comments || []).forEach(function (e) { cmAdd(e.data, e.id); }); }
       cmBar(); return;
     }
+    if (type === "product") { prodShow(d && d.product); return; }   // NAMED (Dec 6 2026, MG-B): pin and unpin, to everyone at once
     if (type === "comment" || type === "tip") { cmAdd(d, id); return; }
     if (type === "deleted") { cmRemove(function (x) { return x.cid === d.cid; }); return; }
     if (type === "muted") { C.muted = true; return; }
@@ -975,6 +1162,7 @@
     bar.classList.toggle("is-typing", on);
     r.querySelector('[data-lv="send"]').hidden = !on;
     r.querySelector('[data-lv="share"]').hidden = on;
+    var pc = r.querySelector("#bflvProd"); if (pc) pc.classList.toggle("is-off", on);   // NAMED (Dec 6 2026, MG-B): the product card hides while typing
     cmBar(); cmLayout();
   }
   /* MAType: the bar rises above the keyboard (the visual viewport), the comments shorten above it. */
@@ -1084,6 +1272,177 @@
       C.lastTip = r.body; closeSheet();
     }).catch(function () { btn.disabled = false; msg.textContent = TEXT.tipFailed; });
   }
+  /* ══ NAMED (Dec 6 2026, MG-B): the host's toolbar (Photo, Layout, Product), the photo's gestures, the product picker, the card and Buy ══ */
+  function hostTools() {
+    var dot = function (l, t) { return '<span class="bflv-dot" style="left:' + l + ';top:' + t + '"></span>'; };
+    return '<p class="bflv-slow" id="bflvSlow" role="status" hidden>' + TEXT.slowConn + '</p>' +
+      '<div class="bflv-ph" id="bflvPh" hidden>' + dot("0", "0") + dot("100%", "0") + dot("0", "100%") + dot("100%", "100%") +
+      '<button type="button" class="bflv-rm" data-lv="phremove">' + TEXT.remove + '</button><span class="bflv-hint">' + TEXT.pinchHint + '</span></div>' +
+      '<div class="bflv-prod is-host" id="bflvProd" hidden></div>' +
+      '<div class="bflv-lay" id="bflvLay" hidden><div class="bflv-lbl">' + TEXT.yourCamera + '</div><div class="bflv-chips" role="group" aria-label="' + TEXT.yourCamera + '">' +
+      TEXT.layouts.map(function (x) { return '<button type="button" class="bflv-chip" data-lvlay="' + x[0] + '" aria-pressed="' + (x[0] === "full") + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
+      '<div class="bflv-tools"><button type="button" class="bflv-tool" data-lv="photo">' + ICON.plus + TEXT.photo + '</button>' +
+      '<button type="button" class="bflv-tool" data-lv="layout" aria-pressed="false">' + ICON.layout + TEXT.layout + '</button>' +
+      '<button type="button" class="bflv-tool" data-lv="product" aria-pressed="false">' + ICON.bag + TEXT.product + '</button></div>' +
+      '<input type="file" id="bflvPick" accept="image/*" hidden>';
+  }
+  function layClose() { var l = document.getElementById("bflvLay"), t = S.root && S.root.querySelector('[data-lv="layout"]'); if (l) l.hidden = true; if (t) t.setAttribute("aria-pressed", "false"); if (S.root) S.root.classList.remove("lay-open"); }
+  /* Photo: the phone's picker; once photos were added, the Photo sheet with them (Your photos) and + Photo. */
+  function photoTool() {
+    var h = S.host; if (!h || !h.live) return;
+    layClose();
+    if (!h.lay.photos.length) { photoPick(); return; }
+    var cur = h.lay.photo && h.lay.photo.src;
+    sheet('<div class="bflv-lbl">' + TEXT.yourPhotos + '</div><div class="bflv-prow"><button type="button" class="bflv-pth is-add" data-lv="photopick">' + ICON.plus + TEXT.photo + '</button>' +
+      h.lay.photos.map(function (p, i) { return '<button type="button" class="bflv-pth" data-lvph="' + i + '" aria-pressed="' + (p === cur) + '" aria-label="' + TEXT.photo + " " + (i + 1) + '"><img src="' + esc(p.url) + '" alt=""></button>'; }).join("") + '</div>');
+  }
+  function photoPick() { var i = document.getElementById("bflvPick"); if (i) { i.value = ""; i.click(); } }
+  function photoPicked() {
+    var f = this.files && this.files[0], h = S.host; if (!f || !h) return;
+    loadPhoto(f).then(function (ph) { if (S.host !== h) return; h.addPhoto(ph); closeSheet(); phPlace(); phSelect(SEL_MS + 500); }).catch(function () { /* not a photo: nothing changes */ });
+  }
+  function photoShow(i) { var h = S.host, p = h && h.lay.photos[i]; if (!p) return; h.addPhoto(p); closeSheet(); phPlace(); phSelect(SEL_MS + 500); }
+  /* The photo's place on the host's screen, from its rectangle in the frame. */
+  function phPlace() {
+    var h = S.host, ph = document.getElementById("bflvPh"); if (!h || !ph) return;
+    var p = h.lay.photo; if (!p) { ph.hidden = true; ph.classList.remove("is-sel"); return; }
+    var m = h.map();
+    var x = m.ox + p.x * m.s, y = m.oy + p.y * m.s, w = p.w * m.s, hh = p.h * m.s;
+    ph.style.left = x + "px"; ph.style.top = y + "px"; ph.style.width = w + "px"; ph.style.height = hh + "px";
+    /* Remove at the photo's top right corner and the hint under it, both kept on the screen (between the top bar and the toolbar)
+       however large the photo is or wherever it goes */
+    var rm = ph.querySelector(".bflv-rm"), hint = ph.querySelector(".bflv-hint");
+    rm.style.left = "clamp(8px, " + Math.round(x + w - 84) + "px, calc(100% - 100px))"; rm.style.top = "clamp(64px, " + Math.round(y - 44) + "px, calc(100% - 190px))";
+    hint.style.left = "clamp(118px, " + Math.round(x + w / 2) + "px, calc(100% - 118px))"; hint.style.top = "clamp(64px, " + Math.round(y + hh + 8) + "px, calc(100% - 150px))";
+    ph.hidden = false;
+  }
+  /* MBPhotoSel: the outline, the corner dots, the hint and Remove, while a finger is on the photo and SEL_MS after. Host's screen only. */
+  function phSelect(ms) {
+    var ph = document.getElementById("bflvPh"); if (!ph) return;
+    clearTimeout(S.selT); ph.classList.add("is-sel");
+    if (ms) S.selT = setTimeout(function () { ph.classList.remove("is-sel"); }, ms);
+  }
+  function phWire() {
+    var pk = document.getElementById("bflvPick"); if (pk) pk.addEventListener("change", photoPicked);   // the phone picker answers
+    var ph = document.getElementById("bflvPh"); if (!ph) return;
+    var pts = {}, prev = null;
+    function snap() {
+      var l = Object.keys(pts).map(function (k) { return pts[k]; }); if (!l.length) return null;
+      var x = 0, y = 0; l.forEach(function (q) { x += q.x; y += q.y; });
+      return { x: x / l.length, y: y / l.length, n: l.length, d: l.length > 1 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : 0 };
+    }
+    ph.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest(".bflv-rm")) return;
+      e.preventDefault(); try { ph.setPointerCapture(e.pointerId); } catch (x) { /* not captured */ }
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; prev = snap(); phSelect(0);
+    });
+    ph.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var now = snap(); if (prev && now && prev.n === now.n) phMove(prev, now); prev = now;
+    });
+    function up(e) { if (!pts[e.pointerId]) return; delete pts[e.pointerId]; prev = snap(); if (!prev) phSelect(SEL_MS); }
+    ph.addEventListener("pointerup", up); ph.addEventListener("pointercancel", up);
+  }
+  /* A drag moves it; two fingers pinch it to any size around the point between them. It may go anywhere (its middle stays in the frame). */
+  function phMove(a, b) {
+    var h = S.host, p = h && h.lay.photo; if (!p) return;
+    var m = h.map(), k = a.n > 1 && a.d > 0 ? b.d / a.d : 1;
+    var w = Math.min(Math.max(p.w * k, m.V.w * 0.06), VIDEO.width * 3); k = w / p.w;
+    var ax = (a.x - m.ox) / m.s, ay = (a.y - m.oy) / m.s, bx = (b.x - m.ox) / m.s, by = (b.y - m.oy) / m.s;
+    p.x = bx - (ax - p.x) * k; p.y = by - (ay - p.y) * k; p.w = w; p.h = p.h * k;
+    p.x = Math.min(Math.max(p.x, -p.w / 2), VIDEO.width - p.w / 2); p.y = Math.min(Math.max(p.y, -p.h / 2), VIDEO.height - p.h / 2);
+    phPlace();
+  }
+  window.addEventListener("resize", phPlace);
+  /* Your camera: Full, Corner left, Corner right, Split. */
+  function layTool() {
+    var l = document.getElementById("bflvLay"), t = S.root && S.root.querySelector('[data-lv="layout"]'); if (!l || !S.host) return;
+    l.hidden = !l.hidden; if (t) t.setAttribute("aria-pressed", String(!l.hidden)); S.root.classList.toggle("lay-open", !l.hidden);
+  }
+  function laySet(k) {
+    var h = S.host; if (!h) return;
+    h.setLayout(k);
+    Array.prototype.forEach.call(S.root.querySelectorAll("[data-lvlay]"), function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-lvlay") === h.lay.cam)); });
+    phPlace();
+  }
+  /* Pin a product (MBPicker, MBPickerEmpty): the host's own active Market listings with a BizCash price. */
+  function photoOf(media) {
+    var m = Array.isArray(media) ? media : [];
+    for (var i = 0; i < m.length; i++) if (m[i] && typeof m[i].url === "string" && m[i].url.indexOf("https://") === 0) return m[i].url;
+    return null;
+  }
+  function pinSheet() {
+    var h = S.host; if (!h || !h.live) return;
+    layClose(); S.pins = null;
+    sheet('<h2 class="bflv-h" style="margin:0 0 4px">' + TEXT.pinTitle + '</h2><p class="bflv-tsub">' + TEXT.pinSub + '</p><div id="bflvPins"></div>' +
+      '<p class="bflv-msg" id="bflvPinMsg" role="status" style="margin:10px 0 0"></p>');
+    call("GET", "/api/marketplace/my-listings").then(function (r) {
+      var msg = document.getElementById("bflvPinMsg");
+      if (!r.ok) { if (msg) msg.textContent = r.body.error || TEXT.loadErr; return; }
+      S.pins = (r.body.listings || []).filter(function (l) { return l && l.status === "active" && Number(l.price_bfc) > 0; });
+      pinRows();
+    }).catch(function () { var msg = document.getElementById("bflvPinMsg"); if (msg) msg.textContent = TEXT.loadErr; });
+  }
+  function pinRows() {
+    var box = document.getElementById("bflvPins"); if (!box || !S.pins) return;
+    if (!S.pins.length) { box.innerHTML = '<div class="bflv-pempty"><b>' + TEXT.noListings + '</b><span class="bflv-muted">' + TEXT.noListingsSub + '</span></div>'; return; }
+    var cur = S.prod && S.prod.id;
+    box.innerHTML = S.pins.map(function (l) {
+      var on = l.id === cur, ph = photoOf(l.media);
+      return '<div class="bflv-lrow">' + (ph ? '<img class="bflv-limg" src="' + esc(ph) + '" alt="">' : '<span class="bflv-limg"></span>') +
+        '<span style="flex:1;min-width:0"><b>' + esc(l.title) + '</b><span class="bflv-muted">' + esc(TEXT.bfc(l.price_bfc)) + (on ? " &middot; " + TEXT.pinnedWord : "") + '</span></span>' +
+        '<button type="button" class="bflv-pin' + (on ? " is-red" : "") + '" data-lvpin="' + (on ? "" : esc(l.id)) + '">' + (on ? TEXT.unpin : TEXT.pin) + '</button></div>';
+    }).join("");
+  }
+  /* One at a time: a pin replaces the last; "" unpins. Every viewer gets it on the event stream. */
+  function pinSet(id) {
+    var h = S.host; if (!h || !h.id) return Promise.resolve(null);
+    return call("POST", "/api/live/" + encodeURIComponent(h.id) + "/product", { listing_id: id || null }).then(function (r) {
+      var msg = document.getElementById("bflvPinMsg");
+      if (!r.ok) { if (msg) msg.textContent = r.body.error || TEXT.loadErr; return r; }
+      h.pinned = r.body.product || null; prodShow(h.pinned); pinRows();
+      return r;
+    }).catch(function () { var msg = document.getElementById("bflvPinMsg"); if (msg) msg.textContent = TEXT.loadErr; return null; });
+  }
+  /* The card (TTViewer2 bottom right, LV5HostPinned): the picture, title, price and Buy; a page element, never in the video. */
+  function prodShow(p) {
+    p = p || null;
+    var key = p ? JSON.stringify(p) : null; if (key === S.prodKey && S.root && S.root.querySelector("#bflvProd")) return;
+    S.prod = p; S.prodKey = key;
+    var r = S.root, el = r && r.querySelector("#bflvProd"); if (!el) return;
+    r.classList.toggle("has-prod", !!p);
+    var tool = r.querySelector('[data-lv="product"]'); if (tool) tool.setAttribute("aria-pressed", String(!!p));
+    if (!p) { el.hidden = true; el.innerHTML = ""; return; }
+    var mine = el.classList.contains("is-host");
+    el.innerHTML = (p.photo ? '<img class="bflv-pimg" src="' + esc(p.photo) + '" alt="">' : '<span class="bflv-pimg"></span>') +
+      '<span class="bflv-pt"><b>' + esc(p.title) + '</b><span>' + esc(TEXT.bfc(p.price_bfc)) + '</span></span>' +
+      (mine ? '<span class="bflv-buy" aria-hidden="true">' + TEXT.buy + '</span>'
+        : '<button type="button" class="bflv-buy" data-lv="buy" data-seller-id="' + esc(p.seller && p.seller.id) + '" data-listing-id="' + esc(p.id) + '" aria-label="' + esc(TEXT.buy + " " + p.title) + '">' + TEXT.buy + '</button>');
+    el.hidden = false;
+  }
+  /* Buy over the live (MBBuy): a member gets the Market's own Checkout sheet (scripts/bf-checkout.js: the same purchase, address
+     rule and refusals); a free account gets CB1's members sheet, as on a post. The sheet sits over the live, which keeps playing. */
+  function checkoutJs() {
+    if (window.BFCheckout) return Promise.resolve();
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-checkout.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  function raise(id) { var e = document.getElementById(id); if (e) e.style.zIndex = "2147483230"; }
+  function buy(btn) {
+    var p = S.prod, C = S.cm; if (!p || !btn || (C && C.host)) return Promise.resolve("none");
+    var ready = window.bfAccess && window.bfAccess.ready ? window.bfAccess.ready : Promise.resolve({ tier: "member" });
+    return Promise.resolve(ready).then(function (a) {
+      if (a && a.tier === "free") { if (window.bfAccess && window.bfAccess.showBuySheet) { window.bfAccess.showBuySheet(btn); raise("bf-buy-sheet"); } return "members"; }
+      return checkoutJs().then(function () {
+        window.BFCheckout.open({ listing: { id: p.id, title: p.title, price_bfc: p.price_bfc, is_digital: p.is_digital, listing_kind: p.listing_kind,
+          local_pickup: p.local_pickup, category: p.category, category_slug: p.category_slug }, sellerName: p.seller && p.seller.name, photo: p.photo, opener: btn,
+          onBought: function (d) { cmRefused(TEXT.bought(d && d.balance), true); } });
+        raise("bf-checkout");
+        return "checkout";
+      });
+    }).catch(function () { cmRefused(TEXT.loadErr); return "error"; });
+  }
+
   /* Share: the phone's share sheet with a link that opens this live (home.html?live=<id>, opened below). */
   function shareLink(id) { return location.origin + "/home.html?live=" + encodeURIComponent(id); }
   function cmShare() {
@@ -1115,6 +1474,7 @@
         '<button type="button" class="bflv-ib bflv-x" data-lv="back" aria-label="' + TEXT.close2 + '">' + ICON.x + '</button>' +
         (st.title ? '<p class="bflv-desc">' + esc(st.title) + '</p>' : "") +
         '<button type="button" class="bflv-pill" id="bflvPill" data-lv="sound">' + TEXT.tapSound + '</button>' + cmLayer(false) +
+        '<div class="bflv-prod" id="bflvProd" hidden></div>' +   // NAMED (Dec 6 2026, MG-B)
         '<div class="bflv-cbar" id="bflvCbar"><input class="bflv-cbox" id="bflvCbox" type="text" maxlength="150" enterkeyhint="send" autocomplete="off" placeholder="' + esc(TEXT.addComment) + '" aria-label="' + esc(TEXT.addComment) + '" hidden>' +
         '<button type="button" class="bflv-send" data-lv="send" hidden>' + TEXT.send + '</button>' +
         '<button type="button" class="bflv-round is-tip" data-lv="tip" aria-label="' + TEXT.tipBfc + '" hidden>' + ICON.coin + '</button>' +
@@ -1182,6 +1542,13 @@
       else if (k === "tip") cmTip();
       else if (k === "tipsend") tipSend();
       else if (k === "share") cmShare();
+      // NAMED (Dec 6 2026, MG-B): the host's toolbar, the photo, the picker and Buy
+      else if (k === "photo") photoTool();
+      else if (k === "photopick") photoPick();
+      else if (k === "phremove") { if (S.host) S.host.removePhoto(); phPlace(); }
+      else if (k === "layout") layTool();
+      else if (k === "product") pinSheet();
+      else if (k === "buy") buy(a);
       return;
     }
     // NAMED (Dec 6 2026, MG-A): a comment (its menu), the menu's actions and the tip sheet's amounts
@@ -1195,6 +1562,13 @@
       var oth = S.sheet[1].querySelector("#bflvTipOther"); if (oth) { oth.value = ""; oth.classList.remove("is-on"); }
       S.tip.amount = Number(lt.getAttribute("data-lvtip")); tipShow(); return;
     }
+    // NAMED (Dec 6 2026, MG-B): Your camera's chips, a photo of Your photos, Pin and Unpin
+    var ll = t.closest("[data-lvlay]");
+    if (ll && S.root && S.root.contains(ll)) { laySet(ll.getAttribute("data-lvlay")); return; }
+    var lp = t.closest("[data-lvph]");
+    if (lp && S.sheet && S.sheet[1].contains(lp)) { photoShow(Number(lp.getAttribute("data-lvph"))); return; }
+    var lpin = t.closest("[data-lvpin]");
+    if (lpin && S.sheet && S.sheet[1].contains(lpin)) { lpin.disabled = true; pinSet(lpin.getAttribute("data-lvpin")); return; }
     var aud = t.closest("[data-lvaud]");
     if (aud && S.sheet) { Array.prototype.forEach.call(S.sheet[1].querySelectorAll("[data-lvaud]"), function (x) { x.setAttribute("aria-pressed", x === aud ? "true" : "false"); }); return; }
     var w = t.closest("[data-lvwatch]");
@@ -1204,6 +1578,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    if (document.getElementById("bf-checkout") || document.getElementById("bf-buy-sheet")) return;   // NAMED (Dec 6 2026, MG-B): Escape closes that sheet, not the live
     if (S.sheet) { closeSheet(); return; }
     if (S.root && !S.root.hidden && !(S.host && S.host.live)) closeAll();
   });
@@ -1219,5 +1594,8 @@
 
   window.BFLive = { TEXT: TEXT, PIECE_MS: PIECE_MS, VIDEO: VIDEO, SAVE_MAX_MS: SAVE_MAX_MS, open: open, close: closeAll, goLive: goLive, watch: watch, canHost: canHost, canWatch: canWatch,
     Host: Host, Viewer: Viewer, Keep: Keep, liveInit: liveInit, livePiece: livePiece, replayMp4: replayMp4, saveReplay: saveReplay, endHost: endHost, state: function () { return S; },
-    Room: Room, shareLink: shareLink, share: cmShare };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
+    Room: Room, shareLink: shareLink, share: cmShare,
+    // NAMED (Dec 6 2026, MG-B)
+    camRect: camRect, photoSlot: photoSlot, fitIn: fitIn, viewOf: viewOf, slowRule: slowRule, loadPhoto: loadPhoto, prodShow: prodShow, buy: buy, pinSet: pinSet, hostTools: hostTools, phWire: phWire, phPlace: phPlace,
+    SLOW_BPS: SLOW_BPS, SLOW_BEHIND: SLOW_BEHIND, PHOTO_MAX: PHOTO_MAX };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();
