@@ -78,6 +78,8 @@
     photo: "Photo", layout: "Layout", product: "Product", yourCamera: "Your camera", yourPhotos: "Your photos",
     layouts: [["full", "Full"], ["left", "Corner left"], ["right", "Corner right"], ["split", "Split"]],
     remove: "Remove", pinchHint: "Pinch to resize, drag to move",
+    // NAMED (Dec 7 2026, LT): the Tools button (LTClosed, LTOpen), Your camera's line (LTLayout), the camera zoom's hint and Reset (LZPinch, LZCorner)
+    tools: "Tools", tapCloses: "Tap one and this closes.", camHint: "Pinch to zoom, drag to move", reset: "Reset",
     pinTitle: "Pin a product", pinSub: "Viewers see it on screen with a Buy button. One at a time.", pin: "Pin", unpin: "Unpin", pinnedWord: "pinned",
     noListings: "You have no active listings", noListingsSub: "Add one from Create, then Product.", buy: "Buy",
     bfc: function (v) { return Number(v).toLocaleString("en-US") + " BFC"; }, slowConn: "Slow connection",
@@ -114,7 +116,11 @@
     // NAMED (Dec 6 2026, MG-B): the host's toolbar (Photo, Layout, Product)
     plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     layout: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16"/></svg>',
-    bag: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
+    bag: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    // NAMED (Dec 7 2026, LT): the Tools button's grid and its Close X (LTClosed, LTOpen), and the pop-up's Photo picture (LTOpen)
+    grid: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
+    shut: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    image: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>'
   };
 
   /* ── what this phone can do ── */
@@ -318,7 +324,7 @@
     this.meta = { video: { sizes: [], deltas: [], sync: [], offsets: [] }, audio: { sizes: [], deltas: [], offsets: [] } };
     this.saved = { cut: false, full: false };
     // NAMED (Dec 6 2026, MG-B): the camera layout, the photo on screen and the photos added during this live; the uploads in flight
-    this.lay = { cam: "full", photo: null, photos: [] }; this.inflight = 0; this.bps = VIDEO.bitrate; this.slowS = { bad: 0, good: 0, on: false };
+    this.lay = { cam: "full", photo: null, photos: [], zoom: {} /* NAMED (Dec 7 2026, LT): zoom, each layout's own camera framing (LZ). BEFORE no zoom */ }; this.inflight = 0; this.bps = VIDEO.bitrate; this.slowS = { bad: 0, good: 0, on: false };
   }
   Host.prototype.camera = function (facing) {
     var self = this;
@@ -522,9 +528,11 @@
     // NAMED (Dec 7 2026, MG-BB): Full draws the camera with cover too (scaled to fill, centred, edges trimmed), never stretched, whatever its shape.
     // BEFORE: if (L.cam === "full") g.drawImage(v, 0, 0, W, H);   (the camera stretched to the frame)
     if (L.cam === "full") cover(g, v, vw, vh, [0, 0, W, H]);
-    else { g.fillStyle = "#0B0F1E"; g.fillRect(0, 0, W, H); if (L.cam === "split") cover(g, v, vw, vh, r); }
+    // NAMED (Dec 7 2026, LT): Split and Corner draw the camera with the host's own framing (camDraw: exactly cover until the host touches it).
+    // BEFORE: cover(g, v, vw, vh, r) in both
+    else { g.fillStyle = "#0B0F1E"; g.fillRect(0, 0, W, H); if (L.cam === "split") camDraw(g, v, vw, vh, r, L.zoom.split); }
     var p = L.photo; if (p) g.drawImage(p.img, p.x, p.y, p.w, p.h);
-    if (L.cam === "left" || L.cam === "right") { g.save(); rounded(g, r, Math.min(r[2], r[3]) * 0.1); g.clip(); cover(g, v, vw, vh, r); g.restore(); }
+    if (L.cam === "left" || L.cam === "right") { g.save(); rounded(g, r, Math.min(r[2], r[3]) * 0.1); g.clip(); camDraw(g, v, vw, vh, r, L.zoom[L.cam]); g.restore(); }
     return true;
   };
   /* One photo on screen at a time: a new one replaces it, large first. */
@@ -585,6 +593,34 @@
     if (!sw || !sh) return;
     var s = Math.max(r[2] / sw, r[3] / sh), cw = r[2] / s, ch = r[3] / s;
     g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, r[0], r[1], r[2], r[3]);
+  }
+  /* ══ NAMED (Dec 7 2026, LT): the host's camera zoom in Split and Corner (LZTight, LZPinch, LZFit, LZCorner). A framing z = { k, fx, fy }: k times
+     the cover scale, one scale for both sides (never stretched), from fit (the whole picture inside the box, #05070F around it) to
+     ZOOM_MAX; the picture's centre fx box widths and fy box heights from the box's centre, never outside the box. No framing, or k 1 at
+     the centre, is exactly cover, the starting framing. ══ */
+  var ZOOM_MAX = 3, CAM_BG = "#05070F", CAM_HIDE_MS = 3000;
+  function camDraw(g, src, sw, sh, r, z) {
+    if (!z || (z.k === 1 && !z.fx && !z.fy)) { cover(g, src, sw, sh, r); return; }
+    if (!sw || !sh) return;
+    var q = camFrame(r, sw, sh, z);
+    g.save(); g.beginPath(); g.rect(r[0], r[1], r[2], r[3]); g.clip();
+    g.fillStyle = CAM_BG; g.fillRect(r[0], r[1], r[2], r[3]);
+    g.drawImage(src, 0, 0, sw, sh, q[0], q[1], q[2], q[3]);
+    g.restore();
+  }
+  /* The picture's rectangle in the frame. */
+  function camFrame(r, sw, sh, z) {
+    var s = Math.max(r[2] / sw, r[3] / sh) * z.k, w = sw * s, h = sh * s;
+    var cx = r[0] + r[2] / 2 + z.fx * r[2], cy = r[1] + r[3] / 2 + z.fy * r[3];
+    return [cx - w / 2, cy - h / 2, w, h];
+  }
+  /* The limits: fit to ZOOM_MAX, the picture's centre inside the box. */
+  function camClamp(z, r, sw, sh) {
+    var fit = sw && sh ? Math.min(r[2] / sw, r[3] / sh) / Math.max(r[2] / sw, r[3] / sh) : 1;
+    z.k = Math.min(Math.max(z.k, fit), ZOOM_MAX);
+    z.fx = Math.min(Math.max(z.fx, -0.5), 0.5);
+    z.fy = Math.min(Math.max(z.fy, -0.5), 0.5);
+    return z;
   }
   function rounded(g, r, k) {
     var x = r[0], y = r[1], w = r[2], h = r[3];
@@ -763,7 +799,9 @@
     ".bflv-eye{display:inline-flex;align-items:center;gap:4px;font:600 12px Inter,sans-serif;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px}",
     ".bflv-end{height:36px;padding:0 14px;border-radius:18px;border:1px solid #7F1D1D;background:rgba(0,0,0,.55);color:#FCA5A5;font:800 13px Inter,sans-serif;font-family:inherit;cursor:pointer}",
     // NAMED (Dec 6 2026, MG-B): above the toolbar band (96 px, board MBSlow). BEFORE bottom:calc(40px + env(safe-area-inset-bottom, 0px))
-    ".bflv-keep{position:absolute;left:0;right:0;bottom:calc(102px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:12.5px;color:#E6EAF5}",
+    // NAMED (Dec 7 2026, LT): under the comments, beside the Tools button (the toolbar band it sat above is gone).
+    // BEFORE: left:0;right:0;bottom:calc(102px + env(safe-area-inset-bottom, 0px));text-align:center
+    ".bflv-keep{position:absolute;left:12px;right:78px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));text-align:left;font-size:12.5px;color:#E6EAF5}",
     ".bflv-pill{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);border-radius:20px;padding:10px 16px;font:700 14px Inter,sans-serif;font-family:inherit;color:#E6EAF5;border:0;cursor:pointer;white-space:nowrap}",
     ".bflv-who{position:absolute;left:16px;right:16px;bottom:calc(40px + env(safe-area-inset-bottom, 0px));display:flex;align-items:center;gap:10px}",
     ".bflv-who .bflv-sub{font-size:12.5px;color:#C9D1E6}",
@@ -786,7 +824,9 @@
     ".bflv-desc{position:absolute;left:14px;right:60px;top:calc(100px + env(safe-area-inset-top, 0px));font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;text-shadow:0 1px 4px rgba(0,0,0,.6);margin:0}",
     ".bflv-cmts{position:absolute;left:12px;width:170px;bottom:calc(80px + env(safe-area-inset-bottom, 0px));max-height:200px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}",
     // NAMED (Dec 6 2026, MG-B): above the keep note and the toolbar band. BEFORE bottom:calc(72px + env(safe-area-inset-bottom, 0px))
-    ".bflv-cmts.is-host{bottom:calc(126px + env(safe-area-inset-bottom, 0px))}",
+    // NAMED (Dec 7 2026, LT): down where the toolbar was (LTClosed: bottom 30, 230 wide), the column clear of the Tools button.
+    // BEFORE: bottom:calc(126px + env(safe-area-inset-bottom, 0px))
+    ".bflv-cmts.is-host{bottom:calc(30px + env(safe-area-inset-bottom, 0px));width:min(230px,calc(100% - 90px))}",
     ".bflv-cmts.is-refused{bottom:calc(110px + env(safe-area-inset-bottom, 0px))}",
     ".bflv-cmts.is-typing{width:230px;max-height:150px}",
     ".bflv-c{align-self:flex-start;flex:none;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;border:0;text-align:left;cursor:pointer;font-family:inherit;overflow-wrap:anywhere}",
@@ -816,12 +856,8 @@
     ".bflv-cbox[hidden],.bflv-send[hidden],.bflv-round[hidden],.bflv-refused[hidden]{display:none}",
     // NAMED (Dec 6 2026, MG-B): the host's toolbar, the photo's selection, Your camera, the slow note, the product card and picker, Your photos
     ".bflv-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}",
-    ".bflv-tools{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 12px calc(26px + env(safe-area-inset-bottom, 0px));background:rgba(5,7,15,.85)}",
-    ".bflv-tool{flex:1;min-width:0;height:60px;border-radius:12px;border:1px solid #2B3A6B;background:transparent;color:#E6EAF5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer}",
-    ".bflv-tool[aria-pressed=true]{border-color:var(--bf-accent-a, #22D3EE);background:#0F2A3A;color:var(--bf-accent-a, #22D3EE)}",
-    ".bflv-lay{position:absolute;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;border-radius:16px;border:1px solid #2B3A6B;background:rgba(5,7,15,.92);padding:12px 10px}",
-    "#bflv.lay-open .bflv-keep{visibility:hidden}",
-    ".bflv-lay .bflv-chips{margin:0;overflow-x:auto}",
+    // NAMED (Dec 7 2026, LT): BEFORE here: .bflv-tools (the bottom toolbar band), .bflv-tool (its Photo, Layout and Product buttons), .bflv-lay (the Your camera
+    // panel over it) and #bflv.lay-open .bflv-keep. The Tools button replaces the toolbar; Your camera is a sheet (LTLayout).
     ".bflv-ph{position:absolute;box-sizing:border-box;touch-action:none;cursor:grab}",
     ".bflv-ph.is-sel{outline:1.5px solid var(--bf-accent-a, #22D3EE)}",
     ".bflv-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--bf-accent-a, #22D3EE);display:none;pointer-events:none}",
@@ -831,12 +867,14 @@
     ".bflv-slow{position:absolute;left:16px;top:calc(94px + env(safe-area-inset-top, 0px));margin:0;background:rgba(0,0,0,.55);border-radius:10px;padding:3px 10px;line-height:16px;font-size:12px;font-weight:600;color:#F2DC9A}",
     ".bflv-prod{position:absolute;right:12px;bottom:calc(78px + env(safe-area-inset-bottom, 0px));width:min(216px,calc(100% - 174px));box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:7px;border-radius:12px;border:1px solid #2B3A6B;background:rgba(11,16,34,.9)}",
     // LV5HostPinned's card on the host's screen: across the screen (16 px each side), 80 px, radius 14, the title on two lines, Buy 40 px
-    ".bflv-prod.is-host{left:16px;right:16px;width:auto;height:80px;bottom:calc(126px + env(safe-area-inset-bottom, 0px));padding:10px 12px;gap:12px;border-radius:14px;background:rgba(11,16,34,.92)}",
+    // NAMED (Dec 7 2026, LT): just above the Tools button (its top, with the label, is 98 px up). BEFORE bottom:calc(126px + env(safe-area-inset-bottom, 0px))
+    ".bflv-prod.is-host{left:16px;right:16px;width:auto;height:80px;bottom:calc(108px + env(safe-area-inset-bottom, 0px));padding:10px 12px;gap:12px;border-radius:14px;background:rgba(11,16,34,.92)}",
     ".bflv-prod.is-host .bflv-pimg{width:44px;height:58px;border-radius:6px}",
     ".bflv-prod.is-host .bflv-pt b{font-size:15px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
     ".bflv-prod.is-host .bflv-pt span{font-size:13px;margin-top:2px}",
     ".bflv-prod.is-host .bflv-buy{height:40px;padding:0 16px;border-radius:20px;font-size:14px}",
-    "#bflv.has-prod .bflv-cmts.is-host{bottom:calc(214px + env(safe-area-inset-bottom, 0px))}",
+    // NAMED (Dec 7 2026, LT): the comments above the card (its top is 188 px up). BEFORE bottom:calc(214px + env(safe-area-inset-bottom, 0px))
+    "#bflv.has-prod .bflv-cmts.is-host{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}",
     ".bflv-pimg{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#1B2547;flex:none;display:block}",
     ".bflv-pt{flex:1;min-width:0}",
     ".bflv-pt b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
@@ -857,7 +895,29 @@
     ".bflv-pth.is-add{border-style:dashed}",
     ".bflv-pth[aria-pressed=true]{border:2px solid var(--bf-accent-a, #22D3EE)}",
     ".bflv-pth img{width:100%;height:100%;object-fit:cover;display:block}",
-    ".bflv-ph[hidden],.bflv-lay[hidden],.bflv-slow[hidden],.bflv-prod[hidden],.bflv-prod.is-off{display:none}"
+    ".bflv-ph[hidden],.bflv-lay[hidden],.bflv-slow[hidden],.bflv-prod[hidden],.bflv-prod.is-off{display:none}",
+    // NAMED (Dec 7 2026, LT): the Tools button (LTClosed), its light dim and pop-up (LTOpen); the camera zoom's outline, hint and Reset (LZPinch, LZCorner)
+    ".bflv-tbtn{position:absolute;right:14px;bottom:calc(30px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:3px;z-index:22}",
+    ".bflv-tround{width:50px;height:50px;box-sizing:border-box;border-radius:25px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:inherit}",
+    "#bflv.tools-open .bflv-tround{background:#0F2A3A;border-color:var(--bf-accent-a, #22D3EE);color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-tlbl{font-size:11.5px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}",
+    ".bflv-tdim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:20}",
+    ".bflv-tpop{position:absolute;right:14px;bottom:calc(108px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:21}",
+    ".bflv-titem{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:0;color:#E6EAF5;font-family:inherit;cursor:pointer}",
+    ".bflv-tname{font-size:13.5px;font-weight:700;color:#fff;background:rgba(5,7,15,.85);padding:6px 12px;border-radius:14px}",
+    ".bflv-tic{width:50px;height:50px;box-sizing:border-box;border-radius:25px;background:rgba(5,7,15,.9);border:1px solid #2B3A6B;display:flex;align-items:center;justify-content:center}",
+    "#bflvStage{touch-action:none}",
+    ".bflv-cz{position:absolute;box-sizing:border-box;pointer-events:none;z-index:4}",
+    ".bflv-cz::after{content:'';position:absolute;inset:2px;border:1.5px solid var(--bf-accent-a, #22D3EE);border-radius:6px}",
+    ".bflv-cz.is-corner::after{inset:0;border-radius:11px}",
+    ".bflv-czt{position:absolute;display:flex;flex-direction:column;gap:12px;pointer-events:none;z-index:4}",
+    ".bflv-czt.is-split{align-items:center}",
+    ".bflv-czt.is-left{align-items:flex-start}",
+    ".bflv-czt.is-right{align-items:flex-end}",
+    ".bflv-czh{font-size:11.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:14px;white-space:nowrap}",
+    ".bflv-czt.is-left .bflv-czh,.bflv-czt.is-right .bflv-czh{font-size:12.5px}",
+    ".bflv-czr{height:32px;padding:0 14px;border-radius:16px;background:rgba(5,7,15,.88);border:1px solid #2B3A6B;color:#E6EAF5;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;pointer-events:auto}",
+    ".bflv-cz[hidden],.bflv-czt[hidden],.bflv-tdim[hidden],.bflv-tpop[hidden]{display:none}"
   ].join("\n");
   function addStyle() { if (document.getElementById("bflv-style")) return; var s = document.createElement("style"); s.id = "bflv-style"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -926,7 +986,18 @@
     var d = document.createElement("div"); d.className = "bflv-dim"; d.setAttribute("data-lv", "sheetclose");
     var s = document.createElement("div"); s.className = "bflv-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.innerHTML = '<div class="bflv-grab"></div>' + html;
     document.body.appendChild(d); document.body.appendChild(s); S.sheet = [d, s];
+    sheetSwipe(s);   // NAMED (Dec 7 2026, LT): a swipe down closes a sheet with nothing chosen
     return s;
+  }
+  /* NAMED (Dec 7 2026, LT): a finger (or the mouse) pulled down 70 px or more from the top of a sheet closes it; nothing is chosen. */
+  function sheetSwipe(s) {
+    var y0 = null;
+    function down(y) { y0 = s.scrollTop > 0 ? null : y; }
+    function up(y) { var go = y0 !== null && y - y0 >= 70; y0 = null; if (go && S.sheet && S.sheet[1] === s) closeSheet(); }
+    s.addEventListener("touchstart", function (e) { if (e.touches.length === 1) down(e.touches[0].clientY); else y0 = null; }, { passive: true });
+    s.addEventListener("touchend", function (e) { if (e.changedTouches.length) up(e.changedTouches[0].clientY); });
+    s.addEventListener("mousedown", function (e) { down(e.clientY); });
+    s.addEventListener("mouseup", function (e) { up(e.clientY); });
   }
   function closeSheet() {
     if (S.host && !S.host.live) { S.host.stopPreview(); S.host = null; }
@@ -979,7 +1050,7 @@
       var comp = document.createElement("canvas"); comp.id = "bflvComp"; comp.setAttribute("aria-hidden", "true");
       root2.querySelector("#bflvStage").appendChild(comp); h.stageOn(root2.querySelector("#bflvStage"), comp);
       h.o.onSlow = function (on) { var e = document.getElementById("bflvSlow"); if (e) e.hidden = !on; };
-      phWire();
+      phWire(); camWire();   // NAMED (Dec 7 2026, LT): + the camera zoom's gestures
       cmStart(h.id, true);   // NAMED (Dec 6 2026, MG-A): the live comments over the camera; the host sees every one and can delete, mute and report
       S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000); }, 500);
       wake(true);
@@ -1273,20 +1344,41 @@
     }).catch(function () { btn.disabled = false; msg.textContent = TEXT.tipFailed; });
   }
   /* ══ NAMED (Dec 6 2026, MG-B): the host's toolbar (Photo, Layout, Product), the photo's gestures, the product picker, the card and Buy ══ */
+  /* NAMED (Dec 7 2026, LT): one row of the pop-up (LTOpen): the name pill and the round icon. */
+  function toolItem(k, icon, name) {
+    return '<button type="button" class="bflv-titem" data-lv="' + k + '"' + (k === "product" ? ' aria-pressed="false"' : "") + '><span class="bflv-tname">' + name + '</span><span class="bflv-tic">' + icon + '</span></button>';
+  }
   function hostTools() {
     var dot = function (l, t) { return '<span class="bflv-dot" style="left:' + l + ';top:' + t + '"></span>'; };
     return '<p class="bflv-slow" id="bflvSlow" role="status" hidden>' + TEXT.slowConn + '</p>' +
       '<div class="bflv-ph" id="bflvPh" hidden>' + dot("0", "0") + dot("100%", "0") + dot("0", "100%") + dot("100%", "100%") +
       '<button type="button" class="bflv-rm" data-lv="phremove">' + TEXT.remove + '</button><span class="bflv-hint">' + TEXT.pinchHint + '</span></div>' +
       '<div class="bflv-prod is-host" id="bflvProd" hidden></div>' +
-      '<div class="bflv-lay" id="bflvLay" hidden><div class="bflv-lbl">' + TEXT.yourCamera + '</div><div class="bflv-chips" role="group" aria-label="' + TEXT.yourCamera + '">' +
-      TEXT.layouts.map(function (x) { return '<button type="button" class="bflv-chip" data-lvlay="' + x[0] + '" aria-pressed="' + (x[0] === "full") + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
-      '<div class="bflv-tools"><button type="button" class="bflv-tool" data-lv="photo">' + ICON.plus + TEXT.photo + '</button>' +
-      '<button type="button" class="bflv-tool" data-lv="layout" aria-pressed="false">' + ICON.layout + TEXT.layout + '</button>' +
-      '<button type="button" class="bflv-tool" data-lv="product" aria-pressed="false">' + ICON.bag + TEXT.product + '</button></div>' +
+      // NAMED (Dec 7 2026, LT): the bottom toolbar and the Your camera panel are gone. One Tools button (LTClosed) opens Photo, Layout and Product over a light
+      // dim (LTOpen); before it, the camera zoom's outline, hint and Reset (LZPinch, LZCorner). All page elements, never in the video.
+      // BEFORE: '<div class="bflv-lay" id="bflvLay" hidden>' (the four chips) + '<div class="bflv-tools">' (Photo, Layout and Product in a bottom band)
+      '<div class="bflv-cz" id="bflvCz" hidden></div><div class="bflv-czt" id="bflvCzT" hidden><span class="bflv-czh">' + TEXT.camHint + '</span>' +
+      '<button type="button" class="bflv-czr" data-lv="camreset">' + TEXT.reset + '</button></div>' +
+      '<div class="bflv-tdim" id="bflvTdim" data-lv="toolsclose" hidden></div>' +
+      '<div class="bflv-tpop" id="bflvTpop" hidden>' + toolItem("photo", ICON.image, TEXT.photo) + toolItem("layout", ICON.layout, TEXT.layout) + toolItem("product", ICON.bag, TEXT.product) +
+      // NAMED (Dec 7 2026, LT): Guests' place, a fourth row under Product (LTOpen). It comes with MG-C, not now, and so does LTBadge's red number.
+      '</div>' +
+      '<div class="bflv-tbtn"><button type="button" class="bflv-tround" id="bflvTools" data-lv="tools" aria-expanded="false" aria-controls="bflvTpop" aria-label="' + TEXT.tools + '">' + ICON.grid + '</button>' +
+      '<span class="bflv-tlbl" id="bflvToolsLbl" aria-hidden="true">' + TEXT.tools + '</span></div>' +
       '<input type="file" id="bflvPick" accept="image/*" hidden>';
   }
   function layClose() { var l = document.getElementById("bflvLay"), t = S.root && S.root.querySelector('[data-lv="layout"]'); if (l) l.hidden = true; if (t) t.setAttribute("aria-pressed", "false"); if (S.root) S.root.classList.remove("lay-open"); }
+  /* NAMED (Dec 7 2026, LT): Tools opens and closes the pop-up (LTOpen: the button becomes a cyan X labelled Close). Close, the dim or an item closes it. */
+  function toolsOpen(on) {
+    var r = S.root; if (!r) return;
+    var pop = r.querySelector("#bflvTpop"), dim = r.querySelector("#bflvTdim"), b = r.querySelector("#bflvTools"), l = r.querySelector("#bflvToolsLbl");
+    if (!pop || !b) return;
+    pop.hidden = !on; if (dim) dim.hidden = !on; r.classList.toggle("tools-open", on);
+    b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? TEXT.close : TEXT.tools); b.innerHTML = on ? ICON.shut : ICON.grid;
+    if (l) l.textContent = on ? TEXT.close : TEXT.tools;
+  }
+  function toolsClose() { toolsOpen(false); }
+  function toolsToggle() { var p = S.root && S.root.querySelector("#bflvTpop"); toolsOpen(!!p && p.hidden); }
   /* Photo: the phone's picker; once photos were added, the Photo sheet with them (Your photos) and + Photo. */
   function photoTool() {
     var h = S.host; if (!h || !h.live) return;
@@ -1355,16 +1447,87 @@
     phPlace();
   }
   window.addEventListener("resize", phPlace);
+  /* ══ NAMED (Dec 7 2026, LT): the camera zoom's gestures (LZPinch, LZCorner). In Split and Corner a finger on the camera's box pinches the picture around
+     the point between the fingers and drags it; a finger on the photo is the photo's (it sits over the stage and keeps its own touches).
+     Full ignores them. The outline, hint and Reset show while adjusting and hide CAM_HIDE_MS after the last touch. ══ */
+  function camBox() {
+    var h = S.host; if (!h || !h.live || !h.lay || h.lay.cam === "full") return null;
+    var m = h.map(), r = camRect(h.lay.cam, m.V, VIDEO.width, VIDEO.height); if (!r) return null;
+    return { m: m, r: r, x: m.ox + r[0] * m.s, y: m.oy + r[1] * m.s, w: r[2] * m.s, h: r[3] * m.s };
+  }
+  function camSize() { var v = S.host && S.host.video; return [v && v.videoWidth || VIDEO.width, v && v.videoHeight || VIDEO.height]; }
+  function camWire() {
+    var st = document.getElementById("bflvStage"); if (!st || st.getAttribute("data-cam")) return;
+    st.setAttribute("data-cam", "1");
+    var pts = {}, prev = null;
+    function snap() {
+      var l = Object.keys(pts).map(function (k) { return pts[k]; }); if (!l.length) return null;
+      var x = 0, y = 0; l.forEach(function (q) { x += q.x; y += q.y; });
+      return { x: x / l.length, y: y / l.length, n: l.length, d: l.length > 1 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : 0 };
+    }
+    st.addEventListener("pointerdown", function (e) {
+      var b = camBox(); if (!b) return;
+      var r = st.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (!Object.keys(pts).length && (x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h)) return;   // the first finger must be on the camera
+      e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch (z) { /* not captured */ }
+      pts[e.pointerId] = { x: x, y: y }; prev = snap(); camShow(0);
+    });
+    st.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return;
+      var r = st.getBoundingClientRect(); pts[e.pointerId] = { x: e.clientX - r.left, y: e.clientY - r.top };
+      var now = snap(); if (prev && now && prev.n === now.n) camMove(prev, now); prev = now;
+    });
+    function up(e) { if (!pts[e.pointerId]) return; delete pts[e.pointerId]; prev = snap(); if (!prev) camShow(CAM_HIDE_MS); }
+    st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  }
+  /* A pinch scales the picture around the point between the fingers (one scale, from fit to ZOOM_MAX); a drag moves it; its centre stays in the box. */
+  function camMove(a, b) {
+    var h = S.host, B = camBox(); if (!h || !B) return;
+    var L = h.lay, r = B.r, m = B.m, sz = camSize(), z = L.zoom[L.cam] || (L.zoom[L.cam] = { k: 1, fx: 0, fy: 0 });
+    var k0 = z.k; z.k = k0 * (a.n > 1 && a.d > 0 ? b.d / a.d : 1); camClamp(z, r, sz[0], sz[1]);
+    var k = z.k / k0, cx = r[0] + r[2] / 2 + z.fx * r[2], cy = r[1] + r[3] / 2 + z.fy * r[3];
+    var ax = (a.x - m.ox) / m.s, ay = (a.y - m.oy) / m.s, bx = (b.x - m.ox) / m.s, by = (b.y - m.oy) / m.s;
+    cx = bx - (ax - cx) * k; cy = by - (ay - cy) * k;
+    z.fx = (cx - r[0] - r[2] / 2) / r[2]; z.fy = (cy - r[1] - r[3] / 2) / r[3]; camClamp(z, r, sz[0], sz[1]);
+    camShow(0);
+  }
+  /* The outline on the camera's box; the hint and Reset centred near the top of Split (LZPinch), under the Corner box on its side (LZCorner). */
+  function camPlace() {
+    var o = document.getElementById("bflvCz"), t = document.getElementById("bflvCzT"), B = camBox(); if (!o || !t) return;
+    if (!B) { camHide(); return; }
+    var cam = S.host.lay.cam, sw = S.host.stage ? S.host.stage.clientWidth : 0;
+    o.className = "bflv-cz" + (cam === "split" ? "" : " is-corner");
+    o.style.left = B.x + "px"; o.style.top = B.y + "px"; o.style.width = B.w + "px"; o.style.height = B.h + "px";
+    t.className = "bflv-czt is-" + cam;
+    if (cam === "split") { t.style.left = B.x + "px"; t.style.right = ""; t.style.width = B.w + "px"; t.style.top = (Math.max(B.y, 0) + 120) + "px"; }
+    else { t.style.width = ""; t.style.top = (B.y + B.h + 12) + "px"; if (cam === "left") { t.style.left = B.x + "px"; t.style.right = ""; } else { t.style.left = ""; t.style.right = (sw - B.x - B.w) + "px"; } }
+  }
+  function camShow(ms) {
+    var o = document.getElementById("bflvCz"), t = document.getElementById("bflvCzT"); if (!o || !t || !camBox()) return;
+    clearTimeout(S.camT); o.hidden = false; t.hidden = false; camPlace();
+    if (ms) S.camT = setTimeout(camHide, ms);
+  }
+  function camHide() {
+    clearTimeout(S.camT);
+    var o = document.getElementById("bflvCz"), t = document.getElementById("bflvCzT"); if (o) o.hidden = true; if (t) t.hidden = true;
+  }
+  /* Reset: this layout back to its starting framing (cover). */
+  function camReset() { var h = S.host; if (!h || !h.lay) return; delete h.lay.zoom[h.lay.cam]; camShow(CAM_HIDE_MS); }
+  window.addEventListener("resize", camPlace);
   /* Your camera: Full, Corner left, Corner right, Split. */
+  // NAMED (Dec 7 2026, LT): a sheet (LTLayout) with the line "Tap one and this closes."; a chip applies the layout and closes it (LTDone).
+  // BEFORE: layTool toggled the #bflvLay panel over the toolbar, and laySet only moved the chips' aria-pressed (the panel stayed open).
   function layTool() {
-    var l = document.getElementById("bflvLay"), t = S.root && S.root.querySelector('[data-lv="layout"]'); if (!l || !S.host) return;
-    l.hidden = !l.hidden; if (t) t.setAttribute("aria-pressed", String(!l.hidden)); S.root.classList.toggle("lay-open", !l.hidden);
+    var h = S.host; if (!h || !h.live) return;
+    sheet('<h2 class="bflv-h" style="margin:0 0 12px">' + TEXT.yourCamera + '</h2><div class="bflv-chips" role="group" aria-label="' + TEXT.yourCamera + '" style="flex-wrap:wrap;margin:0">' +
+      TEXT.layouts.map(function (x) { return '<button type="button" class="bflv-chip" data-lvlay="' + x[0] + '" aria-pressed="' + (x[0] === h.lay.cam) + '">' + x[1] + '</button>'; }).join("") +
+      '</div><p class="bflv-muted" style="margin:12px 0 0">' + TEXT.tapCloses + '</p>');
   }
   function laySet(k) {
     var h = S.host; if (!h) return;
     h.setLayout(k);
-    Array.prototype.forEach.call(S.root.querySelectorAll("[data-lvlay]"), function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-lvlay") === h.lay.cam)); });
-    phPlace();
+    closeSheet();
+    camHide(); phPlace();
   }
   /* Pin a product (MBPicker, MBPickerEmpty): the host's own active Market listings with a BizCash price. */
   function photoOf(media) {
@@ -1401,7 +1564,8 @@
     return call("POST", "/api/live/" + encodeURIComponent(h.id) + "/product", { listing_id: id || null }).then(function (r) {
       var msg = document.getElementById("bflvPinMsg");
       if (!r.ok) { if (msg) msg.textContent = r.body.error || TEXT.loadErr; return r; }
-      h.pinned = r.body.product || null; prodShow(h.pinned); pinRows();
+      // NAMED (Dec 7 2026, LT): Pin or Unpin applies and closes (LTDone). BEFORE: pinRows() (the sheet stayed, its rows redrawn)
+      h.pinned = r.body.product || null; prodShow(h.pinned); closeSheet();
       return r;
     }).catch(function () { var msg = document.getElementById("bflvPinMsg"); if (msg) msg.textContent = TEXT.loadErr; return null; });
   }
@@ -1543,11 +1707,15 @@
       else if (k === "tipsend") tipSend();
       else if (k === "share") cmShare();
       // NAMED (Dec 6 2026, MG-B): the host's toolbar, the photo, the picker and Buy
-      else if (k === "photo") photoTool();
+      // NAMED (Dec 7 2026, LT): Tools, its Close and dim, and Reset; an item closes the pop-up, then opens its sheet. BEFORE: the toolbar's buttons opened them
+      else if (k === "tools") toolsToggle();
+      else if (k === "toolsclose") toolsClose();
+      else if (k === "camreset") camReset();
+      else if (k === "photo") { toolsClose(); photoTool(); }
       else if (k === "photopick") photoPick();
       else if (k === "phremove") { if (S.host) S.host.removePhoto(); phPlace(); }
-      else if (k === "layout") layTool();
-      else if (k === "product") pinSheet();
+      else if (k === "layout") { toolsClose(); layTool(); }
+      else if (k === "product") { toolsClose(); pinSheet(); }
       else if (k === "buy") buy(a);
       return;
     }
@@ -1564,7 +1732,8 @@
     }
     // NAMED (Dec 6 2026, MG-B): Your camera's chips, a photo of Your photos, Pin and Unpin
     var ll = t.closest("[data-lvlay]");
-    if (ll && S.root && S.root.contains(ll)) { laySet(ll.getAttribute("data-lvlay")); return; }
+    // NAMED (Dec 7 2026, LT): the chips are in the Your camera sheet now. BEFORE: if (ll && S.root && S.root.contains(ll))
+    if (ll && S.sheet && S.sheet[1].contains(ll)) { laySet(ll.getAttribute("data-lvlay")); return; }
     var lp = t.closest("[data-lvph]");
     if (lp && S.sheet && S.sheet[1].contains(lp)) { photoShow(Number(lp.getAttribute("data-lvph"))); return; }
     var lpin = t.closest("[data-lvpin]");
@@ -1580,6 +1749,7 @@
     if (e.key !== "Escape") return;
     if (document.getElementById("bf-checkout") || document.getElementById("bf-buy-sheet")) return;   // NAMED (Dec 6 2026, MG-B): Escape closes that sheet, not the live
     if (S.sheet) { closeSheet(); return; }
+    if (S.root && S.root.classList.contains("tools-open")) { toolsClose(); return; }   // NAMED (Dec 7 2026, LT): Escape closes the Tools pop-up
     if (S.root && !S.root.hidden && !(S.host && S.host.live)) closeAll();
   });
 
@@ -1597,5 +1767,7 @@
     Room: Room, shareLink: shareLink, share: cmShare,
     // NAMED (Dec 6 2026, MG-B)
     camRect: camRect, photoSlot: photoSlot, fitIn: fitIn, viewOf: viewOf, slowRule: slowRule, loadPhoto: loadPhoto, prodShow: prodShow, buy: buy, pinSet: pinSet, hostTools: hostTools, phWire: phWire, phPlace: phPlace,
-    SLOW_BPS: SLOW_BPS, SLOW_BEHIND: SLOW_BEHIND, PHOTO_MAX: PHOTO_MAX };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
+    SLOW_BPS: SLOW_BPS, SLOW_BEHIND: SLOW_BEHIND, PHOTO_MAX: PHOTO_MAX,
+    // NAMED (Dec 7 2026, LT): the Tools button and the camera zoom
+    toolsOpen: toolsOpen, camWire: camWire, camBox: camBox, camDraw: camDraw, camFrame: camFrame, camClamp: camClamp, camShow: camShow, camHide: camHide, ZOOM_MAX: ZOOM_MAX, CAM_HIDE_MS: CAM_HIDE_MS };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();
