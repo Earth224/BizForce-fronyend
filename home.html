@@ -82,6 +82,12 @@
       .feed-top{gap:0}
       .feed-live,.feed-search{width:44px;height:44px;min-width:44px;flex:none;align-items:center;justify-content:center;padding:0;margin:0;border:0;border-radius:22px;background:transparent;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
       .feed-live svg,.feed-search svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+      /* NAMED (Dec 9 2026, LC): the board LHOptB. The Live button's TV is 36 x 30 (BEFORE 24 x 24) inside the same 44 px button; the word
+         LIVE in the app's own font (font-family:inherit, 800, about 10 px, slight letter spacing). Only the Live button's picture changes. */
+      .feed-live{font-family:inherit}
+      .feed-live svg{width:36px;height:30px}
+      .feed-live svg path,.feed-live svg rect{stroke:var(--bf-accent-a, #22D3EE)}
+      .feed-live svg text{font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.6px}
       .feed-tabs{gap:0;min-width:0}
       .feed-tab{position:relative;display:inline-flex;align-items:center;min-height:44px;height:44px;padding:0 10px;border:0;color:#c9d1e6;font:600 16px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;white-space:nowrap;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
       .feed-tab[aria-selected=true]{color:#fff}
@@ -126,8 +132,11 @@
         <!-- NAMED (Nov 20 2026, FX1): the approved design's top row on a phone: Live, then Local, Following, Market (with its
              dot) and For You, then Search. Live, Local, Market and For You arrive in later blocks: each opens a Coming soon
              sheet. On a desktop only Following and Search show, as before. -->
+        <!-- NAMED (Dec 9 2026, LC): the approved board LHOptB. The same TV shape, 36 x 30 inside the same 44 px button, with a 2 px cyan
+             (#22D3EE) edge and antenna and the word LIVE inside in white; the button's size and place are unchanged, so the tabs do not move.
+             BEFORE: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/></svg> -->
         <button type="button" class="feed-live" id="feedLive" aria-label="Live">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/></svg>
+          <svg viewBox="0 0 36 30" fill="none" aria-hidden="true"><path d="M13 2l5 5 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="7" width="32" height="21" rx="5" stroke-width="2"/><text x="18" y="21.6" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="0.6" fill="#fff">LIVE</text></svg>
         </button>
         <!-- NAMED (Nov 25 2026, H1): Local and Market are built (scripts/bf-home-tabs.js; the owner's canvas row 7). BEFORE each
              opened a Coming soon sheet and Market always drew its dot; AFTER they are tabs, and the dot shows only for new listings.

@@ -74,6 +74,8 @@
     sendBfc: function (v) { return v ? "Send " + Number(v).toLocaleString("en-US") + " BFC" : "Send BFC"; }, poor: "Not enough BizCash",
     tipAmount: "A tip is a whole number of BizCash from 1 to 1,000 BFC. Nothing was sent.", tipFailed: "The tip wasn't sent. Check your connection. Nothing was sent.",
     copied: "Link copied",
+    // NAMED (Dec 9 2026, LC): the host's chat (boards LCHost, LCType, LCMenu, LCReply, LCSent, LCViewer)
+    say: "Say something...", reply: "Reply", replyingTo: function (n) { return "Replying to " + n; }, cancelReply: "Cancel reply", hostTag: "Host",
     // NAMED (Dec 6 2026, MG-B), boards MG1Photo, MBPhotoSel, MG2Corner, MG3Split, MBPicker, MBPickerEmpty, LV5Pick, LV5HostPinned, TTViewer2, MBBuy, MBSlow
     photo: "Photo", layout: "Layout", product: "Product", yourCamera: "Your camera", yourPhotos: "Your photos",
     layouts: [["full", "Full"], ["left", "Corner left"], ["right", "Corner right"], ["split", "Split"]],
@@ -104,10 +106,14 @@
   }
   function minutesAgo(ms) { var m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; }
   function clock(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (x < 10 ? "0" : "") + x; }
+  // NAMED (Dec 9 2026, LC): the host's LIVE pill's time (LBOptB): mm:ss, then h:mm:ss past an hour
+  function pillClock(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ":" : "") + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }
   function lengthWords(s) { var m = Math.round(s / 60); return m < 1 ? Math.max(0, Math.round(s)) + " seconds" : m === 1 ? "1 minute" : m + " minutes"; }
   var ICON = {
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    // NAMED (Dec 9 2026, LC): the LIVE pill's eye (LBOptB), in the pill's text colour
+    eyeC: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
     // NAMED (Dec 6 2026, MG-A): the board TTViewer2's X, Tip BFC and Share
     x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -767,7 +773,9 @@
     ".bflv-ib{width:44px;height:44px;border:0;background:transparent;color:#E6EAF5;display:flex;align-items:center;justify-content:center;flex:none;padding:0;cursor:pointer;font-family:inherit}",
     ".bflv-h{font:700 18px 'Space Grotesk',Inter,sans-serif;flex:1;margin:0}",
     ".bflv-go{height:36px;padding:0 16px;border-radius:18px;border:0;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #8B5CF6));color:#070B18;font:800 14px Inter,sans-serif;font-family:inherit;cursor:pointer}",
-    ".bflv-tag{display:inline-block;font:800 11px/1.2 Inter,sans-serif;letter-spacing:1px;background:#E11D48;color:#fff;padding:3px 7px;border-radius:6px;white-space:nowrap}",
+    // NAMED (Dec 9 2026, LC): the red LIVE badge (the viewer's pill, Live now) in the app's own font; its size, colours and weight unchanged.
+    // BEFORE: ...border-radius:6px;white-space:nowrap} (its font asked for Inter, which the app does not load)
+    ".bflv-tag{display:inline-block;font:800 11px/1.2 Inter,sans-serif;letter-spacing:1px;background:#E11D48;color:#fff;padding:3px 7px;border-radius:6px;white-space:nowrap;font-family:inherit}",
     ".bflv-scroll{flex:1;overflow-y:auto;padding:4px 16px}",
     ".bflv-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #1B2547;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;cursor:pointer;font-family:inherit}",
     ".bflv-av{border-radius:50%;background:linear-gradient(135deg,var(--bf-accent-a, #22D3EE),var(--bf-btn-b, #8B5CF6));display:inline-flex;align-items:center;justify-content:center;font:800 14px Inter,sans-serif;color:#070B18;flex:none;object-fit:cover}",
@@ -795,7 +803,17 @@
     ".bflv-msg{font-size:13px;color:#FCA5A5;margin:-6px 0 12px;min-height:0}",
     ".bflv-stage{position:absolute;inset:0;background:linear-gradient(170deg,#3a2a1f 0%,#1b1410 50%,#0b0f1e 100%)}",
     ".bflv-stage video{width:100%;height:100%;object-fit:cover;display:block}",
-    ".bflv-bar{position:absolute;left:16px;right:16px;top:calc(52px + env(safe-area-inset-top, 0px));display:flex;align-items:center;gap:8px}",
+    // NAMED (Dec 9 2026, LC): the host's top bar has its own layer above the camera video and the redrawing canvas (z-index:3, as LBOptB).
+    // BEFORE: ...display:flex;align-items:center;gap:8px} (no layer of its own)
+    ".bflv-bar{position:absolute;left:16px;right:16px;top:calc(52px + env(safe-area-inset-top, 0px));display:flex;align-items:center;gap:8px;z-index:3}",
+    // NAMED (Dec 9 2026, LC): the host's LIVE pill (LBOptB): one 30 px pill, dark teal with a 1 px cyan border (the theme's accent token); a red dot
+    // with a soft ring, LIVE, the running time in cyan, a thin divider, the eye and the viewer count. The app's own font. A page element, never in the stream.
+    ".bflv-lpill{display:inline-flex;align-items:center;gap:8px;height:30px;box-sizing:border-box;padding:0 12px;border-radius:15px;background:#0F2A3A;border:1px solid var(--bf-accent-a, #22D3EE);font-family:inherit;font-size:12.5px;line-height:1;white-space:nowrap;flex:none}",
+    ".bflv-ldot{width:8px;height:8px;border-radius:4px;background:#E11D48;box-shadow:0 0 0 3px rgba(225,29,72,.3);flex:none}",
+    ".bflv-lword{font-weight:800;letter-spacing:1.2px;color:#fff}",
+    ".bflv-ltime{font-weight:700;color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-ldiv{width:1px;height:14px;background:#2B3A6B;flex:none}",
+    ".bflv-lview{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#E6EAF5}",
     ".bflv-eye{display:inline-flex;align-items:center;gap:4px;font:600 12px Inter,sans-serif;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px}",
     ".bflv-end{height:36px;padding:0 14px;border-radius:18px;border:1px solid #7F1D1D;background:rgba(0,0,0,.55);color:#FCA5A5;font:800 13px Inter,sans-serif;font-family:inherit;cursor:pointer}",
     // NAMED (Dec 6 2026, MG-B): above the toolbar band (96 px, board MBSlow). BEFORE bottom:calc(40px + env(safe-area-inset-bottom, 0px))
@@ -826,7 +844,9 @@
     // NAMED (Dec 6 2026, MG-B): above the keep note and the toolbar band. BEFORE bottom:calc(72px + env(safe-area-inset-bottom, 0px))
     // NAMED (Dec 7 2026, LT): down where the toolbar was (LTClosed: bottom 30, 230 wide), the column clear of the Tools button.
     // BEFORE: bottom:calc(126px + env(safe-area-inset-bottom, 0px))
-    ".bflv-cmts.is-host{bottom:calc(30px + env(safe-area-inset-bottom, 0px));width:min(230px,calc(100% - 90px))}",
+    // NAMED (Dec 9 2026, LC): above the host's "Say something..." box (LCHost: bottom 90, 250 wide), the column still clear of the Tools button.
+    // BEFORE: bottom:calc(30px + env(safe-area-inset-bottom, 0px));width:min(230px,calc(100% - 90px))
+    ".bflv-cmts.is-host{bottom:calc(90px + env(safe-area-inset-bottom, 0px));width:min(250px,calc(100% - 90px))}",
     ".bflv-cmts.is-refused{bottom:calc(110px + env(safe-area-inset-bottom, 0px))}",
     ".bflv-cmts.is-typing{width:230px;max-height:150px}",
     ".bflv-c{align-self:flex-start;flex:none;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;border:0;text-align:left;cursor:pointer;font-family:inherit;overflow-wrap:anywhere}",
@@ -854,6 +874,48 @@
     ".bflv-gold{display:inline-block;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px Inter,sans-serif;color:#F2DC9A;margin-bottom:10px}",
     ".bflv-tbal{font-size:12.5px;color:#A9B3CC;margin:0 0 14px}",
     ".bflv-cbox[hidden],.bflv-send[hidden],.bflv-round[hidden],.bflv-refused[hidden]{display:none}",
+    // NAMED (Dec 9 2026, LC): the host's chat. LCHost: "Say something..." bottom left (left 12, right 76: clear of the Tools button; bottom 33 with
+    // the safe area, beside Tools). LCType: while typing it rides above the keyboard (cmLayout), full width, a cyan edge and a cyan Send inside;
+    // Tools hides. LCReply: "Replying to <name>" and x above the box. LCSent, LCViewer: the host's messages in a navy bubble with a cyan Host tag
+    // and name, an @name at the start in cyan. LCMenu: Reply first, in cyan.
+    "#bflv .bflv-cbar.is-host{left:12px;right:76px;bottom:calc(33px + env(safe-area-inset-bottom, 0px));height:44px;box-sizing:border-box;gap:6px;border-radius:22px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);padding:0 6px 0 14px;z-index:6}",
+    "#bflv .bflv-cbar.is-host[hidden]{display:none}",
+    "#bflv .bflv-cbar.is-host .bflv-cbox{height:100%;border:0;border-radius:0;background:transparent;padding:0}",
+    "#bflv .bflv-cbar.is-host.is-typing{right:12px;border-color:var(--bf-accent-a, #22D3EE)}",
+    // NAMED (Dec 10 2026, LCB FIX 1): Send is LCType's slim pill, 34 px inset in the bar. css/bf-phone.css's 44 px minimum is undone for it
+    // alone (min-height:0), and an invisible 44 px area (::after) keeps the tap at 44. BEFORE: {height:34px;padding:0 14px;border-radius:17px;
+    // font-size:13.5px}, and the phone's min-height:44px made it 44 tall, filling the bar.
+    "#bflv .bflv-cbar.is-host .bflv-send{position:relative;height:34px;min-height:0;padding:0 14px;border-radius:17px;font-size:13.5px}",
+    "#bflv .bflv-cbar.is-host .bflv-send::after{content:\"\";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}",
+    // NAMED (Dec 10 2026, LCB FIX 2): the host's box is a textarea: one line ("Say something...", LCHost) until typing, then two lines
+    // (LCReply) and it scrolls; a mirror behind its transparent text shows a leading @name in cyan. The mirror copies the box's font
+    // (cmGrow), so its letters sit exactly under the caret. The two-line bar grows upward from its place.
+    "#bflv .bflv-cbar.is-host.is-two{height:auto;min-height:44px;padding-top:2px;padding-bottom:2px}",
+    "#bflv .bflv-cwrap{position:relative;flex:1;min-width:0;align-self:stretch;display:flex;align-items:center}",
+    "#bflv .bflv-cbar.is-host textarea.bflv-cbox{width:100%;resize:none;overflow-x:hidden;overflow-y:auto;line-height:20px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;scrollbar-width:none;position:relative;z-index:1}",
+    "#bflv .bflv-cbar.is-host textarea.bflv-cbox::-webkit-scrollbar{display:none}",
+    "#bflv .bflv-cbar.is-host:not(.is-typing) textarea.bflv-cbox{white-space:nowrap;overflow:hidden}",
+    "#bflv .bflv-cbar.is-host.is-typing textarea.bflv-cbox{color:transparent;-webkit-text-fill-color:transparent}",
+    "#bflv .bflv-cbar.is-host textarea.bflv-cbox::placeholder{color:#A9B3CC;-webkit-text-fill-color:#A9B3CC}",
+    "#bflv .bflv-cmir{position:absolute;left:0;right:0;top:0;margin:0;box-sizing:border-box;overflow:hidden;pointer-events:none;color:#fff;line-height:20px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;visibility:hidden}",
+    "#bflv .bflv-cbar.is-host.is-typing .bflv-cmir{visibility:visible}",
+    "#bflv .bflv-cmir .bflv-at{color:var(--bf-accent-a, #22D3EE);font-weight:inherit}",
+    "#bflv.is-typing .bflv-tbtn{display:none}",
+    ".bflv-reply{position:absolute;left:14px;bottom:calc(87px + env(safe-area-inset-bottom, 0px));z-index:6;margin:0;max-width:calc(100% - 28px);box-sizing:border-box;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#9FB0D6;background:rgba(0,0,0,.6);padding:0 2px 0 10px;height:24px;border-radius:12px;white-space:nowrap}",
+    // NAMED (Dec 10 2026, LCB FIX 1): "Replying to <name> x" is LCReply's small chip, 24 px; the x's look is 22 x 24 with the phone's 44 px
+    // minimum undone for it alone, and an invisible 44 x 44 area (::after, standing on the chip's foot so it never reaches the box below) keeps
+    // the tap at 44. The name is cut with an ellipsis instead of the chip (the chip no longer clips, so the x's area is not cut).
+    // BEFORE: padding:4px 10px;border-radius:10px;white-space:nowrap;overflow:hidden; and .bflv-rx{...padding:4px 6px;margin:-4px -6px -4px 0;...}
+    ".bflv-reply > span{overflow:hidden;text-overflow:ellipsis;min-width:0}",
+    ".bflv-reply[hidden]{display:none}",
+    ".bflv-rx{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:24px;min-height:0;min-width:0;border:0;background:transparent;color:#E6EAF5;font-family:inherit;font-size:12px;font-weight:600;line-height:1;padding:0;margin:0;cursor:pointer}",
+    ".bflv-rx::after{content:\"\";position:absolute;left:50%;bottom:-4px;width:44px;height:44px;margin-left:-22px}",
+    ".bflv-refused.is-host{bottom:calc(82px + env(safe-area-inset-bottom, 0px))}",
+    ".bflv-c.is-host{background:rgba(15,42,58,.85)}",
+    ".bflv-c.is-host b{color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-htag{display:inline-block;font-size:10px;font-weight:800;line-height:normal;color:#070B18;background:var(--bf-accent-a, #22D3EE);padding:1px 5px;border-radius:5px;margin-right:5px;vertical-align:1px}",
+    ".bflv-at{color:var(--bf-accent-a, #22D3EE);font-weight:700}",
+    ".bflv-mi.is-cyan{color:var(--bf-accent-a, #22D3EE)}",
     // NAMED (Dec 6 2026, MG-B): the host's toolbar, the photo's selection, Your camera, the slow note, the product card and picker, Your photos
     ".bflv-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}",
     // NAMED (Dec 7 2026, LT): BEFORE here: .bflv-tools (the bottom toolbar band), .bflv-tool (its Photo, Layout and Product buttons), .bflv-lay (the Your camera
@@ -1043,7 +1105,11 @@
       var video = h.video;
       S.sheet[1].querySelector(".bflv-prev").removeChild(video);
       S.host = h; S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null;
-      var root2 = show('<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-tag" id="bflvClock">LIVE 0:00</span><span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">0</span></span>' +
+      // NAMED (Dec 9 2026, LC): the LIVE pill (LBOptB): LIVE, the running time and the viewer count in one pill, in its own layer above the camera.
+      // BEFORE: '<span class="bflv-tag" id="bflvClock">LIVE 0:00</span><span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">0</span></span>'
+      var root2 = show('<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-lpill" id="bflvLpill" role="status" aria-label="' + TEXT.live + '">' +
+        '<span class="bflv-ldot" aria-hidden="true"></span><b class="bflv-lword">LIVE</b><span class="bflv-ltime" id="bflvClock">00:00</span><span class="bflv-ldiv" aria-hidden="true"></span>' +
+        '<span class="bflv-lview">' + ICON.eyeC + '<span id="bflvEye">0</span></span></span>' +
         '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools(), "cover");
       root2.querySelector("#bflvStage").appendChild(video); video.play().catch(function () {});
       // NAMED (Dec 6 2026, MG-B): the composite canvas over the camera; the photo's gestures; the slow note
@@ -1052,7 +1118,8 @@
       h.o.onSlow = function (on) { var e = document.getElementById("bflvSlow"); if (e) e.hidden = !on; };
       phWire(); camWire();   // NAMED (Dec 7 2026, LT): + the camera zoom's gestures
       cmStart(h.id, true);   // NAMED (Dec 6 2026, MG-A): the live comments over the camera; the host sees every one and can delete, mute and report
-      S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000); }, 500);
+      // NAMED (Dec 9 2026, LC): the pill's time, mm:ss then h:mm:ss. BEFORE: c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000)
+      S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = pillClock((performance.now() - h.p0) / 1000); }, 500);
       wake(true);
     }).catch(function () { btn.disabled = false; msg.textContent = TEXT.loadErr; });
   }
@@ -1167,7 +1234,17 @@
   Room.prototype.close = function () { this.closed = true; clearTimeout(this.t); this.cut(); };
 
   function cmLayer(host) {
-    return '<div class="bflv-cmts' + (host ? " is-host" : "") + '" id="bflvCmts" aria-live="polite"></div>' + (host ? "" : '<p class="bflv-refused" id="bflvRefused" role="status" hidden></p>');
+    // NAMED (Dec 9 2026, LC): the host can chat (LCHost, LCReply): a refused line, "Replying to <name>" with x, and the "Say something..." box with
+    // Send. BEFORE: (host ? "" : '<p class="bflv-refused" id="bflvRefused" role="status" hidden></p>')
+    return '<div class="bflv-cmts' + (host ? " is-host" : "") + '" id="bflvCmts" aria-live="polite"></div>' + (host ? hostSay() : '<p class="bflv-refused" id="bflvRefused" role="status" hidden></p>');
+  }
+  function hostSay() {
+    return '<p class="bflv-refused is-host" id="bflvRefused" role="status" hidden></p>' +
+      '<p class="bflv-reply" id="bflvReply" hidden><span id="bflvReplyTo"></span><button type="button" class="bflv-rx" data-lv="replyx" aria-label="' + TEXT.cancelReply + '">x</button></p>' +
+      '<div class="bflv-cbar is-host" id="bflvCbar" hidden><span class="bflv-cwrap"><span class="bflv-cmir" id="bflvCmir" aria-hidden="true"></span>' +
+      // NAMED (Dec 10 2026, LCB FIX 2): a textarea (it wraps) with the mirror behind it. BEFORE: <input class="bflv-cbox" id="bflvCbox" type="text" ...>
+      '<textarea class="bflv-cbox" id="bflvCbox" rows="1" maxlength="150" enterkeyhint="send" autocomplete="off" placeholder="' + esc(TEXT.say) + '" aria-label="' + esc(TEXT.say) + '" hidden></textarea></span>' +
+      '<button type="button" class="bflv-send" data-lv="send" hidden>' + TEXT.send + '</button></div>';
   }
   function cmStart(id, host) {
     cmStop();
@@ -1182,6 +1259,13 @@
       box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); cmSend(); } });
       var send = S.root.querySelector('[data-lv="send"]');
       if (send) send.addEventListener("pointerdown", function (e) { e.preventDefault(); });   // the keyboard stays up
+      // NAMED (Dec 9 2026, LC): x keeps the keyboard up too; for the host, a tap anywhere outside the box closes the keyboard (Tools comes back)
+      var rx = S.root.querySelector('[data-lv="replyx"]');
+      if (rx) rx.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+      if (host) S.root.addEventListener("pointerdown", function (e) { if (C.typing && S.cm === C && !(e.target.closest && e.target.closest("#bflvCbar,#bflvReply"))) box.blur(); }, true);
+      // NAMED (Dec 10 2026, LCB FIX 2): the host's textarea: it grows and its mirror follows each letter and scroll; pasted text comes in plain
+      // (Enter still sends, by the keydown above)
+      if (box.tagName === "TEXTAREA") { box.addEventListener("input", cmLayout); box.addEventListener("scroll", cmMirror); box.addEventListener("paste", cmPaste); }
     }
     return C;
   }
@@ -1204,6 +1288,18 @@
     if (type === "notready") { C.ready = false; cmBar(); return; }
     if (type === "ended") { C.ended = true; if (!C.host && S.checkNow) S.checkNow(); }
   }
+  /* NAMED (Dec 9 2026, LC): an @name at the start of the host's message, in cyan (LCSent, LCViewer). The longest name of someone in this live's
+     comments that the text starts with; otherwise the first word. */
+  function atText(t) {
+    t = String(t == null ? "" : t);
+    if (t.charAt(0) !== "@") return esc(t);
+    var C = S.cm, names = [], n = 0;
+    if (C) Object.keys(C.byId).forEach(function (k) { var x = C.byId[k]; if (x && x.user && x.user.name) names.push(String(x.user.name)); });
+    names.sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < names.length; i++) { var a = "@" + names[i]; if (t.indexOf(a) === 0 && (t.length === a.length || /\s/.test(t.charAt(a.length)))) { n = a.length; break; } }
+    if (!n) { var m = /^@\S+/.exec(t); n = m ? m[0].length : 0; }
+    return n > 1 ? '<span class="bflv-at">' + esc(t.slice(0, n)) + '</span>' + esc(t.slice(n)) : esc(t);
+  }
   function cmAdd(d, id) {
     var C = S.cm, box = document.getElementById("bflvCmts"); if (!C || !box || !d) return;
     if (!C.host && d.user && C.hidden[d.user.id] && d.user.id !== C.me) return;
@@ -1212,6 +1308,9 @@
     C.got.push({ id: id, cid: d.cid, kind: d.kind, from: d.user && d.user.id, at: Date.parse(d.at), got: Date.now() }); if (C.got.length > 1000) C.got.shift();
     var b = document.createElement("button"); b.type = "button"; b.className = "bflv-c" + (d.kind === "tip" ? " is-gold" : ""); b.setAttribute("data-lvc", d.cid || "");
     b.innerHTML = "<b>" + esc(d.user && d.user.name) + "</b>&nbsp; " + esc(d.text); b._d = d;
+    // NAMED (Dec 9 2026, LC): the host's messages (LCSent, LCViewer), for the host and every viewer: a navy bubble, a cyan Host tag before the name,
+    // the name in cyan, an @name at the start in cyan. Only the server's mark counts (d.host, set when the commenter is the live's host).
+    if (d.host === true && d.kind !== "tip") { b.classList.add("is-host"); b.innerHTML = '<span class="bflv-htag">' + TEXT.hostTag + '</span><b>' + esc(d.user && d.user.name) + '</b>&nbsp; ' + atText(d.text); }
     box.appendChild(b);
     while (box.children.length > 30) box.removeChild(box.firstChild);
   }
@@ -1223,7 +1322,12 @@
   function cmBar() {
     var C = S.cm, r = S.root; if (!C || !r) return;
     var box = r.querySelector("#bflvCbox"), tip = r.querySelector('[data-lv="tip"]');
-    if (box) box.hidden = !(C.ready && !C.host);
+    // NAMED (Dec 9 2026, LC STEP 7): the box's hidden is set once, for the host and a viewer alike. BEFORE it was set twice for the host,
+    // hidden and then shown again, and hiding the focused box takes the focus away (Chrome), so the host's tap on "Say something..." never
+    // opened the keyboard. BEFORE: if (box) box.hidden = !(C.ready && !C.host); and, for the host, if (box) box.hidden = !C.ready; below.
+    if (box) box.hidden = !C.ready;
+    // NAMED (Dec 9 2026, LC): the host's "Say something..." box (LCHost), shown once the stream says hello, as a viewer's is
+    if (C.host) { var hb = r.querySelector("#bflvCbar"); if (hb) hb.hidden = !C.ready; }
     if (tip) tip.hidden = !(C.ready && C.flags && C.flags.can_tip === true) || C.typing;
   }
   function cmTyping(on) {
@@ -1232,9 +1336,55 @@
     var bar = r.querySelector("#bflvCbar"); if (!bar) return;
     bar.classList.toggle("is-typing", on);
     r.querySelector('[data-lv="send"]').hidden = !on;
+    // NAMED (Dec 9 2026, LC): the host typing (LCType): Tools and its pop-up hide, the box widens with a cyan edge and Send, "Replying to"
+    // shows above it while a reply is open, the pinned card steps aside; tapping outside closes the keyboard and Tools comes back
+    if (C.host) {
+      r.classList.toggle("is-typing", on); if (on) toolsClose();
+      var rp = r.querySelector("#bflvReply"); if (rp) rp.hidden = !(on && C.reply);
+      var hpc = r.querySelector("#bflvProd"); if (hpc) hpc.classList.toggle("is-off", on);
+      cmBar(); cmLayout(); return;
+    }
     r.querySelector('[data-lv="share"]').hidden = on;
     var pc = r.querySelector("#bflvProd"); if (pc) pc.classList.toggle("is-off", on);   // NAMED (Dec 6 2026, MG-B): the product card hides while typing
     cmBar(); cmLayout();
+  }
+  /* NAMED (Dec 10 2026, LCB FIX 2): the host's box. cmMirror writes the box's text into the mirror behind it, a leading @name (the reply's
+     name, or any @word) in a cyan span. cmGrow measures the text in the mirror (the box's own font) and sets one line (42 px, the text in the
+     middle) or, while typing, two lines (40 px; past two it scrolls); the closed box is always one line. cmPaste puts pasted text in plain, on
+     one line, cut to the 150 limit, keeping the browser's own undo where it can. */
+  function cmMirror() {
+    var C = S.cm, r = S.root, box = r && r.querySelector("#bflvCbox"), mir = r && r.querySelector("#bflvCmir"); if (!C || !box || !mir) return;
+    var v = box.value, at = "", m;
+    if (C.reply && v.indexOf(C.reply.at.trim()) === 0) at = C.reply.at.trim();
+    else if ((m = /^@[^\s@]+/.exec(v))) at = m[0];
+    mir.textContent = "";
+    if (at) { var sp = document.createElement("span"); sp.className = "bflv-at"; sp.textContent = at; mir.appendChild(sp); }
+    mir.appendChild(document.createTextNode(v.slice(at.length)));
+    mir.scrollTop = box.scrollTop;
+  }
+  function cmGrow() {
+    var C = S.cm, r = S.root, box = r && r.querySelector("#bflvCbox"), mir = r && r.querySelector("#bflvCmir"), bar = r && r.querySelector("#bflvCbar");
+    if (!C || !box || !mir || !bar || box.tagName !== "TEXTAREA") return;
+    cmMirror();
+    var cs = window.getComputedStyle(box);
+    ["fontSize", "fontFamily", "fontWeight", "fontStyle", "letterSpacing", "wordSpacing"].forEach(function (k) { if (cs[k]) mir.style[k] = cs[k]; });
+    mir.style.height = "auto"; mir.style.paddingTop = mir.style.paddingBottom = "0px";
+    var two = !!C.typing && mir.offsetHeight > 30, h = two ? 40 : 42, pad = two ? 0 : 11;
+    box.style.height = mir.style.height = h + "px";
+    box.style.paddingTop = box.style.paddingBottom = mir.style.paddingTop = mir.style.paddingBottom = pad + "px";
+    bar.classList.toggle("is-two", two);
+    if (two && box.selectionEnd === box.value.length) box.scrollTop = box.scrollHeight;
+    mir.scrollTop = box.scrollTop;
+  }
+  function cmPaste(e) {
+    var box = e.target, cd = e.clipboardData; if (!box || !cd) return;
+    e.preventDefault();
+    var t = String(cd.getData("text/plain") || "").replace(/[\r\n\t\u2028\u2029]+/g, " ");
+    var a = box.selectionStart, b = box.selectionEnd, max = Number(box.getAttribute("maxlength")) || 150;
+    t = t.slice(0, Math.max(0, max - (box.value.length - (b - a)))); if (!t) return;
+    var ok = false;
+    try { ok = !!(document.execCommand && document.execCommand("insertText", false, t)); } catch (x) { ok = false; }
+    if (!ok) { box.setRangeText(t, a, b, "end"); box.dispatchEvent(new Event("input", { bubbles: true })); }
   }
   /* MAType: the bar rises above the keyboard (the visual viewport), the comments shorten above it. */
   function cmLayout() {
@@ -1243,6 +1393,26 @@
     if (!bar || !cm) return;
     var kb = 0, vv = window.visualViewport;
     if (C.typing && vv) kb = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+    // NAMED (Dec 9 2026, LC): the host's box rides 10 px above the keyboard (LCType: the visual viewport, so it works on iOS); "Replying to" 60 px
+    // above it (LCReply); the comments above them (66, or 102 while replying); a refused line pushes them up 30 more. Not typing: LCHost's places.
+    // NAMED (Dec 10 2026, LCB): the bar's growth past 44 px (bx, two lines) moves "Replying to", the refused line and the comments up with it;
+    // the 24 px chip sits 6 px over the bar and 18 px under the comments (LCReply), so it never touches either. BEFORE the same without + bx.
+    if (C.host) {
+      cmGrow();
+      var rp = r.querySelector("#bflvReply"), rep = !!(C.typing && C.reply), up = C.refused ? 30 : 0, base = r.classList.contains("has-prod") ? 200 : 90;
+      var bx = Math.max(0, (bar.offsetHeight || 44) - 44), sa = function (n) { return "calc(" + n + "px + env(safe-area-inset-bottom, 0px))"; };
+      cm.classList.remove("is-typing"); cm.classList.remove("is-refused");
+      if (C.typing && kb > 0) {
+        bar.style.bottom = (kb + 10) + "px"; if (rp) rp.style.bottom = (kb + 60 + bx) + "px";
+        if (rf) rf.style.bottom = (kb + 60 + bx + (rep ? 30 : 0)) + "px";
+        cm.style.bottom = (kb + (rep ? 102 : 66) + bx + up) + "px";
+      } else {
+        bar.style.bottom = ""; if (rp) rp.style.bottom = bx ? sa(87 + bx) : "";
+        if (rf) rf.style.bottom = rep ? sa(117 + bx) : bx ? sa(82 + bx) : "";
+        cm.style.bottom = rep || up || bx ? sa(base + bx + (rep ? 30 : 0) + up) : "";
+      }
+      return;
+    }
     cm.classList.toggle("is-typing", C.typing);
     cm.classList.toggle("is-refused", !!C.refused && !C.typing);
     if (C.typing && kb > 0) {
@@ -1258,7 +1428,9 @@
     cmLayout();
   }
   function cmSend() {
-    var C = S.cm, box = document.getElementById("bflvCbox"); if (!C || !box || C.host) return;
+    // NAMED (Dec 9 2026, LC): the host sends too (LCType, LCSent), by the same comment route as everyone; the server decides the Host tag.
+    // BEFORE: if (!C || !box || C.host) return;
+    var C = S.cm, box = document.getElementById("bflvCbox"); if (!C || !box) return;
     var text = box.value.trim(); if (!text || C.sending) return;
     C.sending = true;
     var t0 = Date.now();
@@ -1266,6 +1438,7 @@
       C.sending = false;
       if (r.ok) {
         box.value = ""; cmRefused("");
+        if (C.host) cmReplyOff();   // NAMED (Dec 9 2026, LC): the reply is done; the box stays ready
         var c = r.body.comment || {};
         C.sent.push({ ms: Date.now() - t0, cid: c.data && c.data.cid });
         if (c.data) cmAdd(c.data, c.id);
@@ -1280,16 +1453,38 @@
     var C = S.cm, d = el && el._d; if (!C || !d || !d.cid || !d.user) return;
     var mine = d.user.id === C.me;
     if (!C.host && mine) return;
-    var items = C.host ? (mine ? [["del", TEXT.del, true]] : [["del", TEXT.del, true], ["mute", TEXT.mute, false], ["report", TEXT.report, true]])
+    // NAMED (Dec 9 2026, LC): the host's menu on a viewer's comment has Reply first, in cyan (LCMenu); on the host's own comment, Delete only.
+    // BEFORE: (mine ? [["del", TEXT.del, true]] : [["del", TEXT.del, true], ["mute", TEXT.mute, false], ["report", TEXT.report, true]])
+    var items = C.host ? (mine ? [["del", TEXT.del, true]] : [["reply", TEXT.reply, "cyan"], ["del", TEXT.del, true], ["mute", TEXT.mute, false], ["report", TEXT.report, true]])
       : [["hide", TEXT.hide, false], ["report", TEXT.report, true]];
     sheet('<div class="bflv-quote"><b>' + esc(d.user.name) + '</b>&nbsp; ' + esc(d.text) + '</div>' +
-      items.map(function (x) { return '<button type="button" class="bflv-mi' + (x[2] ? " is-red" : "") + '" data-lvm="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join("") +
+      items.map(function (x) { return '<button type="button" class="bflv-mi' + (x[2] === "cyan" ? " is-cyan" : x[2] ? " is-red" : "") + '" data-lvm="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join("") +   // NAMED (Dec 9 2026, LC): + is-cyan
       '<p class="bflv-msg" id="bflvMenuMsg" role="status" style="margin:10px 0 0"></p>');
     S.menuFor = d;
+  }
+  /* NAMED (Dec 9 2026, LC): LCReply. Reply opens the keyboard with "Replying to <name>" and x above the box, and fills in @<name> and a space;
+     the host types the rest. x cancels the reply (the @<name> it filled in goes too). Sending ends it. */
+  function cmReply(d) {
+    var C = S.cm, r = S.root, box = r && r.querySelector("#bflvCbox"); if (!C || !C.host || !box || !d || !d.user) return;
+    var name = String(d.user.name || "").trim(); if (!name) return;
+    C.reply = { name: name, at: "@" + name + " " };
+    var to = r.querySelector("#bflvReplyTo"); if (to) to.textContent = TEXT.replyingTo(name);
+    box.value = C.reply.at; box.focus();
+    try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) { /* not a text field */ }
+    cmTyping(true);
+  }
+  function cmReplyOff(clear) {
+    var C = S.cm, r = S.root; if (!C) return;
+    var box = r && r.querySelector("#bflvCbox");
+    if (clear && box && C.reply && box.value.indexOf(C.reply.at) === 0) box.value = box.value.slice(C.reply.at.length);
+    C.reply = null;
+    var rp = r && r.querySelector("#bflvReply"); if (rp) rp.hidden = true;
+    cmLayout();
   }
   function cmMenuAct(k) {
     var C = S.cm, d = S.menuFor, msg = document.getElementById("bflvMenuMsg"); if (!C || !d) return;
     function done(r) { if (r.ok) { closeSheet(); return true; } if (msg) msg.textContent = r.body.error || TEXT.loadErr; return false; }
+    if (k === "reply") { closeSheet(); cmReply(d); return; }   // NAMED (Dec 9 2026, LC)
     if (k === "report") {
       closeSheet();
       if (window.BFSafety && window.BFSafety.openReport) window.BFSafety.openReport({ type: "comment", id: d.cid, name: d.user.name,
@@ -1703,6 +1898,7 @@
       else if (k === "more") more();
       // NAMED (Dec 6 2026, MG-A): the comment bar, Tip and Share
       else if (k === "send") cmSend();
+      else if (k === "replyx") cmReplyOff(true);   // NAMED (Dec 9 2026, LC): x cancels the reply (LCReply)
       else if (k === "tip") cmTip();
       else if (k === "tipsend") tipSend();
       else if (k === "share") cmShare();
@@ -1769,5 +1965,6 @@
     camRect: camRect, photoSlot: photoSlot, fitIn: fitIn, viewOf: viewOf, slowRule: slowRule, loadPhoto: loadPhoto, prodShow: prodShow, buy: buy, pinSet: pinSet, hostTools: hostTools, phWire: phWire, phPlace: phPlace,
     SLOW_BPS: SLOW_BPS, SLOW_BEHIND: SLOW_BEHIND, PHOTO_MAX: PHOTO_MAX,
     // NAMED (Dec 7 2026, LT): the Tools button and the camera zoom
+    pillClock: pillClock, cmLayout: cmLayout, atText: atText,   // NAMED (Dec 9 2026, LC): the LIVE pill's time, the host's chat
     toolsOpen: toolsOpen, camWire: camWire, camBox: camBox, camDraw: camDraw, camFrame: camFrame, camClamp: camClamp, camShow: camShow, camHide: camHide, ZOOM_MAX: ZOOM_MAX, CAM_HIDE_MS: CAM_HIDE_MS };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();
