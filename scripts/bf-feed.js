@@ -59,6 +59,12 @@
   }
   function safeUrl(u) { return typeof u === "string" && /^(https:\/\/|\/)/.test(u) && !/^\/\//.test(u) ? u : ""; }
   function n(v) { return (Number(v) || 0).toLocaleString("en-US"); }
+  /* NAMED (Dec 10 2026, BZC): the owner's approved BizCash coin, an image shown exactly as approved (images/bizcash/coin-<px>.png at 1x, 2x and 3x): no shine,
+     glow, shadow, filter, opacity, blend or overlay on it; object-fit contain (a tilted 3D coin in a square); decorative (the button keeps its label). */
+  function coinImg(d) {
+    var f = function (n) { return "/images/bizcash/coin-" + n + ".png"; };
+    return '<img class="bf-coin" src="' + f(d) + '" srcset="' + f(d) + " 1x, " + f(2 * d) + " 2x, " + f(3 * d) + ' 3x" width="' + d + '" height="' + d + '" alt="" aria-hidden="true" decoding="async" draggable="false">';
+  }
   function svg(paths, size, fill) {
     return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="' + (fill ? "currentColor" : "none") + '" stroke="currentColor"' +
       ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths + '</svg>';
@@ -89,8 +95,9 @@
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
     // NAMED (Nov 20 2026, FX1): the approved design's filled Share arrow and the Tip BFC coin (phone rail)
-    shareFill: '<path d="M13.5 4.5l8 7.2-8 7.2v-4.2c-5.2 0-8.6 1.4-11 4.8.9-5.3 4.2-9.6 11-10.6z"/>',
-    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.8-1.4-1.3-2.5-1.3-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2.1c1.6.4 2.6 1 2.6 2.2s-1.1 2-2.6 2c-1.2 0-2.2-.5-2.6-1.4M12 6.5v1.4M12 16.6v1.4"/>'
+    shareFill: '<path d="M13.5 4.5l8 7.2-8 7.2v-4.2c-5.2 0-8.6 1.4-11 4.8.9-5.3 4.2-9.6 11-10.6z"/>'
+    // NAMED (Dec 10 2026, BZC): BEFORE + coin, the Tip BFC coin drawn as an SVG (a circle with a $ inside, gold, a drop shadow on the
+    // phone rail). AFTER the approved coin image (coinImg, below).
   };
 
   var CSS = [
@@ -241,7 +248,9 @@
     ".bfp-feed.is-full .bfp-tip{display:flex;visibility:hidden;color:#f5c46b}",
     /* NAMED (Nov 21 2026, FX2): a paid member sees Tip BFC (sending BizCash is members only); a free viewer's slot stays unseen */
     ".bfp-feed.is-full .bfp-tip.is-member{visibility:visible}",
-    ".bfp-feed.is-full .bfp-tip svg{fill:#f5c46b;stroke:#0b1022}",
+    /* NAMED (Dec 10 2026, BZC): the coin image in the drawn coin's 30 px box (the rail's svg rule gave the drawing 30 x 30 and a drop shadow;
+       the image gets the box only). BEFORE ".bfp-feed.is-full .bfp-tip svg{fill:#f5c46b;stroke:#0b1022}" */
+    ".bfp-feed.is-full .bfp-tip .bf-coin{flex:none;width:30px;height:30px;object-fit:contain}",
     /* the product strip (a post that carries a listing; listing posts arrive in a later block) */
     ".bfp-feed.is-full .bfp-buy{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:1px solid #2b3a6b;background:rgba(13,19,38,.82);text-shadow:none}",
     /* NAMED (Nov 21 2026, FX2): the strip is a link to the listing (/listing/<id>); the whole strip is the tap target */
@@ -411,8 +420,8 @@
   function tipHtml(p) {
     var can = !!(p && p.can_tip === true);
     return MEMBER === true && can
-      ? '<button type="button" class="bfp-act bfp-tip is-member" data-act="tip" data-tip="1" aria-label="Tip BFC">' + svg(ICON.coin, 22) + '<span>Tip BFC</span></button>'
-      : '<button type="button" class="bfp-act bfp-tip" data-act="tip"' + (can ? ' data-tip="1"' : "") + ' disabled tabindex="-1" aria-hidden="true">' + svg(ICON.coin, 22) + '<span>Tip BFC</span></button>';
+      ? '<button type="button" class="bfp-act bfp-tip is-member" data-act="tip" data-tip="1" aria-label="Tip BFC">' + coinImg(30) + '<span>Tip BFC</span></button>'
+      : '<button type="button" class="bfp-act bfp-tip" data-act="tip"' + (can ? ' data-tip="1"' : "") + ' disabled tabindex="-1" aria-hidden="true">' + coinImg(30) + '<span>Tip BFC</span></button>';
   }
   function setMember(on) {
     MEMBER = on === true;

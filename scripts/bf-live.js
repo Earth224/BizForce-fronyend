@@ -109,6 +109,12 @@
   // NAMED (Dec 9 2026, LC): the host's LIVE pill's time (LBOptB): mm:ss, then h:mm:ss past an hour
   function pillClock(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ":" : "") + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }
   function lengthWords(s) { var m = Math.round(s / 60); return m < 1 ? Math.max(0, Math.round(s)) + " seconds" : m === 1 ? "1 minute" : m + " minutes"; }
+  /* NAMED (Dec 10 2026, BZC): the owner's approved BizCash coin, an image shown exactly as approved (images/bizcash/coin-<px>.png at 1x, 2x and 3x): no shine,
+     glow, shadow, filter, opacity, blend or overlay on it; object-fit contain (a tilted 3D coin in a square); decorative (the button keeps its label). */
+  function coinImg(d) {
+    var f = function (n) { return "/images/bizcash/coin-" + n + ".png"; };
+    return '<img class="bf-coin" src="' + f(d) + '" srcset="' + f(d) + " 1x, " + f(2 * d) + " 2x, " + f(3 * d) + ' 3x" width="' + d + '" height="' + d + '" alt="" aria-hidden="true" decoding="async" draggable="false">';
+  }
   var ICON = {
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -117,7 +123,7 @@
     more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
     // NAMED (Dec 6 2026, MG-A): the board TTViewer2's X, Tip BFC and Share
     x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    coin: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.2 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2.2-3 1-3 2.3 1.3 2 3 2 3-.8 3-2"/></svg>',
+    // NAMED (Dec 10 2026, BZC): BEFORE + coin, the Tip BFC coin drawn as a 22 px SVG (a circle with a $ inside); AFTER coinImg(22), below
     share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',
     // NAMED (Dec 6 2026, MG-B): the host's toolbar (Photo, Layout, Product)
     plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -859,6 +865,8 @@
     ".bflv-cbar.is-typing{bottom:var(--bflv-kb, calc(24px + env(safe-area-inset-bottom, 0px)))}",
     ".bflv-round{width:42px;height:42px;border-radius:21px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff;flex:none;border:0;padding:0;cursor:pointer}",
     ".bflv-round.is-tip{color:#F2DC9A}",
+    // NAMED (Dec 10 2026, BZC): the coin image in the drawn coin's 22 px box, nothing on it
+    ".bflv-round .bf-coin{flex:none;width:22px;height:22px;object-fit:contain}",
     ".bflv-send{height:42px;padding:0 16px;border-radius:21px;background:var(--bf-accent-a, #22D3EE);color:#070B18;font:800 14px Inter,sans-serif;font-family:inherit;border:0;flex:none;cursor:pointer}",
     ".bflv-send[disabled]{opacity:.7}",
     ".bflv-refused{position:absolute;left:24px;bottom:calc(72px + env(safe-area-inset-bottom, 0px));font:600 12.5px Inter,sans-serif;color:#FCA5A5;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:10px;margin:0}",
@@ -892,8 +900,11 @@
     // (cmGrow), so its letters sit exactly under the caret. The two-line bar grows upward from its place.
     "#bflv .bflv-cbar.is-host.is-two{height:auto;min-height:44px;padding-top:2px;padding-bottom:2px}",
     "#bflv .bflv-cwrap{position:relative;flex:1;min-width:0;align-self:stretch;display:flex;align-items:center}",
-    "#bflv .bflv-cbar.is-host textarea.bflv-cbox{width:100%;resize:none;overflow-x:hidden;overflow-y:auto;line-height:20px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;scrollbar-width:none;position:relative;z-index:1}",
-    "#bflv .bflv-cbar.is-host textarea.bflv-cbox::-webkit-scrollbar{display:none}",
+    // NAMED (Dec 10 2026, BZCB): the box scrolls (past two lines) with the app's one scrollbar (css/bizforce-ui.css BF-SCROLLBARS,
+    // checkScrollbars S4); cmGrow gives the mirror the same right gutter, so its letters stay under the caret. BEFORE (LCB) the bar was
+    // hidden: this rule also set scrollbar-width to none (after word-break:normal), and a second rule set the box's WebKit scrollbar
+    // part to display none (the exact text is not kept here: checkScrollbars S4 reads comments too).
+    "#bflv .bflv-cbar.is-host textarea.bflv-cbox{width:100%;resize:none;overflow-x:hidden;overflow-y:auto;line-height:20px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;position:relative;z-index:1}",
     "#bflv .bflv-cbar.is-host:not(.is-typing) textarea.bflv-cbox{white-space:nowrap;overflow:hidden}",
     "#bflv .bflv-cbar.is-host.is-typing textarea.bflv-cbox{color:transparent;-webkit-text-fill-color:transparent}",
     "#bflv .bflv-cbar.is-host textarea.bflv-cbox::placeholder{color:#A9B3CC;-webkit-text-fill-color:#A9B3CC}",
@@ -1373,6 +1384,10 @@
     box.style.height = mir.style.height = h + "px";
     box.style.paddingTop = box.style.paddingBottom = mir.style.paddingTop = mir.style.paddingBottom = pad + "px";
     bar.classList.toggle("is-two", two);
+    // NAMED (Dec 10 2026, BZCB): the box's scrollbar (the app's one rule, shown only once it scrolls) narrows its text; the mirror
+    // narrows by the same width so both wrap alike. 0 at one or two lines. BEFORE nothing (the box's bar was hidden).
+    var gutter = Math.max(0, box.offsetWidth - box.clientWidth - (parseFloat(cs.borderLeftWidth) || 0) - (parseFloat(cs.borderRightWidth) || 0));
+    mir.style.paddingRight = gutter ? ((parseFloat(cs.paddingRight) || 0) + gutter) + "px" : "";
     if (two && box.selectionEnd === box.value.length) box.scrollTop = box.scrollHeight;
     mir.scrollTop = box.scrollTop;
   }
@@ -1836,7 +1851,7 @@
         '<div class="bflv-prod" id="bflvProd" hidden></div>' +   // NAMED (Dec 6 2026, MG-B)
         '<div class="bflv-cbar" id="bflvCbar"><input class="bflv-cbox" id="bflvCbox" type="text" maxlength="150" enterkeyhint="send" autocomplete="off" placeholder="' + esc(TEXT.addComment) + '" aria-label="' + esc(TEXT.addComment) + '" hidden>' +
         '<button type="button" class="bflv-send" data-lv="send" hidden>' + TEXT.send + '</button>' +
-        '<button type="button" class="bflv-round is-tip" data-lv="tip" aria-label="' + TEXT.tipBfc + '" hidden>' + ICON.coin + '</button>' +
+        '<button type="button" class="bflv-round is-tip" data-lv="tip" aria-label="' + TEXT.tipBfc + '" hidden>' + coinImg(22) + '</button>' +   // NAMED (Dec 10 2026, BZC): BEFORE ICON.coin
         '<button type="button" class="bflv-round" data-lv="share" aria-label="' + TEXT.share + '">' + ICON.share + '</button></div>', "cover");
       S.watching = st;
       cmStart(st.id, false);
