@@ -81,6 +81,9 @@
     ".pfs-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;border:0;",
     "background:rgba(26,34,68,.95);color:#e8e8ff;font:600 .88rem system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;text-decoration:none;cursor:pointer}",
     ".pfs-btn.is-wallet{background:rgba(42,36,16,.95);color:#f5c46b;padding:0 12px}",
+    // NAMED (Dec 10 2026, BZC2): the coin image in the Wallet button, centred, nothing on it (no shine, glow, shadow, filter, opacity or blend).
+    // Its -6 px sides keep the button 44 px wide where the button is sized by its content (the desktop: 12 px padding + 20 px, as before); outside the phone @media, so every width.
+    ".pfs-btn.is-wallet .bf-coin{display:block;flex:none;width:32px;height:32px;margin:0 -6px;object-fit:contain}",
     ".pfs-note{margin:0;font-size:.82rem;color:#6ee7b7}",
     ".pfs-bio{display:none;margin:0;font-size:.9rem;line-height:1.45;color:#c9d1e6;text-align:center}",
     ".pfs-store{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--bf-accent-a, #22d3ee);font-size:.88rem;font-weight:700;text-decoration:none}",
@@ -311,7 +314,9 @@
         '<div class="pfs-actions">' + followBtn + msgBtn +
           (owner ? '<button type="button" class="pfs-btn" id="pfsEdit">Edit profile</button>' : "") +
           (handle ? '<button type="button" class="pfs-btn' + (owner ? "" : " pfs-share-v") + '" id="pfsShare">Share profile</button>' : "") +
-          (owner && paid ? '<a class="pfs-btn is-wallet" href="wallet.html" aria-label="Wallet">' + svg('<circle cx="12" cy="12" r="8"/><path d="M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4M12 7.5v9"/>', 20) + '</a>' : "") +
+          // NAMED (Dec 10 2026, BZC2): the Wallet button's icon is the owner's approved BizCash coin, 32 px in the unchanged 44 px button
+          // (board profile-coin.png); the button, its link, label and background are as before. BEFORE a 20 px drawn coin, svg(circle r 8 and a $ path, 20).
+          (owner && paid ? '<a class="pfs-btn is-wallet" href="wallet.html" aria-label="Wallet"><img class="bf-coin" src="/images/bizcash/coin-32.png" srcset="/images/bizcash/coin-32.png 1x, /images/bizcash/coin-64.png 2x, /images/bizcash/coin-96.png 3x" width="32" height="32" alt="" aria-hidden="true" decoding="async" draggable="false"></a>' : "") +
         '</div>' +
       '</div>' +
       bannerEdit +

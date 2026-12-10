@@ -28,6 +28,16 @@
     .balance-card{background:rgba(10,15,35,.88);border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.22);border-radius:24px;padding:48px 32px;text-align:center;margin-bottom:28px;position:relative;overflow:hidden}
     .balance-card::before{content:"";position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(var(--bf-accent-a-rgb, 34,211,238),.07),transparent 70%);pointer-events:none}
     .balance-label{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8892b8;margin-bottom:14px}
+    /* NAMED (Dec 10 2026, BZC2): the owner's approved BizCash coin, big and centred between Available Balance and the amount (board
+       wallet-A.png): 100 px at 390 wide, scaling with the card (90 px under 375, 112 px from 410, 128 px from 760), each size its own
+       1x, 2x and 3x files (the <picture>); 10 px under the label, 12 px over the amount; above the card's top glow (::before), and
+       nothing on it (no shine, glow, shadow, filter, opacity, blend or animation). The card grows by the coin; nothing else changes. */
+    .balance-coin{position:relative;z-index:1;display:block;width:90px;height:90px;margin:-4px auto 12px}
+    .balance-coin picture,.balance-coin .bf-coin{display:block;width:100%;height:100%}
+    .balance-coin .bf-coin{object-fit:contain}
+    @media(min-width:375px){.balance-coin{width:100px;height:100px}}
+    @media(min-width:410px){.balance-coin{width:112px;height:112px}}
+    @media(min-width:760px){.balance-coin{width:128px;height:128px}}
     .balance-amount{font-size:clamp(3.5rem,10vw,6rem);font-weight:900;background:linear-gradient(135deg,var(--bf-accent-a, #22d3ee)var(--bf-accent-mid, ),var(--bf-accent-b, #a855f7));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;margin-bottom:10px}
     .balance-currency{font-size:1rem;font-weight:700;color:#4a5280;letter-spacing:.12em;text-transform:uppercase}
     .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:40px}
@@ -122,6 +132,8 @@
 
   <div class="balance-card">
     <div class="balance-label">Available Balance</div>
+    <!-- NAMED (Dec 10 2026, BZC2): the coin (decorative; the label and the amount say it). BEFORE the amount came right under the label. -->
+    <div class="balance-coin" aria-hidden="true"><picture><source media="(min-width: 760px)" srcset="/images/bizcash/coin-128.png 1x, /images/bizcash/coin-256.png 2x, /images/bizcash/coin-384.png 3x"><source media="(min-width: 410px)" srcset="/images/bizcash/coin-112.png 1x, /images/bizcash/coin-224.png 2x, /images/bizcash/coin-336.png 3x"><source media="(min-width: 375px)" srcset="/images/bizcash/coin-100.png 1x, /images/bizcash/coin-200.png 2x, /images/bizcash/coin-300.png 3x"><img class="bf-coin" src="/images/bizcash/coin-90.png" srcset="/images/bizcash/coin-90.png 1x, /images/bizcash/coin-180.png 2x, /images/bizcash/coin-270.png 3x" width="90" height="90" alt="" aria-hidden="true" decoding="async" draggable="false"></picture></div>
     <div class="balance-amount" id="balanceAmount">—</div>
     <div class="balance-currency">BFC — BizForce Credits</div>
   </div>
