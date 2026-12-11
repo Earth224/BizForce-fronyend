@@ -148,10 +148,28 @@
     ".bfp-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#c9d1e6;",
     "font:700 .85rem system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}",
     ".bfp-act:hover,.bfp-act:focus-visible{background:rgba(255,255,255,.06);outline:none}",
-    ".bfp-act[aria-pressed=true][data-act=like]{color:#fb7185}",
-    ".bfp-act[aria-pressed=true][data-act=like] svg{fill:currentColor}",
-    ".bfp-act[aria-pressed=true][data-act=save]{color:#f5c46b}",
-    ".bfp-act[aria-pressed=true][data-act=save] svg{fill:currentColor}",
+    /* NAMED (Dec 10 2026, PB, the owner's boards post-buttons.html, new-on.png, new-on-zoom.png, save-zoom.png): the post buttons are the
+       reference's filled shapes (the heart, the bubble with three dots, the bookmark, the share arrow) at 42 px, white, with its tight
+       shadow; a liked heart is the reference's maroon gradient (#3A0410, #5E0A1D, #76122A, #8E1C33) with a 0.7 dark edge (#1E0207), a
+       saved bookmark its cosmic fill (the indigo and teal nebula with tiny stars, pattern bfpb-cosmic) with a 0.7 dark edge (#05040A);
+       Share stays white. The counts and words 13 px, 700, with the reference's text shadow. The colours come from aria-pressed (the
+       post's liked and saved, from the server), so they hold on every screen and after a reload.
+       BEFORE ".bfp-act[aria-pressed=true][data-act=like]{color:#fb7185}", the same with " svg{fill:currentColor}",
+       ".bfp-act[aria-pressed=true][data-act=save]{color:#f5c46b}" and its " svg{fill:currentColor}": 22 px outline icons (a phone's
+       rail: 30 px filled), liked pink, saved gold, the words .85rem (a phone's rail: 12 px, 600). */
+    ".bfp-act{position:relative;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}",
+    ".bfpb-ic{position:relative;flex:none;display:block;width:42px;height:42px;filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.55))}",
+    ".bfpb-ic svg{display:block;width:100%;height:100%;overflow:visible}",
+    ".bfpb-ic path{fill:#fff;stroke:none}",
+    ".bfp-act[aria-pressed=true][data-act=like] .bfpb-ic path{fill:url(#bfpb-maroon);stroke:#1E0207;stroke-width:.7px;stroke-linejoin:round;shape-rendering:geometricPrecision}",
+    ".bfp-act[aria-pressed=true][data-act=save] .bfpb-ic path{fill:url(#bfpb-cosmic);stroke:#05040A;stroke-width:.7px;stroke-linejoin:round;shape-rendering:geometricPrecision}",
+    /* the coin in the same 42 px slot at 40 px, as approved: no shadow, filter or effect on it (the slot has none either) */
+    ".bfpb-coin{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px}",
+    ".bfpb-coin .bf-coin{flex:none;width:40px;height:40px;object-fit:contain}",
+    /* the reference's sparks, ring and "+1" (its .spark, .ring and .plus1, exactly) */
+    ".bfpb-spark{position:absolute;left:50%;top:50%;box-sizing:content-box;width:6px;height:12px;margin:-6px -3px;border-radius:3px 3px 6px 6px;background:linear-gradient(#D9852A,#9A140F);opacity:0;pointer-events:none}",
+    ".bfpb-ring{position:absolute;left:50%;top:50%;box-sizing:content-box;width:42px;height:42px;margin:-21px;border-radius:50%;border:2.5px solid #A3200F;opacity:0;pointer-events:none}",
+    ".bfpb-plus1{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:13px;font-weight:800;opacity:0;background:linear-gradient(90deg,#8E1C33,#B23A52);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;pointer-events:none}",
     ".bfp-time{margin-left:auto;font-size:.78rem;color:#8892b8}",
     ".bfp-note{margin:0;min-height:0;font-size:.82rem;color:#6ee7b7}",
     ".bfp-note:empty{display:none}",
@@ -228,12 +246,12 @@
        moves), Save, Share: each a 30 px filled white icon over a 12 px label (the count, or the word while the count is 0).
        NAMED (Nov 21 2026, FX2): BEFORE bottom:126px (210 above the pictured phone's bottom); AFTER bottom:16px, so the
        rail's bottom lines up with the caption block's, 100 px above the pictured phone's bottom (backend scripts/designSpec.js). */
-    ".bfp-feed.is-full .bfp-actions{position:absolute;right:10px;bottom:16px;width:60px;z-index:2;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:18px}",
-    ".bfp-feed.is-full .bfp-act{flex-direction:column;justify-content:flex-start;gap:4px;width:60px;min-width:60px;min-height:50px;height:50px;padding:0;border-radius:0;color:#fff;font:600 12px/16px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.85)}",
+    ".bfp-feed.is-full .bfp-actions{position:absolute;right:10px;bottom:16px;width:60px;z-index:2;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:15px}",   // NAMED (Dec 10 2026, PB): the reference's 15 px between items. BEFORE gap:18px
+    ".bfp-feed.is-full .bfp-act{flex-direction:column;justify-content:flex-start;gap:3px;width:60px;min-width:60px;min-height:61px;height:61px;padding:0;border-radius:0;color:#fff;font:700 13px/16px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.7)}",   // NAMED (Dec 10 2026, PB): the 42 px icon, 3 px, the 13 px 700 word (the reference's .it): 61 px. BEFORE gap:4px, 50 px high, 600 12px, shadow .85
     ".bfp-feed.is-full .bfp-act:hover,.bfp-feed.is-full .bfp-act:focus-visible{background:transparent}",
     ".bfp-feed.is-full .bfp-act:focus-visible{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
-    ".bfp-feed.is-full .bfp-act svg{flex:none;width:30px;height:30px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}",
-    ".bfp-feed.is-full .bfp-act:not(.bfp-tip) svg{fill:currentColor;stroke:none}",
+    /* NAMED (Dec 10 2026, PB): the icons are the 42 px .bfpb-ic (above). BEFORE ".bfp-feed.is-full .bfp-act svg{flex:none;width:30px;height:30px;
+       filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}" and ".bfp-feed.is-full .bfp-act:not(.bfp-tip) svg{fill:currentColor;stroke:none}" */
     ".bfp-feed.is-full .bfp-act .ic-desk{display:none}",
     ".bfp-feed.is-full .bfp-act .ic-phone{display:block}",
     ".bfp-feed.is-full .bfp-act.is-zero [data-count]{display:none}",
@@ -250,11 +268,12 @@
     ".bfp-feed.is-full .bfp-tip.is-member{visibility:visible}",
     /* NAMED (Dec 10 2026, BZC): the coin image in the drawn coin's 30 px box (the rail's svg rule gave the drawing 30 x 30 and a drop shadow;
        the image gets the box only). BEFORE ".bfp-feed.is-full .bfp-tip svg{fill:#f5c46b;stroke:#0b1022}" */
-    ".bfp-feed.is-full .bfp-tip .bf-coin{flex:none;width:30px;height:30px;object-fit:contain}",
+    ".bfp-feed.is-full .bfp-tip .bf-coin{flex:none;width:40px;height:40px;object-fit:contain}",   // NAMED (Dec 10 2026, PB): 40 px in its 42 px slot. BEFORE 30px
     /* NAMED (Dec 10 2026, CT): an own post's Tip BFC is seen (and taps to its note); its tip count in gold, absolutely placed in the
        18 px gap under the 50 px slot, so nothing in the rail moves. BEFORE: none (an own post's slot stayed unseen). */
     ".bfp-feed.is-full .bfp-tip.is-own{visibility:visible;position:relative}",
-    ".bfp-feed.is-full .bfp-tip .bfp-tip-n{position:absolute;left:-6px;right:-6px;top:50px;font-size:11px;line-height:14px;font-weight:700;color:#f5c46b;text-align:center;white-space:nowrap}",
+    ".bfp-feed.is-full .bfp-tip .bfp-tip-n{position:absolute;left:-6px;right:-6px;top:61px;font-size:11px;line-height:14px;font-weight:700;color:#f5c46b;text-align:center;white-space:nowrap}",
+    /* NAMED (Dec 10 2026, PB): the own-post count stays under the coin: top 61px, in the 15 px gap under the 61 px slot. BEFORE top:50px */
     "#bfp-own-tip{position:fixed;z-index:2147483260;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;max-width:240px;box-sizing:border-box;padding:8px 12px;border-radius:12px;" +
       "background:rgba(5,7,15,.88);border:1px solid rgba(242,220,154,.45);color:#e6eaf5;font-size:13px;line-height:17px;font-weight:700;pointer-events:none;text-shadow:none}",
     "#bfp-own-tip[hidden]{display:none}",
@@ -436,13 +455,13 @@
     var own = p && p.mine === true && p.own_tips && typeof p.own_tips === "object" ? p.own_tips : null;
     if (own) {
       var has = typeof own.count === "number";
-      return '<button type="button" class="bfp-act bfp-tip is-own" data-act="tip" data-own="1" aria-label="' + esc("Tip BFC" + (has ? ", " + tipCount(own.count) : "")) + '">' + coinImg(30) +
+      return '<button type="button" class="bfp-act bfp-tip is-own" data-act="tip" data-own="1" aria-label="' + esc("Tip BFC" + (has ? ", " + tipCount(own.count) : "")) + '">' + pbCoin() +
         '<span>Tip BFC</span>' + (has ? '<span class="bfp-tip-n">' + esc(tipCount(own.count)) + '</span>' : "") + '</button>';
     }
     var can = !!(p && p.can_tip === true);
     return MEMBER === true && can
-      ? '<button type="button" class="bfp-act bfp-tip is-member" data-act="tip" data-tip="1" aria-label="Tip BFC">' + coinImg(30) + '<span>Tip BFC</span></button>'
-      : '<button type="button" class="bfp-act bfp-tip" data-act="tip"' + (can ? ' data-tip="1"' : "") + ' disabled tabindex="-1" aria-hidden="true">' + coinImg(30) + '<span>Tip BFC</span></button>';
+      ? '<button type="button" class="bfp-act bfp-tip is-member" data-act="tip" data-tip="1" aria-label="Tip BFC">' + pbCoin() + '<span>Tip BFC</span></button>'
+      : '<button type="button" class="bfp-act bfp-tip" data-act="tip"' + (can ? ' data-tip="1"' : "") + ' disabled tabindex="-1" aria-hidden="true">' + pbCoin() + '<span>Tip BFC</span></button>';
   }
   function setMember(on) {
     MEMBER = on === true;
@@ -503,14 +522,82 @@
     return '<button type="button" class="bfp-help" aria-label="' + esc(HELP.go + ": reply privately to " + who + " with your work") + '"><span class="bfp-help-i">' + TARGET + '</span>' +
       '<span class="bfp-help-txt"><span class="bfp-help-t">' + HELP.title + '</span><span class="bfp-help-s">' + HELP.sub + '</span></span><span class="bfp-help-go" aria-hidden="true">' + HELP.go + '</span></button>';
   }
+  /* NAMED (Dec 10 2026, PB, the owner's board post-buttons.html): the reference's filled shapes (its H, C with three dots, S and R paths,
+     viewBox 24), each in a 42 px .bfpb-ic; the Tip BFC coin at 40 px in the same 42 px slot (pbCoin); the maroon gradient and the cosmic
+     pattern defined once in the page (pbDefs, the reference's defs with bfpb- ids). BEFORE svg(ICON.like|talk|save, 22) and, for Share,
+     svg(ICON.share, 22) as .ic-desk with svg(ICON.shareFill, 22) as .ic-phone; the coin at 30 px; the Save word in a bare span. */
+  var PB_PATH = {
+    like: "M12 21.2C11.4 21.2 2.5 15.6 2.5 8.9 2.5 5.9 4.8 3.6 7.6 3.6c1.8 0 3.4 .9 4.4 2.3 1-1.4 2.6-2.3 4.4-2.3 2.8 0 5.1 2.3 5.1 5.3 0 6.7-8.9 12.3-9.5 12.3z",
+    talk: "M12 3C6.5 3 2.2 6.6 2.2 11.2c0 2.5 1.3 4.7 3.4 6.2-.2 1.3-.9 2.6-1.9 3.6 2-.1 3.8-.9 5-2 1 .3 2.1.4 3.3.4 5.5 0 9.8-3.7 9.8-8.2S17.5 3 12 3z",
+    save: "M6 2.6h12c.9 0 1.6.7 1.6 1.6v17.2c0 .7-.8 1.1-1.4.7L12 17.6l-6.2 4.5c-.6.4-1.4 0-1.4-.7V4.2c0-.9.7-1.6 1.6-1.6z",
+    share: "M13.6 3.4c-.5-.5-1.4-.1-1.4.6v3.6C6.6 8.3 3 12.3 2.4 18.8c-.1.7.8 1.1 1.3.5 2.1-2.6 4.8-3.9 8.5-4v3.8c0 .7.9 1.1 1.4.6l7.9-7.6c.3-.3.3-.9 0-1.2z"
+  };
+  var PB_DOTS = '<circle cx="7.6" cy="11.2" r="1.35" fill="#0b0b12"/><circle cx="12" cy="11.2" r="1.35" fill="#0b0b12"/><circle cx="16.4" cy="11.2" r="1.35" fill="#0b0b12"/>';
+  function pbIcon(kind) {
+    return '<span class="bfpb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="' + PB_PATH[kind] + '"/>' + (kind === "talk" ? PB_DOTS : "") + '</svg></span>';
+  }
+  function pbCoin() { return '<span class="bfpb-coin" aria-hidden="true">' + coinImg(40) + '</span>'; }
+  var PB_DEFS = '<svg id="bfpb-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' +
+    '<linearGradient id="bfpb-maroon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A0410"/><stop offset=".45" stop-color="#5E0A1D"/><stop offset=".6" stop-color="#76122A"/><stop offset="1" stop-color="#8E1C33"/></linearGradient>' +
+    '<radialGradient id="bfpb-neb" cx="38%" cy="35%" r="75%"><stop offset="0" stop-color="#2A1B4D"/><stop offset=".45" stop-color="#151028"/><stop offset="1" stop-color="#07060D"/></radialGradient>' +
+    '<radialGradient id="bfpb-neb2" cx="70%" cy="72%" r="40%"><stop offset="0" stop-color="#0E3A4A" stop-opacity=".8"/><stop offset="1" stop-color="#0E3A4A" stop-opacity="0"/></radialGradient>' +
+    '<pattern id="bfpb-cosmic" patternUnits="userSpaceOnUse" width="24" height="24"><rect width="24" height="24" fill="url(#bfpb-neb)"/><rect width="24" height="24" fill="url(#bfpb-neb2)"/>' +
+    '<circle cx="8.2" cy="6.1" r=".38" fill="#fff" opacity=".9"/><circle cx="15.4" cy="8.7" r=".26" fill="#cfe9ff" opacity=".8"/><circle cx="10.9" cy="12.6" r=".22" fill="#fff" opacity=".65"/><circle cx="14.1" cy="15.2" r=".34" fill="#e9dcff" opacity=".85"/><circle cx="7.4" cy="17.3" r=".2" fill="#fff" opacity=".6"/><circle cx="16.9" cy="4.4" r=".18" fill="#fff" opacity=".55"/><circle cx="12.3" cy="4.9" r=".16" fill="#cfe9ff" opacity=".6"/><circle cx="9.6" cy="9.4" r=".14" fill="#fff" opacity=".5"/></pattern>' +
+    '</defs></svg>';
+  function pbDefs() {
+    if (!document.body || document.getElementById("bfpb-defs")) return;
+    var box = document.createElement("div"); box.innerHTML = PB_DEFS;
+    document.body.appendChild(box.firstChild);
+  }
+  /* NAMED (Dec 10 2026, PB): the reference's animations, exactly its keyframes and timings (its burst, animLike, animSave, animShare):
+     the Sunburst on liking (the squeeze, the pop with a twist, the white flash into maroon, the maroon rays and ring, "+1" floating
+     up, the settle); Save's dip and spring with its starlight and violet sparks; Share's forward swoosh with its white and silver
+     sparks. Only on the person's own tap (toggle on liking or saving, and Share); never on unliking or unsaving. With
+     prefers-reduced-motion: none of them (the colour still changes). */
+  var PB_BC = { like: ["#B23A52", "#5E0A1D"], save: ["#CFE0FF", "#5B4A9A"], share: ["#FFFFFF", "#B9C3D9"] };
+  function pbStill() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function pbBurst(it, big, k) {
+    var bc = PB_BC[k || "like"], ic = it.querySelector(".bfpb-ic");
+    var ring = document.createElement("span"); ring.className = "bfpb-ring"; ic.appendChild(ring);
+    ring.style.borderColor = bc[1];
+    ring.animate([{ opacity: .9, transform: "scale(.6)" }, { opacity: 0, transform: "scale(1.9)" }], { duration: 520, easing: "ease-out" }).onfinish = function () { ring.remove(); };
+    var count = big ? 8 : 6;
+    for (var i = 0; i < count; i++) (function (i) {
+      var sp = document.createElement("span"); sp.className = "bfpb-spark"; sp.style.background = "linear-gradient(" + bc[0] + "," + bc[1] + ")"; ic.appendChild(sp);
+      var a = i / count * 360 + (big ? 0 : 30), d = big ? 34 : 26;
+      sp.animate([{ opacity: 1, transform: "rotate(" + a + "deg) translateY(-10px) scale(.4)" }, { opacity: 1, transform: "rotate(" + a + "deg) translateY(-" + d + "px) scale(1)", offset: .6 },
+        { opacity: 0, transform: "rotate(" + a + "deg) translateY(-" + (d + 10) + "px) scale(.3)" }], { duration: 560, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = function () { sp.remove(); };
+    })(i);
+  }
+  function pbLike(it) {
+    var ic = it.querySelector(".bfpb-ic");
+    ic.animate([{ transform: "scale(1)" }, { transform: "scale(.72) rotate(-6deg)", offset: .18 }, { transform: "scale(1.38) rotate(8deg)", offset: .45 }, { transform: "scale(.94) rotate(-3deg)", offset: .68 }, { transform: "scale(1.06)", offset: .84 }, { transform: "scale(1)" }], { duration: 620, easing: "ease-out" });
+    var path = ic.querySelector("path");
+    path.animate([{ fill: "#fff", filter: "brightness(1.8)" }, { filter: "brightness(1)", offset: .5 }], { duration: 500 });
+    pbBurst(it, true, "like");
+    var p1 = document.createElement("span"); p1.className = "bfpb-plus1"; p1.textContent = "+1"; p1.setAttribute("aria-hidden", "true"); it.appendChild(p1);
+    p1.animate([{ opacity: 0, transform: "translate(-50%,6px)" }, { opacity: 1, transform: "translate(-50%,-10px)", offset: .35 }, { opacity: 0, transform: "translate(-50%,-26px)" }], { duration: 800, easing: "ease-out" }).onfinish = function () { p1.remove(); };
+  }
+  function pbSave(it) {
+    it.querySelector(".bfpb-ic").animate([{ transform: "translateY(0)" }, { transform: "translateY(5px) scaleY(.86)", offset: .3 }, { transform: "translateY(-4px) scaleY(1.08)", offset: .6 }, { transform: "none" }], { duration: 480, easing: "ease-out" });
+    pbBurst(it, false, "save");
+  }
+  function pbShare(it) {
+    it.querySelector(".bfpb-ic").animate([{ transform: "none" }, { transform: "translateX(7px) rotate(-10deg) scale(1.12)", offset: .4 }, { transform: "translateX(-2px)", offset: .7 }, { transform: "none" }], { duration: 480, easing: "ease-out" });
+    pbBurst(it, false, "share");
+  }
+  function pbPlay(btn, kind) {
+    if (pbStill() || !btn || typeof btn.animate !== "function" || !btn.querySelector(".bfpb-ic")) return;
+    if (kind === "like") pbLike(btn); else if (kind === "save") pbSave(btn); else if (kind === "share") pbShare(btn);
+  }
   function actionsHtml(p) {
+    pbDefs();
     return '<div class="bfp-actions">' + railAvatar(p) +
-      act("like", p.like_count, "Like", "Like, " + n(p.like_count), !!p.liked, svg(ICON.like, 22)) +
-      act("talk", p.comment_count, "Talk", "Talk, " + n(p.comment_count) + " comments", undefined, svg(ICON.talk, 22)) +
+      act("like", p.like_count, "Like", "Like, " + n(p.like_count), !!p.liked, pbIcon("like")) +
+      act("talk", p.comment_count, "Talk", "Talk, " + n(p.comment_count) + " comments", undefined, pbIcon("talk")) +
       tipHtml(p) +
-      '<button type="button" class="bfp-act" data-act="save" aria-pressed="' + !!p.saved + '" aria-label="Save">' + svg(ICON.save, 22) + '<span>' + (p.saved ? "Saved" : "Save") + '</span></button>' +
-      act("share", p.share_count, "Share", "Share, " + n(p.share_count), undefined,
-        svg(ICON.share, 22).replace("<svg ", '<svg class="ic-desk" ') + svg(ICON.shareFill, 22).replace("<svg ", '<svg class="ic-phone" ')) +
+      '<button type="button" class="bfp-act" data-act="save" aria-pressed="' + !!p.saved + '" aria-label="Save">' + pbIcon("save") + '<span class="bfp-save-w">' + (p.saved ? "Saved" : "Save") + '</span></button>' +
+      act("share", p.share_count, "Share", "Share, " + n(p.share_count), undefined, pbIcon("share")) +
       '<span class="bfp-time">' + esc(ago(p.published_at || p.created_at)) + '</span>' +
       '</div>';
   }
@@ -714,7 +801,9 @@
       btn.disabled = false;
       if (!r.ok) { note(el, r.body.error || "That did not work. Try again."); return; }
       btn.setAttribute("aria-pressed", String(on));
-      if (kind === "save") { btn.querySelector("span").textContent = on ? "Saved" : "Save"; posts[id].saved = on; }
+      if (on) pbPlay(btn, kind);   // NAMED (Dec 10 2026, PB): the Sunburst (like) or the dip and spring (save), on liking or saving only
+      // NAMED (Dec 10 2026, PB): the Save word has its own class (the icon is a span now). BEFORE btn.querySelector("span")
+      if (kind === "save") { btn.querySelector(".bfp-save-w").textContent = on ? "Saved" : "Save"; posts[id].saved = on; }
       else posts[id].liked = on;
       refreshCounts(el, r.body);
     }).catch(function () { btn.disabled = false; note(el, "That did not work. Check your connection."); });
@@ -1124,7 +1213,7 @@
     else if (kind === "talk") openTalk(post.getAttribute("data-post"), act);
     // NAMED (Dec 10 2026, CT): + an own post's slot (data-own) shows its note (ownTipNote)
     else if (kind === "tip") { if (act.getAttribute("data-own") === "1") ownTipNote(post, act); else if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act); }   // NAMED (Dec 3 2026, CF1): BEFORE soon("tip", act). NAMED (Dec 10 2026, CT): your own post's Tip BFC shows its note (ownTipNote); BEFORE `if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act);` only
-    else if (kind === "share") { if (phone() && post.closest(".bfp-feed.is-full")) options(post, act); else share(post); }
+    else if (kind === "share") { pbPlay(act, "share"); if (phone() && post.closest(".bfp-feed.is-full")) options(post, act); else share(post); }   // NAMED (Dec 10 2026, PB): + the swoosh (pbPlay). BEFORE without it
   });
   /* NAMED (Nov 20 2026, FX1): the approved design has no three-dot menu on a full-screen post, so on a phone Share opens the
      post's options: Share link first, then (the author's) Edit and Delete, or Report, Block and Mute (scripts/bf-safety.js). */
