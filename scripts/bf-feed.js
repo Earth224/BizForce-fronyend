@@ -161,8 +161,10 @@
     ".bfpb-ic{position:relative;flex:none;display:block;width:42px;height:42px;filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.55))}",
     ".bfpb-ic svg{display:block;width:100%;height:100%;overflow:visible}",
     ".bfpb-ic path{fill:#fff;stroke:none}",
-    ".bfp-act[aria-pressed=true][data-act=like] .bfpb-ic path{fill:url(#bfpb-maroon);stroke:#1E0207;stroke-width:.7px;stroke-linejoin:round;shape-rendering:geometricPrecision}",
-    ".bfp-act[aria-pressed=true][data-act=save] .bfpb-ic path{fill:url(#bfpb-cosmic);stroke:#05040A;stroke-width:.7px;stroke-linejoin:round;shape-rendering:geometricPrecision}",
+    /* NAMED (Dec 11 2026, SCM-2): the Market listing rail (bf-home-tabs.js .bfm-act, data-mact) shares these two rules: its liked heart maroon and its
+       saved bookmark cosmic, with the same dark edges. BEFORE each rule named only the post rail (.bfp-act[...][data-act=...]). */
+    ".bfm-act[aria-pressed=true][data-mact=like] .bfpb-ic path,.bfp-act[aria-pressed=true][data-act=like] .bfpb-ic path{fill:url(#bfpb-maroon);stroke:#1E0207;stroke-width:.7px;stroke-linejoin:round;shape-rendering:geometricPrecision}",
+    ".bfm-act[aria-pressed=true][data-mact=save] .bfpb-ic path,.bfp-act[aria-pressed=true][data-act=save] .bfpb-ic path{fill:url(#bfpb-cosmic);stroke:#05040A;stroke-width:.7px;stroke-linejoin:round;shape-rendering:geometricPrecision}",
     /* the coin in the same 42 px slot at 40 px, as approved: no shadow, filter or effect on it (the slot has none either) */
     ".bfpb-coin{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px}",
     ".bfpb-coin .bf-coin{flex:none;width:40px;height:40px;object-fit:contain}",
@@ -596,7 +598,9 @@
       act("like", p.like_count, "Like", "Like, " + n(p.like_count), !!p.liked, pbIcon("like")) +
       act("talk", p.comment_count, "Talk", "Talk, " + n(p.comment_count) + " comments", undefined, pbIcon("talk")) +
       tipHtml(p) +
-      '<button type="button" class="bfp-act" data-act="save" aria-pressed="' + !!p.saved + '" aria-label="Save">' + pbIcon("save") + '<span class="bfp-save-w">' + (p.saved ? "Saved" : "Save") + '</span></button>' +
+      // NAMED (Dec 11 2026, SCM-2): Save shows the post's number of saves (every member's, save_count, with Like's formatter n), never the words Save or
+      // Saved; 0 shows as 0. BEFORE '<span class="bfp-save-w">' + (p.saved ? "Saved" : "Save") + '</span>' and aria-label "Save".
+      '<button type="button" class="bfp-act" data-act="save" aria-pressed="' + !!p.saved + '" aria-label="Save, ' + n(p.save_count) + '">' + pbIcon("save") + '<span data-count="save">' + n(p.save_count) + '</span></button>' +
       act("share", p.share_count, "Share", "Share, " + n(p.share_count), undefined, pbIcon("share")) +
       '<span class="bfp-time">' + esc(ago(p.published_at || p.created_at)) + '</span>' +
       '</div>';
@@ -792,21 +796,36 @@
       if (x.parentNode && x.parentNode.classList) x.parentNode.classList.toggle("is-zero", !(Number(v) > 0));   // NAMED (Nov 20 2026, FX1)
     };
     put('[data-count="like"]', p.like_count); put('[data-count="talk"]', p.comment_count); put('[data-count="share"]', p.share_count);
+    if (typeof b.save_count === "number") pbSaveCount(el, b.save_count);   // NAMED (Dec 11 2026, SCM-2): the server's number wins
+  }
+  /* NAMED (Dec 11 2026, SCM-2): Save's number (and its spoken label) on one post, kept in the post's data. */
+  function pbSaveCount(el, v) {
+    var p = posts[el.getAttribute("data-post")];
+    if (p) p.save_count = v;
+    var x = el.querySelector('[data-count="save"]');
+    if (!x) return;
+    x.textContent = n(v);
+    if (x.parentNode && x.parentNode.setAttribute) x.parentNode.setAttribute("aria-label", "Save, " + n(v));
   }
   function toggle(el, kind, btn) {
     if (needSignIn(el)) return;
     var id = el.getAttribute("data-post"), on = btn.getAttribute("aria-pressed") !== "true";
     btn.disabled = true;
+    // NAMED (Dec 11 2026, SCM-2): Save's number moves by one at once on the tap; the server's number wins when it answers (refreshCounts); a refused
+    // or failed save puts the number back.
+    var was = Number((posts[id] || {}).save_count) || 0;
+    if (kind === "save") pbSaveCount(el, Math.max(0, was + (on ? 1 : -1)));
     call(on ? "POST" : "DELETE", "/api/posts/" + encodeURIComponent(id) + "/" + kind).then(function (r) {
       btn.disabled = false;
-      if (!r.ok) { note(el, r.body.error || "That did not work. Try again."); return; }
+      if (!r.ok) { if (kind === "save") pbSaveCount(el, was); note(el, r.body.error || "That did not work. Try again."); return; }
       btn.setAttribute("aria-pressed", String(on));
       if (on) pbPlay(btn, kind);   // NAMED (Dec 10 2026, PB): the Sunburst (like) or the dip and spring (save), on liking or saving only
       // NAMED (Dec 10 2026, PB): the Save word has its own class (the icon is a span now). BEFORE btn.querySelector("span")
-      if (kind === "save") { btn.querySelector(".bfp-save-w").textContent = on ? "Saved" : "Save"; posts[id].saved = on; }
+      // NAMED (Dec 11 2026, SCM-2): no Save or Saved word any more (the number is set above). BEFORE btn.querySelector(".bfp-save-w").textContent = on ? "Saved" : "Save"
+      if (kind === "save") posts[id].saved = on;
       else posts[id].liked = on;
       refreshCounts(el, r.body);
-    }).catch(function () { btn.disabled = false; note(el, "That did not work. Check your connection."); });
+    }).catch(function () { btn.disabled = false; if (kind === "save") pbSaveCount(el, was); note(el, "That did not work. Check your connection."); });
   }
   function share(el) {
     var id = el.getAttribute("data-post"), p = posts[id] || {};
@@ -1458,5 +1477,8 @@
   window.BFFeed = { WHEN_WORDS: WHEN_WORDS, HELP: HELP, FOUND_TEXT: FOUND_TEXT, kindHtml: kindHtml, helpHtml: helpHtml,   // NAMED (Nov 23 2026, P3-3)
     mount: mount, postEl: postEl, openTalk: openTalk, closeTalk: closeTalk, openPhoto: openPhoto, share: share, call: call, soon: soon, closeSoon: closeSoon, initials: initials,
     videoHtml: videoHtml, video: video,   // NAMED (Nov 30 2026, CB6)
+    // NAMED (Dec 11 2026, SCM-2): PB's rail pieces, shared with the Market listing rail (bf-home-tabs.js): the shapes, the gradient and pattern, the
+    // animations and Like's number format. One copy only.
+    pb: { icon: pbIcon, defs: pbDefs, play: pbPlay, count: n },
     addStyle: addStyle, follow: follow, setMember: setMember, stripHtml: stripHtml, ICON: ICON, svg: svg, esc: esc, safeUrl: safeUrl, COMMENT_MAX: COMMENT_MAX, BODY_MAX: BODY_MAX };
 })();

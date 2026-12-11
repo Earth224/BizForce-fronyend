@@ -198,9 +198,12 @@
       ".bfm-buy{height:44px;padding:0 26px;border-radius:22px;border:0;background:var(--bf-accent-a, #22d3ee);color:#070b18;font:700 15px/1 " + F + ";cursor:pointer}",
       ".bfm-rail{display:flex;align-items:center;gap:4px;padding:6px 10px 12px}",
       ".bfm-av{display:none}",
-      ".bfm-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#c9d1e6;font:600 13px/1 " + F + ";cursor:pointer}",
-      ".bfm-act[aria-pressed=true]{color:var(--bf-accent-a, #22d3ee)}",
-      ".bfm-act svg{width:22px;height:22px}",
+      /* NAMED (Dec 11 2026, SCM-2, the owner's board market-mock.png): the listing rail is PB's buttons (bf-feed.js BFFeed.pb: the 42 px filled shapes,
+         maroon liked, cosmic saved, white Share, the animations), the words and counts 700 13 px with the reference's shadow. BEFORE
+         font 600, no shadow, ".bfm-act[aria-pressed=true]{color:var(--bf-accent-a, #22d3ee)}" and ".bfm-act svg{width:22px;height:22px}"
+         (22 px outline icons, a pressed button's text cyan). */
+      ".bfm-act{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#c9d1e6;font:700 13px/1 " + F + ";text-shadow:0 1px 3px rgba(0,0,0,.7);font-variant-numeric:tabular-nums;cursor:pointer}",
+      ".bfm-word{display:none}",
       ".bfm-note{margin:0 16px 12px;color:#a9b3cc;font-size:.85rem}",
       ".bfm-note:empty{display:none}",
       ".bfm-end{margin:0;padding:12px;color:#a9b3cc;font-size:.88rem;text-align:center}",
@@ -269,17 +272,21 @@
       ".bfm-list.is-full .bfm-shade{display:block;position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg,rgba(5,7,15,0) 0%,rgba(5,7,15,.75) 100%);pointer-events:none}",
       ".bfm-list.is-full .bfm-meta{position:absolute;left:14px;right:80px;bottom:16px;z-index:2;padding:0;text-shadow:0 1px 3px rgba(0,0,0,.85)}",
       ".bfm-list.is-full .bfm-buy{text-shadow:none}",
-      ".bfm-list.is-full .bfm-rail{position:absolute;right:10px;bottom:16px;z-index:2;width:60px;flex-direction:column;align-items:center;gap:18px;padding:0}",
+      ".bfm-list.is-full .bfm-rail{position:absolute;right:10px;bottom:16px;z-index:2;width:60px;flex-direction:column;align-items:center;gap:15px;padding:0}",   // NAMED (Dec 11 2026, SCM-2): the avatar and the four buttons 15 px apart, as the post rail. BEFORE gap:18px
       ".bfm-list.is-full .bfm-av{display:block;position:relative;width:52px;height:52px;flex:none}",
       ".bfm-list.is-full .bfm-pic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#f5c46b,#e06a00);color:#070b18;font:700 16px/1 " + F + ";text-decoration:none}",
       ".bfm-list.is-full .bfm-pic img{width:100%;height:100%;object-fit:cover}",
       ".bfm-list.is-full .bfm-badge{position:absolute;left:4px;top:22px;width:44px;height:44px;padding:0;margin:0;border:0;background:transparent;cursor:pointer}",
       ".bfm-list.is-full .bfm-badge span{position:absolute;left:11px;top:19px;width:22px;height:22px;border-radius:50%;background:var(--bf-accent-a, #22d3ee);color:#070b18;display:flex;align-items:center;justify-content:center}",
       ".bfm-list.is-full .bfm-badge[hidden]{display:none}",
-      ".bfm-list.is-full .bfm-act{flex-direction:column;justify-content:flex-start;gap:4px;width:60px;min-width:60px;min-height:50px;height:50px;padding:0;border-radius:0;color:#fff;font:600 12px/16px " + F + ";text-shadow:0 1px 3px rgba(0,0,0,.85)}",
-      ".bfm-list.is-full .bfm-act svg{width:30px;height:30px;fill:currentColor;stroke:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}",
-      ".bfm-list.is-full .bfm-act[data-mact=save] svg,.bfm-list.is-full .bfm-act[data-mact=share] svg{width:28px;height:28px}",
-      ".bfm-list.is-full .bfm-act[aria-pressed=true]{color:var(--bf-accent-a, #22d3ee)}",
+      /* NAMED (Dec 11 2026, SCM-2): each button as the post rail's: 61 px (the 42 px shape, 3, a 16 px line), 700 13 px with the .7 shadow; Like shows its
+         word when nobody has liked yet, as a post's does. BEFORE gap:4px, 50 px, 600 12px/16px with a .85 shadow, and
+         ".bfm-list.is-full .bfm-act svg{width:30px;height:30px;fill:currentColor;stroke:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}",
+         ".bfm-list.is-full .bfm-act[data-mact=save] svg,.bfm-list.is-full .bfm-act[data-mact=share] svg{width:28px;height:28px}" and
+         ".bfm-list.is-full .bfm-act[aria-pressed=true]{color:var(--bf-accent-a, #22d3ee)}". */
+      ".bfm-list.is-full .bfm-act{flex-direction:column;justify-content:flex-start;gap:3px;width:60px;min-width:60px;min-height:61px;height:61px;padding:0;border-radius:0;color:#fff;font:700 13px/16px " + F + ";text-shadow:0 1px 3px rgba(0,0,0,.7)}",
+      ".bfm-list.is-full .bfm-act.is-zero [data-mcount]{display:none}",
+      ".bfm-list.is-full .bfm-act.is-zero .bfm-word{display:inline}",
       ".bfm-list.is-full .bfm-note{position:absolute;left:14px;right:80px;top:110px;z-index:3;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff}",
       ".bfh-s-in{max-width:none}",
       "body.bfh-searching #bf-tabbar{z-index:46}",
@@ -597,6 +604,9 @@
     S.market.io.observe(end);
   }
   function cardEl(l) {
+    // NAMED (Dec 11 2026, SCM-2): PB's pieces from bf-feed.js (its style and the gradient and pattern, once in the page)
+    var PB = window.BFFeed.pb;
+    window.BFFeed.addStyle(); PB.defs();
     var s = l.seller || {}, me = myId();
     var canFollow = !!me && s.id !== me && !l.following;
     var el = document.createElement("article");
@@ -613,10 +623,13 @@
       (s.id === me ? "" : '<button type="button" class="bfm-buy" data-bf-buy data-mact="buy"' + (s.id ? ' data-seller-id="' + esc(s.id) + '"' : "") + (l.id ? ' data-listing-id="' + esc(l.id) + '"' : "") /* NAMED (Nov 28 2026, CB1B): + the listing id */ + ' aria-label="Buy ' + esc(l.title) + ', ' + n(l.price_bfc) + ' BFC">Buy</button>') + '</div></div>' +
       '<div class="bfm-rail"><span class="bfm-av"><a class="bfm-pic" href="' + esc(safeUrl(s.link) || "#") + '" aria-label="' + esc(s.name || "The seller") + '\'s profile">' + pic + '</a>' +
       (canFollow ? '<button type="button" class="bfm-badge" data-hfollow="' + esc(s.id) + '" aria-label="Follow ' + esc(s.name || "the seller") + '"><span>' + svg(ICON.plus, 14) + '</span></button>' : "") + '</span>' +
-      '<button type="button" class="bfm-act" data-mact="like" aria-pressed="' + !!l.liked + '" aria-label="Like">' + svg(ICON.like, 22, true) + '<span>Like</span></button>' +
-      '<button type="button" class="bfm-act" data-mact="ask" aria-label="Ask the seller">' + svg(ICON.ask, 22, true) + '<span>Ask</span></button>' +   // NAMED (Nov 28 2026, CB1B): BEFORE data-members-only
-      '<button type="button" class="bfm-act" data-mact="save" aria-pressed="' + !!l.saved + '" aria-label="Save">' + svg(ICON.save, 22, true) + '<span>' + (l.saved ? "Saved" : "Save") + '</span></button>' +
-      '<button type="button" class="bfm-act" data-mact="share" aria-label="Share">' + svg(ICON.share, 22, true) + '<span>Share</span></button></div>' +
+      // NAMED (Dec 11 2026, SCM-2, market-mock.png): PB's buttons (BFFeed.pb): Like with the listing's like count, Ask with the white bubble and its three
+      // dots, Save with the listing's save count (every member's), Share. BEFORE svg(ICON.like|ask|save|share, 22, true) with the words Like,
+      // Ask, Save or Saved, and Share, and aria-labels "Like" and "Save".
+      '<button type="button" class="bfm-act' + (Number(l.like_count) > 0 ? "" : " is-zero") + '" data-mact="like" aria-pressed="' + !!l.liked + '" aria-label="Like, ' + PB.count(l.like_count) + '">' + PB.icon("like") + '<span data-mcount="like">' + PB.count(l.like_count) + '</span><span class="bfm-word" aria-hidden="true">Like</span></button>' +
+      '<button type="button" class="bfm-act" data-mact="ask" aria-label="Ask the seller">' + PB.icon("talk") + '<span>Ask</span></button>' +   // NAMED (Nov 28 2026, CB1B): BEFORE data-members-only
+      '<button type="button" class="bfm-act" data-mact="save" aria-pressed="' + !!l.saved + '" aria-label="Save, ' + PB.count(l.save_count) + '">' + PB.icon("save") + '<span data-mcount="save">' + PB.count(l.save_count) + '</span></button>' +
+      '<button type="button" class="bfm-act" data-mact="share" aria-label="Share">' + PB.icon("share") + '<span>Share</span></button></div>' +
       '<p class="bfm-note" role="status"></p>';
     return el;
   }
@@ -629,13 +642,31 @@
   function react(card, l, kind, btn) {
     var on = btn.getAttribute("aria-pressed") !== "true";
     btn.disabled = true;
+    // NAMED (Dec 11 2026, SCM-2): as a post's: Save's number moves by one at once, the server's numbers win when it answers (the routes answer
+    // like_count and save_count, migration 218), a refused or failed save puts the number back; liking or saving plays PB's animation.
+    var was = Number(l.save_count) || 0;
+    if (kind === "save") listingCounts(card, l, { save_count: Math.max(0, was + (on ? 1 : -1)) });
     call(on ? "POST" : "DELETE", "/api/listings/" + encodeURIComponent(l.id) + "/" + kind).then(function (r) {
       btn.disabled = false;
-      if (!r.ok) { cardNote(card, r.body.error || "That did not work. Try again."); return; }
+      if (!r.ok) { if (kind === "save") listingCounts(card, l, { save_count: was }); cardNote(card, r.body.error || "That did not work. Try again."); return; }
       btn.setAttribute("aria-pressed", String(on));
-      if (kind === "save") btn.querySelector("span").textContent = on ? "Saved" : "Save";
+      if (on) window.BFFeed.pb.play(btn, kind);
+      // NAMED (Dec 11 2026, SCM-2): BEFORE if (kind === "save") btn.querySelector("span").textContent = on ? "Saved" : "Save";
       l[kind === "like" ? "liked" : "saved"] = on;
-    }).catch(function () { btn.disabled = false; cardNote(card, "That did not work. Check your connection."); });
+      listingCounts(card, l, r.body);
+    }).catch(function () { btn.disabled = false; if (kind === "save") listingCounts(card, l, { save_count: was }); cardNote(card, "That did not work. Check your connection."); });
+  }
+  /* NAMED (Dec 11 2026, SCM-2): a listing's Like and Save numbers (and their spoken labels), from the server's answer or the tap's one-step change. */
+  function listingCounts(card, l, b) {
+    ["like_count", "save_count"].forEach(function (k) { if (b && typeof b[k] === "number") l[k] = b[k]; });
+    var put = function (k, v, word) {
+      var x = card.querySelector('[data-mcount="' + k + '"]');
+      if (!x) return;
+      x.textContent = window.BFFeed.pb.count(v);
+      x.parentNode.setAttribute("aria-label", word + ", " + window.BFFeed.pb.count(v));
+      if (k === "like") x.parentNode.classList.toggle("is-zero", !(Number(v) > 0));
+    };
+    put("like", l.like_count, "Like"); put("save", l.save_count, "Save");
   }
   function shareListing(card, l) {
     var url = ORIGIN + (safeUrl(l.link) || "/listing/" + l.id);
