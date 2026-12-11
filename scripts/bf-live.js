@@ -990,7 +990,23 @@
     ".bflv-czh{font-size:11.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:14px;white-space:nowrap}",
     ".bflv-czt.is-left .bflv-czh,.bflv-czt.is-right .bflv-czh{font-size:12.5px}",
     ".bflv-czr{height:32px;padding:0 14px;border-radius:16px;background:rgba(5,7,15,.88);border:1px solid #2B3A6B;color:#E6EAF5;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;pointer-events:auto}",
-    ".bflv-cz[hidden],.bflv-czt[hidden],.bflv-tdim[hidden],.bflv-tpop[hidden]{display:none}"
+    ".bflv-cz[hidden],.bflv-czt[hidden],.bflv-tdim[hidden],.bflv-tpop[hidden]{display:none}",
+    /* NAMED (Dec 10 2026, CT): the coin tip effect (coin-tip-effect.html, the approved reference: its stage, coin, sparks, rings and
+       label, copied exactly; the label in the app's own font, as no font is added). A page-only layer over the whole Live screen, above
+       the camera, the comments and the bars, below the Tools dim and the sheets; nothing in it can be tapped (pointer-events none), so
+       every live control under it still gets its tap. It is never drawn into the stream: the host's composite canvas draws only the
+       camera and the photo. BEFORE: none. */
+    "#bflv .bflv-fx{position:absolute;inset:0;z-index:19;pointer-events:none;overflow:hidden}",
+    "#bflv .bflv-fx *{pointer-events:none}",
+    ".bflv-fxs{position:absolute;left:0;right:0;top:calc(50% - 192px);height:360px}",
+    ".bflv-fxc{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0}",
+    ".bflv-fxc img{width:100%;height:100%;display:block}",
+    ".bflv-fxp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;opacity:0}",
+    ".bflv-fxr{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;opacity:0}",
+    ".bflv-fxl{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0}",
+    ".bflv-fxl span{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:18px;background:rgba(5,7,15,.82);border:1px solid rgba(242,220,154,.45);font-weight:700;font-size:14px;color:#E6EAF5}",
+    ".bflv-fxl i{width:24px;height:24px;border-radius:12px;background:linear-gradient(135deg,#f0caa8,#cfa07c);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800}",
+    ".bflv-fxl b{color:#F2DC9A}"
   ].join("\n");
   function addStyle() { if (document.getElementById("bflv-style")) return; var s = document.createElement("style"); s.id = "bflv-style"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -1227,11 +1243,12 @@
     function go() {
       if (self.closed) return;
       self.stats.polls++;
+      var backlog = !self.last;   // NAMED (Dec 10 2026, CT): with no ?after= the server sends the last comments back: never a tip effect
       call("GET", "/api/live/" + encodeURIComponent(self.id) + "/comments" + (self.last ? "?after=" + self.last : "")).then(function (r) {
         if (self.closed) return;
         if (r.ok) {
           if (!self.helloed && r.body.flags) { self.helloed = true; self.on("hello", Object.assign({ comments: [] }, r.body.flags)); }
-          (r.body.events || []).forEach(function (e) { self.on(e.type, e.data, e.id); });
+          (r.body.events || []).forEach(function (e) { self.on(e.type, e.data, e.id, backlog); });   // NAMED (Dec 10 2026, CT): + backlog
           if (r.body.last_id) self.last = r.body.last_id;
           if (r.body.product !== undefined) self.on("product", { product: r.body.product });   // NAMED (Dec 6 2026, MG-B)
           if (r.body.ended) { self.on("ended", r.body); return; }
@@ -1280,9 +1297,12 @@
     }
     return C;
   }
-  function cmStop() { if (S.cm) { S.cm.room.close(); S.cm = null; } }
-  function cmOn(type, d, id) {
+  function cmStop() { if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
+  function cmOn(type, d, id, backlog) {
     var C = S.cm; if (!C) return;
+    // NAMED (Dec 10 2026, CT): a tip that arrives while watching plays the coin effect (fxTip); the comments the first poll sends back
+    // (backlog) never do, nor a tip from someone this viewer hid. BEFORE: function cmOn(type, d, id), and a tip only went to cmAdd.
+    if (type === "tip" && !backlog && d && !(!C.host && d.user && C.hidden[d.user.id] && d.user.id !== C.me)) fxTip(d, id);
     if (type === "hello") {
       C.flags = d; C.ready = true; C.me = d.you || C.me; C.muted = !!d.muted;
       // NAMED (Dec 6 2026, MG-B): the pinned product for late joiners; a host whose pin the server no longer holds (it restarted) pins it again
@@ -1328,6 +1348,143 @@
   function cmRemove(test) {
     var box = document.getElementById("bflvCmts"); if (!box) return;
     Array.prototype.slice.call(box.children).forEach(function (el) { if (el._d && test(el._d)) box.removeChild(el); });
+  }
+
+  /* ══ NAMED (Dec 10 2026, CT): THE COIN TIP EFFECT ══
+     When a BFC tip arrives in a live (the "tip" event every stream gets), the host and every viewer see the approved effect over the
+     video for 2.6 s with its label "<name> sent <amount> BFC": A "spin" (materialize, spin, dissolve) with sound A Sparkle, B "trip"
+     (psychedelic vibration) with B Warp, C "drop" (drop, bounce, burst) with C Bloom. Which one, and every spark's place, comes from the
+     tip's own id (its comment id, or its event id, the same for everyone), never from Math.random, so everyone sees the same effect.
+     Only tips that arrive while watching: the comments a stream or the first poll sends back when it opens never play. Tips in a row
+     play one after another; at most 5 wait (the one playing counts); any beyond add "+N more" to the last label. The sound plays only
+     once the page may play audio (scripts/bf-coin-sound.js: after the person's first tap) and never while a viewer has the live muted
+     (the video's own mute: "Tap for sound" not yet tapped); the host hears it. prefers-reduced-motion: the coin only fades in and out
+     with the label (no spin, shake, rings or sparks). The timings, keyframes, sparks and colours are coin-tip-effect.html's. BEFORE: none. */
+  var FX_T = 2600, FX_MAX = 5, FX_GAP = 150, FX_KINDS = ["spin", "trip", "drop"], FX_SOUND = { spin: "sparkle", trip: "warp", drop: "bloom" };
+  var FX_GOLD = ["#F7DD8A", "#D4AF37", "#FFF3C4", "#B8860B"], FX_CY = ["#22D3EE", "#7DE8F8"];
+  function fxHash(s) { s = String(s); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function fxRand(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function fxKey(d, id) { return d && d.cid ? "c:" + d.cid : "e:" + id; }
+  function fxPick(key) { return FX_KINDS[fxHash(key) % 3]; }
+  function fxCoin(n) {
+    var b = "/images/bizcash/coin-";
+    return '<img src="' + b + n + '.png" srcset="' + b + n + ".png 1x, " + b + (2 * n) + ".png 2x, " + b + (3 * n) + '.png 3x" width="' + n + '" height="' + n + '" alt="" draggable="false" decoding="async">';
+  }
+  function fxInitials(name) {
+    var w = String(name || "?").replace(/^@/, "").trim().split(/\s+/).filter(Boolean);
+    return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[1].charAt(0) : "")).toUpperCase();
+  }
+  function fxReduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function fxState() { return S.fx || (S.fx = { q: [], playing: null, played: [], seen: {}, sounds: [], t: null }); }
+  function fxLabel(it) {
+    return '<span><i>' + esc(fxInitials(it.name)) + '</i>' + esc(it.name) + ' sent <b>' + esc(Number(it.amount).toLocaleString("en-US")) + ' BFC</b>' +
+      (it.more ? ' <b class="bflv-fxmore">+' + it.more + ' more</b>' : "") + '</span>';
+  }
+  /* a tip from the event stream: queued when it is new to this screen */
+  function fxTip(d, id) {
+    var F = fxState(), key = fxKey(d, id);
+    if (!d || F.seen[key]) return false;
+    F.seen[key] = 1;
+    var it = { key: key, fx: fxPick(key), name: (d.user && d.user.name) || "A member", amount: Number(d.amount) || 0, more: 0, got: Date.now() };
+    var waiting = F.q.length + (F.playing ? 1 : 0);
+    if (waiting >= FX_MAX) {
+      var last = F.q.length ? F.q[F.q.length - 1] : F.playing; last.more++;
+      if (last === F.playing && F.labelEl) F.labelEl.innerHTML = fxLabel(last);
+      return false;
+    }
+    F.q.push(it);
+    if (!F.playing) fxNext();
+    return true;
+  }
+  function fxNext() {
+    var F = fxState(); F.playing = null; F.labelEl = null;
+    var it = F.q.shift(); if (!it) return;
+    var r = S.root; if (!r || r.hidden) { F.q = []; return; }
+    F.playing = it;
+    var layer = r.querySelector(".bflv-fx");
+    if (!layer) { layer = document.createElement("div"); layer.className = "bflv-fx"; layer.setAttribute("aria-hidden", "true"); r.appendChild(layer); }
+    layer.innerHTML = '<div class="bflv-fxs"></div>';
+    var st = layer.firstChild, reduced = fxReduced();
+    it.anims = fxBuild(st, it, reduced); it.reduced = reduced; it.at = Date.now();
+    F.labelEl = st.querySelector(".bflv-fxl");
+    it.sound = fxSound(it);
+    F.played.push({ key: it.key, fx: it.fx, reduced: reduced, sound: it.sound, at: it.at, name: it.name, amount: it.amount });
+    if (F.played.length > 50) F.played.shift();
+    clearTimeout(F.t);
+    F.t = setTimeout(function () { if (S.fx !== F) return; if (layer.parentNode) layer.innerHTML = ""; fxNext(); }, FX_T + FX_GAP);
+  }
+  /* the sound: the host hears it; a viewer only when the live is not muted; both only once the page may play audio */
+  function fxSound(it) {
+    var C = S.cm, snd = window.BFCoinSound;
+    if (!snd || !C) return null;
+    if (!C.host && !(S.video && S.video.muted === false)) return null;
+    return snd.play(FX_SOUND[it.fx], "live-tip") ? FX_SOUND[it.fx] : null;
+  }
+  function fxStop() { var F = S.fx; if (F) { clearTimeout(F.t); F.q = []; F.playing = null; } S.fx = null; }
+  /* coin-tip-effect.html's build(fx), with its Math.random replaced by the tip's own seeded numbers */
+  function fxBuild(st, it, reduced) {
+    var A = [], T = FX_T, fx = it.fx, rnd = fxRand(fxHash(it.key) ^ 0x9E3779B9), N = 26;
+    function el(cls, html) { var d = document.createElement("div"); d.className = cls; if (html) d.innerHTML = html; st.appendChild(d); return d; }
+    function anim(e, k, o) { if (typeof e.animate !== "function") return null; var a = e.animate(k, o); A.push(a); return a; }
+    var lab = el("bflv-fxl", fxLabel(it));
+    anim(lab, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none", offset: .15 }, { opacity: 1, offset: .85 }, { opacity: 0, transform: "translateY(-6px)" }], { duration: T, fill: "both" });
+    if (reduced) {
+      var rc = el("bflv-fxc", fxCoin(150));
+      anim(rc, [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: T, fill: "both" });
+      return A;
+    }
+    if (fx === "spin" || fx === "trip") {
+      for (var i = 0; i < N; i++) {
+        var p = el("bflv-fxp"), a = i / N * 6.283, r = 150 + rnd() * 40, set = i % 3 ? FX_GOLD : FX_CY, col = set[i % 4 % set.length];
+        p.style.background = col; p.style.boxShadow = "0 0 8px " + col;
+        var x = Math.cos(a) * r, y = Math.sin(a) * r, x2 = Math.cos(a + .4) * (r + 60), y2 = Math.sin(a + .4) * (r + 60);
+        anim(p, [{ opacity: 0, transform: "translate(" + x + "px," + y + "px) scale(.6)" }, { opacity: 1, offset: .08 }, { opacity: .9, transform: "translate(0,0) scale(.3)", offset: .2 },
+          { opacity: 0, transform: "translate(0,0) scale(.1)", offset: .24 }, { opacity: 0, transform: "translate(0,0)", offset: .76 }, { opacity: 1, transform: "translate(0,0) scale(1)", offset: .8 },
+          { opacity: 0, transform: "translate(" + x2 + "px," + y2 + "px) scale(.4)" }], { duration: T, fill: "both", easing: "ease-out" });
+      }
+    }
+    if (fx === "spin") {
+      var ring = el("bflv-fxr"); ring.style.boxShadow = "0 0 0 2px rgba(34,211,238,.8),0 0 30px rgba(34,211,238,.6)";
+      anim(ring, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 0, offset: .2 }, { opacity: .9, transform: "scale(1)", offset: .26 }, { opacity: 0, transform: "scale(1.9)", offset: .5 }, { opacity: 0 }], { duration: T, fill: "both" });
+      var c = el("bflv-fxc", fxCoin(150));
+      anim(c, [{ opacity: 0, transform: "perspective(600px) scale(.2)", filter: "blur(14px)" }, { opacity: 0, offset: .12 }, { opacity: 1, transform: "perspective(600px) scale(1.15)", filter: "blur(0)", offset: .24 },
+        { opacity: 1, transform: "perspective(600px) rotateY(0deg) scale(1.05)", offset: .28 }, { opacity: 1, transform: "perspective(600px) rotateY(1080deg) scale(1)", offset: .72 },
+        { opacity: 1, transform: "perspective(600px) rotateY(1080deg) scale(1.08)", filter: "blur(0) brightness(1.15)", offset: .76 }, { opacity: 0, transform: "perspective(600px) rotateY(1080deg) scale(1.4)", filter: "blur(10px) brightness(1.6)" }],
+        { duration: T, fill: "both", easing: "ease-in-out" });
+    }
+    if (fx === "trip") {
+      var cols = ["rgba(34,211,238,.9)", "rgba(168,85,247,.85)", "rgba(242,220,154,.9)"];
+      for (var k = 0; k < 5; k++) {
+        var rg = el("bflv-fxr"); rg.style.boxShadow = "0 0 0 2px " + cols[k % 3] + ",0 0 22px " + cols[k % 3];
+        anim(rg, [{ opacity: 0, transform: "scale(.7)" }, { opacity: .9, transform: "scale(1)", offset: .15 }, { opacity: 0, transform: "scale(2.3)" }], { duration: 900, delay: 450 + k * 260, fill: "both", easing: "ease-out" });
+      }
+      [["hue-rotate(150deg) saturate(2)", -1], ["hue-rotate(270deg) saturate(2.4)", 1]].forEach(function (gh) {
+        var g = el("bflv-fxc", fxCoin(150)); g.style.mixBlendMode = "screen"; g.style.filter = gh[0];
+        var s = gh[1], gk = [{ opacity: 0, transform: "scale(0)" }, { opacity: 0, offset: .16 }];
+        for (var j = 0; j <= 12; j++) gk.push({ opacity: .55, transform: "translate(" + (s * (4 + 3 * Math.sin(j))) + "px," + (s * (2 * Math.cos(j * 1.7))) + "px) scale(" + (1 + .04 * Math.sin(j * 2)) + ")", offset: .2 + .5 * j / 12 });
+        gk.push({ opacity: 0, transform: "scale(.2)", offset: .82 }); gk.push({ opacity: 0 });
+        anim(g, gk, { duration: T, fill: "both" });
+      });
+      var tc = el("bflv-fxc", fxCoin(150)), ks = [{ opacity: 0, transform: "scale(0) rotate(-30deg)" }, { opacity: 1, transform: "scale(1.25) rotate(8deg)", offset: .14 }, { opacity: 1, transform: "scale(.95) rotate(-4deg)", offset: .2 }];
+      for (var jj = 0; jj <= 24; jj++) ks.push({ opacity: 1, transform: "translate(" + ((rnd() - .5) * 7) + "px," + ((rnd() - .5) * 7) + "px) rotate(" + ((rnd() - .5) * 9) + "deg) scale(" + (1 + .05 * Math.sin(jj)) + ")",
+        filter: "hue-rotate(" + (Math.sin(jj * .7) * 25) + "deg) saturate(" + (1.2 + .4 * Math.sin(jj)) + ")", offset: .2 + .5 * jj / 24 });
+      ks.push({ opacity: 1, transform: "scale(1.1)", filter: "brightness(1.7) blur(2px)", offset: .76 }); ks.push({ opacity: 0, transform: "scale(.05)", filter: "brightness(3) blur(6px)" });
+      anim(tc, ks, { duration: T, fill: "both" });
+    }
+    if (fx === "drop") {
+      var dc = el("bflv-fxc", fxCoin(150));
+      anim(dc, [{ opacity: 1, transform: "translateY(-420px) perspective(600px) rotateY(0)" }, { transform: "translateY(0) perspective(600px) rotateY(0)", offset: .22, easing: "ease-out" }, { transform: "translateY(-60px) perspective(600px) rotateY(180deg)", offset: .32, easing: "ease-in" },
+        { transform: "translateY(0) perspective(600px) rotateY(360deg)", offset: .42, easing: "ease-out" }, { transform: "translateY(-14px) perspective(600px) rotateY(360deg)", offset: .48 }, { opacity: 1, transform: "translateY(0) perspective(600px) rotateY(360deg) scale(1)", offset: .72 },
+        { opacity: 1, transform: "scale(1.15)", filter: "brightness(1.4)", offset: .76 }, { opacity: 0, transform: "scale(1.6)", filter: "brightness(2) blur(8px)" }], { duration: T, fill: "both" });
+      for (var m = 0; m < 14; m++) {
+        var mc = el("bflv-fxc", fxCoin(34)); mc.style.width = mc.style.height = "34px"; mc.style.margin = "-17px";
+        var ang = -Math.PI / 2 + (rnd() - .5) * 2.4, dist = 130 + rnd() * 120;
+        anim(mc, [{ opacity: 0, transform: "translate(0,0) scale(.3)" }, { opacity: 0, offset: .74 }, { opacity: 1, transform: "translate(0,0) scale(1)", offset: .77 },
+          { opacity: 1, transform: "translate(" + (Math.cos(ang) * dist) + "px," + (Math.sin(ang) * dist) + "px) rotate(" + (rnd() * 540) + "deg)", offset: .9 },
+          { opacity: 0, transform: "translate(" + (Math.cos(ang) * dist * 1.1) + "px," + (Math.sin(ang) * dist + 120) + "px) rotate(" + (rnd() * 720) + "deg) scale(.7)" }], { duration: T, fill: "both", easing: "ease-out" });
+      }
+    }
+    return A;
   }
   /* The comment box and Tip: shown once the stream says hello (so never before migration 217); Tip only where CF1's rules allow it. */
   function cmBar() {
@@ -1856,6 +2013,7 @@
       S.watching = st;
       cmStart(st.id, false);
       var video = r2.querySelector("#bflvVideo"), pill = r2.querySelector("#bflvPill"), muted = true;
+      video.muted = true;   // NAMED (Dec 10 2026, CT): the live starts muted, as its attribute says, set here too: the coin effect's sound reads this mute. BEFORE: the attribute only
       var v = new Viewer({
         onWaiting: function (on) {
           if (on) { pill.textContent = TEXT.waiting(host.name || "the host"); pill.hidden = false; pill.setAttribute("data-waiting", "1"); }
@@ -1981,5 +2139,7 @@
     SLOW_BPS: SLOW_BPS, SLOW_BEHIND: SLOW_BEHIND, PHOTO_MAX: PHOTO_MAX,
     // NAMED (Dec 7 2026, LT): the Tools button and the camera zoom
     pillClock: pillClock, cmLayout: cmLayout, atText: atText,   // NAMED (Dec 9 2026, LC): the LIVE pill's time, the host's chat
-    toolsOpen: toolsOpen, camWire: camWire, camBox: camBox, camDraw: camDraw, camFrame: camFrame, camClamp: camClamp, camShow: camShow, camHide: camHide, ZOOM_MAX: ZOOM_MAX, CAM_HIDE_MS: CAM_HIDE_MS };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
+    toolsOpen: toolsOpen, camWire: camWire, camBox: camBox, camDraw: camDraw, camFrame: camFrame, camClamp: camClamp, camShow: camShow, camHide: camHide, ZOOM_MAX: ZOOM_MAX, CAM_HIDE_MS: CAM_HIDE_MS,
+    // NAMED (Dec 10 2026, CT): the coin tip effect
+    fxTip: fxTip, fxPick: fxPick, fxKey: fxKey, fxHash: fxHash, fxBuild: fxBuild, fxStop: fxStop, cmOn: cmOn, FX_T: FX_T, FX_MAX: FX_MAX, FX_KINDS: FX_KINDS, FX_SOUND: FX_SOUND };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();

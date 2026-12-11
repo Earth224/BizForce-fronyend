@@ -251,6 +251,15 @@
     /* NAMED (Dec 10 2026, BZC): the coin image in the drawn coin's 30 px box (the rail's svg rule gave the drawing 30 x 30 and a drop shadow;
        the image gets the box only). BEFORE ".bfp-feed.is-full .bfp-tip svg{fill:#f5c46b;stroke:#0b1022}" */
     ".bfp-feed.is-full .bfp-tip .bf-coin{flex:none;width:30px;height:30px;object-fit:contain}",
+    /* NAMED (Dec 10 2026, CT): an own post's Tip BFC is seen (and taps to its note); its tip count in gold, absolutely placed in the
+       18 px gap under the 50 px slot, so nothing in the rail moves. BEFORE: none (an own post's slot stayed unseen). */
+    ".bfp-feed.is-full .bfp-tip.is-own{visibility:visible;position:relative}",
+    ".bfp-feed.is-full .bfp-tip .bfp-tip-n{position:absolute;left:-6px;right:-6px;top:50px;font-size:11px;line-height:14px;font-weight:700;color:#f5c46b;text-align:center;white-space:nowrap}",
+    "#bfp-own-tip{position:fixed;z-index:2147483260;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;max-width:240px;box-sizing:border-box;padding:8px 12px;border-radius:12px;" +
+      "background:rgba(5,7,15,.88);border:1px solid rgba(242,220,154,.45);color:#e6eaf5;font-size:13px;line-height:17px;font-weight:700;pointer-events:none;text-shadow:none}",
+    "#bfp-own-tip[hidden]{display:none}",
+    "#bfp-own-tip .bfp-own-s{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#f5c46b}",
+    "#bfp-own-tip .bf-coin{flex:none;width:20px;height:20px;object-fit:contain}",
     /* the product strip (a post that carries a listing; listing posts arrive in a later block) */
     ".bfp-feed.is-full .bfp-buy{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:1px solid #2b3a6b;background:rgba(13,19,38,.82);text-shadow:none}",
     /* NAMED (Nov 21 2026, FX2): the strip is a link to the listing (/listing/<id>); the whole strip is the tap target */
@@ -417,7 +426,19 @@
   /* NAMED (Dec 3 2026, CF1): the button works (seen, gold) only when the viewer is a paid member AND the post says can_tip (lib/postTips.js:
      the author a member, not a test account, not the viewer). Otherwise its slot stays, unseen, exactly as a free viewer's does, so
      the rail never moves. BEFORE tipHtml() took no post and every post showed it to a member. */
+  /* NAMED (Dec 10 2026, CT): on the member's OWN post the same slot shows the coin and "Tip BFC" with the post's tip count under it in
+     gold ("12 tips", "1 tip", "0 tips"; no number when the server could not read it), from own_tips (lib/postTips.js ownTipsFor: only
+     ever in the owner's own copy of the post). The count sits in the 18 px gap under the slot (absolutely placed), so the rail does
+     not move at all. Tapping it shows a small note for about 3 s: "You can't tip your own post" and, with a small coin,
+     "<count> tips · <total> BFC received". BEFORE an own post's slot was kept, unseen and disabled, like a free viewer's. */
+  function tipCount(c) { return Number(c) === 1 ? "1 tip" : n(c) + " tips"; }
   function tipHtml(p) {
+    var own = p && p.mine === true && p.own_tips && typeof p.own_tips === "object" ? p.own_tips : null;
+    if (own) {
+      var has = typeof own.count === "number";
+      return '<button type="button" class="bfp-act bfp-tip is-own" data-act="tip" data-own="1" aria-label="' + esc("Tip BFC" + (has ? ", " + tipCount(own.count) : "")) + '">' + coinImg(30) +
+        '<span>Tip BFC</span>' + (has ? '<span class="bfp-tip-n">' + esc(tipCount(own.count)) + '</span>' : "") + '</button>';
+    }
     var can = !!(p && p.can_tip === true);
     return MEMBER === true && can
       ? '<button type="button" class="bfp-act bfp-tip is-member" data-act="tip" data-tip="1" aria-label="Tip BFC">' + coinImg(30) + '<span>Tip BFC</span></button>'
@@ -426,6 +447,7 @@
   function setMember(on) {
     MEMBER = on === true;
     Array.prototype.forEach.call(document.querySelectorAll(".bfp-tip"), function (b) {
+      if (b.classList.contains("is-own")) return;   // NAMED (Dec 10 2026, CT): an own post's slot is always seen and tappable
       var live = MEMBER && b.getAttribute("data-tip") === "1";   // NAMED (Dec 3 2026, CF1): + the post's can_tip
       b.classList.toggle("is-member", live);
       b.disabled = !live;
@@ -1100,7 +1122,8 @@
     var kind = act.getAttribute("data-act");
     if (kind === "like" || kind === "save") toggle(post, kind, act);
     else if (kind === "talk") openTalk(post.getAttribute("data-post"), act);
-    else if (kind === "tip") { if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act); }   // NAMED (Dec 3 2026, CF1): BEFORE soon("tip", act)
+    // NAMED (Dec 10 2026, CT): + an own post's slot (data-own) shows its note (ownTipNote)
+    else if (kind === "tip") { if (act.getAttribute("data-own") === "1") ownTipNote(post, act); else if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act); }   // NAMED (Dec 3 2026, CF1): BEFORE soon("tip", act). NAMED (Dec 10 2026, CT): your own post's Tip BFC shows its note (ownTipNote); BEFORE `if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act);` only
     else if (kind === "share") { if (phone() && post.closest(".bfp-feed.is-full")) options(post, act); else share(post); }
   });
   /* NAMED (Nov 20 2026, FX1): the approved design has no three-dot menu on a full-screen post, so on a phone Share opens the
@@ -1113,6 +1136,27 @@
     if (p.mine) extra.push({ label: "Edit", run: function () { editPost(el, p); } }, { label: "Delete", danger: true, run: function () { deletePost(el, p); } });
     window.BFSafety.openMenu({ type: "post", id: p.id, userId: a.id, name: a.name, where: ORIGIN + "/p/" + p.id, extra: extra, own: p.mine === true,   // NAMED (Dec 3 2026, CF1): + own
       onChange: function () { el.parentNode && el.parentNode.removeChild(el); } }, from);
+  }
+
+  /* NAMED (Dec 10 2026, CT): the note on an own post's Tip BFC: "You can't tip your own post" and, with a small coin,
+     "<count> tips · <total> BFC received", beside the slot (to its left, centred on it) for about 3 s. Nothing under it is blocked
+     (pointer-events none); a second tap starts its 3 s again. BEFORE: none. */
+  var OWN_NOTE_MS = 3000, ownNoteEl = null, ownNoteT = null;
+  function ownTipNote(el, act) {
+    var p = posts[el.getAttribute("data-post")] || {}, o = p.own_tips || {};
+    if (!ownNoteEl) {
+      ownNoteEl = document.createElement("div"); ownNoteEl.id = "bfp-own-tip"; ownNoteEl.setAttribute("role", "status"); ownNoteEl.setAttribute("aria-live", "polite");
+      document.body.appendChild(ownNoteEl);
+    }
+    var has = typeof o.count === "number" && typeof o.total === "number";
+    ownNoteEl.innerHTML = '<span class="bfp-own-t">You can\'t tip your own post</span>' +
+      (has ? '<span class="bfp-own-s">' + coinImg(20) + '<span>' + esc(tipCount(o.count) + " · " + n(o.total) + " BFC received") + '</span></span>' : "");
+    var r = act.getBoundingClientRect();
+    ownNoteEl.style.right = Math.round(window.innerWidth - r.left + 8) + "px";
+    ownNoteEl.style.top = Math.round(r.top + r.height / 2) + "px";
+    ownNoteEl.hidden = false;
+    clearTimeout(ownNoteT);
+    ownNoteT = setTimeout(function () { if (ownNoteEl) ownNoteEl.hidden = true; }, OWN_NOTE_MS);
   }
 
   /* ── NAMED (Dec 3 2026, CF1, boards CFTipSheet and CFTipSent): Tip BizCash ──

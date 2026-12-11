@@ -194,6 +194,7 @@
   function loadMusicPlayer() {
     loadTabBar();
     loadAccess();
+    loadCoinSound();   // NAMED (Dec 10 2026, CT)
     if (window.BFMusic || document.querySelector("script[src$='/scripts/bf-music.js']")) return;
     var tag = document.createElement("script");
     tag.src = "/scripts/bf-music.js";
@@ -217,6 +218,16 @@
     if (window.bfAccess || document.querySelector("script[src$='/scripts/bf-access.js']")) return;
     var tag = document.createElement("script");
     tag.src = "/scripts/bf-access.js";
+    tag.defer = true;
+    (document.body || document.head || document.documentElement).appendChild(tag);
+  }
+  /* NAMED (Dec 10 2026, CT): THE BFC SOUNDS. scripts/bf-coin-sound.js rides with the bottom bar on every signed-in page this guard
+     protects: the first-tap audio unlock, the Live coin effect's sounds, and the sparkle when the member receives BFC. A page that
+     loads it itself is left alone. BEFORE: none. */
+  function loadCoinSound() {
+    if (window.BFCoinSound || document.querySelector("script[src$='/scripts/bf-coin-sound.js']")) return;
+    var tag = document.createElement("script");
+    tag.src = "/scripts/bf-coin-sound.js";
     tag.defer = true;
     (document.body || document.head || document.documentElement).appendChild(tag);
   }
