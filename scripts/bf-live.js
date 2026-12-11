@@ -998,6 +998,9 @@
        camera and the photo. BEFORE: none. */
     "#bflv .bflv-fx{position:absolute;inset:0;z-index:19;pointer-events:none;overflow:hidden}",
     "#bflv .bflv-fx *{pointer-events:none}",
+    /* NAMED (Dec 11 2026, TP): the same layer over the feed, for a tip sent from a post (postTipFx); above the sheets, never tappable. BEFORE: none */
+    ".bflv-fx-post{position:fixed;inset:0;z-index:2147483273;pointer-events:none;overflow:hidden}",
+    ".bflv-fx-post *{pointer-events:none}",
     ".bflv-fxs{position:absolute;left:0;right:0;top:calc(50% - 192px);height:360px}",
     ".bflv-fxc{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0}",
     ".bflv-fxc img{width:100%;height:100%;display:block}",
@@ -1419,6 +1422,27 @@
     if (!snd || !C) return null;
     if (!C.host && !(S.video && S.video.muted === false)) return null;
     return snd.play(FX_SOUND[it.fx], "live-tip") ? FX_SOUND[it.fx] : null;
+  }
+  /* NAMED (Dec 11 2026, TP, board TPSent): a tip the member just sent from a post (bf-feed.js tipSheet) plays THIS effect and its sound:
+     fxPick, fxBuild and FX_SOUND as on Live (never a second copy), in a page layer over the feed that is removed when it ends. The sound
+     follows bf-coin-sound.js's own rules (never before the first tap). BEFORE: none. */
+  function postTipFx(info) {
+    if (!document.body) return null;
+    addStyle();
+    var key = String((info && info.key) || ("post:" + Date.now()));
+    var it = { key: key, fx: fxPick(key), name: (info && info.name) || "You", amount: Number(info && info.amount) || 0, more: 0, got: Date.now() };
+    var layer = document.createElement("div"); layer.className = "bflv-fx-post"; layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = '<div class="bflv-fxs"></div>'; document.body.appendChild(layer);
+    var reduced = fxReduced();
+    it.anims = fxBuild(layer.firstChild, it, reduced); it.reduced = reduced; it.at = Date.now();
+    // NAMED (Dec 11 2026, TPB, Fix B): no label on a post tip (the Sent note already says it): fxBuild's label and its animation are taken
+    // away here, so Live's own tips keep theirs exactly. BEFORE the label "You sent N BFC" showed under the Sent note
+    var lab = layer.querySelector(".bflv-fxl");
+    if (lab) { it.anims = (it.anims || []).filter(function (a) { var mine = !!(a && a.effect && a.effect.target === lab); if (mine) a.cancel(); return !mine; }); lab.parentNode.removeChild(lab); }
+    var snd = window.BFCoinSound;
+    it.sound = snd && snd.play(FX_SOUND[it.fx], "post-tip") ? FX_SOUND[it.fx] : null;
+    setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, FX_T + FX_GAP);
+    return it;
   }
   function fxStop() { var F = S.fx; if (F) { clearTimeout(F.t); F.q = []; F.playing = null; } S.fx = null; }
   /* coin-tip-effect.html's build(fx), with its Math.random replaced by the tip's own seeded numbers */
@@ -2134,6 +2158,7 @@
   window.BFLive = { TEXT: TEXT, PIECE_MS: PIECE_MS, VIDEO: VIDEO, SAVE_MAX_MS: SAVE_MAX_MS, open: open, close: closeAll, goLive: goLive, watch: watch, canHost: canHost, canWatch: canWatch,
     Host: Host, Viewer: Viewer, Keep: Keep, liveInit: liveInit, livePiece: livePiece, replayMp4: replayMp4, saveReplay: saveReplay, endHost: endHost, state: function () { return S; },
     Room: Room, shareLink: shareLink, share: cmShare,
+    postTipFx: postTipFx,   // NAMED (Dec 11 2026, TP)
     // NAMED (Dec 6 2026, MG-B)
     camRect: camRect, photoSlot: photoSlot, fitIn: fitIn, viewOf: viewOf, slowRule: slowRule, loadPhoto: loadPhoto, prodShow: prodShow, buy: buy, pinSet: pinSet, hostTools: hostTools, phWire: phWire, phPlace: phPlace,
     SLOW_BPS: SLOW_BPS, SLOW_BEHIND: SLOW_BEHIND, PHOTO_MAX: PHOTO_MAX,

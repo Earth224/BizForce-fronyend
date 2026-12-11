@@ -274,13 +274,13 @@
     /* NAMED (Dec 10 2026, CT): an own post's Tip BFC is seen (and taps to its note); its tip count in gold, absolutely placed in the
        18 px gap under the 50 px slot, so nothing in the rail moves. BEFORE: none (an own post's slot stayed unseen). */
     ".bfp-feed.is-full .bfp-tip.is-own{visibility:visible;position:relative}",
-    ".bfp-feed.is-full .bfp-tip .bfp-tip-n{position:absolute;left:-6px;right:-6px;top:61px;font-size:11px;line-height:14px;font-weight:700;color:#f5c46b;text-align:center;white-space:nowrap}",
+    /* NAMED (Dec 11 2026, TP, board TPOwn): the count IS the label (the number only, in place of the words "Tip BFC"), gold #F2DC9A as the
+       board. BEFORE ".bfp-feed.is-full .bfp-tip .bfp-tip-n{position:absolute;left:-6px;right:-6px;top:61px;font-size:11px;line-height:14px;
+       font-weight:700;color:#f5c46b;text-align:center;white-space:nowrap}" ("12 tips" under the words) */
+    ".bfp-feed.is-full .bfp-tip .bfp-tip-n{color:#F2DC9A}",
     /* NAMED (Dec 10 2026, PB): the own-post count stays under the coin: top 61px, in the 15 px gap under the 61 px slot. BEFORE top:50px */
-    "#bfp-own-tip{position:fixed;z-index:2147483260;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;max-width:240px;box-sizing:border-box;padding:8px 12px;border-radius:12px;" +
-      "background:rgba(5,7,15,.88);border:1px solid rgba(242,220,154,.45);color:#e6eaf5;font-size:13px;line-height:17px;font-weight:700;pointer-events:none;text-shadow:none}",
-    "#bfp-own-tip[hidden]{display:none}",
-    "#bfp-own-tip .bfp-own-s{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#f5c46b}",
-    "#bfp-own-tip .bf-coin{flex:none;width:20px;height:20px;object-fit:contain}",
+    /* NAMED (Dec 11 2026, TP): the own-post note is gone (Tip BFC on your own post opens the wallet sheet). BEFORE "#bfp-own-tip{...}",
+       "#bfp-own-tip[hidden]{display:none}", "#bfp-own-tip .bfp-own-s{...}" and "#bfp-own-tip .bf-coin{...}" */
     /* the product strip (a post that carries a listing; listing posts arrive in a later block) */
     ".bfp-feed.is-full .bfp-buy{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:1px solid #2b3a6b;background:rgba(13,19,38,.82);text-shadow:none}",
     /* NAMED (Nov 21 2026, FX2): the strip is a link to the listing (/listing/<id>); the whole strip is the tap target */
@@ -379,28 +379,78 @@
     "#bfp-viewer{position:fixed;inset:0;z-index:2147483260;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center}",
     "#bfp-viewer img{max-width:100vw;max-height:100dvh;object-fit:contain}",
     "#bfp-viewer .bfp-x{position:absolute;top:calc(12px + env(safe-area-inset-top, 0px));right:12px;background:rgba(0,0,0,.5);color:#fff}",
-    /* NAMED (Dec 3 2026, CF1, boards CFTipSheet and CFTipSent): Tip BizCash, a bottom sheet (BEFORE the Coming soon sheet), and the
-       sent note above the tab bar. The values are the boards'. */
-    "#bfp-tip-back{position:fixed;inset:0;z-index:2147483270;background:rgba(3,5,12,.62)}",
-    "#bfp-tip{position:fixed;z-index:2147483271;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;box-sizing:border-box;border-radius:22px 22px 0 0;background:#0d1328;border-top:1px solid #2b3a6b;",
-    "padding:10px 16px calc(28px + env(safe-area-inset-bottom, 0px));color:#e6eaf5;font-family:system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
-    "#bfp-tip[hidden],#bfp-tip-back[hidden],#bfp-tip-sent[hidden]{display:none}",
-    "#bfp-tip .bfp-tip-grab{width:40px;height:5px;border-radius:3px;background:#2b3a6b;margin:0 auto 12px}",
-    "#bfp-tip h2{margin:0 0 4px;font:700 18px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5}",
-    "#bfp-tip .bfp-tip-sub,#bfp-tip .bfp-tip-bal{margin:0 0 14px;font-size:12.5px;line-height:1.4;color:#a9b3cc}",
-    "#bfp-tip .bfp-tip-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}",
-    "#bfp-tip .bfp-tip-chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid #2b3a6b;background:rgba(14,20,40,.8);color:#c9d1e6;font:500 13.5px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;cursor:pointer}",
-    "#bfp-tip .bfp-tip-chip[aria-pressed=\"true\"]{border-color:var(--bf-accent-a, #22d3ee);background:#0f2a3a;color:var(--bf-accent-a, #22d3ee)}",
-    "#bfp-tip .bfp-tip-other{flex:1;min-width:0;height:36px;box-sizing:border-box;border:1px solid #2b3a6b;border-radius:18px;background:#0b1022;padding:0 12px;font:400 15px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5}",
-    "#bfp-tip .bfp-tip-other::placeholder{color:#6b7699}",
-    "#bfp-tip .bfp-tip-other.is-on{border-color:var(--bf-accent-a, #22d3ee)}",
-    "#bfp-tip .bfp-err{margin:-6px 0 12px}",
-    "#bfp-tip .bfp-err:empty{display:none}",
-    "#bfp-tip .bfp-tip-send{height:48px;width:100%;border-radius:14px;border:0;background:linear-gradient(90deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b2, #8b5cf6));color:#070b18;font:800 15px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;cursor:pointer}",
-    "#bfp-tip .bfp-tip-send:disabled{opacity:.55;cursor:default}",
-    "#bfp-tip-sent{position:fixed;z-index:2147483272;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom, 0px));margin:0 auto;max-width:448px;box-sizing:border-box;border-radius:14px;background:#0f2a3a;border:1px solid var(--bf-accent-a, #22d3ee);",
-    "color:#e6eaf5;padding:14px;font:600 14px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
-    "#bfp-tip-sent .bfp-tip-bal2{margin-top:4px;font-size:12.5px;font-weight:400;color:#a9b3cc}"
+    /* NAMED (Dec 11 2026, TP, boards TPOwn, TPOwnAll, TPSend and TPSent): the cosmic sheet, ONE shared sheet style (.bfcs-*, BFFeed.cosSheet) for
+       the wallet sheet, the Tip sheet and later sheets (AU). Black glass, no gradients; the boards' values exactly; font-family inherit (no font
+       added). BEFORE CF1's "#bfp-tip-back", "#bfp-tip" (#0d1328, the gradient Send) and "#bfp-tip-sent" rules (Dec 3 2026). */
+    "@keyframes bfcs-in{from{transform:translateY(100%)}}@keyframes bfcs-fade{from{opacity:0}}",
+    ".bfcs-dim{position:fixed;inset:0;z-index:2147483270;background:rgba(0,0,0,.35);animation:bfcs-fade .24s ease-out;transition:opacity .24s ease-in}",
+    ".bfcs-dim.is-out{opacity:0}",
+    ".bfcs{position:fixed;z-index:2147483271;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:calc(100% - 24px);box-sizing:border-box;isolation:isolate;overflow:hidden;" +
+      "display:flex;flex-direction:column;padding:10px 16px calc(24px + env(safe-area-inset-bottom, 0px));border-radius:22px 22px 0 0;background:rgba(0,0,0,.74);" +
+      "-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-top:1px solid rgba(34,211,238,.28);box-shadow:0 -10px 34px rgba(0,0,0,.5);" +
+      "color:#E6EAF5;font-family:inherit;text-align:left;animation:bfcs-in .24s ease-out;transition:transform .24s ease-in}",
+    ".bfcs.is-out{transform:translateY(100%)}",
+    ".bfcs.is-drag{transition:none}",
+    ".bfcs:focus{outline:none}",
+    "@media (prefers-reduced-motion: reduce){.bfcs,.bfcs-dim{animation:none;transition:none}}",
+    ".bfcs-grab{flex:none;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 12px}",
+    ".bfcs-x{position:absolute;right:14px;top:14px;z-index:1;width:34px;height:34px;padding:0;border-radius:17px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);" +
+      "box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".bfcs-x::before{content:\"\";position:absolute;inset:-5px}",
+    ".bfcs-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}",
+    ".bfcs-muted{color:#A9B3CC;font-size:12.5px}",
+    ".bfcs .cbtn{background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;color:#fff;box-shadow:0 0 12px rgba(34,211,238,.2);font-family:inherit;box-sizing:border-box;" +
+      "display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".bfcs .cbtn:disabled{opacity:.6;cursor:default}",
+    ".bfcs .cbtn .bf-coin{flex:none;object-fit:contain}",
+    ".bfcs-chip{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);color:#E6EAF5;font-family:inherit;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".bfcs-chip.is-on{border:1.5px solid #22D3EE;color:#fff;box-shadow:0 0 10px rgba(34,211,238,.22)}",
+    ".bfcs-av{flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800;font-size:13px;color:#E6EAF5}",
+    ".bfcs-av img{width:100%;height:100%;object-fit:cover}",
+    ".bfcs-coin{text-align:center;margin-top:8px}",
+    ".bfcs-coin .bf-coin{width:72px;height:72px;object-fit:contain}",
+    ".bfcs-cap{text-align:center;margin-top:6px}",
+    ".bfcs-bal{text-align:center;font-weight:800;font-size:34px;color:#fff;margin:2px 0 12px}",
+    ".bfcs-bal span{font-size:16px;font-weight:700;color:#A9B3CC}",
+    ".bfcs-bal.is-down{font-size:12.5px;font-weight:400;color:#A9B3CC;margin:12px 0 18px}",
+    ".bfcs-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}",
+    ".bfcs-tab{height:32px;padding:0 12px;border-radius:18px;font-size:12.5px;font-weight:500}",
+    ".bfcs-sum{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}",
+    ".bfcs-sum b{font-weight:700;font-size:13px;color:#fff}",
+    ".bfcs-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:54px}",
+    ".bfcs-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}",
+    ".bfcs-row .bfcs-av{width:36px;height:36px;border-radius:18px}",
+    ".bfcs-who{flex:1;min-width:0}",
+    ".bfcs-who b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".bfcs-who .bfcs-muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".bfcs-plus{flex:none;font-weight:800;font-size:15px;color:#fff;display:inline-flex;align-items:center;gap:5px}",
+    ".bfcs-plus .bf-coin{width:18px;height:18px;object-fit:contain}",
+    ".bfcs-foot{position:absolute;left:0;right:0;bottom:-2px}",
+    ".bfcs-own .cbtn{height:48px;border-radius:24px;font-weight:700;font-size:15px}",
+    ".bfcs-head{display:flex;align-items:center;gap:12px;margin:6px 0 16px}",
+    ".bfcs-head .bfcs-av{width:48px;height:48px;border-radius:24px}",
+    ".bfcs-head b{font-size:17px}",
+    ".bfcs-amts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}",
+    ".bfcs-amt{flex:1 0 28%;height:46px;margin:0;padding:0;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:16px}",
+    ".bfcs-amt.is-on{box-shadow:0 0 12px rgba(34,211,238,.22)}",
+    ".bfcs-amt .bf-coin{width:20px;height:20px;object-fit:contain}",
+    ".bfcs-other{width:52px;min-width:0;padding:0;margin:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px}",
+    ".bfcs-other::placeholder{color:#E6EAF5;opacity:1}",
+    ".bfcs-amt.is-on .bfcs-other::placeholder{color:#fff}",
+    ".bfcs-amt:focus-within{outline:2px solid #22D3EE;outline-offset:2px}",
+    ".bfcs-tipbal{margin:0 0 14px}",
+    ".bfcs-err{margin:0 0 8px;font-size:12.5px;color:#fca5a5}",
+    ".bfcs-err:empty{display:none}",
+    ".bfcs-send .bfcs-foot{bottom:0}",
+    ".bfcs-send .cbtn{height:50px;border-radius:25px;font-weight:800;font-size:16px;gap:8px}",
+    ".bfcs-send .cbtn .bf-coin{width:24px;height:24px}",
+    ".bfcs-send .bfcs-fine{text-align:center;margin-top:8px}",
+    ".bfcs-note{position:fixed;z-index:2147483272;left:24px;right:24px;top:calc(120px + env(safe-area-inset-top, 0px));margin:0 auto;max-width:432px;box-sizing:border-box;" +
+      "display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);" +
+      "border:1.5px solid #22D3EE;box-shadow:0 0 16px rgba(34,211,238,.2);color:#E6EAF5;font-family:inherit;pointer-events:none;transition:opacity .4s ease-in}",
+    ".bfcs-note.is-out{opacity:0}",
+    ".bfcs-note .bf-coin{flex:none;width:28px;height:28px;object-fit:contain}",
+    ".bfcs-note b{display:block;font-size:14.5px}"
   ].join("");
 
   function addStyle() {
@@ -450,15 +500,17 @@
   /* NAMED (Dec 10 2026, CT): on the member's OWN post the same slot shows the coin and "Tip BFC" with the post's tip count under it in
      gold ("12 tips", "1 tip", "0 tips"; no number when the server could not read it), from own_tips (lib/postTips.js ownTipsFor: only
      ever in the owner's own copy of the post). The count sits in the 18 px gap under the slot (absolutely placed), so the rail does
-     not move at all. Tapping it shows a small note for about 3 s: "You can't tip your own post" and, with a small coin,
-     "<count> tips · <total> BFC received". BEFORE an own post's slot was kept, unseen and disabled, like a free viewer's. */
+     not move at all. NAMED (Dec 11 2026, TP): tapping it opens the wallet sheet (ownSheet); the count is the label. BEFORE the tap showed
+     a 3 s note (removed in TP, words and all). BEFORE an own post's slot was kept, unseen and disabled, like a free viewer's. */
   function tipCount(c) { return Number(c) === 1 ? "1 tip" : n(c) + " tips"; }
   function tipHtml(p) {
     var own = p && p.mine === true && p.own_tips && typeof p.own_tips === "object" ? p.own_tips : null;
     if (own) {
       var has = typeof own.count === "number";
       return '<button type="button" class="bfp-act bfp-tip is-own" data-act="tip" data-own="1" aria-label="' + esc("Tip BFC" + (has ? ", " + tipCount(own.count) : "")) + '">' + pbCoin() +
-        '<span>Tip BFC</span>' + (has ? '<span class="bfp-tip-n">' + esc(tipCount(own.count)) + '</span>' : "") + '</button>';
+        // NAMED (Dec 11 2026, TP, board TPOwn): the label is the count, the number only (the words when it could not be read).
+        // BEFORE '<span>Tip BFC</span>' + (has ? '<span class="bfp-tip-n">' + esc(tipCount(own.count)) + '</span>' : "")
+        (has ? '<span class="bfp-tip-n">' + esc(n(own.count)) + '</span>' : '<span>Tip BFC</span>') + '</button>';
     }
     var can = !!(p && p.can_tip === true);
     return MEMBER === true && can
@@ -1231,7 +1283,8 @@
     if (kind === "like" || kind === "save") toggle(post, kind, act);
     else if (kind === "talk") openTalk(post.getAttribute("data-post"), act);
     // NAMED (Dec 10 2026, CT): + an own post's slot (data-own) shows its note (ownTipNote)
-    else if (kind === "tip") { if (act.getAttribute("data-own") === "1") ownTipNote(post, act); else if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act); }   // NAMED (Dec 3 2026, CF1): BEFORE soon("tip", act). NAMED (Dec 10 2026, CT): your own post's Tip BFC shows its note (ownTipNote); BEFORE `if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act);` only
+    // NAMED (Dec 11 2026, TP): an own post's coin opens the wallet sheet (ownSheet). BEFORE ownTipNote(post, act), the note
+    else if (kind === "tip") { if (act.getAttribute("data-own") === "1") ownSheet(post, act); else if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act); }   // NAMED (Dec 3 2026, CF1): BEFORE soon("tip", act). NAMED (Dec 10 2026, CT): your own post's Tip BFC shows its note (ownTipNote); BEFORE `if (MEMBER === true && act.getAttribute("data-tip") === "1") tipSheet(post, act);` only
     else if (kind === "share") { pbPlay(act, "share"); if (phone() && post.closest(".bfp-feed.is-full")) options(post, act); else share(post); }   // NAMED (Dec 10 2026, PB): + the swoosh (pbPlay). BEFORE without it
   });
   /* NAMED (Nov 20 2026, FX1): the approved design has no three-dot menu on a full-screen post, so on a phone Share opens the
@@ -1246,124 +1299,250 @@
       onChange: function () { el.parentNode && el.parentNode.removeChild(el); } }, from);
   }
 
-  /* NAMED (Dec 10 2026, CT): the note on an own post's Tip BFC: "You can't tip your own post" and, with a small coin,
-     "<count> tips · <total> BFC received", beside the slot (to its left, centred on it) for about 3 s. Nothing under it is blocked
-     (pointer-events none); a second tap starts its 3 s again. BEFORE: none. */
-  var OWN_NOTE_MS = 3000, ownNoteEl = null, ownNoteT = null;
-  function ownTipNote(el, act) {
-    var p = posts[el.getAttribute("data-post")] || {}, o = p.own_tips || {};
-    if (!ownNoteEl) {
-      ownNoteEl = document.createElement("div"); ownNoteEl.id = "bfp-own-tip"; ownNoteEl.setAttribute("role", "status"); ownNoteEl.setAttribute("aria-live", "polite");
-      document.body.appendChild(ownNoteEl);
+  /* ── NAMED (Dec 11 2026, TP, boards TPOwn, TPOwnAll, TPSend and TPSent): the cosmic sheet ──
+     ONE shared sheet (cosSheet, BFFeed.cosSheet; CSS .bfcs-*) for the wallet sheet on an own post, the Tip sheet, and later sheets (AU):
+     black glass, a dim behind it, the boards' static star layer (copied exactly, behind the content, never over text), the grab handle
+     and the black glass X. It closes with the X, a swipe down on the sheet, a tap on the dim, or Escape: it slides down and BOTH elements
+     are REMOVED from the page (never only hidden), so nothing stays over the feed and the feed scrolls and swipes at once.
+     BEFORE: CT's own-post note (ownTipNote, #bfp-own-tip: a fixed note hidden by a 3 s timer, never removed; on iPhone it stayed on screen,
+     see the TP report) and CF1's #bfp-tip sheet (hidden, never removed; closed by the dim and Escape only). */
+  var COS_STARS = "<svg style=\"position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none\" viewBox=\"0 0 390 640\" preserveAspectRatio=\"xMidYMin slice\"><circle cx=\"126.3\" cy=\"96.5\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.38\"/><circle cx=\"142.6\" cy=\"37.1\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.48\"/><circle cx=\"169.1\" cy=\"44.7\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.68\"/><circle cx=\"322.5\" cy=\"79.2\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.73\"/><circle cx=\"225.1\" cy=\"253.9\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.38\"/><circle cx=\"112.9\" cy=\"92.3\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.69\"/><circle cx=\"40.2\" cy=\"365.6\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.57\"/><circle cx=\"220.1\" cy=\"396.2\" r=\"0.60\" fill=\"#DCEBFF\" opacity=\"0.76\"/><circle cx=\"303.1\" cy=\"298.0\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.57\"/><circle cx=\"309.8\" cy=\"447.4\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.40\"/><circle cx=\"204.8\" cy=\"560.1\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.62\"/><circle cx=\"46.0\" cy=\"267.6\" r=\"1.00\" fill=\"#FFF4E0\" opacity=\"0.56\"/><circle cx=\"164.5\" cy=\"615.7\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.81\"/><circle cx=\"132.6\" cy=\"224.1\" r=\"0.60\" fill=\"#FFF4E0\" opacity=\"0.70\"/><circle cx=\"26.8\" cy=\"59.9\" r=\"0.55\" fill=\"#ffffff\" opacity=\"0.63\"/><circle cx=\"23.7\" cy=\"449.0\" r=\"0.85\" fill=\"#FFF4E0\" opacity=\"0.70\"/><circle cx=\"111.0\" cy=\"246.9\" r=\"0.85\" fill=\"#FFF4E0\" opacity=\"0.56\"/><circle cx=\"138.6\" cy=\"391.0\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.39\"/><circle cx=\"50.4\" cy=\"158.5\" r=\"0.60\" fill=\"#FFF4E0\" opacity=\"0.90\"/><circle cx=\"31.4\" cy=\"287.5\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.52\"/><circle cx=\"319.5\" cy=\"553.0\" r=\"0.55\" fill=\"#ffffff\" opacity=\"0.77\"/><circle cx=\"266.3\" cy=\"243.5\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.44\"/><circle cx=\"59.0\" cy=\"421.5\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.64\"/><circle cx=\"102.5\" cy=\"2.6\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.67\"/><circle cx=\"371.7\" cy=\"441.9\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.92\"/><circle cx=\"178.1\" cy=\"557.4\" r=\"1.00\" fill=\"#DCEBFF\" opacity=\"0.76\"/><circle cx=\"155.2\" cy=\"252.2\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.73\"/><circle cx=\"74.3\" cy=\"630.2\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.45\"/><circle cx=\"234.3\" cy=\"65.5\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.44\"/><circle cx=\"370.1\" cy=\"392.8\" r=\"0.35\" fill=\"#DCEBFF\" opacity=\"0.87\"/><circle cx=\"57.9\" cy=\"161.4\" r=\"0.55\" fill=\"#FFF4E0\" opacity=\"0.71\"/><circle cx=\"47.9\" cy=\"543.3\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.64\"/><circle cx=\"33.5\" cy=\"65.4\" r=\"0.55\" fill=\"#FFF4E0\" opacity=\"0.79\"/><circle cx=\"323.3\" cy=\"103.3\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.47\"/><circle cx=\"57.2\" cy=\"347.6\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.80\"/><circle cx=\"381.6\" cy=\"552.5\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.86\"/><circle cx=\"354.2\" cy=\"227.6\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.67\"/><circle cx=\"248.2\" cy=\"392.5\" r=\"1.00\" fill=\"#ffffff\" opacity=\"0.94\"/><circle cx=\"314.4\" cy=\"523.7\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.83\"/><circle cx=\"201.9\" cy=\"227.6\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.94\"/><circle cx=\"184.2\" cy=\"123.9\" r=\"0.70\" fill=\"#FFF4E0\" opacity=\"0.92\"/><circle cx=\"315.3\" cy=\"462.8\" r=\"0.55\" fill=\"#ffffff\" opacity=\"0.92\"/><circle cx=\"31.4\" cy=\"65.4\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.47\"/><circle cx=\"188.2\" cy=\"630.6\" r=\"0.70\" fill=\"#FFF4E0\" opacity=\"0.85\"/><circle cx=\"354.6\" cy=\"220.2\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.40\"/><circle cx=\"354.8\" cy=\"500.7\" r=\"1.00\" fill=\"#ffffff\" opacity=\"0.47\"/><g><circle cx=\"330\" cy=\"46\" r=\"3\" fill=\"#fff\" opacity=\".10\"/><path d=\"M321 46h18\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><path d=\"M330 37v18\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><circle cx=\"330\" cy=\"46\" r=\"1.05\" fill=\"#fff\"/></g><g><circle cx=\"48\" cy=\"250\" r=\"3\" fill=\"#fff\" opacity=\".10\"/><path d=\"M41 250h14\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><path d=\"M48 243v14\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><circle cx=\"48\" cy=\"250\" r=\"1.05\" fill=\"#fff\"/></g><g><circle cx=\"300\" cy=\"520\" r=\"3\" fill=\"#fff\" opacity=\".10\"/><path d=\"M294 520h12\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><path d=\"M300 514v12\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><circle cx=\"300\" cy=\"520\" r=\"1.05\" fill=\"#fff\"/></g></svg>";
+  var COS_MS = 240, cosOpen = null;
+  function cosReduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function cosSheet(o) {
+    addStyle();
+    if (cosOpen) cosOpen.close(true);
+    var dim = document.createElement("div"), el = document.createElement("div"), done = false, from = o.from || document.activeElement;
+    dim.className = "bfcs-dim";
+    el.className = "bfcs" + (o.cls ? " " + o.cls : "");
+    if (o.id) el.id = o.id;
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    if (o.label) el.setAttribute("aria-label", o.label);
+    el.style.height = "calc(" + o.height + "px + env(safe-area-inset-bottom, 0px))";
+    el.innerHTML = COS_STARS + '<div class="bfcs-grab" aria-hidden="true"></div>' +
+      '<button type="button" class="bfcs-x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="#E6EAF5" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
+      '<div class="bfcs-body">' + o.html + '</div>';
+    var api = { el: el, dim: dim, close: close, closed: function () { return done; } };
+    function onKey(e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); e.stopPropagation(); close(); } }
+    function gone() { [el, dim].forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); if (o.onClose) o.onClose(); }
+    function close(now) {
+      if (done) return;
+      done = true;
+      if (cosOpen === api) cosOpen = null;
+      document.removeEventListener("keydown", onKey, true);
+      if (now === true || cosReduced()) gone();
+      else { el.style.transform = ""; el.classList.remove("is-drag"); el.classList.add("is-out"); dim.classList.add("is-out"); setTimeout(gone, COS_MS); }
+      if (now !== true && from && from.focus && document.body.contains(from)) { try { from.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
     }
-    var has = typeof o.count === "number" && typeof o.total === "number";
-    ownNoteEl.innerHTML = '<span class="bfp-own-t">You can\'t tip your own post</span>' +
-      (has ? '<span class="bfp-own-s">' + coinImg(20) + '<span>' + esc(tipCount(o.count) + " · " + n(o.total) + " BFC received") + '</span></span>' : "");
-    var r = act.getBoundingClientRect();
-    ownNoteEl.style.right = Math.round(window.innerWidth - r.left + 8) + "px";
-    ownNoteEl.style.top = Math.round(r.top + r.height / 2) + "px";
-    ownNoteEl.hidden = false;
-    clearTimeout(ownNoteT);
-    ownNoteT = setTimeout(function () { if (ownNoteEl) ownNoteEl.hidden = true; }, OWN_NOTE_MS);
+    dim.addEventListener("click", function () { close(); });
+    el.querySelector(".bfcs-x").addEventListener("click", function () { close(); });
+    document.addEventListener("keydown", onKey, true);
+    // a swipe down on the sheet: it follows the finger; past 80 px (or a quick flick) it closes, otherwise it settles back
+    var y0 = null, dy = 0, t0 = 0;
+    el.addEventListener("touchstart", function (e) {
+      if (done || e.touches.length !== 1) { y0 = null; return; }
+      var sc = e.target && e.target.closest ? e.target.closest(".bfcs-list") : null;
+      if (sc && sc.scrollTop > 0) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); el.classList.add("is-drag");
+    }, { passive: true });
+    el.addEventListener("touchmove", function (e) {
+      if (y0 === null || done) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      el.style.transform = dy ? "translateY(" + dy + "px)" : "";
+      if (dy > 0 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    function swipeEnd() {
+      if (y0 === null) return;
+      y0 = null; el.classList.remove("is-drag");
+      var quick = dy > 30 && dy / Math.max(1, Date.now() - t0) > 0.5;
+      if (dy > 80 || quick) close(); else el.style.transform = "";
+      dy = 0;
+    }
+    el.addEventListener("touchend", swipeEnd); el.addEventListener("touchcancel", swipeEnd);
+    document.body.appendChild(dim); document.body.appendChild(el);
+    el.tabIndex = -1; try { el.focus({ preventScroll: true }); } catch (e) { /* none */ }   // focus in the sheet (Escape, Tab), no ring on a choice
+    cosOpen = api;
+    if (o.onOpen) o.onOpen(api);
+    return api;
+  }
+  /* NAMED (Dec 11 2026, TPB, Fix A): every sheet coin is coinImg(D), exactly coin-D 1x, 2D 2x and 3D 3x: the new files coin-18, 24, 36, 48,
+     54, 72, 144 and 216 (Lanczos from coin-master.png, as the others) join 20 / 40 / 60 and 28 / 56 / 84. BEFORE coinAt(D): coinImg(D) when the
+     three files existed, otherwise a srcset of the nearest larger existing files (width descriptors, sizes D px), with its COIN_FILES list. */
+  var COS_AV = ["#c98b6b", "#7DA3C9", "#e0b48f", "#8a5a3a", "#6b4a33"];   // the boards' avatar colours, solid (no gradients)
+  function cosAvatar(person) {
+    var name = (person && person.name) || "A member", url = safeUrl(person && person.avatar_url);
+    if (url) return '<span class="bfcs-av"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async"></span>';
+    var parts = name.trim().split(/\s+/), ini = ((parts[0] || "")[0] || "") + (parts.length > 1 ? (parts[parts.length - 1][0] || "") : "");
+    var h = 0, k = String((person && person.id) || name);
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    return '<span class="bfcs-av" style="background:' + COS_AV[h % COS_AV.length] + '" aria-hidden="true">' + esc(ini.toUpperCase()) + '</span>';
+  }
+  function tipAgo(iso) { var a = ago(iso); return a === "now" ? "just now" : /^\d+[mhd]$/.test(a) ? a + " ago" : a; }
+
+  /* ── NAMED (Dec 11 2026, TP, boards TPOwn and TPOwnAll): Tip BFC on your OWN post: the wallet sheet ──
+     The coin, YOUR BIZCASH BALANCE (GET /api/wallet), the tabs This post and All tips, the count and total, then the tips: who, when
+     (All tips: " · on <post title>") and +amount with the small coin; Open my wallet (wallet.html). GET /api/tips/received (lib/postTips.js
+     tipsReceived: read only, owner-only, batched). Read fresh every time the sheet opens, so new tips show. BEFORE: ownTipNote. */
+  var OWN = {
+    label: "Your BizCash",
+    cap: "YOUR BIZCASH BALANCE",
+    balDown: "Your balance could not be read just now.",
+    tabs: [["post", "This post"], ["all", "All tips"]],
+    sum: function (tab, c) { return (Number(c) === 1 ? "1 tip" : n(c) + " tips") + (tab === "all" ? " this month" : " on this post"); },
+    reading: "Reading tips...",
+    down: "Tips could not be read just now.",
+    none: { post: "No tips on this post yet.", all: "No tips this month yet." },
+    wallet: "Open my wallet"
+  };
+  function ownSheet(el, from) {
+    var p = posts[el.getAttribute("data-post")] || {};
+    if (!p.id) return;
+    var cache = {}, tab = "post";
+    var sheet = cosSheet({ id: "bfcs-own", cls: "bfcs-own", height: 600, label: OWN.label, from: from,
+      html: '<div class="bfcs-coin">' + coinImg(72) + '</div>' +
+        '<div class="bfcs-cap bfcs-muted">' + esc(OWN.cap) + '</div>' +
+        '<div class="bfcs-bal" id="bfcsBal" aria-live="polite">&nbsp;</div>' +
+        '<div class="bfcs-tabs" role="tablist">' + OWN.tabs.map(function (t) {
+          return '<button type="button" role="tab" class="bfcs-chip bfcs-tab' + (t[0] === tab ? " is-on" : "") + '" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + esc(t[1]) + '</button>';
+        }).join("") + '</div>' +
+        '<div class="bfcs-sum" id="bfcsSum"><span class="bfcs-muted"></span><b></b></div>' +
+        '<div class="bfcs-list" id="bfcsList" role="tabpanel" aria-live="polite"><p class="bfcs-muted">' + esc(OWN.reading) + '</p></div>' +
+        '<div class="bfcs-foot"><a class="cbtn" href="/wallet.html">' + esc(OWN.wallet) + '</a></div>' });
+    var root = sheet.el, balEl = root.querySelector("#bfcsBal"), sumEl = root.querySelector("#bfcsSum"), listEl = root.querySelector("#bfcsList");
+    call("GET", "/api/wallet").then(function (r) {
+      var b = r.ok && r.body ? Number(r.body.balance) : NaN;
+      if (sheet.closed()) return;
+      if (Number.isFinite(b)) { balEl.classList.remove("is-down"); balEl.innerHTML = esc(n(b)) + ' <span>BFC</span>'; }
+      else { balEl.classList.add("is-down"); balEl.textContent = OWN.balDown; }
+    }).catch(function () { if (!sheet.closed()) { balEl.classList.add("is-down"); balEl.textContent = OWN.balDown; } });
+    function render(t, body) {
+      if (sheet.closed() || t !== tab) return;
+      if (!body) { sumEl.firstChild.textContent = ""; sumEl.lastChild.textContent = ""; listEl.innerHTML = '<p class="bfcs-muted">' + esc(OWN.down) + '</p>'; return; }
+      sumEl.firstChild.textContent = OWN.sum(t, body.count);
+      sumEl.lastChild.textContent = n(body.total) + " BFC";
+      var tips = Array.isArray(body.tips) ? body.tips : [];
+      listEl.innerHTML = tips.length ? tips.map(function (x) {
+        var who = x.sender || {}, title = t === "all" && x.post && x.post.title ? " · on " + x.post.title : "";
+        return '<div class="bfcs-row">' + cosAvatar(who) + '<div class="bfcs-who"><b>' + esc(who.name || "A member") + '</b><div class="bfcs-muted">' + esc(tipAgo(x.at) + title) + '</div></div>' +
+          '<span class="bfcs-plus">+' + esc(n(x.amount)) + ' ' + coinImg(18) + '</span></div>';
+      }).join("") : '<p class="bfcs-muted">' + esc(OWN.none[t]) + '</p>';
+      if (t === "post" && typeof body.count === "number") ownCount(el, p, body.count, body.total);
+    }
+    function load(t) {
+      if (cache[t]) { render(t, cache[t]); return; }
+      listEl.innerHTML = '<p class="bfcs-muted">' + esc(OWN.reading) + '</p>';
+      sumEl.firstChild.textContent = ""; sumEl.lastChild.textContent = "";
+      var q = t === "all" ? "scope=all" : "scope=post&post=" + encodeURIComponent(p.id);
+      call("GET", "/api/tips/received?" + q).then(function (r) {
+        if (r.ok && r.body && typeof r.body.count === "number") { cache[t] = r.body; render(t, r.body); } else render(t, null);
+      }).catch(function () { render(t, null); });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll(".bfcs-tab"), function (b) {
+      b.addEventListener("click", function () {
+        tab = b.getAttribute("data-tab");
+        Array.prototype.forEach.call(root.querySelectorAll(".bfcs-tab"), function (x) { var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", String(on)); });
+        load(tab);
+      });
+    });
+    load(tab);
+  }
+  /* the rail's count follows the sheet's fresh read */
+  function ownCount(el, p, count, total) {
+    p.own_tips = { count: count, total: total };
+    var b = el.querySelector(".bfp-tip.is-own"); if (!b) return;
+    var lab = b.querySelector(".bfp-tip-n");
+    if (lab) lab.textContent = n(count);
+    b.setAttribute("aria-label", "Tip BFC, " + tipCount(count));
   }
 
-  /* ── NAMED (Dec 3 2026, CF1, boards CFTipSheet and CFTipSent): Tip BizCash ──
-     The sheet: the author's name, 10 / 25 / 50 / 100 (25 chosen, as the board) or Other, the member's own BizCash (GET /api/wallet),
-     and Send <n> BFC. POST /api/posts/:id/tip (lib/postTips.js holds every rule; the page only asks for a whole number from 1 to
-     1,000 and not more than the balance it read, with the server's own words). Sent: the sheet closes and a note above the tab bar
-     says "Sent <n> BFC to <name>." with the new balance, for four seconds. Tips are final. */
+  /* ── NAMED (Dec 11 2026, TP, boards TPSend and TPSent): Tip <name> ──
+     5, 10, 25 (chosen, as the board), 50, 100 or Other (a number field, whole BFC only), "Your balance: N BFC" (GET /api/wallet) and
+     "Send N BFC". One tap sends through the existing route, POST /api/posts/:id/tip (lib/postTips.js holds every rule, limit and the
+     ledger; nothing new moves money). The button is disabled from the first tap until the answer, so a double tap sends once. Sent: the
+     sheet folds away, Live's coin tip effect and its sound play (BFLive.postTipFx: the same code, never a copy), and "Sent N BFC to <name>"
+     with the new balance shows and fades by itself after about 3 s. Refused (too little BFC or any refusal): one line in the sheet,
+     nothing sent, the balance unchanged. BEFORE: CF1's Tip BizCash sheet (10 / 25 / 50 / 100, the gradient button, a 4 s note above the tab bar). */
   var TIP = {
-    chips: [10, 25, 50, 100], start: 25, min: 1, max: 1000,
-    title: "Tip BizCash", other: "Other",
-    // NAMED (Dec 3 2026, CF1): a name that already ends its sentence ("Marcus R.") takes no second period (the board: "Say thanks to Marcus R. It goes")
-    stop: function (name) { return /[.!?]$/.test(name) ? name : name + "."; },
-    sub: function (name) { return "Say thanks to " + TIP.stop(name) + " It goes straight to their BizCash."; },
-    bal: function (v) { return "Your BizCash: " + n(v) + " BFC"; },
-    balWait: "Your BizCash: reading...",
-    balDown: "Your BizCash could not be read just now.",
+    chips: [5, 10, 25, 50, 100], start: 25, min: 1, max: 1000,
+    tip: "Tip", other: "Other",
     send: function (v) { return v ? "Send " + n(v) + " BFC" : "Send BFC"; },
-    sent: function (v, name) { return "Sent " + n(v) + " BFC to " + TIP.stop(name); },
+    bal: function (v) { return "Your balance: " + n(v) + " BFC"; },
+    balWait: "Your balance: reading...",
+    balDown: "Your balance could not be read just now.",
+    fine: "Sent instantly from your wallet.",
+    sent: function (v, name) { return "Sent " + n(v) + " BFC to " + name; },
+    newBal: function (v) { return "New balance: " + n(v) + " BFC"; },
     amount: "A tip is a whole number of BizCash from 1 to 1,000 BFC. Nothing was sent.",
     balance: "You do not have that much BizCash. Nothing was sent.",
     failed: "The tip wasn't sent. Check your connection. Nothing was sent."
   };
-  var tipEl = null, tipBack = null, tipFrom = null, tipSentEl = null;
-  function closeTip() {
-    if (!tipEl || tipEl.hidden) return;
-    tipEl.hidden = true; tipBack.hidden = true;
-    if (tipFrom && tipFrom.focus) { try { tipFrom.focus(); } catch (e) { /* gone */ } }
-  }
+  var SENT_MS = 3000, sentEl = null;
   function tipSent(amount, name, balance) {
-    if (!tipSentEl) {
-      tipSentEl = document.createElement("div"); tipSentEl.id = "bfp-tip-sent"; tipSentEl.hidden = true;
-      tipSentEl.setAttribute("role", "status");
-      document.body.appendChild(tipSentEl);
-    }
-    tipSentEl.innerHTML = esc(TIP.sent(amount, name)) + (typeof balance === "number" ? '<div class="bfp-tip-bal2">' + esc(TIP.bal(balance)) + '</div>' : "");
-    tipSentEl.hidden = false;
-    clearTimeout(tipSentEl._t);
-    tipSentEl._t = setTimeout(function () { tipSentEl.hidden = true; }, 4000);
+    addStyle();
+    if (sentEl && sentEl.parentNode) sentEl.parentNode.removeChild(sentEl);
+    var note = sentEl = document.createElement("div");
+    note.className = "bfcs-note"; note.id = "bfcs-sent"; note.setAttribute("role", "status");
+    note.innerHTML = coinImg(28) + '<div><b>' + esc(TIP.sent(amount, name)) + '</b>' +
+      (typeof balance === "number" ? '<div class="bfcs-muted">' + esc(TIP.newBal(balance)) + '</div>' : "") + '</div>';
+    document.body.appendChild(note);
+    setTimeout(function () { note.classList.add("is-out"); }, SENT_MS);
+    setTimeout(function () { if (note.parentNode) note.parentNode.removeChild(note); if (sentEl === note) sentEl = null; }, SENT_MS + 450);
   }
-  function tipAmount(raw) { return /^\s*\d{1,7}\s*$/.test(String(raw)) ? Number(raw) : null; }
+  function tipAmount(raw) { return /^\s*\d{1,4}\s*$/.test(String(raw)) ? Number(raw) : null; }
   function tipSheet(el, from) {
     var p = posts[el.getAttribute("data-post")] || {};
     if (p.can_tip !== true || MEMBER !== true) return;
-    var name = (p.author && p.author.name) || "the author";
-    addStyle();
-    if (!tipEl) {
-      tipBack = document.createElement("div"); tipBack.id = "bfp-tip-back"; tipBack.hidden = true;
-      tipBack.addEventListener("click", closeTip);
-      tipEl = document.createElement("div"); tipEl.id = "bfp-tip"; tipEl.hidden = true;
-      tipEl.setAttribute("role", "dialog"); tipEl.setAttribute("aria-modal", "true"); tipEl.setAttribute("aria-labelledby", "bfp-tip-title");
-      tipEl.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeTip(); } });
-      document.body.appendChild(tipBack); document.body.appendChild(tipEl);
-    }
-    tipFrom = from || document.activeElement;
-    tipEl.innerHTML = '<div class="bfp-tip-grab" aria-hidden="true"></div><h2 id="bfp-tip-title">' + esc(TIP.title) + '</h2>' +
-      '<p class="bfp-tip-sub">' + esc(TIP.sub(name)) + '</p>' +
-      '<div class="bfp-tip-row" role="group" aria-label="Amount">' + TIP.chips.map(function (v) {
-        return '<button type="button" class="bfp-tip-chip" data-v="' + v + '" aria-pressed="' + (v === TIP.start) + '">' + v + '</button>';
-      }).join("") + '<input type="text" class="bfp-tip-other" id="bfpTipOther" inputmode="numeric" maxlength="4" placeholder="' + esc(TIP.other) + '" aria-label="Other amount, in BFC"></div>' +
-      '<p class="bfp-tip-bal" id="bfpTipBal">' + esc(TIP.balWait) + '</p>' +
-      '<p class="bfp-err" id="bfpTipErr" role="alert"></p>' +
-      '<button type="button" class="bfp-tip-send" id="bfpTipSend">' + esc(TIP.send(TIP.start)) + '</button>';
-    var state = { amount: TIP.start, balance: null };
-    var other = tipEl.querySelector("#bfpTipOther"), btn = tipEl.querySelector("#bfpTipSend"), errEl = tipEl.querySelector("#bfpTipErr");
-    function show() { btn.textContent = TIP.send(state.amount); }
-    Array.prototype.forEach.call(tipEl.querySelectorAll(".bfp-tip-chip"), function (c) {
-      c.addEventListener("click", function () {
-        state.amount = Number(c.getAttribute("data-v"));
-        Array.prototype.forEach.call(tipEl.querySelectorAll(".bfp-tip-chip"), function (x) { x.setAttribute("aria-pressed", String(x === c)); });
-        other.value = ""; other.classList.remove("is-on"); errEl.textContent = ""; show();
+    var who = p.author || {}, name = who.name || "the author";
+    var sheet = cosSheet({ id: "bfcs-tip", cls: "bfcs-send", height: 380, label: TIP.tip + " " + name, from: from,
+      html: '<div class="bfcs-head">' + cosAvatar(who) + '<div><div class="bfcs-muted">' + esc(TIP.tip) + '</div><b>' + esc(name) + '</b></div></div>' +
+        '<div class="bfcs-amts" role="group" aria-label="Amount">' + TIP.chips.map(function (v) {
+          return '<button type="button" class="bfcs-chip bfcs-amt' + (v === TIP.start ? " is-on" : "") + '" data-v="' + v + '" aria-pressed="' + (v === TIP.start) + '">' + coinImg(20) + esc(n(v)) + '</button>';
+        }).join("") +
+        '<label class="bfcs-chip bfcs-amt bfcs-amt-other">' + coinImg(20) + '<input type="text" class="bfcs-other" id="bfcsOther" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="' + esc(TIP.other) + '" aria-label="Other amount, in whole BFC"></label></div>' +
+        '<div class="bfcs-muted bfcs-tipbal" id="bfcsTipBal">' + esc(TIP.balWait) + '</div>' +
+        '<p class="bfcs-err" id="bfcsErr" role="alert"></p>' +
+        '<div class="bfcs-foot"><button type="button" class="cbtn" id="bfcsSend">' + coinImg(24) + '<span>' + esc(TIP.send(TIP.start)) + '</span></button>' +
+        '<div class="bfcs-muted bfcs-fine">' + esc(TIP.fine) + '</div></div>' });
+    var root = sheet.el, state = { amount: TIP.start, balance: null, sending: false };
+    var other = root.querySelector("#bfcsOther"), otherTile = root.querySelector(".bfcs-amt-other"), btn = root.querySelector("#bfcsSend"), errEl = root.querySelector("#bfcsErr");
+    function show() { btn.lastChild.textContent = TIP.send(state.amount); }
+    function pick(tile) {
+      Array.prototype.forEach.call(root.querySelectorAll(".bfcs-amt"), function (x) {
+        var on = x === tile; x.classList.toggle("is-on", on); if (x.tagName === "BUTTON") x.setAttribute("aria-pressed", String(on));
       });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll("button.bfcs-amt"), function (c) {
+      c.addEventListener("click", function () { state.amount = Number(c.getAttribute("data-v")); other.value = ""; pick(c); errEl.textContent = ""; show(); });
     });
-    other.addEventListener("input", function () {
-      var typed = other.value.trim() !== "";
-      if (typed) Array.prototype.forEach.call(tipEl.querySelectorAll(".bfp-tip-chip"), function (x) { x.setAttribute("aria-pressed", "false"); });
-      other.classList.toggle("is-on", typed);
-      state.amount = typed ? tipAmount(other.value) : null;
+    function fromOther() {
+      var digits = other.value.replace(/\D+/g, "").slice(0, 4);
+      if (digits !== other.value) other.value = digits;   // whole BFC only: anything but digits never stays in the field
+      pick(otherTile);
+      state.amount = digits ? tipAmount(digits) : null;
       errEl.textContent = ""; show();
-    });
+    }
+    other.addEventListener("focus", fromOther);
+    other.addEventListener("input", fromOther);
+    other.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); btn.click(); } });
     call("GET", "/api/wallet").then(function (r) {
       var b = r.ok && r.body ? Number(r.body.balance) : NaN;
       state.balance = Number.isFinite(b) ? b : null;
-      tipEl.querySelector("#bfpTipBal").textContent = state.balance === null ? TIP.balDown : TIP.bal(state.balance);
-    }).catch(function () { tipEl.querySelector("#bfpTipBal").textContent = TIP.balDown; });
+      if (!sheet.closed()) root.querySelector("#bfcsTipBal").textContent = state.balance === null ? TIP.balDown : TIP.bal(state.balance);
+    }).catch(function () { if (!sheet.closed()) root.querySelector("#bfcsTipBal").textContent = TIP.balDown; });
     btn.addEventListener("click", function () {
+      if (state.sending || sheet.closed()) return;   // one tap sends once: a second tap while sending does nothing
       var v = state.amount;
       if (!(Number.isInteger(v) && v >= TIP.min && v <= TIP.max)) { errEl.textContent = TIP.amount; return; }
       if (state.balance !== null && v > state.balance) { errEl.textContent = TIP.balance; return; }
-      btn.disabled = true; errEl.textContent = "";
+      state.sending = true; btn.disabled = true; errEl.textContent = "";
       call("POST", "/api/posts/" + encodeURIComponent(p.id) + "/tip", { amount: v }).then(function (r) {
-        btn.disabled = false;
-        if (!r.ok) { errEl.textContent = r.body.error || TIP.failed; return; }
-        closeTip();
-        tipSent(r.body.sent || v, r.body.to || name, typeof r.body.balance === "number" ? r.body.balance : null);
-      }).catch(function () { btn.disabled = false; errEl.textContent = TIP.failed; });
+        if (!r.ok) { state.sending = false; btn.disabled = false; errEl.textContent = (r.body && r.body.error) || TIP.failed; return; }
+        var sent = Number(r.body.sent) || v, bal = typeof r.body.balance === "number" ? r.body.balance : null;
+        sheet.close();
+        if (window.BFLive && typeof window.BFLive.postTipFx === "function") { try { window.BFLive.postTipFx({ key: "post:" + p.id + ":" + Date.now(), name: "You", amount: sent }); } catch (e) { /* the tip stands */ } }
+        tipSent(sent, r.body.to || name, bal);
+      }).catch(function () { state.sending = false; btn.disabled = false; errEl.textContent = TIP.failed; });
     });
-    tipBack.hidden = false; tipEl.hidden = false;
-    var chosen = tipEl.querySelector('.bfp-tip-chip[aria-pressed="true"]');
-    if (chosen) chosen.focus();
   }
 
   /* ── NAMED (Nov 20 2026, FX1): the Coming soon sheet, for what the design draws before its block is built ── */
@@ -1480,5 +1659,6 @@
     // NAMED (Dec 11 2026, SCM-2): PB's rail pieces, shared with the Market listing rail (bf-home-tabs.js): the shapes, the gradient and pattern, the
     // animations and Like's number format. One copy only.
     pb: { icon: pbIcon, defs: pbDefs, play: pbPlay, count: n },
+    cosSheet: cosSheet, coinImg: coinImg, tipSent: tipSent,   // NAMED (Dec 11 2026, TP): the shared cosmic sheet (AU reuses it). TPB: coinImg, BEFORE coinAt: coinAt
     addStyle: addStyle, follow: follow, setMember: setMember, stripHtml: stripHtml, ICON: ICON, svg: svg, esc: esc, safeUrl: safeUrl, COMMENT_MAX: COMMENT_MAX, BODY_MAX: BODY_MAX };
 })();
