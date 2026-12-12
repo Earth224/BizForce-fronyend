@@ -74,6 +74,8 @@
     sendBfc: function (v) { return v ? "Send " + Number(v).toLocaleString("en-US") + " BFC" : "Send BFC"; }, poor: "Not enough BizCash",
     tipAmount: "A tip is a whole number of BizCash from 1 to 1,000 BFC. Nothing was sent.", tipFailed: "The tip wasn't sent. Check your connection. Nothing was sent.",
     copied: "Link copied",
+    // NAMED (Dec 12 2026, LG): the Gifts button's label and a gift's gold line in the comments ("<name> sent Lion")
+    gifts: "Gifts", giftSent: function (g) { return "sent " + g; },
     // NAMED (Dec 9 2026, LC): the host's chat (boards LCHost, LCType, LCMenu, LCReply, LCSent, LCViewer)
     say: "Say something...", reply: "Reply", replyingTo: function (n) { return "Replying to " + n; }, cancelReply: "Cancel reply", hostTag: "Host",
     // NAMED (Dec 6 2026, MG-B), boards MG1Photo, MBPhotoSel, MG2Corner, MG3Split, MBPicker, MBPickerEmpty, LV5Pick, LV5HostPinned, TTViewer2, MBBuy, MBSlow
@@ -125,6 +127,8 @@
     x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     // NAMED (Dec 10 2026, BZC): BEFORE + coin, the Tip BFC coin drawn as a 22 px SVG (a circle with a $ inside); AFTER coinImg(22), below
     share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',
+    // NAMED (Dec 12 2026, LG, gift-button.png): the Gifts button's white line gift box with a cyan bow. BEFORE: none
+    gift: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><rect x="2.5" y="6.5" width="19" height="3.2" rx="1"/><path d="M12 6.5v14"/><path d="M12 6.5c-1.6-3.2-5.4-3.4-5.4-1.2 0 1.6 2.9 1.2 5.4 1.2zM12 6.5c1.6-3.2 5.4-3.4 5.4-1.2 0 1.6-2.9 1.2-5.4 1.2z" stroke="#22D3EE"/></svg>',
     // NAMED (Dec 6 2026, MG-B): the host's toolbar (Photo, Layout, Product)
     plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     layout: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16"/></svg>',
@@ -953,8 +957,28 @@
     ".bflv-pt b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".bflv-pt span{display:block;font-size:11.5px;color:#A9B3CC}",
     ".bflv-buy{height:30px;padding:0 12px;border-radius:15px;border:0;background:var(--bf-accent-a, #22D3EE);color:#070B18;display:inline-flex;align-items:center;font-family:inherit;font-size:12.5px;font-weight:800;flex:none;cursor:pointer}",
-    // a viewer's comments stop where the card starts (the board lets the card cover their last 20 px)
-    "#bflv.has-prod .bflv-cmts:not(.is-host){width:min(150px,calc(100% - 240px))}",
+    // NAMED (Dec 12 2026, LG): the viewer's pinned card (product-card.png): left 12 px, directly under the comments, just above the comment bar
+    // (bottom = the bar's 24 + 42 + 14, same safe area), as wide as its picture, name, price and Buy need, never closer than 12 px to the Gifts
+    // button (46 px, right 12 px), a long name ending in "..." on one line; 60 px tall. The host's own card (.is-host, across the screen above
+    // Tools) is not in the old corner and is unchanged. BEFORE (the .bflv-prod rule above, still the base): right:12px;
+    // bottom:calc(78px + env(safe-area-inset-bottom, 0px));width:min(216px,calc(100% - 174px));padding:7px;gap:8px
+    ".bflv-prod:not(.is-host){right:auto;left:12px;bottom:calc(80px + env(safe-area-inset-bottom, 0px));width:max-content;max-width:calc(100% - 82px);height:60px;padding:0 10px;gap:10px}",
+    // NAMED (Dec 12 2026, LG): the viewer's Buy, solid BizForce cyan, bigger (40 px, 20 px each side, radius 12, 800 14px), no outline.
+    // BEFORE (the .bflv-buy rule above): height:30px;padding:0 12px;border-radius:15px;background:var(--bf-accent-a, #22D3EE);font-size:12.5px
+    // (min-height:0: the phone sheet's 44 px tap rule would make it 44; the card's 60 px around it is the tap area, as the host's Send does)
+    ".bflv-prod:not(.is-host) .bflv-buy{height:40px;min-height:0;padding:0 20px;border-radius:12px;border:0;background:#22D3EE;color:#070B18;font-size:14px;font-weight:800}",
+    // NAMED (Dec 12 2026, LG): while a card is pinned the viewer's comments sit 12 px above its top (80 + 60 + 12), full width; a refused or
+    // "bought" line goes just above the card and the comments 30 px over it. Unpinned, nothing applies and they stay where they were.
+    // BEFORE: #bflv.has-prod .bflv-cmts:not(.is-host){width:min(150px,calc(100% - 240px))} (the comments narrowed beside the corner card)
+    "#bflv.has-prod .bflv-cmts:not(.is-host){bottom:calc(152px + env(safe-area-inset-bottom, 0px))}",
+    "#bflv.has-prod .bflv-cmts.is-refused:not(.is-host){bottom:calc(182px + env(safe-area-inset-bottom, 0px))}",
+    "#bflv.has-prod .bflv-refused:not(.is-host){bottom:calc(152px + env(safe-area-inset-bottom, 0px))}",
+    // NAMED (Dec 12 2026, LG, gift-button.png): the viewer's Gifts button, just above Share (its right edge with Share's, bottom = the bar's
+    // 24 + 42 + 14, same safe area), 46 px, black glass, the cyan ring and glow; it never moves (a pinned card sits left of it). BEFORE: none.
+    ".bflv-gift{position:absolute;right:12px;bottom:calc(80px + env(safe-area-inset-bottom, 0px));width:46px;height:46px;border-radius:23px;box-sizing:border-box;padding:0;margin:0;" +
+      "background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1.5px solid #22D3EE;box-shadow:0 0 14px rgba(34,211,238,.35);" +
+      "display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".bflv-gift svg{display:block}",
     ".bflv-lrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1B2547}",
     ".bflv-limg{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#1B2547;flex:none;display:block}",
     ".bflv-lrow b{display:block;font-size:14.5px;font-weight:700}",
@@ -1282,6 +1306,7 @@
     S.prod = null; S.prodKey = null;   // NAMED (Dec 6 2026, MG-B)
     var C = S.cm = { id: id, host: host, me: null, ready: false, flags: null, hidden: {}, byId: {}, got: [], sent: [], typing: false, refused: "" };
     C.room = new Room(id, cmOn); C.room.open();
+    giftsJs().catch(function () { /* NAMED (Dec 12 2026, LG): loads with the Live screen; a gift tries again */ });
     var box = document.getElementById("bflvCbox");
     if (box) {
       box.addEventListener("focus", function () { cmTyping(true); });
@@ -1300,7 +1325,42 @@
     }
     return C;
   }
-  function cmStop() { if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
+  // NAMED (Dec 12 2026, LG): + the gifts stop and leave the page with the screen. BEFORE: the same without the BFGifts line
+  function cmStop() { if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
+  /* NAMED (Dec 12 2026, LG): Live USD gifts. scripts/bf-gifts.js loads when a Live screen opens (as bf-checkout.js does, never in the shell's
+     precache). A gift that arrives while watching plays for the host and every viewer (BFGifts.receive: its pin, its effect, its sound)
+     and adds a gold line "<name> sent <gift>" to the comments, once per gift; the comments a stream sends back when it opens never play,
+     nor a gift from someone this viewer hid. The sound's AudioContext starts on the first tap on a Live screen; no file loads until a gift
+     plays. BEFORE: none. */
+  var GA = { ctx: null };
+  function giftAudio() {
+    if (!S.cm || (GA.ctx && GA.ctx.state === "running")) return;
+    try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!GA.ctx) GA.ctx = new A(); if (GA.ctx.state === "suspended") GA.ctx.resume(); } catch (e) { /* no audio */ }
+  }
+  ["pointerdown", "touchend", "keydown"].forEach(function (t) { document.addEventListener(t, giftAudio, true); });
+  function giftsJs() {
+    if (window.BFGifts) return Promise.resolve(window.BFGifts);
+    if (!S.giftsP) S.giftsP = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-gifts.js"; s.onload = function () { ok(window.BFGifts); }; s.onerror = function () { S.giftsP = null; no(new Error("bf-gifts")); }; document.head.appendChild(s); });
+    return S.giftsP;
+  }
+  function giftCtx() {
+    return { root: S.root, audio: function () { return GA.ctx; },
+      canSound: function () { var C = S.cm; return !!C && (C.host || !!(S.video && S.video.muted === false)); } };
+  }
+  function giftOn(d, id, backlog) {
+    var C = S.cm; if (!C || !d || backlog) return false;
+    if (!C.host && d.user && C.hidden[d.user.id] && d.user.id !== C.me) return false;
+    var key = String(d.id || "e:" + id); C.gifts = C.gifts || {};
+    if (C.gifts[key]) return false;
+    C.gifts[key] = 1;
+    cmAdd({ kind: "gift", user: d.user, text: TEXT.giftSent(d.name), at: d.at });
+    giftsJs().then(function (B) { if (S.cm === C) B.receive(d, id, giftCtx()); }).catch(function () { /* the gold line stays */ });
+    return true;
+  }
+  function cmGifts(btn) {
+    var st = S.watching, C = S.cm; if (!st || !C || C.host || st.mine) return Promise.resolve(null);
+    return giftsJs().then(function (B) { return B.picker({ liveId: st.id, host: (st.host && (st.host.username || st.host.name)) || "host", from: btn }); }).catch(function () { return null; });
+  }
   function cmOn(type, d, id, backlog) {
     var C = S.cm; if (!C) return;
     // NAMED (Dec 10 2026, CT): a tip that arrives while watching plays the coin effect (fxTip); the comments the first poll sends back
@@ -1315,6 +1375,7 @@
       cmBar(); return;
     }
     if (type === "product") { prodShow(d && d.product); return; }   // NAMED (Dec 6 2026, MG-B): pin and unpin, to everyone at once
+    if (type === "gift") { giftOn(d, id, backlog); return; }   // NAMED (Dec 12 2026, LG): a gift (giftOn). BEFORE: none
     if (type === "comment" || type === "tip") { cmAdd(d, id); return; }
     if (type === "deleted") { cmRemove(function (x) { return x.cid === d.cid; }); return; }
     if (type === "muted") { C.muted = true; return; }
@@ -1340,7 +1401,8 @@
     if (d.cid && C.byId[d.cid]) return;
     if (d.cid) C.byId[d.cid] = d;
     C.got.push({ id: id, cid: d.cid, kind: d.kind, from: d.user && d.user.id, at: Date.parse(d.at), got: Date.now() }); if (C.got.length > 1000) C.got.shift();
-    var b = document.createElement("button"); b.type = "button"; b.className = "bflv-c" + (d.kind === "tip" ? " is-gold" : ""); b.setAttribute("data-lvc", d.cid || "");
+    // NAMED (Dec 12 2026, LG): a gift's line is gold too. BEFORE: (d.kind === "tip" ? " is-gold" : "")
+    var b = document.createElement("button"); b.type = "button"; b.className = "bflv-c" + (d.kind === "tip" || d.kind === "gift" ? " is-gold" : ""); b.setAttribute("data-lvc", d.cid || "");
     b.innerHTML = "<b>" + esc(d.user && d.user.name) + "</b>&nbsp; " + esc(d.text); b._d = d;
     // NAMED (Dec 9 2026, LC): the host's messages (LCSent, LCViewer), for the host and every viewer: a navy bubble, a cyan Host tag before the name,
     // the name in cyan, an @name at the start in cyan. Only the server's mark counts (d.host, set when the commenter is the live's host).
@@ -1613,7 +1675,8 @@
     cm.classList.toggle("is-refused", !!C.refused && !C.typing);
     if (C.typing && kb > 0) {
       bar.style.bottom = (kb + 10) + "px"; cm.style.bottom = (kb + 64 + (C.refused ? 30 : 0)) + "px"; if (rf) rf.style.bottom = (kb + 58) + "px";
-    } else { bar.style.bottom = ""; cm.style.bottom = C.typing && C.refused ? "calc(110px + env(safe-area-inset-bottom, 0px))" : ""; if (rf) rf.style.bottom = ""; }
+    // NAMED (Dec 12 2026, LG): with a card pinned the typing-and-refused comments clear the card (182). BEFORE: always 110px
+    } else { bar.style.bottom = ""; cm.style.bottom = C.typing && C.refused ? "calc(" + (r.classList.contains("has-prod") ? 182 : 110) + "px + env(safe-area-inset-bottom, 0px))" : ""; if (rf) rf.style.bottom = ""; }
   }
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", cmLayout); window.visualViewport.addEventListener("scroll", cmLayout); }
   /* MARefused: one short line above the box; the typed text stays. */
@@ -2030,6 +2093,8 @@
         (st.title ? '<p class="bflv-desc">' + esc(st.title) + '</p>' : "") +
         '<button type="button" class="bflv-pill" id="bflvPill" data-lv="sound">' + TEXT.tapSound + '</button>' + cmLayer(false) +
         '<div class="bflv-prod" id="bflvProd" hidden></div>' +   // NAMED (Dec 6 2026, MG-B)
+        // NAMED (Dec 12 2026, LG): the Gifts button, for viewers only (never on one's own live). BEFORE: none
+        (st.mine ? "" : '<button type="button" class="bflv-gift" data-lv="gifts" aria-label="' + TEXT.gifts + '">' + ICON.gift + '</button>') +
         '<div class="bflv-cbar" id="bflvCbar"><input class="bflv-cbox" id="bflvCbox" type="text" maxlength="150" enterkeyhint="send" autocomplete="off" placeholder="' + esc(TEXT.addComment) + '" aria-label="' + esc(TEXT.addComment) + '" hidden>' +
         '<button type="button" class="bflv-send" data-lv="send" hidden>' + TEXT.send + '</button>' +
         '<button type="button" class="bflv-round is-tip" data-lv="tip" aria-label="' + TEXT.tipBfc + '" hidden>' + coinImg(22) + '</button>' +   // NAMED (Dec 10 2026, BZC): BEFORE ICON.coin
@@ -2099,6 +2164,7 @@
       else if (k === "tip") cmTip();
       else if (k === "tipsend") tipSend();
       else if (k === "share") cmShare();
+      else if (k === "gifts") cmGifts(a);   // NAMED (Dec 12 2026, LG): the Gifts picker. BEFORE: none
       // NAMED (Dec 6 2026, MG-B): the host's toolbar, the photo, the picker and Buy
       // NAMED (Dec 7 2026, LT): Tools, its Close and dim, and Reset; an item closes the pop-up, then opens its sheet. BEFORE: the toolbar's buttons opened them
       else if (k === "tools") toolsToggle();
@@ -2159,6 +2225,7 @@
     Host: Host, Viewer: Viewer, Keep: Keep, liveInit: liveInit, livePiece: livePiece, replayMp4: replayMp4, saveReplay: saveReplay, endHost: endHost, state: function () { return S; },
     Room: Room, shareLink: shareLink, share: cmShare,
     postTipFx: postTipFx,   // NAMED (Dec 11 2026, TP)
+    giftOn: giftOn, giftsJs: giftsJs, cmGifts: cmGifts, giftAudio: function () { return GA.ctx; },   // NAMED (Dec 12 2026, LG)
     // NAMED (Dec 6 2026, MG-B)
     camRect: camRect, photoSlot: photoSlot, fitIn: fitIn, viewOf: viewOf, slowRule: slowRule, loadPhoto: loadPhoto, prodShow: prodShow, buy: buy, pinSet: pinSet, hostTools: hostTools, phWire: phWire, phPlace: phPlace,
     SLOW_BPS: SLOW_BPS, SLOW_BEHIND: SLOW_BEHIND, PHOTO_MAX: PHOTO_MAX,
