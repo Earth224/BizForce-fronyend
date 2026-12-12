@@ -462,7 +462,39 @@
       "border:1.5px solid #22D3EE;box-shadow:0 0 16px rgba(34,211,238,.2);color:#E6EAF5;font-family:inherit;pointer-events:none;transition:opacity .4s ease-in}",
     ".bfcs-note.is-out{opacity:0}",
     ".bfcs-note .bf-coin{flex:none;width:28px;height:28px;object-fit:contain}",
-    ".bfcs-note b{display:block;font-size:14.5px}"
+    ".bfcs-note b{display:block;font-size:14.5px}",
+    /* NAMED (Dec 11 2026, AU, boards AUPost, AULikes, AUComments, AU2Person, AU2Draft and AU2Select): Who engaged with this post and
+       the Your audience sheets (.bfau-*), inside the shared cosmic sheet: the boards' values exactly (black glass chips and buttons, the
+       cyan "Follows you" tag, the round Sales Agent mark with its own gradient); font-family inherit (no font added). BEFORE none. */
+    ".bfau-h{font-weight:700;font-size:18px;color:#E6EAF5;margin:0 44px 4px 0}",
+    ".bfau-sub{margin-bottom:10px}",
+    ".bfau-chips{flex:none;display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}",   // NAMED (Dec 11 2026, AU): the app's one scroll-bar rule (checkScrollbars S4); BEFORE this row hid its own bar (2 rules)
+    ".bfau-chip{flex:none;height:32px;padding:0 11px;border-radius:18px;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap}",
+    ".bfau-chip b{margin-left:4px;font-weight:700}",
+    ".bfau-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}",
+    ".bfau-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}",
+    ".bfau-row .bfcs-av{width:40px;height:40px;border-radius:20px}",
+    ".bfau-who{flex:1;min-width:0}",
+    ".bfau-who b{font-size:14px;font-weight:700}",
+    ".bfau-fy{font-weight:700;font-size:10.5px;color:#22D3EE;border:1px solid rgba(34,211,238,.45);border-radius:8px;padding:1px 6px;margin-left:6px;white-space:nowrap}",
+    ".bfau-said{font-size:12.5px;color:#C9D1E6;margin-top:2px}",
+    ".bfau-acts{flex:none;display:flex;gap:6px}",
+    ".bfau-b{height:32px;margin:0;padding:0 13px;border-radius:16px;font-family:inherit;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;" +
+      "border:1px solid rgba(255,255,255,.16);color:#E6EAF5;background:rgba(0,0,0,.45);text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".bfau-b.bfau-c{background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;color:#fff;box-shadow:0 0 10px rgba(34,211,238,.2)}",
+    ".bfau-b:disabled{opacity:.6;cursor:default}",
+    ".bfau-b.is-big{height:40px;padding:0 14px;border-radius:20px;font-size:13.5px}",
+    ".bfau-b.is-big.bfau-c{box-shadow:0 0 12px rgba(34,211,238,.2)}",
+    ".bfau-hint{position:fixed;z-index:2147483200;font-weight:600;font-size:11.5px;color:#E6EAF5;background:rgba(0,0,0,.74);border:1px solid rgba(34,211,238,.4);padding:5px 9px;border-radius:10px;" +
+      "white-space:nowrap;pointer-events:none;font-family:inherit;transition:opacity .4s ease-in}",
+    ".bfau-hint.is-out{opacity:0}",
+    ".bfau-sales{flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(168,85,247,.22));" +
+      "border:1.5px solid rgba(0,229,255,.5);width:34px;height:34px;box-shadow:0 0 11px rgba(0,229,255,.18),0 0 17px rgba(168,85,247,.12)}",
+    ".bfau-sales svg{width:16px;height:16px;opacity:.85;display:block}",
+    ".bfau-sales.is-24{width:24px;height:24px;box-shadow:0 0 8px rgba(0,229,255,.18),0 0 12px rgba(168,85,247,.12)}",
+    ".bfau-sales.is-24 svg{width:11px;height:11px}",
+    ".bfau-sales.is-36{width:36px;height:36px;box-shadow:0 0 12px rgba(0,229,255,.18),0 0 18px rgba(168,85,247,.12)}",
+    ".bfau-sales.is-36 svg{width:17px;height:17px}"
   ].join("");
 
   function addStyle() {
@@ -820,6 +852,7 @@
       '<div class="bfp-info">' + (textPost && !needText ? "" : (p.body ? '<p class="bfp-text">' + esc(p.body) + '</p>' : "")) + status + stripHtml(p) + helpHtml(p) + '</div></div>' +
       actionsHtml(p) + '<p class="bfp-note" role="status"></p>';
     mountMenu(el, p);
+    if (p.mine === true) auHintWatch(el);   // NAMED (Dec 11 2026, AU, board AUPost): "Tap a number to see who", once per member. BEFORE none
     if (isVideo) watchVideo(el.querySelector(".bfp-video"));   // NAMED (Nov 30 2026, CB6)
     var strip = el.querySelector(".bfp-photos");
     if (strip && (p.photos || []).length > 1) {
@@ -1299,6 +1332,10 @@
     var act = e.target.closest(".bfp-act");
     if (!act) return;
     var kind = act.getAttribute("data-act");
+    // NAMED (Dec 11 2026, AU, board AUPost): on your OWN post a tap on the Like or Talk number (or below the icon) opens Who engaged with
+    // this post (whoSheet); the heart icon itself still likes, as before. A keyboard press (no pointer position) keeps the old action.
+    // BEFORE the whole button liked or opened Talk.
+    if ((kind === "like" || kind === "talk") && whoTap(post, act, e)) { whoSheet(post, kind === "like" ? "likes" : "comments", act); return; }
     if (kind === "like" || kind === "save") toggle(post, kind, act);
     else if (kind === "talk") openTalk(post.getAttribute("data-post"), act);
     // NAMED (Dec 10 2026, CT): + an own post's slot (data-own) shows its note (ownTipNote)
@@ -1397,6 +1434,111 @@
     return '<span class="bfcs-av" style="background:' + COS_AV[h % COS_AV.length] + '" aria-hidden="true">' + esc(ini.toUpperCase()) + '</span>';
   }
   function tipAgo(iso) { var a = ago(iso); return a === "now" ? "just now" : /^\d+[mhd]$/.test(a) ? a + " ago" : a; }
+
+  /* ── NAMED (Dec 11 2026, AU, boards AUPost, AULikes and AUComments): Who engaged with this post ──
+     Only on your own post: the Like or Talk number opens it (the heart still likes). Tabs Likes, Comments and Tips with their counts;
+     rows: the avatar, the name, "Follows you" in cyan when they follow you, the city (members who opted in to Local) and when; the
+     Comments tab shows what they said, the Tips tab "Tipped N BFC". Message on every row (the Inbox); Follow only when you do not follow
+     them yet. GET /api/audience/post/:id (lib/audience.js: owner-only, batched, blocked members left out). SAVES STAY PRIVATE: nobody
+     can see who saved, anywhere. BEFORE none. */
+  var WHO = {
+    title: "Who engaged with this post", sub: "Everyone here is a potential customer.",
+    tabs: [["likes", "Likes"], ["comments", "Comments"], ["tips", "Tips"]],
+    reading: "Reading...", down: "This could not be read just now.",
+    none: { likes: "No likes yet.", comments: "No comments yet.", tips: "No tips yet." },
+    fy: "Follows you", msg: "Message", follow: "Follow",
+    tipped: function (v) { return "Tipped " + n(v) + " BFC"; }
+  };
+  function whoTap(post, act, e) {
+    var p = posts[post.getAttribute("data-post")] || {};
+    if (p.mine !== true || !e || (!e.clientX && !e.clientY)) return false;
+    if (e.target.closest && e.target.closest("[data-count]")) return true;
+    var ic = act.querySelector(".bfpb-ic"), r = ic && ic.getBoundingClientRect();
+    return !!(r && r.height && e.clientY > r.bottom);
+  }
+  function auRow(x, tab) {
+    var who = x.person || {}, line = [x.city, tipAgo(x.at)].filter(Boolean).join(" \u00b7 ");
+    var said = tab === "comments" && x.comment ? '<div class="bfau-said">\u201c' + esc(x.comment) + '\u201d</div>' : tab === "tips" ? '<div class="bfau-said">' + esc(WHO.tipped(x.tip_bfc)) + '</div>' : "";
+    return '<div class="bfau-row">' + cosAvatar(who) + '<div class="bfau-who"><div><b>' + esc(who.name || "A member") + '</b>' + (x.follows_you ? '<span class="bfau-fy">' + esc(WHO.fy) + '</span>' : "") + '</div>' +
+      '<div class="bfcs-muted">' + esc(line) + '</div>' + said + '</div><div class="bfau-acts">' +
+      '<a class="bfau-b" href="/inbox.html?with=' + encodeURIComponent(who.id || "") + '">' + esc(WHO.msg) + '</a>' +
+      (x.you_follow ? "" : '<button type="button" class="bfau-b bfau-c" data-follow="' + esc(who.id || "") + '" aria-label="' + esc(WHO.follow + " " + (who.name || "this member")) + '">' + esc(WHO.follow) + '</button>') +
+      '</div></div>';
+  }
+  function whoSheet(post, tab, from) {
+    var p = posts[post.getAttribute("data-post")] || {};
+    if (!p.id || p.mine !== true) return;
+    var cache = {}, cur = tab;
+    var sheet = cosSheet({ id: "bfcs-who", cls: "bfcs-who", height: 610, label: WHO.title, from: from,
+      html: '<div class="bfau-h">' + esc(WHO.title) + '</div><div class="bfcs-muted bfau-sub">' + esc(WHO.sub) + '</div>' +
+        '<div class="bfau-chips" role="tablist">' + WHO.tabs.map(function (t) {
+          return '<button type="button" role="tab" class="bfcs-chip bfau-chip' + (t[0] === cur ? " is-on" : "") + '" data-tab="' + t[0] + '" aria-selected="' + (t[0] === cur) + '">' + esc(t[1]) + ' <b data-n="' + t[0] + '"></b></button>';
+        }).join("") + '</div>' +
+        '<div class="bfau-list" id="bfauWho" role="tabpanel" aria-live="polite"><p class="bfcs-muted">' + esc(WHO.reading) + '</p></div>' });
+    var root = sheet.el, listEl = root.querySelector("#bfauWho");
+    function counts(c) { WHO.tabs.forEach(function (t) { var b = root.querySelector('[data-n="' + t[0] + '"]'); if (b && c && typeof c[t[0]] === "number") b.textContent = n(c[t[0]]); }); }
+    function render(t, body) {
+      if (sheet.closed() || t !== cur) return;
+      if (!body) { listEl.innerHTML = '<p class="bfcs-muted">' + esc(WHO.down) + '</p>'; return; }
+      counts(body.counts);
+      var rows = Array.isArray(body.rows) ? body.rows : [];
+      listEl.innerHTML = rows.length ? rows.map(function (x) { return auRow(x, t); }).join("") : '<p class="bfcs-muted">' + esc(WHO.none[t]) + '</p>';
+    }
+    function load(t) {
+      if (cache[t]) { render(t, cache[t]); return; }
+      listEl.innerHTML = '<p class="bfcs-muted">' + esc(WHO.reading) + '</p>';
+      call("GET", "/api/audience/post/" + encodeURIComponent(p.id) + "?tab=" + t).then(function (r) {
+        if (r.ok && r.body && r.body.counts) { cache[t] = r.body; render(t, r.body); } else render(t, null);
+      }).catch(function () { render(t, null); });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll(".bfau-chip"), function (b) {
+      b.addEventListener("click", function () {
+        cur = b.getAttribute("data-tab");
+        Array.prototype.forEach.call(root.querySelectorAll(".bfau-chip"), function (x) { var on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", String(on)); });
+        load(cur);
+      });
+    });
+    load(cur);
+  }
+  /* "Tap a number to see who": beside your own post's Like, the first time one is on screen, once per member (the server's
+     user_preferences.au_hint_seen_at, GET and POST /api/audience/hint; this browser also remembers). It fades by itself after 5 s,
+     or at the first tap or scroll. */
+  var HINT_KEY = "bf_au_hint_seen", HINT_MS = 5000, hintState = null;
+  function hintSeenHere() { try { return localStorage.getItem(HINT_KEY) === "1"; } catch (e) { return false; } }
+  function auHintWatch(el) {
+    if (hintState === "done" || hintSeenHere() || !window.IntersectionObserver || !token()) return;
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (x) { return x.isIntersecting && x.intersectionRatio > 0.6; })) return;
+      io.disconnect();
+      auHint(el);
+    }, { threshold: [0.6] });
+    setTimeout(function () { var b = el.querySelector('.bfp-act[data-act="like"]'); if (b) io.observe(b); }, 0);
+  }
+  function auHint(el) {
+    if (hintState) return;
+    hintState = "asking";
+    call("GET", "/api/audience/hint").then(function (r) {
+      if (!r.ok || !r.body || r.body.seen !== false) { hintState = "done"; if (r.ok) { try { localStorage.setItem(HINT_KEY, "1"); } catch (e) { /* private */ } } return; }
+      var b = el.querySelector('.bfp-act[data-act="like"]'), ic = b && (b.querySelector(".bfpb-ic") || b), r2 = ic && ic.getBoundingClientRect();
+      if (!r2 || !r2.height) { hintState = null; return; }
+      hintState = "done";
+      try { localStorage.setItem(HINT_KEY, "1"); } catch (e) { /* private */ }
+      call("POST", "/api/audience/hint").catch(function () { /* shown; the server is told next time */ });
+      addStyle();
+      var h = document.createElement("div");
+      h.className = "bfau-hint"; h.id = "bfau-hint"; h.setAttribute("role", "status");
+      h.textContent = "Tap a number to see who";
+      h.style.top = Math.round(r2.top + 12) + "px";
+      h.style.right = Math.round(window.innerWidth - b.getBoundingClientRect().left + 6) + "px";
+      document.body.appendChild(h);
+      function gone() {
+        document.removeEventListener("pointerdown", gone, true); window.removeEventListener("scroll", gone, true);
+        h.classList.add("is-out"); setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 450);
+      }
+      setTimeout(gone, HINT_MS);
+      document.addEventListener("pointerdown", gone, true); window.addEventListener("scroll", gone, true);
+    }).catch(function () { hintState = null; });
+  }
 
   /* ── NAMED (Dec 11 2026, TP, boards TPOwn and TPOwnAll): Tip BFC on your OWN post: the wallet sheet ──
      The coin, YOUR BIZCASH BALANCE (GET /api/wallet), the tabs This post and All tips, the count and total, then the tips: who, when
@@ -1679,5 +1821,6 @@
     // animations and Like's number format. One copy only.
     pb: { icon: pbIcon, defs: pbDefs, play: pbPlay, count: n },
     cosSheet: cosSheet, coinImg: coinImg, tipSent: tipSent,   // NAMED (Dec 11 2026, TP): the shared cosmic sheet (AU reuses it). TPB: coinImg, BEFORE coinAt: coinAt
+    cosAvatar: cosAvatar, ago: ago, tipAgo: tipAgo, whoSheet: whoSheet, n: n,   // NAMED (Dec 11 2026, AU): for Your audience (bf-audience.js). BEFORE none
     addStyle: addStyle, follow: follow, setMember: setMember, stripHtml: stripHtml, ICON: ICON, svg: svg, esc: esc, safeUrl: safeUrl, COMMENT_MAX: COMMENT_MAX, BODY_MAX: BODY_MAX };
 })();

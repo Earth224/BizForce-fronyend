@@ -388,6 +388,13 @@
       "\"Notifications\" lists what happened on your account; press \"Mark all read\" to clear the dots, or \"Turn on push notifications\" for this device.",
       "A list says it \"could not be loaded just now\"? The read failed, not your messages; reload the page. Email lives under \"Your email\", not here."
     ],
+    /* NAMED (Dec 11 2026, AU): Your audience (audience.html, opened from Settings). BEFORE none. */
+    "audience.html": [
+      "Press \"Select\", tick people, then \"Agent reach out\" for drafts written from what each person did; tap \"Approve\" on each before anything goes.",
+      "Press a name to see what they did on your posts and listings, then \"Message myself\" or \"Add to Lead Radar\".",
+      "The chips sort and filter: \"Most engaged\" puts the people with the most interactions first; \"Replied\" shows who answered.",
+      "Who saved your posts is never shown here. Agent messages go out up to 20 people a day; the rest wait for the next day."
+    ],
     "mychart.html": [
       "Tap any part of the triangle to open its reading in the side panel.",
       "Press \"Ask Termaximus about\" in that panel to send the question to the same thread as the Oracle page.",

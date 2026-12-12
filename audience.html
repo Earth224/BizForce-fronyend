@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+<script src="/scripts/bf-session.js"></script>
+<!-- NAMED (Dec 11 2026, AU): no bf-offline.js; Your audience is not kept offline (not in sw.js OFFLINE_PAGES), as Lead Radar. -->
+  <meta charset="UTF-8"/>
+  <meta name="robots" content="noindex"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>BizForce AI — Your audience</title>
+  <link rel="stylesheet" href="/css/bizforce-ui.css"/>
+  <style>
+    /* NAMED (Dec 11 2026, AU, boards AUAudience, AU2Track, AU2Select and AU2Review): Your audience. The boards' values exactly:
+       the page #070B18, black glass cards, chips and buttons with the cyan border, the status colours, the round Sales Agent mark
+       (its own gradient, the only one). The page's own font (no font added). Opened from Settings. BEFORE none. */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#E6EAF5;background:#070B18}
+    body{min-height:100vh;position:relative;overflow-x:hidden}
+    .au-page{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:56px 16px 48px}
+    body.au-selecting .au-page,body.au-reviewing .au-page{padding-bottom:150px}
+    .au-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .au-back{font-weight:700;font-size:22px;line-height:1;color:#22D3EE;text-decoration:none;background:none;border:0;padding:10px;margin:-10px 0 -10px -10px;cursor:pointer;font-family:inherit}
+    .au-h{flex:1;margin:0;font-weight:700;font-size:20px;color:#E6EAF5}
+    .au-sel{font-weight:700;font-size:14px;color:#22D3EE;background:none;border:0;padding:10px;margin:-10px -10px -10px 0;cursor:pointer;font-family:inherit}
+    .au-card{background:rgba(0,0,0,.5);border:1px solid rgba(34,211,238,.35);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+    .au-card[hidden]{display:none}
+    .au-cap{font-size:12.5px;color:#A9B3CC;letter-spacing:1px;font-weight:700}
+    .au-total{font-weight:800;font-size:30px;margin:4px 0;color:#E6EAF5}
+    .au-desc,.au-muted{font-size:12.5px;color:#A9B3CC}
+    .au-chips{margin-bottom:8px}
+    .au-allrow{display:flex;align-items:center;gap:10px;padding:8px 0;color:#22D3EE;font-weight:700;font-size:13px}
+    .au-allrow[hidden]{display:none}
+    /* NAMED (Dec 11 2026, AU): the board's 22 px box (drawn by ::before, where the board puts it) inside a 44 px tap area that reaches right, clear of
+       the Guide tab on the left edge (css/bf-phone.css gives every button 44 px on a phone, which drew the box itself at 44).
+       BEFORE: .au-box{width:22px;height:22px;border-radius:6px;...;border:1.5px solid #3A4A7B;background:transparent;padding:0;margin:0;cursor:pointer}
+       and .au-box.is-on with the cyan fill and border colour on the button itself */
+    .au-box{position:relative;width:44px;height:44px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:flex-start;border:0;background:transparent;padding:0 0 0 4px;margin:-11px -22px -11px 0;cursor:pointer}
+    .au-box::before{content:"";position:absolute;left:0;top:11px;width:22px;height:22px;box-sizing:border-box;border-radius:6px;border:1.5px solid #3A4A7B}
+    .au-box svg{display:none;position:relative}
+    .au-box.is-on::before{background:#22D3EE;border-color:#22D3EE}
+    .au-box.is-on svg{display:block}
+    .au-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1B2547}
+    .au-row .bfcs-av{width:40px;height:40px;border-radius:20px}
+    .au-open{flex:none;padding:0;margin:0;border:0;background:none;border-radius:20px;cursor:pointer;display:inline-flex}
+    .au-who{flex:1;min-width:0;cursor:pointer}
+    .au-who b{font-size:14px;font-weight:700}
+    .au-did{margin-top:2px}
+    .au-ic,.au-coin{vertical-align:-3px}
+    .au-coin{width:16px;height:16px;object-fit:contain}
+    .au-fy{color:#22D3EE;font-weight:700;font-size:11px}
+    .au-st{font-weight:700;font-size:11.5px;margin-top:3px}
+    .au-st.is-replied{color:#34D399}
+    .au-st.is-waiting,.au-st.is-queued{color:#F2DC9A}
+    .au-st.is-radar{color:#22D3EE}
+    .au-st.is-none{font-weight:400;font-size:12.5px;color:#A9B3CC}
+    .au-agent{flex:none;padding:0;margin:0;border:0;background:none;border-radius:50%;cursor:pointer;display:inline-flex}
+    .au-acts{align-items:center}
+    .au-empty{padding:24px 0;text-align:center}
+    .au-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+      border-top:1px solid rgba(34,211,238,.28);padding:12px 16px 26px}
+    html.bf-tabbar-on .au-bar{bottom:calc(56px + env(safe-area-inset-bottom, 0px))}
+    .au-bar[hidden]{display:none}
+    .au-bar-in{max-width:448px;margin:0 auto}
+    .au-barrow{display:flex;gap:8px}
+    #auMyself{width:42%}
+    #auReach{width:58%}
+    #auReach span.au-rn{white-space:nowrap}
+    .au-barerr{margin:6px 0 0;font-size:12.5px;color:#fca5a5}
+    .au-barerr:empty{display:none}
+    .au-rsub{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+    .au-rcard{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px;margin-bottom:10px}
+    .au-rcard.is-ok{border-color:#22D3EE}
+    .au-rhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .au-rhead .bfcs-av{width:32px;height:32px;border-radius:16px}
+    .au-rhead b{flex:1;font-size:14px}
+    .au-rtag{font-weight:700;font-size:12px;color:#22D3EE}
+    .au-rtag.is-wait{color:#F2DC9A}
+    .au-rtag.is-skip{color:#A9B3CC}
+    .au-rtag.is-err{color:#fca5a5}
+    .au-rbody{font-size:13.5px;line-height:1.45;color:#E6EAF5;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .au-racts{display:flex;gap:6px}
+    .au-sp{flex:1}
+    #auAllSend{width:100%}
+    .au-note{text-align:center;margin-top:8px}
+    .au-out{padding:40px 0;text-align:center}
+    .au-out a{color:#22D3EE;font-weight:700;text-decoration:none}
+    /* the sheets (bf-feed.js cosSheet) */
+    .bfcs-au .au-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+    .au-phead{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+    .au-phead .bfcs-av{width:56px;height:56px;border-radius:28px}
+    .au-phead b{font-size:17px}
+    .au-lab{font-weight:700;letter-spacing:1px;margin-bottom:8px}
+    .au-lab2{margin-bottom:4px}
+    .au-lab3{margin:12px 0 6px}
+    .au-two{display:flex;gap:8px;margin-bottom:8px}
+    .au-two>*{width:50%}
+    .au-promise{margin-bottom:12px}
+    .au-pacts{display:flex;gap:8px;margin-bottom:14px}
+    .au-didrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1B2547}
+    .au-didic{width:28px;text-align:center;flex:none}
+    .au-didtx{flex:1;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+    .au-dhead{display:flex;align-items:center;gap:10px;margin:4px 44px 4px 0}
+    .au-dhead b{font-size:16px}
+    .au-why{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .au-wchip,.au-tchip{height:28px;padding:0 10px;border-radius:18px;font-size:12px;display:inline-flex;align-items:center;cursor:default}
+    .au-tchip{cursor:pointer;margin:0}
+    .au-draft{background:rgba(0,0,0,.45);border:1px solid rgba(34,211,238,.4);border-radius:16px;padding:14px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .au-tone{display:flex;align-items:center;gap:8px;margin:12px 0 6px}
+    .au-tone>.bfcs-muted{flex:1}
+    .au-three{display:flex;gap:8px;margin:14px 0 8px}
+    .au-three>:nth-child(1){width:26%}
+    .au-three>:nth-child(2){width:30%}
+    .au-three>:nth-child(3){width:44%}
+    .au-fine{text-align:center}
+    .au-ta{display:block;width:100%;min-height:120px;resize:vertical;margin:0;padding:0;border:0;outline:0;background:transparent;color:#E6EAF5;font:inherit;line-height:1.5}
+    .au-rbody .au-ta{min-height:90px}
+    .au-many{margin:10px 0;padding:14px;min-height:140px;background:rgba(0,0,0,.45);border:1px solid rgba(34,211,238,.4);border-radius:16px}
+    @media (min-width: 761px){.au-page{padding-top:32px}}
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
+</head>
+<body>
+<div class="au-page">
+  <div id="auMain">
+    <div class="au-top">
+      <a class="au-back" href="/settings.html" aria-label="Back to Settings">&lsaquo;</a>
+      <h1 class="au-h">Your audience</h1>
+      <button type="button" class="au-sel" id="auSel" aria-pressed="false">Select</button>
+    </div>
+    <div class="au-card" id="auCard">
+      <div class="au-cap">POTENTIAL CUSTOMERS</div>
+      <div class="au-total" id="auTotal" aria-live="polite">&nbsp;</div>
+      <div class="au-desc" id="auDesc"></div>
+    </div>
+    <div class="bfau-chips au-chips" id="auChips" role="tablist" aria-label="Filter"></div>
+    <div class="au-allrow" id="auAll" hidden><button type="button" class="au-box" id="auAllBox" role="checkbox" aria-checked="false" aria-labelledby="auAllText"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" stroke="#070B18" stroke-width="3" fill="none"/></svg></button><span id="auAllText"></span></div>
+    <div id="auList" aria-live="polite"></div>
+    <div id="auMore" aria-hidden="true"></div>
+  </div>
+  <section id="auReview" hidden aria-labelledby="auRTitle">
+    <div class="au-top" style="margin-bottom:4px">
+      <button type="button" class="au-back" id="auRBack" aria-label="Back to Your audience">&lsaquo;</button>
+      <h1 class="au-h" id="auRTitle">Approve messages</h1>
+    </div>
+    <div class="au-rsub"><span id="auRIc"></span><span class="au-muted" id="auRSub"></span></div>
+    <div id="auRList" aria-live="polite"></div>
+    <div class="au-bar" id="auRBar"><div class="au-bar-in">
+      <button type="button" class="bfau-b bfau-c is-big" id="auAllSend">Approve all and send</button>
+      <div class="au-muted au-note">Only approved messages are sent. Daily message limits still apply.</div>
+    </div></div>
+  </section>
+  <p class="au-muted au-out" id="auOut" hidden>Sign in to see your audience. <a href="/app.html">Go to Login</a></p>
+</div>
+<div class="au-bar" id="auBar" hidden><div class="au-bar-in">
+  <div class="au-muted" id="auCount" style="margin-bottom:8px"></div>
+  <div class="au-barrow">
+    <button type="button" class="bfau-b is-big" id="auMyself">Message myself</button>
+    <button type="button" class="bfau-b bfau-c is-big" id="auReach"><span id="auReachIc"></span><span class="au-rn" id="auReachN">Agent reach out</span></button>
+  </div>
+  <p class="au-barerr" id="auBarErr" role="alert"></p>
+</div></div>
+<script>var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";</script>
+<script src="/scripts/bf-agent-marks.js"></script>
+<script src="/scripts/bf-feed.js"></script>
+<script src="/scripts/bf-audience.js"></script>
+<script src="/scripts/termaximus-presence.js"></script>
+<script src="/scripts/termaximus-guide.js"></script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>

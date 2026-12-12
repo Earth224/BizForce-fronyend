@@ -393,6 +393,7 @@
       border-left-color: var(--bf-accent-a, #22d3ee);
       background: rgba(var(--bf-accent-a-rgb, 34,211,238),0.06);
     }
+    a.sidebar-item { text-decoration: none; }   /* NAMED (Dec 11 2026, AU): Your audience, a link, looks like the other items. BEFORE none */
     .sidebar-chevron { color: #8892b8; transition: transform 0.25s ease, color 0.25s ease; }
     .sidebar-item.active .sidebar-chevron { transform: rotate(90deg); color: var(--bf-accent-a, #22d3ee); }
 
@@ -644,6 +645,12 @@
             <span>Privacy</span>
             <span class="sidebar-chevron">&#8250;</span>
           </button>
+          <!-- NAMED (Dec 11 2026, AU): "Your audience" opens audience.html (Settings has no Grow section, so it is last, and every item above
+               stays where it was). BEFORE the menu ended at Privacy. -->
+          <a class="sidebar-item" href="/audience.html">
+            <span>Your audience</span>
+            <span class="sidebar-chevron">&#8250;</span>
+          </a>
         </nav>
 
         <div class="settings-content">
@@ -1274,7 +1281,8 @@
                a line instead). Off: the profile and listing pages tell search engines not to show them, and they leave the sitemaps at once. -->
           <section class="settings-panel" id="panel-privacy" data-panel="privacy" aria-labelledby="privacyHeading">
             <h2 id="privacyHeading">Privacy</h2>
-            <p class="subtitle">What search engines may show of you.</p>
+            <!-- NAMED (Dec 11 2026, AU): BEFORE "What search engines may show of you." -->
+            <p class="subtitle">What search engines may show of you, and who may message you.</p>
             <div class="toggle-row" id="googleRow" hidden>
               <div class="toggle-copy">
                 <div class="toggle-title" id="googleTitle">Show my profile and listings in Google</div>
@@ -1288,6 +1296,21 @@
             </div>
             <p class="subtitle" id="googleFree" hidden>Showing your profile and listings in Google is for members. A free account's profile and listings stay out of search engines.</p>
             <div class="msg" id="googleMsg" role="status"></div>
+            <!-- NAMED (Dec 11 2026, AU, the owner's decision 2): "Let members message me" (GET and PUT /api/audience/messages-setting,
+                 user_preferences.accept_messages, migration 219c). On for everyone until turned off; off, a member you don't follow
+                 can't start a conversation with you, and no Sales Agent drafts a message to you. BEFORE none. -->
+            <div class="toggle-row" id="acceptRow" hidden>
+              <div class="toggle-copy">
+                <div class="toggle-title" id="acceptTitle">Let members message me</div>
+                <div class="toggle-desc" id="acceptDesc">Turn it off and members you don't follow can't start a conversation with you, and no agent writes to you. Members you follow, and conversations you began, still reach you.</div>
+                <span class="pref-saved" id="acceptSaved"></span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="acceptToggle" checked aria-labelledby="acceptTitle" aria-describedby="acceptDesc" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="msg" id="acceptMsg" role="status"></div>
           </section>
 
           <section class="settings-panel" id="panel-account" data-panel="account">
@@ -1408,6 +1431,7 @@
 
       for (var k = 0; k < sidebarItems.length; k++) {
         sidebarItems[k].addEventListener("click", function () {
+          if (!this.getAttribute("data-target")) return;   // NAMED (Dec 11 2026, AU): Your audience is a link (audience.html). BEFORE every item was a section
           activateSection(this.getAttribute("data-target"));
         });
       }
@@ -1733,6 +1757,33 @@
             showPrefSaved(googleSaved, true);
           })
           .catch(function () { googleToggle.disabled = false; googleToggle.checked = !want; googleMsg.textContent = "That did not save. Check your connection."; showPrefSaved(googleSaved, false); });
+      });
+
+      /* NAMED (Dec 11 2026, AU): Privacy, "Let members message me" (GET and PUT /api/audience/messages-setting). Shown as the server has
+         it; a change is saved at once; if the save fails, the switch goes back and says so. BEFORE none. */
+      var acceptRow = document.getElementById("acceptRow");
+      var acceptToggle = document.getElementById("acceptToggle");
+      var acceptSaved = document.getElementById("acceptSaved");
+      var acceptMsg = document.getElementById("acceptMsg");
+      fetch(API_URL + "/api/audience/messages-setting", { headers: { "Authorization": "Bearer " + token } })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, data: d || {} }; }); })
+        .then(function (res) {
+          if (res.status === 200 && typeof res.data.accept_messages === "boolean") { acceptToggle.checked = res.data.accept_messages; acceptRow.hidden = false; return; }
+          acceptMsg.textContent = "This setting could not be read just now.";
+        })
+        .catch(function () { acceptMsg.textContent = "This setting could not be read just now."; });
+      acceptToggle.addEventListener("change", function () {
+        var want = acceptToggle.checked;
+        acceptToggle.disabled = true;
+        acceptMsg.textContent = "";
+        fetch(API_URL + "/api/audience/messages-setting", { method: "PUT", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ accept_messages: want }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d || {} }; }); })
+          .then(function (res) {
+            acceptToggle.disabled = false;
+            if (!res.ok || res.data.saved !== true) { acceptToggle.checked = !want; acceptMsg.textContent = res.data.error || "That did not save. Try again."; showPrefSaved(acceptSaved, false); return; }
+            showPrefSaved(acceptSaved, true);
+          })
+          .catch(function () { acceptToggle.disabled = false; acceptToggle.checked = !want; acceptMsg.textContent = "That did not save. Check your connection."; showPrefSaved(acceptSaved, false); });
       });
 
       function putPreferences(fields, indicatorEl) {

@@ -101,7 +101,8 @@
     "mcTargetGoalConversions",
     "bf_theme",
     "bf_music",
-    "bf_recent_searches"   // NAMED (Nov 25 2026, H1): the member's recent searches on Home (scripts/bf-home-tabs.js), cleared at sign-out
+    "bf_recent_searches",   // NAMED (Nov 25 2026, H1): the member's recent searches on Home (scripts/bf-home-tabs.js), cleared at sign-out
+    "bf_au_hint_seen"   // NAMED (Dec 11 2026, AU): "Tap a number to see who" was shown (scripts/bf-feed.js); the server keeps it too. BEFORE none
   ];
   var PER_USER_SESSION_PREFIXES = ["bf_tmx_insight:", "bf_tmx_trail", "bf_music_live", "bf_card_pick"];
   var OFFLINE_DB = "bf-offline";

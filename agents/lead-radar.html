@@ -361,18 +361,27 @@
     }
     function badge(l) {
       if (l.source === "bizforce") return '<span class="lr-badge lr-b-need">BIZFORCE NEED</span>';
+      // NAMED (Dec 11 2026, AU, Part 5): a BizForce member from Your audience (source "member", migration 219a), in the Need badge's style. BEFORE none
+      if (l.source === "member") return '<span class="lr-badge lr-b-need">BIZFORCE MEMBER</span>';
       if (l.source === "youtube") return '<span class="lr-badge lr-b-yt">YOUTUBE COMMENT</span>';
       if (l.source === "threads") return '<span class="lr-badge lr-b-thr">' + (l.reply_invited ? "THREADS · ASKED THE ROOM" : "THREADS") + '</span>';
       return '<span class="lr-badge lr-b-bsky">' + (l.reply_invited ? "BLUESKY · ASKED THE ROOM" : "BLUESKY") + '</span>';
     }
     function cardHtml(l) {
-      var meta = (l.source === "bizforce" ? [l.author_handle, l.author_place, ago(l.posted_at)] : [ago(l.posted_at)]).filter(Boolean).join(" · ");
+      // NAMED (Dec 11 2026, AU): a member's card names them and their place too. BEFORE only a BizForce Need's did
+      var meta = (l.source === "bizforce" || l.source === "member" ? [l.author_handle, l.author_place, ago(l.posted_at)] : [ago(l.posted_at)]).filter(Boolean).join(" · ");
       var match = l.match_reason ? l.match_reason : (l.matched_keyword ? 'Match: "' + l.matched_keyword + '"' : "");
       var id = ' data-id="' + esc(l.id) + '"', acts = [];
       var saved = l.status === "saved";
       var saveBtn = btn(saved ? "Saved" : "Save", 'data-act="save" aria-pressed="' + (saved ? "true" : "false") + '"' + id);
       var notFit = btn("Not a fit", 'data-act="dismiss"' + id);
-      if (l.source === "bizforce") {
+      /* NAMED (Dec 11 2026, AU, Part 5): a member from Your audience: who reached out (you or the agent) and whether they replied, Message
+         (the Inbox) and Not a fit. BEFORE none. */
+      if (l.source === "member") {
+        if (l.contacted_at) acts.push('<span class="lr-match">' + (l.contact_via === "agent" ? "Agent messaged" : "You messaged") + " · " + (l.responded_at ? "Replied" : "Waiting") + '</span>');
+        if (l.member_id) acts.push(link("Message", "/inbox.html?with=" + encodeURIComponent(l.member_id), true));
+        acts.push(notFit);
+      } else if (l.source === "bizforce") {
         if (l.need_post_id) acts.push(link("I can help", "/home.html?post=" + encodeURIComponent(l.need_post_id), true));
         acts.push(saveBtn, notFit);
       } else if (l.source === "bluesky" || l.source === "threads") {

@@ -5947,6 +5947,7 @@
       if (r.bizforce) row("Inside BizForce", r.bizforce);
       row("Bluesky", r.bluesky);
       if (r.threads) row("Threads", r.threads);
+      if (r.member) row("Your audience", r.member);   // NAMED (Dec 11 2026, AU, Part 5): members from Your audience. BEFORE none
       row("YouTube — " + r.youtube.note, r.youtube, "is-apart");
       m.appendChild(table);
     }
