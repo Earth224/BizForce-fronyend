@@ -376,6 +376,90 @@
     "#bfp-talk .bfp-talk-grip{display:block;align-self:center;width:40px;height:5px;margin-top:8px;border-radius:3px;background:rgba(255,255,255,.18)}",
     "#bfp-soon{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom, 0px))}",
     "}",
+    /* NAMED (Dec 12 2026, MS, boards ms-1 right phone, cm-1 and cm-2): Talk in the cosmic sheet's black glass with its star layer
+       (COS_STARS, the same string), "N comments", the round X, avatar rows with a heart and count, a photo (92x118) or GIF (112 wide)
+       under the text, and the input bar (a 42 px box with the photo and GIF buttons inside, the round 42 px send with the cyan edge).
+       Scoped to #bfp-talk, so Edit post and the other dialogs that share .bfp-input, .bfp-send and .bfp-row are unchanged. font-family inherit.
+       BEFORE: #bfp-talk background #0b1022, its edge rgba(accent,.22), the grip 40x5 rgba(255,255,255,.18), h2 "Talk" 1.1rem on the left,
+       the X 44 px, rows of name, time, text and actions without an avatar or heart, the label "Add a comment" and "0 / 1000" always shown,
+       the input #070b18 radius 12 and a "Send" text button (the rules above, unchanged for everything else). */
+    "#bfp-talk{isolation:isolate;overflow:hidden;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-left:1px solid rgba(34,211,238,.28);color:#E6EAF5;font-family:inherit}",
+    "#bfp-talk .bfp-talk-head{position:relative;justify-content:center;padding:12px 56px 8px;border-bottom:0}",
+    "#bfp-talk h2{flex:none;font-size:15px;font-weight:700;color:#F2F4FA;text-align:center}",
+    "#bfp-talk .bfp-talk-head .bfp-x{position:absolute;right:14px;top:50%;margin-top:-17px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:17px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);color:#F2F4FA}",
+    "#bfp-talk .bfp-talk-head .bfp-x::before{content:\"\";position:absolute;inset:-5px}",
+    "#bfp-talk .bfp-talk-list{gap:16px;padding:8px 8px 12px 16px;overscroll-behavior:contain}",
+    "#bfp-talk .bfp-c{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;column-gap:10px;align-items:start}",
+    "#bfp-talk .bfp-c.is-reply{margin-left:44px;grid-template-columns:28px minmax(0,1fr) 34px}",
+    "#bfp-talk .bfp-c-av{grid-column:1;width:34px;height:34px;border-radius:17px}",
+    "#bfp-talk .bfp-c.is-reply .bfp-c-av{width:28px;height:28px;border-radius:14px;font-size:11px}",
+    "#bfp-talk .bfp-c-av.is-none{background:rgba(255,255,255,.08)}",
+    "#bfp-talk .bfp-c-main{grid-column:2;min-width:0;display:flex;flex-direction:column;gap:3px}",
+    "#bfp-talk .bfp-c-top{gap:6px;min-height:18px}",
+    "#bfp-talk .bfp-c-name{min-height:0;min-width:0;margin:-13px 0;padding:13px 0;font-weight:700;font-size:13.5px;color:#F2F4FA}",
+    "#bfp-talk .bfp-c-time{font-size:12px;color:#8A93AD}",
+    "#bfp-talk .bfp-c-body{font-size:14.5px;line-height:1.4;color:#E6EAF5}",
+    "#bfp-talk .bfp-c-body:empty{display:none}",
+    "#bfp-talk .bfp-c.is-deleted .bfp-c-body{color:#8A93AD}",
+    "#bfp-talk .bfp-c-acts{gap:2px;margin:-10px 0 -12px -10px}",
+    "#bfp-talk .bfp-c-act{padding:0 10px;font-family:inherit;font-weight:700;font-size:12.5px;color:#A9B3CC}",
+    "#bfp-talk .bfp-c-like{grid-column:3;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:34px;min-width:34px;min-height:44px;margin:-4px 0 0;padding:4px 0 0;border:0;background:transparent;color:#C9D3F0;font-family:inherit;font-size:11px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    "#bfp-talk .bfp-c-like::before{content:\"\";position:absolute;inset:0 -5px}",
+    "#bfp-talk .bfp-c-like svg{width:14px;height:14px;fill:currentColor;stroke:none}",
+    "#bfp-talk .bfp-c-like span{color:#8A93AD}",
+    "#bfp-talk .bfp-c-like[aria-pressed=true]{color:#22D3EE}",
+    "#bfp-talk .bfp-c-like:focus-visible{outline:2px solid #22D3EE;outline-offset:2px;border-radius:8px}",
+    "#bfp-talk .bfp-c-media{position:relative;display:block;margin:4px 0 2px;padding:0;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    "#bfp-talk .bfp-c-media img{display:block;width:100%;height:100%;object-fit:cover}",
+    "#bfp-talk .bfp-c-media.is-photo{width:92px;height:118px;border-radius:10px}",
+    "#bfp-talk .bfp-c-media.is-gif{width:112px;border-radius:12px}",
+    "#bfp-talk .bfp-c-media:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}",
+    ".bfp-gif-tag{position:absolute;left:6px;bottom:6px;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.72);color:#fff;font-family:inherit;font-weight:800;font-size:9.5px;line-height:1.1;letter-spacing:.02em;pointer-events:none}",
+    "#bfp-talk .bfp-talk-form{gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-top:1px solid rgba(34,211,238,.28)}",
+    ".bfp-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}",
+    "#bfp-talk .bfp-row{align-items:flex-end;gap:8px}",
+    "#bfp-talk .bfp-box{flex:1;min-width:0;display:flex;align-items:flex-end;box-sizing:border-box;min-height:42px;border-radius:21px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16)}",
+    "#bfp-talk .bfp-box:focus-within{border-color:rgba(34,211,238,.55)}",
+    "#bfp-talk .bfp-input{box-sizing:border-box;height:40px;min-height:40px;max-height:120px;padding:10px 4px 10px 16px;border:0;border-radius:21px;background:transparent;color:#F2F4FA;font-family:inherit;font-size:14.5px;line-height:1.4}",
+    "#bfp-talk .bfp-input::placeholder{color:#8A93AD;opacity:1}",
+    "#bfp-talk .bfp-input:focus{outline:none}",
+    "#bfp-talk .bfp-tool{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:40px;min-width:36px;min-height:40px;padding:0;border:0;background:transparent;color:#E6EAF5;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    "#bfp-talk .bfp-tool:last-child{margin-right:6px}",
+    "#bfp-talk .bfp-tool[hidden]{display:none}",
+    "#bfp-talk .bfp-tool:focus-visible{outline:2px solid #22D3EE;outline-offset:-2px;border-radius:10px}",
+    "#bfp-talk .bfp-tool .bfp-gif-word{box-sizing:border-box;padding:1px 4px;border:1.6px solid currentColor;border-radius:4px;font-family:inherit;font-weight:800;font-size:10px;line-height:1.2}",
+    "#bfp-talk .bfp-send{flex:none;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:21px;background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;box-shadow:0 0 12px rgba(34,211,238,.16);color:#F2F4FA;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}",
+    "#bfp-talk .bfp-tm-join{width:auto;height:auto;min-height:44px;padding:0 22px;border-radius:22px}",
+    "#bfp-talk .bfp-count[hidden]{display:none}",
+    "#bfp-talk .bfp-attach{display:flex;align-items:center;gap:12px;padding:2px 0 2px 2px}",
+    "#bfp-talk .bfp-attach[hidden]{display:none}",
+    "#bfp-talk .bfp-attach-pic{position:relative;flex:none;width:64px;height:80px;border-radius:10px;border:1.5px solid #22D3EE;box-sizing:border-box;overflow:visible}",
+    "#bfp-talk .bfp-attach-pic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8.5px}",
+    "#bfp-talk .bfp-attach-x{position:absolute;right:-9px;top:-9px;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:11px;background:#000;border:1px solid rgba(255,255,255,.3);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}",
+    "#bfp-talk .bfp-attach-x::before{content:\"\";position:absolute;inset:-11px}",
+    "#bfp-talk .bfp-attach-t{font-size:12.5px;color:#A9B3CC}",
+    /* the GIF sheet (board cm-2 right): over Talk's lower part, 430 px */
+    "#bfp-gifs{position:absolute;left:0;right:0;bottom:0;z-index:2;height:min(430px,calc(100% - 40px));box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:8px 12px 0;border-radius:22px 22px 0 0;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-top:1px solid rgba(34,211,238,.28);box-shadow:0 -10px 34px rgba(0,0,0,.5)}",
+    "#bfp-gifs[hidden]{display:none}",
+    "#bfp-gifs .bfp-gifs-grab{flex:none;align-self:center;position:relative;width:36px;height:4px;min-width:36px;min-height:4px;border-radius:2px;background:rgba(255,255,255,.3);border:0;padding:0}",   // NAMED (Dec 12 2026, MS): the phones' 44 px minimum no longer makes it a square (BEFORE no min-width, min-height or position)
+    "#bfp-gifs .bfp-gifs-grab::before{content:\"\";position:absolute;inset:-14px -4px}",   // NAMED (Dec 12 2026, MS): its touch area, 44 x 32
+    "#bfp-gifs .bfp-gifs-q{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;box-sizing:border-box;border-radius:21px;background:rgba(0,0,0,.45);border:1.5px solid #22D3EE;box-shadow:0 0 12px rgba(34,211,238,.16);color:#E6EAF5}",
+    "#bfp-gifs .bfp-gifs-q input{flex:1;min-width:0;height:100%;min-height:0;border:0;outline:0;background:transparent;color:#F2F4FA;font-family:inherit;font-size:15px}",
+    "#bfp-gifs .bfp-gifs-q input::placeholder{color:#8A93AD;opacity:1}",
+    "#bfp-gifs .bfp-gifs-chips{flex:none;display:flex;gap:6px;overflow-x:auto;padding:1px 0}",   // the app's one scrollbar rule (checkScrollbars): none of its own
+    "#bfp-gifs .bfp-gifs-chip{flex:none;height:32px;min-height:32px;padding:0 12px;border-radius:16px;font-size:12.5px;font-weight:500;white-space:nowrap}",   // NAMED (Dec 12 2026, MS): min-height 32 as the board (BEFORE none: 44 on phones)
+    "#bfp-gifs .bfp-gifs-note{flex:none;margin:0;font-size:12.5px;color:#A9B3CC}",
+    "#bfp-gifs .bfp-gifs-note:empty{display:none}",
+    "#bfp-gifs .bfp-gifs-grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:40px}",   // NAMED (Dec 12 2026, MS): the scroller only (BEFORE also columns:3;column-gap:6px, which with a fixed height sent the 7th GIF on into columns off the screen)
+    "#bfp-gifs .bfp-gifs-cols{columns:3;column-gap:6px}",   // NAMED (Dec 12 2026, MS): the three columns, inside the scroller, so they grow down
+    "#bfp-gifs .bfp-gif{display:block;width:100%;margin:0 0 6px;padding:0;border:0;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.06);break-inside:avoid;cursor:pointer}",
+    "#bfp-gifs .bfp-gif img{display:block;width:100%;height:100%;object-fit:cover}",
+    "#bfp-gifs .bfp-gif:focus-visible{outline:2px solid #22D3EE;outline-offset:-2px}",
+    "#bfp-gifs .bfp-gifs-by{position:absolute;left:0;right:0;bottom:0;margin:0;padding:22px 0 calc(10px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:12px;color:#C9D3F0;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.86) 55%);pointer-events:none}",
+    "@media " + BREAKPOINT + "{",
+    "#bfp-talk{border-left:0;border-top:1px solid rgba(34,211,238,.28)}",
+    "#bfp-talk .bfp-talk-grip{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}",
+    "}",
     /* a small dialog (edit, delete) and the photo viewer */
     "#bfp-dialog-backdrop{position:fixed;inset:0;z-index:2147483250;background:rgba(2,4,12,.6)}",
     "#bfp-dialog-backdrop[hidden]{display:none}",
@@ -1192,29 +1276,207 @@
     talkBack.addEventListener("click", closeTalk);
     talk = document.createElement("section"); talk.id = "bfp-talk"; talk.hidden = true;
     talk.setAttribute("role", "dialog"); talk.setAttribute("aria-modal", "true"); talk.setAttribute("aria-labelledby", "bfp-talk-title");
-    talk.innerHTML = '<span class="bfp-talk-grip" aria-hidden="true"></span>' +
-      '<div class="bfp-talk-head"><h2 id="bfp-talk-title">Talk</h2><button type="button" class="bfp-x" id="bfpTalkClose" aria-label="Close">' + svg(ICON.close, 18) + '</button></div>' +
+    /* NAMED (Dec 12 2026, MS, boards ms-1, cm-1, cm-2): the star layer first (COS_STARS, the cosmic sheet's), "N comments" (set by
+       talkTitle), the attachment preview, the box with the photo and GIF buttons inside, the round send, and the GIF sheet (#bfp-gifs).
+       BEFORE: h2 "Talk"; '<label class="bfp-count" ...>Add a comment</label>' shown; '<div class="bfp-row"><textarea ...></textarea>
+       <button type="submit" class="bfp-send" id="bfpTalkSend">Send</button></div>'; "0 / 1000" always shown. The label stays for screen
+       readers (.bfp-sr) and is the placeholder; the count shows from COUNT_FROM characters. */
+    talk.innerHTML = COS_STARS + '<span class="bfp-talk-grip" aria-hidden="true"></span>' +
+      '<div class="bfp-talk-head"><h2 id="bfp-talk-title">Comments</h2><button type="button" class="bfp-x" id="bfpTalkClose" aria-label="Close">' + svg(ICON.close, 16) + '</button></div>' +
       '<ul class="bfp-talk-list" id="bfpTalkList" aria-live="polite"></ul>' +
       '<form class="bfp-talk-form" id="bfpTalkForm">' +
         '<div class="bfp-replying" id="bfpReplying" hidden><span id="bfpReplyingTo"></span><button type="button" class="bfp-c-act" id="bfpReplyCancel">Cancel</button></div>' +
-        '<label class="bfp-count" for="bfpTalkInput" style="align-self:flex-start">Add a comment</label>' +
-        '<div class="bfp-row"><textarea class="bfp-input" id="bfpTalkInput" rows="1" maxlength="' + COMMENT_MAX + '"></textarea>' +
-        '<button type="submit" class="bfp-send" id="bfpTalkSend">Send</button></div>' +
-        '<span class="bfp-count" id="bfpTalkCount">0 / ' + COMMENT_MAX + '</span>' +
+        '<div class="bfp-attach" id="bfpAttach" hidden><span class="bfp-attach-pic"><img id="bfpAttachImg" alt=""><span class="bfp-gif-tag" id="bfpAttachTag" hidden>GIF</span>' +
+          '<button type="button" class="bfp-attach-x" id="bfpAttachX" aria-label="Remove the attachment">' + svg(ICON.close, 11) + '</button></span>' +
+          '<span class="bfp-attach-t" id="bfpAttachT">Photo attached</span></div>' +
+        '<label class="bfp-sr" for="bfpTalkInput">Add a comment</label>' +
+        '<div class="bfp-row"><div class="bfp-box"><textarea class="bfp-input" id="bfpTalkInput" rows="1" maxlength="' + COMMENT_MAX + '" placeholder="Add a comment..."></textarea>' +
+          '<button type="button" class="bfp-tool" id="bfpTalkPhoto" aria-label="Add a photo">' + svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/>', 20) + '</button>' +
+          '<button type="button" class="bfp-tool" id="bfpTalkGif" aria-label="Add a GIF" hidden><span class="bfp-gif-word" aria-hidden="true">GIF</span></button>' +
+          '<input type="file" id="bfpTalkFile" accept="image/jpeg,image/png,image/webp" hidden></div>' +
+        '<button type="submit" class="bfp-send" id="bfpTalkSend" aria-label="Send">' + svg('<path d="M21 3L10.2 13.8"/><path d="M21 3l-6.6 18-4.2-7.2L3 9.6z"/>', 18) + '</button></div>' +
+        '<span class="bfp-count" id="bfpTalkCount" hidden>0 / ' + COMMENT_MAX + '</span>' +
         '<p class="bfp-err" id="bfpTalkErr" role="alert"></p>' +
       '</form>' +
+      '<div id="bfp-gifs" role="dialog" aria-label="Choose a GIF" hidden><button type="button" class="bfp-gifs-grab" id="bfpGifsGrab" aria-label="Close the GIFs"></button>' +
+        '<label class="bfp-gifs-q">' + svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', 16) + '<span class="bfp-sr">Search GIFs</span>' +
+          '<input type="search" id="bfpGifsQ" maxlength="50" placeholder="Search GIFs" autocomplete="off" enterkeyhint="search"></label>' +
+        '<div class="bfp-gifs-chips" id="bfpGifsChips">' + GIF_CHIPS.map(function (c, i) {
+          return '<button type="button" class="bfcs-chip bfp-gifs-chip' + (i ? "" : " is-on") + '" data-gif-chip="' + esc(c.q) + '">' + esc(c.label) + '</button>'; }).join("") + '</div>' +
+        '<p class="bfp-gifs-note" id="bfpGifsNote" role="status"></p>' +
+        '<div class="bfp-gifs-grid" id="bfpGifsGrid"></div>' +
+        '<p class="bfp-gifs-by">Powered by GIPHY</p></div>' +
       // NAMED (Nov 21 2026, P3-1B): a free account on a member's post reads the comments; adding one is for members (comment_rule)
       // NAMED (Nov 22 2026, FX3): one sentence, the server's: before an attempt lib/membership.js TALK_MEMBERS_ONLY, after it the refusal
       '<div class="bfp-talk-members" id="bfpTalkMembers" hidden><p class="bfp-tm-h" id="bfpTalkRule"></p>' +
       '<a class="bfp-send bfp-tm-join" href="/billing.html">Join</a></div>';
     document.body.appendChild(talkBack); document.body.appendChild(talk);
     talk.querySelector("#bfpTalkClose").addEventListener("click", closeTalk);
-    talk.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeTalk(); } });
+    // NAMED (Dec 12 2026, MS): Escape closes the GIF sheet first, then Talk. BEFORE Escape closed Talk
+    talk.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); if (!talk.querySelector("#bfp-gifs").hidden) closeGifs(); else closeTalk(); } });
     var input = talk.querySelector("#bfpTalkInput");
-    input.addEventListener("input", function () { talk.querySelector("#bfpTalkCount").textContent = Array.from(input.value).length + " / " + COMMENT_MAX; });
+    // NAMED (Dec 12 2026, MS): the count shows from COUNT_FROM characters, and the box grows with the text (at most 120 px). BEFORE always shown
+    input.addEventListener("input", function () {
+      var len = Array.from(input.value).length, cnt = talk.querySelector("#bfpTalkCount");
+      cnt.textContent = len + " / " + COMMENT_MAX; cnt.hidden = len < COUNT_FROM;
+      input.style.height = ""; input.style.height = Math.min(120, input.scrollHeight) + "px";
+    });
     talk.querySelector("#bfpReplyCancel").addEventListener("click", function () { setReply(null); });
     talk.querySelector("#bfpTalkForm").addEventListener("submit", function (e) { e.preventDefault(); sendComment(); });
     talk.querySelector("#bfpTalkList").addEventListener("click", onCommentClick);
+    // NAMED (Dec 12 2026, MS): a photo (the posts' photo path) or a GIF (GIPHY) on a comment. BEFORE none
+    var file = talk.querySelector("#bfpTalkFile");
+    talk.querySelector("#bfpTalkPhoto").addEventListener("click", function () { file.value = ""; file.click(); });
+    file.addEventListener("change", function () { if (file.files && file.files[0]) pickPhoto(file.files[0]); });
+    talk.querySelector("#bfpTalkGif").addEventListener("click", openGifs);
+    talk.querySelector("#bfpAttachX").addEventListener("click", function () { setAttach(null); talk.querySelector("#bfpTalkInput").focus(); });
+    talk.querySelector("#bfpGifsGrab").addEventListener("click", closeGifs);
+    talk.querySelector("#bfpGifsChips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-gif-chip]");
+      if (!c) return;
+      talk.querySelector("#bfpGifsQ").value = "";
+      loadGifs(c.getAttribute("data-gif-chip"), c);
+    });
+    var q = talk.querySelector("#bfpGifsQ"), qTimer = null;
+    q.addEventListener("input", function () {
+      clearTimeout(qTimer);
+      qTimer = setTimeout(function () { var w = q.value.trim(); loadGifs(w, w ? null : talk.querySelector("[data-gif-chip='']")); }, 450);
+    });
+    talk.querySelector("#bfpGifsGrid").addEventListener("click", function (e) {
+      var g = e.target.closest("[data-gif]");
+      if (!g || !gifState) return;
+      var it = gifState.list[Number(g.getAttribute("data-gif"))];
+      if (it) { setAttach({ kind: "gif", gif_id: it.id, url: it.url, w: it.w, h: it.h }); closeGifs(); talk.querySelector("#bfpTalkInput").focus(); }
+    });
+  }
+
+  /* ── NAMED (Dec 12 2026, MS): a comment's photo or GIF. BEFORE none ──
+     The photo: chosen on the phone (JPEG, PNG or WebP, the posts' photo path accepts nothing else), drawn at most PHOTO_EDGE (1600)
+     px on its long side, then the WebP quality is stepped down (and finally the size) until it is under PHOTO_MAX_BYTES (600 KB, the
+     posts' limit). It is uploaded on send, on the posts' own path (POST /api/posts/photos), so a photo that is never sent is never
+     stored. The GIF: GIPHY's (GET /api/gifs/trending and /search, lib/gifs.js), its own URL, never re-hosted. Reduce motion: a GIF
+     shows GIPHY's still frame until it is tapped. */
+  var PHOTO_EDGE = 1600, PHOTO_MAX_BYTES = 600 * 1024, PHOTO_QS = [0.82, 0.74, 0.66, 0.58, 0.5, 0.42], COUNT_FROM = 900;
+  var GIF_CHIPS = [{ label: "Trending", q: "" }, { label: "Yes", q: "yes" }, { label: "Thank you", q: "thank you" }, { label: "Wow", q: "wow" }, { label: "Love it", q: "love it" }];
+  var gifState = null, gifsOn = false;
+  function stillMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  /* GIPHY's still frame of a GIF URL (".../200w.gif" -> ".../200w_s.gif"), or "" when the URL is not in that form. */
+  function gifStill(u) {
+    try { var x = new URL(u); if (!/\.giphy\.com$/.test(x.hostname) || !/\/[A-Za-z0-9_]+\.gif$/.test(x.pathname) || /_s\.gif$/.test(x.pathname)) return ""; x.pathname = x.pathname.replace(/\.gif$/, "_s.gif"); return x.toString(); }
+    catch (e) { return ""; }
+  }
+  function gifSrc(u) { return stillMotion() ? gifStill(u) : u; }
+  function setAttach(a) {
+    if (talkState && talkState.attach && talkState.attach.blobUrl) { try { URL.revokeObjectURL(talkState.attach.blobUrl); } catch (e) { /* gone */ } }
+    if (talkState) talkState.attach = a;
+    var box = talk.querySelector("#bfpAttach"), img = talk.querySelector("#bfpAttachImg");
+    box.hidden = !a;
+    talk.querySelector("#bfpAttachTag").hidden = !(a && a.kind === "gif");
+    talk.querySelector("#bfpAttachT").textContent = a && a.kind === "gif" ? "GIF attached" : "Photo attached";
+    if (a) img.src = a.kind === "gif" ? (gifSrc(a.url) || a.url) : a.blobUrl; else img.removeAttribute("src");
+  }
+  function loadImage(f) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () { resolve({ img: im, url: url }); };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That photo could not be opened. Choose a JPEG, PNG or WebP photo.")); };
+      im.src = url;
+    });
+  }
+  function encode(img, edge, q) {
+    var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, edge / Math.max(w, h));
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(function (resolve, reject) {
+      c.toBlob(function (b) {
+        if (!b) { reject(new Error("The photo couldn't be prepared.")); return; }
+        if (b.type === "image/webp") { resolve({ blob: b, w: c.width, h: c.height }); return; }
+        c.toBlob(function (j) { if (j) resolve({ blob: j, w: c.width, h: c.height }); else reject(new Error("The photo couldn't be prepared.")); }, "image/jpeg", q);   // a browser without WebP
+      }, "image/webp", q);
+    });
+  }
+  /* at most PHOTO_EDGE px; each quality in PHOTO_QS, then 85% of the size, until under PHOTO_MAX_BYTES */
+  function shrink(img) {
+    var edge = Math.min(PHOTO_EDGE, Math.max(img.naturalWidth, img.naturalHeight)), i = 0;
+    function next() {
+      return encode(img, edge, PHOTO_QS[i]).then(function (r) {
+        if (r.blob.size < PHOTO_MAX_BYTES) return r;
+        if (++i < PHOTO_QS.length) return next();
+        i = 0; edge = Math.floor(edge * 0.85);
+        if (edge < 200) throw new Error("That photo is too large. Choose another.");
+        return next();
+      });
+    }
+    return next();
+  }
+  function pickPhoto(f) {
+    var err = talk.querySelector("#bfpTalkErr");
+    err.textContent = "";
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type || "")) { err.textContent = "Choose a JPEG, PNG or WebP photo."; return; }
+    loadImage(f).then(function (x) {
+      return shrink(x.img).then(function (r) {
+        URL.revokeObjectURL(x.url);
+        setAttach({ kind: "photo", blob: r.blob, w: r.w, h: r.h, blobUrl: URL.createObjectURL(r.blob) });
+        talk.querySelector("#bfpTalkInput").focus();
+      });
+    }).catch(function (e) { err.textContent = (e && e.message) || "That photo could not be used."; });
+  }
+  /* the posts' photo path; resolves the Media Library item ({ id, url }) */
+  function uploadPhoto(a) {
+    var fd = new FormData();
+    fd.append("file", a.blob, a.blob.type === "image/webp" ? "photo.webp" : "photo.jpg");
+    return window.fetch(api() + "/api/posts/photos", { method: "POST", headers: { "Authorization": "Bearer " + token() }, body: fd })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || !d.item || !d.item.id) throw new Error((d && d.error) || "The photo did not upload. Try again.");
+        return d.item;
+      }); });
+  }
+  function setGifsOn(on) { gifsOn = !!on; if (talk) talk.querySelector("#bfpTalkGif").hidden = !gifsOn; }
+  function openGifs() {
+    if (!gifsOn) return;
+    var sheet = talk.querySelector("#bfp-gifs");
+    sheet.hidden = false;
+    talk.querySelector("#bfpGifsQ").focus();
+    if (!gifState) loadGifs("", talk.querySelector("[data-gif-chip='']"));
+  }
+  function closeGifs() { var s = talk && talk.querySelector("#bfp-gifs"); if (s && !s.hidden) { s.hidden = true; talk.querySelector("#bfpTalkGif").focus(); } }
+  function drawGifs(list) {
+    // NAMED (Dec 12 2026, MS): the GIFs go in .bfp-gifs-cols inside the scroller (BEFORE straight into #bfpGifsGrid)
+    talk.querySelector("#bfpGifsGrid").innerHTML = "<div class=\"bfp-gifs-cols\">" + list.map(function (g, i) {
+      var src = stillMotion() ? gifStill(g.preview) || gifStill(g.url) : g.preview;
+      return '<button type="button" class="bfp-gif" data-gif="' + i + '" aria-label="Choose this GIF" style="aspect-ratio:' + g.w + " / " + g.h + '">' +
+        (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : "") + '</button>';
+    }).join("") + "</div>";
+  }
+  function loadGifs(q, chip) {
+    var note = talk.querySelector("#bfpGifsNote"), ask = ++loadGifs.n;
+    Array.prototype.forEach.call(talk.querySelectorAll("[data-gif-chip]"), function (c) { c.classList.toggle("is-on", c === chip); });
+    note.textContent = "";
+    call("GET", q ? "/api/gifs/search?q=" + encodeURIComponent(q) : "/api/gifs/trending").then(function (r) {
+      if (ask !== loadGifs.n) return;
+      var b = r.body || {};
+      if (b.off) { setGifsOn(false); closeGifs(); return; }
+      if (!r.ok) { note.textContent = b.error || "GIFs could not be loaded. Try again."; return; }
+      if (b.limited) note.textContent = "Search is busy, try again shortly";
+      gifState = { list: Array.isArray(b.gifs) ? b.gifs : [] };
+      if (!gifState.list.length && !b.limited) note.textContent = "No GIFs found. Try another word.";
+      drawGifs(gifState.list);
+    }).catch(function () { if (ask === loadGifs.n) note.textContent = "GIFs could not be loaded. Check your connection."; });
+  }
+  loadGifs.n = 0;
+  function mediaHtml(c) {
+    var m = c.media;
+    if (!m || !safeUrl(m.url) || !/^https:/.test(m.url)) return "";
+    if (m.kind === "photo") return '<button type="button" class="bfp-c-media is-photo" data-c-media="' + esc(c.id) + '" aria-label="Open the photo"><img src="' + esc(m.url) + '" alt="" loading="lazy" decoding="async"></button>';
+    if (m.kind !== "gif") return "";
+    var w = Number(m.w) || 1, h = Number(m.h) || 1, hh = Math.max(40, Math.min(240, Math.round(112 * h / w))), src = gifSrc(m.url);
+    return '<button type="button" class="bfp-c-media is-gif" data-c-media="' + esc(c.id) + '" aria-label="' + (src === m.url ? "GIF" : "Play the GIF") + '" style="height:' + hh + 'px">' +
+      (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : "") + '<span class="bfp-gif-tag">GIF</span></button>';
+  }
+  function talkTitle(count) {
+    var t = talk.querySelector("#bfp-talk-title"), k = Math.max(0, Number(count) || 0);
+    t.textContent = n(k) + (k === 1 ? " comment" : " comments");
   }
   function setReply(c) {
     talkState.replyTo = c;
@@ -1229,10 +1491,17 @@
       (c.mine ? '<button type="button" class="bfp-c-act" data-c-act="delete" data-c="' + esc(c.id) + '">Delete</button>' : "") +
       (c.can_hide ? '<button type="button" class="bfp-c-act" data-c-act="hide" data-c="' + esc(c.id) + '">Hide</button>' : "") +
       (!c.mine ? '<button type="button" class="bfp-c-act" data-c-act="report" data-c="' + esc(c.id) + '">Report</button>' : "") + '</div>';
-    return '<li class="bfp-c' + (reply ? " is-reply" : "") + (c.deleted ? " is-deleted" : "") + '" data-comment="' + esc(c.id) + '">' +
+    /* NAMED (Dec 12 2026, MS, boards ms-1 right phone, cm-1, cm-2): + the author's round avatar (the cosmic sheet's, photo or initials),
+       the photo or GIF under the text, and the heart with the count on the right (tap toggles your like; who liked is never shown).
+       BEFORE '<li ...><div class="bfp-c-top">...</div><p class="bfp-c-body">...</p>' + acts + '</li>' with no avatar, media or heart. */
+    var liked = !!c.liked_by_me, likes = Number(c.like_count) || 0;
+    var heart = c.deleted ? "" : '<button type="button" class="bfp-c-like" data-c-like="' + esc(c.id) + '" aria-pressed="' + liked + '" aria-label="' + (liked ? "Unlike" : "Like") + ' this comment, ' + n(likes) + (likes === 1 ? " like" : " likes") + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + PB_PATH.like + '"/></svg><span>' + (likes ? n(likes) : "") + '</span></button>';
+    var av = c.deleted ? '<span class="bfcs-av bfp-c-av is-none" aria-hidden="true"></span>' : cosAvatar(a).replace('class="bfcs-av"', 'class="bfcs-av bfp-c-av"');
+    return '<li class="bfp-c' + (reply ? " is-reply" : "") + (c.deleted ? " is-deleted" : "") + '" data-comment="' + esc(c.id) + '">' + av + '<div class="bfp-c-main">' +
       '<div class="bfp-c-top">' + (c.deleted ? '<span class="bfp-c-name">[deleted]</span>' : '<a class="bfp-c-name" href="' + esc(safeUrl(a.link) || "#") + '">' + esc(a.name || "A member") + vb(a.verified) + '</a>') +
       '<span class="bfp-c-time">' + esc(ago(c.created_at)) + '</span></div>' +
-      '<p class="bfp-c-body">' + esc(c.body) + '</p>' + acts + '</li>';
+      '<p class="bfp-c-body">' + esc(c.body) + '</p>' + (c.deleted ? "" : mediaHtml(c)) + acts + '</div>' + heart + '</li>';
   }
   function renderComments() {
     var list = talk.querySelector("#bfpTalkList");
@@ -1255,9 +1524,13 @@
   function openTalk(postId, from) {
     if (!token()) { needSignIn(); return; }
     ensureTalk();
-    talkState = { postId: postId, comments: [], replyTo: null, from: from || document.activeElement };
+    talkState = { postId: postId, comments: [], replyTo: null, from: from || document.activeElement, attach: null };
     setReply(null);
     talkRule(null);
+    // NAMED (Dec 12 2026, MS): no attachment, the GIF sheet closed, "N comments" from the post's count (then the server's). BEFORE none
+    setAttach(null);
+    talk.querySelector("#bfp-gifs").hidden = true;
+    talkTitle(posts[postId] ? posts[postId].comment_count : 0);
     talk.querySelector("#bfpTalkErr").textContent = "";
     talk.querySelector("#bfpTalkList").innerHTML = '<li class="bfp-empty">Loading...</li>';
     talkBack.hidden = false; talk.hidden = false;
@@ -1267,6 +1540,9 @@
       if (!r.ok) { talk.querySelector("#bfpTalkList").innerHTML = '<li class="bfp-empty">' + esc(r.body.error || "The comments could not be loaded.") + '</li>'; return; }
       talkState.comments = r.body.comments || [];
       if (r.body.can_comment === false) talkRule(r.body.comment_rule);   // NAMED (Nov 21 2026, P3-1B; FX3: the server's sentence only)
+      // NAMED (Dec 12 2026, MS): the server's comment count, and the GIF button only when the server has GIFs on. BEFORE none
+      if (typeof r.body.comment_count === "number") talkTitle(r.body.comment_count);
+      setGifsOn(r.body.gifs_on === true);
       renderComments();
     }).catch(function () { talk.querySelector("#bfpTalkList").innerHTML = '<li class="bfp-empty">The comments could not be loaded. Check your connection.</li>'; });
   }
@@ -1285,24 +1561,51 @@
   function sendComment() {
     var input = talk.querySelector("#bfpTalkInput"), btn = talk.querySelector("#bfpTalkSend"), err = talk.querySelector("#bfpTalkErr");
     var text = input.value.trim();
-    if (!text) { err.textContent = "Write something to send."; return; }
+    // NAMED (Dec 12 2026, MS): text, a photo or GIF, or both. A photo is uploaded now, on the posts' photo path, then named by its id.
+    // BEFORE "if (!text) { err.textContent = ...; return; }" and the body was { body, parent_id } only
+    var att = talkState.attach;
+    if (!text && !att) { err.textContent = "Write something to send."; return; }
     btn.disabled = true; err.textContent = "";
     var body = { body: text };
     if (talkState.replyTo) body.parent_id = talkState.replyTo.id;
     var postId = talkState.postId;
-    call("POST", "/api/posts/" + encodeURIComponent(postId) + "/comments", body).then(function (r) {
+    var ready = !att ? Promise.resolve(null)
+      : att.kind === "gif" ? Promise.resolve({ kind: "gif", gif_id: att.gif_id, url: att.url, w: att.w, h: att.h })
+      : (att.item ? Promise.resolve(att.item) : uploadPhoto(att).then(function (item) { att.item = item; return item; }))
+          .then(function (item) { return { kind: "photo", media_id: item.id, w: att.w, h: att.h }; });
+    ready.then(function (media) {
+      if (media) body.media = media;
+      return call("POST", "/api/posts/" + encodeURIComponent(postId) + "/comments", body);
+    }).then(function (r) {
       btn.disabled = false;
       if (!r.ok) { if (r.body && r.body.reason === "members_only") { talkRule(r.body.error); return; } err.textContent = r.body.error || "That did not send. Try again."; return; }
       talkState.comments.push(r.body.comment);
-      input.value = ""; talk.querySelector("#bfpTalkCount").textContent = "0 / " + COMMENT_MAX;
+      input.value = ""; input.style.height = ""; talk.querySelector("#bfpTalkCount").textContent = "0 / " + COMMENT_MAX; talk.querySelector("#bfpTalkCount").hidden = true;
       setReply(null);
+      setAttach(null);
       renderComments();
       bumpTalk(postId, 1);
+      talkTitle(posts[postId] ? posts[postId].comment_count : talkState.comments.length);
       var list = talk.querySelector("#bfpTalkList");
       list.scrollTop = list.scrollHeight;
-    }).catch(function () { btn.disabled = false; err.textContent = "That did not send. Check your connection."; });
+    // NAMED (Dec 12 2026, MS): a photo upload's own refusal is shown. BEFORE always "That did not send. Check your connection."
+    }).catch(function (e) { btn.disabled = false; err.textContent = (e && e.message && !/fetch|network/i.test(e.message)) ? e.message : "That did not send. Check your connection."; });
   }
   function onCommentClick(e) {
+    // NAMED (Dec 12 2026, MS): a comment's photo opens the app's photo viewer; a still GIF (reduce motion) plays on a tap; the heart
+    // toggles your like. BEFORE only the actions (Reply, Delete, Hide, Report)
+    var md = e.target.closest("[data-c-media]");
+    if (md) {
+      var mc = talkState.comments.filter(function (x) { return x.id === md.getAttribute("data-c-media"); })[0];
+      if (!mc || !mc.media) return;
+      if (mc.media.kind === "photo") { openPhoto(mc.media.url); return; }
+      var gi = md.querySelector("img");
+      if (!gi) { gi = document.createElement("img"); gi.alt = ""; md.insertBefore(gi, md.firstChild); }
+      if (gi.getAttribute("src") !== mc.media.url) { gi.src = mc.media.url; md.setAttribute("aria-label", "GIF"); }
+      return;
+    }
+    var lk = e.target.closest("[data-c-like]");
+    if (lk) { likeComment(lk); return; }
     var b = e.target.closest("[data-c-act]");
     if (!b) return;
     var id = b.getAttribute("data-c"), act = b.getAttribute("data-c-act");
@@ -1313,10 +1616,31 @@
     b.disabled = true;
     (act === "delete" ? call("DELETE", "/api/comments/" + encodeURIComponent(id)) : call("POST", "/api/comments/" + encodeURIComponent(id) + "/hide")).then(function (r) {
       if (!r.ok) { b.disabled = false; talk.querySelector("#bfpTalkErr").textContent = r.body.error || "That did not work. Try again."; return; }
-      if (act === "delete") { c.deleted = true; c.body = "[deleted]"; c.mine = false; c.author = null; }
+      // NAMED (Dec 12 2026, MS): + the photo or GIF and the likes cleared, as the server does. BEFORE the media and likes were not there
+      if (act === "delete") { c.deleted = true; c.body = "[deleted]"; c.mine = false; c.author = null; c.media = null; c.like_count = 0; c.liked_by_me = false; }
       else talkState.comments = talkState.comments.filter(function (x) { return x.id !== id; });
       renderComments();
     }).catch(function () { b.disabled = false; });
+  }
+  /* NAMED (Dec 12 2026, MS): like or unlike a comment (POST or DELETE /api/comments/:id/like): drawn at once, put back if refused. BEFORE none */
+  function likeComment(btn) {
+    var id = btn.getAttribute("data-c-like");
+    var c = talkState.comments.filter(function (x) { return x.id === id; })[0];
+    if (!c || btn.disabled) return;
+    var on = !c.liked_by_me, was = { liked: c.liked_by_me, count: Number(c.like_count) || 0 };
+    c.liked_by_me = on; c.like_count = Math.max(0, was.count + (on ? 1 : -1));
+    var had = document.activeElement === btn;
+    renderComments();
+    if (had) { var nb = talk.querySelector('[data-c-like="' + id + '"]'); if (nb) nb.focus(); }
+    call(on ? "POST" : "DELETE", "/api/comments/" + encodeURIComponent(id) + "/like").then(function (r) {
+      if (r.ok && r.body) { c.liked_by_me = !!r.body.liked_by_me; c.like_count = Number(r.body.like_count) || 0; }
+      else {
+        c.liked_by_me = was.liked; c.like_count = was.count;
+        if (r.body && r.body.reason === "members_only") talkRule(r.body.error);
+        else talk.querySelector("#bfpTalkErr").textContent = (r.body && r.body.error) || "That did not work. Try again.";
+      }
+      renderComments();
+    }).catch(function () { c.liked_by_me = was.liked; c.like_count = was.count; renderComments(); });
   }
 
   /* ── clicks on posts, for every feed on the page ── */
@@ -1815,6 +2139,7 @@
   }
 
   window.BFFeed = { WHEN_WORDS: WHEN_WORDS, HELP: HELP, FOUND_TEXT: FOUND_TEXT, kindHtml: kindHtml, helpHtml: helpHtml,   // NAMED (Nov 23 2026, P3-3)
+    cosStars: COS_STARS,   // NAMED (Dec 12 2026, MS, the owner's option (a)): the star layer; inbox.html and messages.html hold the identical string. BEFORE not exported
     mount: mount, postEl: postEl, openTalk: openTalk, closeTalk: closeTalk, openPhoto: openPhoto, share: share, call: call, soon: soon, closeSoon: closeSoon, initials: initials,
     videoHtml: videoHtml, video: video,   // NAMED (Nov 30 2026, CB6)
     // NAMED (Dec 11 2026, SCM-2): PB's rail pieces, shared with the Market listing rail (bf-home-tabs.js): the shapes, the gradient and pattern, the

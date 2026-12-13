@@ -98,6 +98,33 @@
       .pane-back{display:inline-flex}
       .msg{max-width:88%}
     }
+    /* NAMED (Dec 12 2026, MS, board ms-1 left phone): an open CONVERSATION only (#paneOpen.is-thread, set by openThread): #020204 with the
+       cosmic sheet's star layer (COS_STARS, the same string as BFFeed.cosStars), the glass header with the cyan line, the avatar, the cyan back
+       chevron, their bubbles and mine, 74% wide, 14.5px text, 11px times, and the glass input bar with the 42 px box and the round send. The
+       Inbox list, approvals and notifications (the same #paneOpen without .is-thread) are unchanged. font-family inherit. BEFORE (all
+       conversations): the pane rgba(10,15,35,.82), bubbles radius 16 (mine rgba(accent,.16)), max 78% (88% on a phone), .9rem text,
+       .7rem times #6b7899, the textarea radius 12 rgba(5,8,20,.7) and the gradient "Send" button (the rules above, unchanged). */
+    #paneOpen .thread-stars,#paneOpen .open-av-slot,#sendBtn .send-ic{display:none}
+    #paneOpen.is-thread{position:relative;isolation:isolate;background:#020204}
+    #paneOpen.is-thread .thread-stars{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    #paneOpen.is-thread>:not(.thread-stars){position:relative;z-index:1}
+    #paneOpen.is-thread .pane-head{background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-bottom:1px solid rgba(34,211,238,.28)}
+    #paneOpen.is-thread .pane-back{color:#22D3EE}
+    #paneOpen.is-thread .open-av-slot{display:flex;flex:none}
+    #paneOpen.is-thread .open-av-slot .avatar{width:38px;height:38px;border-radius:19px;font-size:14px}
+    #paneOpen.is-thread h2{font-size:16px;font-weight:700;color:#F2F4FA}
+    #paneOpen.is-thread .thread{gap:12px;padding:10px 6px}
+    #paneOpen.is-thread .msg{max-width:74%}
+    #paneOpen.is-thread .msg-bubble{padding:10px 14px;border-radius:18px 18px 18px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#F2F4FA;font-size:14.5px;line-height:1.4}
+    #paneOpen.is-thread .msg.mine .msg-bubble{border-radius:18px 18px 6px 18px;background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;box-shadow:0 0 12px rgba(34,211,238,.16)}
+    #paneOpen.is-thread .msg-time{margin-top:4px;font-size:11px;color:#8A93AD}
+    #paneOpen.is-thread .compose{align-items:flex-end;gap:10px;padding-top:10px;padding-right:12px;padding-bottom:10px;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-top:1px solid rgba(34,211,238,.28)}
+    #paneOpen.is-thread .compose textarea{box-sizing:border-box;height:42px;min-height:42px;max-height:120px;resize:none;padding:10px 16px;border-radius:21px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.45);color:#F2F4FA;font-size:14.5px;line-height:1.4}
+    #paneOpen.is-thread .compose textarea::placeholder{color:#8A93AD;opacity:1}
+    #paneOpen.is-thread .compose textarea:focus{outline:none;border-color:rgba(34,211,238,.55)}
+    #paneOpen.is-thread #sendBtn{flex:none;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:21px;background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;box-shadow:0 0 12px rgba(34,211,238,.16);color:#F2F4FA}
+    #paneOpen.is-thread #sendBtn .send-ic{display:block}
+    #paneOpen.is-thread #sendBtn .send-word{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -134,13 +161,15 @@
         <button type="button" class="btn btn-quiet pane-back" id="paneBack" aria-label="Back to the list">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
+        <span class="open-av-slot" id="openAv" aria-hidden="true"></span><!-- NAMED (Dec 12 2026, MS): the member's avatar, a conversation only. BEFORE none -->
         <h2 id="openTitle">Nothing open</h2>
         <span id="openMenu" class="open-menu"></span>
       </div>
       <div class="pane-body" id="openBody"><p class="empty">Choose a conversation, an approval or a notification.</p></div>
       <div class="compose" id="compose" hidden>
         <textarea id="composeInput" maxlength="5000" placeholder="Write a message" aria-label="Message"></textarea>
-        <button type="button" class="btn btn-primary" id="sendBtn">Send</button>
+        <!-- NAMED (Dec 12 2026, MS): + the send arrow, shown in a conversation with "Send" kept for screen readers. BEFORE the word "Send" only -->
+        <button type="button" class="btn btn-primary" id="sendBtn"><svg class="send-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 3L10.2 13.8"/><path d="M21 3l-6.6 18-4.2-7.2L3 9.6z"/></svg><span class="send-word">Send</span></button>
       </div>
       <p class="error" id="sendError" role="alert" hidden></p>
       <!-- NAMED (Nov 21 2026, P3-1B): a free account replies only where a member wrote first -->
@@ -241,7 +270,21 @@ document.querySelector(".tabs").addEventListener("keydown", function (e) {
   document.getElementById("tab-" + next).focus();
 });
 
+/* NAMED (Dec 12 2026, MS, the owner's option (a)): the cosmic sheet's star layer, the identical string of BFFeed.cosStars (scripts/bf-feed.js
+   COS_STARS; scripts/checkCommentMedia.js proves all copies are the same), drawn behind an open conversation only. BEFORE none */
+var COS_STARS = "<svg style=\"position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none\" viewBox=\"0 0 390 640\" preserveAspectRatio=\"xMidYMin slice\"><circle cx=\"126.3\" cy=\"96.5\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.38\"/><circle cx=\"142.6\" cy=\"37.1\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.48\"/><circle cx=\"169.1\" cy=\"44.7\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.68\"/><circle cx=\"322.5\" cy=\"79.2\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.73\"/><circle cx=\"225.1\" cy=\"253.9\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.38\"/><circle cx=\"112.9\" cy=\"92.3\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.69\"/><circle cx=\"40.2\" cy=\"365.6\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.57\"/><circle cx=\"220.1\" cy=\"396.2\" r=\"0.60\" fill=\"#DCEBFF\" opacity=\"0.76\"/><circle cx=\"303.1\" cy=\"298.0\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.57\"/><circle cx=\"309.8\" cy=\"447.4\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.40\"/><circle cx=\"204.8\" cy=\"560.1\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.62\"/><circle cx=\"46.0\" cy=\"267.6\" r=\"1.00\" fill=\"#FFF4E0\" opacity=\"0.56\"/><circle cx=\"164.5\" cy=\"615.7\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.81\"/><circle cx=\"132.6\" cy=\"224.1\" r=\"0.60\" fill=\"#FFF4E0\" opacity=\"0.70\"/><circle cx=\"26.8\" cy=\"59.9\" r=\"0.55\" fill=\"#ffffff\" opacity=\"0.63\"/><circle cx=\"23.7\" cy=\"449.0\" r=\"0.85\" fill=\"#FFF4E0\" opacity=\"0.70\"/><circle cx=\"111.0\" cy=\"246.9\" r=\"0.85\" fill=\"#FFF4E0\" opacity=\"0.56\"/><circle cx=\"138.6\" cy=\"391.0\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.39\"/><circle cx=\"50.4\" cy=\"158.5\" r=\"0.60\" fill=\"#FFF4E0\" opacity=\"0.90\"/><circle cx=\"31.4\" cy=\"287.5\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.52\"/><circle cx=\"319.5\" cy=\"553.0\" r=\"0.55\" fill=\"#ffffff\" opacity=\"0.77\"/><circle cx=\"266.3\" cy=\"243.5\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.44\"/><circle cx=\"59.0\" cy=\"421.5\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.64\"/><circle cx=\"102.5\" cy=\"2.6\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.67\"/><circle cx=\"371.7\" cy=\"441.9\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.92\"/><circle cx=\"178.1\" cy=\"557.4\" r=\"1.00\" fill=\"#DCEBFF\" opacity=\"0.76\"/><circle cx=\"155.2\" cy=\"252.2\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.73\"/><circle cx=\"74.3\" cy=\"630.2\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.45\"/><circle cx=\"234.3\" cy=\"65.5\" r=\"0.70\" fill=\"#ffffff\" opacity=\"0.44\"/><circle cx=\"370.1\" cy=\"392.8\" r=\"0.35\" fill=\"#DCEBFF\" opacity=\"0.87\"/><circle cx=\"57.9\" cy=\"161.4\" r=\"0.55\" fill=\"#FFF4E0\" opacity=\"0.71\"/><circle cx=\"47.9\" cy=\"543.3\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.64\"/><circle cx=\"33.5\" cy=\"65.4\" r=\"0.55\" fill=\"#FFF4E0\" opacity=\"0.79\"/><circle cx=\"323.3\" cy=\"103.3\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.47\"/><circle cx=\"57.2\" cy=\"347.6\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.80\"/><circle cx=\"381.6\" cy=\"552.5\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.86\"/><circle cx=\"354.2\" cy=\"227.6\" r=\"0.45\" fill=\"#ffffff\" opacity=\"0.67\"/><circle cx=\"248.2\" cy=\"392.5\" r=\"1.00\" fill=\"#ffffff\" opacity=\"0.94\"/><circle cx=\"314.4\" cy=\"523.7\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.83\"/><circle cx=\"201.9\" cy=\"227.6\" r=\"0.35\" fill=\"#ffffff\" opacity=\"0.94\"/><circle cx=\"184.2\" cy=\"123.9\" r=\"0.70\" fill=\"#FFF4E0\" opacity=\"0.92\"/><circle cx=\"315.3\" cy=\"462.8\" r=\"0.55\" fill=\"#ffffff\" opacity=\"0.92\"/><circle cx=\"31.4\" cy=\"65.4\" r=\"0.60\" fill=\"#ffffff\" opacity=\"0.47\"/><circle cx=\"188.2\" cy=\"630.6\" r=\"0.70\" fill=\"#FFF4E0\" opacity=\"0.85\"/><circle cx=\"354.6\" cy=\"220.2\" r=\"0.85\" fill=\"#ffffff\" opacity=\"0.40\"/><circle cx=\"354.8\" cy=\"500.7\" r=\"1.00\" fill=\"#ffffff\" opacity=\"0.47\"/><g><circle cx=\"330\" cy=\"46\" r=\"3\" fill=\"#fff\" opacity=\".10\"/><path d=\"M321 46h18\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><path d=\"M330 37v18\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><circle cx=\"330\" cy=\"46\" r=\"1.05\" fill=\"#fff\"/></g><g><circle cx=\"48\" cy=\"250\" r=\"3\" fill=\"#fff\" opacity=\".10\"/><path d=\"M41 250h14\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><path d=\"M48 243v14\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><circle cx=\"48\" cy=\"250\" r=\"1.05\" fill=\"#fff\"/></g><g><circle cx=\"300\" cy=\"520\" r=\"3\" fill=\"#fff\" opacity=\".10\"/><path d=\"M294 520h12\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><path d=\"M300 514v12\" stroke=\"#fff\" stroke-width=\".55\" opacity=\".55\"/><circle cx=\"300\" cy=\"520\" r=\"1.05\" fill=\"#fff\"/></g></svg>";
+document.getElementById("paneOpen").insertAdjacentHTML("afterbegin", '<div class="thread-stars" aria-hidden="true">' + COS_STARS + '</div>');
+/* NAMED (Dec 12 2026, MS): the conversation look on or off (#paneOpen.is-thread) and the avatar in its header. BEFORE none */
+function threadLook(on, person) {
+  document.getElementById("paneOpen").classList.toggle("is-thread", !!on);
+  document.getElementById("openAv").innerHTML = on && person ? avatarHtml(person) : "";
+}
+document.getElementById("composeInput").addEventListener("input", function () {   // NAMED (Dec 12 2026, MS): the box grows with the text (42 to 120 px)
+  if (!document.getElementById("paneOpen").classList.contains("is-thread")) return;
+  this.style.height = ""; this.style.height = Math.min(120, Math.max(42, this.scrollHeight)) + "px";
+});
 function openPane(title) {
+  threadLook(false);   // NAMED (Dec 12 2026, MS): an approval or notification keeps the pane as it was
   document.getElementById("openTitle").textContent = title;
   document.getElementById("openMenu").innerHTML = "";   // P2-2: only a conversation has the menu
   state.safetyItem = null;
@@ -249,6 +292,7 @@ function openPane(title) {
 }
 function closeItem() {
   state.openId = null;
+  threadLook(false);   // NAMED (Dec 12 2026, MS)
   document.getElementById("inboxPage").classList.remove("inbox-open");
   document.getElementById("openTitle").textContent = "Nothing open";
   document.getElementById("openMenu").innerHTML = "";
@@ -329,6 +373,7 @@ function openThread(otherId) {
   state.about = null;   // NAMED (Nov 28 2026, CB1B)
   renderConversations();
   openPane("Conversation");
+  threadLook(true);   // NAMED (Dec 12 2026, MS)
   document.getElementById("openBody").innerHTML = '<p class="loading">Loading messages...</p>';
   document.getElementById("compose").hidden = false;
   document.getElementById("sendError").hidden = true;
@@ -342,6 +387,7 @@ function openThread(otherId) {
     }
     state.person = r.ok ? r.data.person : null;
     if (state.person) document.getElementById("openTitle").textContent = state.person.name;
+    if (state.person) threadLook(true, state.person);   // NAMED (Dec 12 2026, MS): the avatar in the header
     renderPerson();
     /* P2-2: Report, Block and Mute (scripts/bf-safety.js). Report is about their latest message once the thread has one
        (renderThread points the item at it), else about them. */
@@ -432,7 +478,7 @@ function sendMessage() {
       return;
     }
     if (!r.ok) throw new Error((r.data && r.data.error) || "Your message could not be sent.");
-    input.value = "";
+    input.value = ""; input.style.height = "";   // NAMED (Dec 12 2026, MS): + the box back to 42 px. BEFORE input.value = "" only
     return loadThread(to, false).then(function () { return loadConversations(); });
   }).catch(function (e) {
     err.textContent = e.message || "Your message could not be sent.";
