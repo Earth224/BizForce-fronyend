@@ -387,8 +387,12 @@ function drawOrder(v) {
   var footer = foot.length ? '<div class="o-muted o-small o-center">' + foot.join("<br>") + "</div>" : "";
   var body = document.getElementById("orderBody");
   body.className = "order-body" + (cb2 ? "" : " cb3");
-  body.innerHTML = thanks + itemRow(v, buyer) + timelineCard(v) + ship + pickup + refund + (v.dispute ? disputeCard(v, buyer) : "") + form + primaryBtn + actions + footer +
+  // NAMED (Dec 13 2026, RV): + the buyer's Write a review / Edit your review slot before the footer, hidden unless the order is
+  // reviewable (scripts/bf-reviews.js, GET /api/me/reviewable). BEFORE "... + primaryBtn + actions + footer +" with no slot
+  var rvSlot = buyer ? '<div class="o-rv" data-rv-order="' + escapeHtml(orderId) + '" hidden></div>' : "";
+  body.innerHTML = thanks + itemRow(v, buyer) + timelineCard(v) + ship + pickup + refund + (v.dispute ? disputeCard(v, buyer) : "") + form + primaryBtn + actions + rvSlot + footer +
     '<p class="o-msg" id="orderMsg" role="status" aria-live="polite"></p>';
+  if (buyer) (function rv() { function go() { if (window.BFReviews) window.BFReviews.orders(body); } if (window.BFReviews) go(); else window.addEventListener("load", go); })();
   var shipBtn = document.getElementById("orderShip");
   if (shipBtn) shipBtn.addEventListener("click", function () {
     say(""); busy("orderShip", true);
@@ -507,6 +511,7 @@ async function loadOrder() {
 loadOrder();
 </script>
 <script src="/scripts/termaximus-presence.js"></script>
+<script src="/scripts/bf-reviews.js"></script><!-- NAMED (Dec 13 2026, RV): reviews, above the footer (its script follows it). BEFORE none -->
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
 </body>

@@ -29,8 +29,11 @@
      Shop, Services   the member's active listings by listing_kind, three to a
                       row, each opening its listing page
 
-   Reviews are NOT shown: they do not exist yet (P2-7), and a zero would
-   claim they do. BEFORE (P2-1) Following and Followers were not shown either. On a desktop the block sits
+   Reviews          NAMED (Dec 13 2026, RV, the owner's answer 3): the rating pill under
+                    the handle (only with reviews) and the Reviews tab, on phones and
+                    desktops (scripts/bf-reviews.js). BEFORE: "Reviews are NOT shown:
+                    they do not exist yet (P2-7), and a zero would claim they do."
+                    Still true: nothing at zero reviews (the tab says "No reviews yet."). BEFORE (P2-1) Following and Followers were not shown either. On a desktop the block sits
    between the page's header and its sections and the bio line is left to
    the About section; on a phone (max-width 760px) it is the page's header.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -123,7 +126,8 @@
     ".pfs-person span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}",
     ".pfs-person small{color:#8892b8}",
     /* NAMED (Nov 20 2026, FX1): the phone header's own parts; a desktop shows none of them, as before */
-    ".pfs-bar,.pfs-pic,.pfs-msg,.pfs-tab.is-reviews,.pfs-cell-label,.pfs-saved-head{display:none}",
+    // NAMED (Dec 13 2026, RV): the Reviews tab shows on a desktop too. BEFORE ".pfs-bar,.pfs-pic,.pfs-msg,.pfs-tab.is-reviews,.pfs-cell-label,.pfs-saved-head{display:none}"
+    ".pfs-bar,.pfs-pic,.pfs-msg,.pfs-cell-label,.pfs-saved-head{display:none}",
     /* NAMED (Nov 21 2026, FX2): the phone header's optional banner and its edit row; a desktop shows neither (its page has its own banner) */
     ".pfs-banner,.pfs-banner-edit{display:none}",
     "#pfs-menu-back{position:fixed;inset:0;z-index:2147483150;background:rgba(2,4,12,.6)}",
@@ -270,6 +274,7 @@
     if (state.tab === "shop") return tiles(state.shop, owner ? "You have no products listed. Use Create to list one." : "No products listed.");
     if (state.tab === "services") return tiles(state.services, owner ? "You have no services listed. Use Create to offer one." : "No services listed.");
     if (state.tab === "saved") return '<p class="pfs-saved-head">Saved posts. Only you can see them.</p>' + postTiles(state.saved, state.savedFailed, "Posts you save show here. Only you can see them.");
+    if (state.tab === "reviews") return '<div id="pfsReviews"></div>';   // NAMED (Dec 13 2026, RV): filled by BFReviews.tab. BEFORE none
     return postTiles(state.posts, state.postsFailed, owner ? "Your posts show here. Use Create, then Post." : "No posts yet.");
   }
 
@@ -280,6 +285,7 @@
     var tabs = [["posts", "Posts"], ["shop", "Shop"], ["services", "Services"]];
     if (owner) tabs.push(["saved", "Saved"]);   // NAMED (Nov 20 2026, P2-3): private
     tabs.push(["reviews", "Reviews"]);   // NAMED (Nov 20 2026, FX1): a phone's fourth tab; reviews arrive in P2-7 (Coming soon)
+    // NAMED (Dec 13 2026, RV): the tab now opens the member's reviews (scripts/bf-reviews.js), on phones and desktops. BEFORE Coming soon
     var f = state.follows;
     var followBtn = !owner && me && f && !f.self ? '<button type="button" class="pfs-btn is-follow' + (f.i_follow ? " is-on" : "") + '" id="pfsFollow" aria-pressed="' + !!f.i_follow + '">' + (f.i_follow ? "Following" : "Follow") + '</button>' : "";
     /* NAMED (Nov 20 2026, FX1): the approved design's phone header (backend scripts/designSpec.js PROFILE): the top row (add
@@ -310,6 +316,8 @@
       '<div class="pfs-pic"><span class="pfs-av"><span class="pfs-av-in">' + pic + '</span></span></div>' +
       '<div class="pfs-top">' +
         '<p class="pfs-handle">' + (handle ? "@" + esc(handle) + (paid ? " &middot; BizForce member" : "") : (owner ? "No handle yet. Choose one in Edit profile." : (paid ? "BizForce member" : ""))) + '</p>' +
+        // NAMED (Dec 13 2026, RV): the rating pill under the handle, hidden (no gap, no height) until the member has reviews. BEFORE none
+        '<div id="pfsRating" hidden></div>' +
         counts() +
         '<div class="pfs-actions">' + followBtn + msgBtn +
           (owner ? '<button type="button" class="pfs-btn" id="pfsEdit">Edit profile</button>' : "") +
@@ -328,6 +336,11 @@
       }).join("") + '</div>' +
       '<div id="pfsPanel" role="tabpanel" aria-labelledby="pfs-tab-' + state.tab + '">' + panel() + '</div>' +
     '</section>';
+    // NAMED (Dec 13 2026, RV): the rating pill and, on the Reviews tab, the reviews (scripts/bf-reviews.js). BEFORE none
+    if (window.BFReviews && viewId) {
+      window.BFReviews.pill(document.getElementById("pfsRating"), viewId);
+      if (state.tab === "reviews") window.BFReviews.tab(document.getElementById("pfsReviews"), viewId, name);
+    }
     var edit = document.getElementById("pfsEdit");
     if (edit) edit.addEventListener("click", function () {
       if (typeof window.toggleEditMode === "function") window.toggleEditMode();
@@ -482,7 +495,8 @@
     if (pp) { openPeople(pp.getAttribute("data-pfs-people"), pp); return; }
     var t = e.target.closest("[data-pfs-tab]");
     if (!t) return;
-    if (t.getAttribute("data-pfs-tab") === "reviews") { if (window.BFFeed && window.BFFeed.soon) window.BFFeed.soon("reviews", t); return; }   // NAMED (Nov 20 2026, FX1)
+    // NAMED (Dec 13 2026, RV): Reviews is a tab like the others now. BEFORE
+    // if (t.getAttribute("data-pfs-tab") === "reviews") { if (window.BFFeed && window.BFFeed.soon) window.BFFeed.soon("reviews", t); return; }   // NAMED (Nov 20 2026, FX1)
     state.tab = t.getAttribute("data-pfs-tab");
     render();
     var again = document.getElementById("pfs-tab-" + state.tab);
@@ -490,7 +504,8 @@
   });
   host.addEventListener("keydown", function (e) {
     if ((e.key !== "ArrowRight" && e.key !== "ArrowLeft") || !e.target.closest("[data-pfs-tab]")) return;
-    var order = owner ? ["posts", "shop", "services", "saved"] : ["posts", "shop", "services"];
+    // NAMED (Dec 13 2026, RV): + reviews. BEFORE owner ? ["posts", "shop", "services", "saved"] : ["posts", "shop", "services"]
+    var order = owner ? ["posts", "shop", "services", "saved", "reviews"] : ["posts", "shop", "services", "reviews"];
     var i = order.indexOf(state.tab) + (e.key === "ArrowRight" ? 1 : -1);
     state.tab = order[(i + order.length) % order.length];
     render();

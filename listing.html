@@ -140,6 +140,7 @@
 </div>
 
 <script src="/scripts/bf-verified.js"></script><!-- NAMED (Nov 21 2026, P3-2): the Verified badge -->
+<script src="/scripts/bf-reviews.js"></script><!-- NAMED (Dec 13 2026, RV): reviews (Report reads BFSafety when tapped). BEFORE none -->
 <script src="/scripts/bf-safety.js"></script>
 <!-- NAMED (Nov 28 2026, CB1B): BEFORE this public page did not load bf-access.js, so a free account's "Buy with BizCash" (a.buy-btn,
      already in its BUY_ACTIONS) went to the Market and never offered "Message the seller instead". AFTER it does: the Buy with BizCash
@@ -328,16 +329,25 @@ async function loadListing() {
       galleryHtml(media, listing.title) +
       categoryHtml +
       '<div class="listing-head"><h1 class="listing-title">' + escapeHtml(listing.title) + '</h1><span id="listingMenu"></span></div>' +
+      // NAMED (Dec 13 2026, RV): the rating line under the name (scripts/bf-reviews.js), hidden until the listing has reviews. BEFORE none
+      '<div id="rvLine" hidden></div>' +
       // NAMED (Nov 21 2026, P3-2): the seller, by name, with the Verified badge (scripts/bf-verified.js). NAMED (Nov 28 2026, CB2): + the city and the stock
       (d && d.handle ? '<p class="listing-seller"><span>Sold by</span> <a href="/@' + encodeURIComponent(d.handle) + '">' + escapeHtml(d.display_name || ("@" + d.handle)) +
         (window.bfVerified ? window.bfVerified.html(d.verified) : "") + '</a>' + (meta.length ? ' <span class="listing-meta">· ' + escapeHtml(meta.join(" · ")) + "</span>" : "") + '</p>' : "") +
       '<p class="listing-description">' + escapeHtml(listing.description || "") + "</p>" +
       (forSale ? '<div class="pay-label">Pay your way</div><div class="pay-ways" id="payWays"><div class="pay-row" data-way="bizcash"><span>BizCash <span class="pay-note">(members)</span></span><b>' + priceText + "</b></div></div>"
         : '<div class="listing-price">' + priceHtml + "</div>") +
+      // NAMED (Dec 13 2026, RV): the Reviews section (summary, chips, top reviews, See all), hidden at zero reviews. BEFORE none
+      '<section id="rvSection" hidden></section>' +
       actionsHtml;
     if (actionsHtml && !own) document.documentElement.classList.add("has-buybar");
     wireGallery();
     wireShare(String(listing.title));
+    // NAMED (Dec 13 2026, RV): the rating line and the Reviews section, from GET /api/listings/:id/reviews/summary. BEFORE none
+    (function rv() {
+      function go() { if (!window.BFReviews || !listing.id) return; window.BFReviews.line(document.getElementById("rvLine"), listing.id); window.BFReviews.listingSection(document.getElementById("rvSection"), listing.id, sellerName); }
+      if (window.BFReviews) go(); else window.addEventListener("load", go);
+    })();
 
     var buyBtn = document.getElementById("buyBtn"), askBtn = document.getElementById("askBtn");
     if (askBtn) askBtn.addEventListener("click", function (e) { if (!bfToken()) { e.preventDefault(); signInHere(); } });

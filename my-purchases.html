@@ -114,6 +114,8 @@ function renderGrid() {
     return;
   }
   grid.innerHTML = purchases.map(function(p, idx) { return renderCard(p, idx); }).join("");
+  // NAMED (Dec 13 2026, RV): the review buttons on reviewable orders (GET /api/me/reviewable). BEFORE none
+  (function rv() { function go() { if (window.BFReviews) window.BFReviews.orders(grid); } if (window.BFReviews) go(); else window.addEventListener("load", go); })();
 }
 
 function renderCard(p, idx) {
@@ -136,6 +138,8 @@ function renderCard(p, idx) {
       downloadArea +
     '</div>' +
     '<div class="dl-error" id="dl-err-' + idx + '">Download unavailable — try again.</div>' +
+    // NAMED (Dec 13 2026, RV): Write a review / Edit your review, filled by scripts/bf-reviews.js for a reviewable order. BEFORE none
+    '<div class="rv-slot" data-rv-order="' + escapeHtml(p.id) + '" hidden></div>' +
   '</div>';
 }
 
@@ -163,6 +167,7 @@ async function downloadPurchase(idx) {
 loadPurchases();
 </script>
 <script src="/scripts/termaximus-presence.js"></script>
+<script src="/scripts/bf-reviews.js"></script><!-- NAMED (Dec 13 2026, RV): reviews, above the footer (its script follows it). BEFORE none -->
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
 </body>

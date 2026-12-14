@@ -2145,6 +2145,7 @@
     // NAMED (Dec 11 2026, SCM-2): PB's rail pieces, shared with the Market listing rail (bf-home-tabs.js): the shapes, the gradient and pattern, the
     // animations and Like's number format. One copy only.
     pb: { icon: pbIcon, defs: pbDefs, play: pbPlay, count: n },
+    photo: { load: loadImage, shrink: shrink, upload: uploadPhoto },   // NAMED (Dec 13 2026, RV): MS's photo steps for review photos (1600 px, under 600 KB, the posts' path). BEFORE not exported
     cosSheet: cosSheet, coinImg: coinImg, tipSent: tipSent,   // NAMED (Dec 11 2026, TP): the shared cosmic sheet (AU reuses it). TPB: coinImg, BEFORE coinAt: coinAt
     cosAvatar: cosAvatar, ago: ago, tipAgo: tipAgo, whoSheet: whoSheet, n: n,   // NAMED (Dec 11 2026, AU): for Your audience (bf-audience.js). BEFORE none
     addStyle: addStyle, follow: follow, setMember: setMember, stripHtml: stripHtml, ICON: ICON, svg: svg, esc: esc, safeUrl: safeUrl, COMMENT_MAX: COMMENT_MAX, BODY_MAX: BODY_MAX };

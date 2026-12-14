@@ -186,6 +186,16 @@
       <div class="sf-grid" id="productsGrid"></div>
     </div>
 
+    <!-- NAMED (Dec 13 2026, RV, the owner's answer 3): the seller's Reviews, after Products: the summary, the chips, the top reviews and
+         See all (scripts/bf-reviews.js). Shown only when the seller has reviews. BEFORE none -->
+    <div class="sf-section" id="sec-reviews" style="display:none" hidden>
+      <div class="sf-section-head">
+        <div class="sf-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.85 5.95 6.55.85-4.8 4.55 1.2 6.5L12 17.3l-5.8 3.15 1.2-6.5-4.8-4.55 6.55-.85z"/></svg></div>
+        <span class="sf-section-title">Reviews</span>
+      </div>
+      <div class="bfrv-sbody"></div>
+    </div>
+
     <div class="sf-section" id="sec-portfolio" style="display:none">
       <div class="sf-section-head">
         <div class="sf-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
@@ -572,6 +582,12 @@ function renderStorefront(data) {
     metaHtml += '<span class="sf-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(seller.website.replace(/^https?:\/\//,"")) + '</a></span>';
   }
   document.getElementById("sfMetaRow").innerHTML = metaHtml;
+  // NAMED (Dec 13 2026, RV, the owner's answer 3): the rating pill first in the meta row, and the Reviews section; nothing at zero reviews. BEFORE none
+  if (seller.user_id) (function rv() {
+    function go() { if (!window.BFReviews) return; var nm = seller.display_name || seller.username || "";
+      window.BFReviews.pill(document.getElementById("sfMetaRow"), seller.user_id); window.BFReviews.sellerSection(document.getElementById("sec-reviews"), seller.user_id, nm); }
+    if (window.BFReviews) go(); else window.addEventListener("load", go);
+  })();
 
   var services = Array.isArray(data.services) ? data.services : [];
   if (services.length) {
@@ -640,6 +656,7 @@ loadSeller();
 </script>
 <script src="/scripts/bf-support.js"></script>
 <script src="/scripts/bf-verified.js"></script><!-- NAMED (Nov 21 2026, P3-2): the Verified badge -->
+<script src="/scripts/bf-reviews.js"></script><!-- NAMED (Dec 13 2026, RV): reviews. BEFORE none -->
 <script src="/scripts/bf-safety.js"></script>
 <script src="/scripts/bf-profile-design.js"></script>
 <script src="/scripts/termaximus-presence.js"></script>
