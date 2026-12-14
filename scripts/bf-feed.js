@@ -387,7 +387,8 @@
     "#bfp-talk .bfp-talk-head{position:relative;justify-content:center;padding:12px 56px 8px;border-bottom:0}",
     "#bfp-talk h2{flex:none;font-size:15px;font-weight:700;color:#F2F4FA;text-align:center}",
     "#bfp-talk .bfp-talk-head .bfp-x{position:absolute;right:14px;top:50%;margin-top:-17px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:17px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);color:#F2F4FA}",
-    "#bfp-talk .bfp-talk-head .bfp-x::before{content:\"\";position:absolute;inset:-5px}",
+    // NAMED (Dec 14 2026, FXB): the close's invisible hit area is 44 x 44 (34 px button, 1 px border: its padding box 32 + 6 + 6). Drawn the same. BEFORE inset:-5px (42 x 42)
+    "#bfp-talk .bfp-talk-head .bfp-x::before{content:\"\";position:absolute;inset:-6px}",
     "#bfp-talk .bfp-talk-list{gap:16px;padding:8px 8px 12px 16px;overscroll-behavior:contain}",
     "#bfp-talk .bfp-c{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;column-gap:10px;align-items:start}",
     "#bfp-talk .bfp-c.is-reply{margin-left:44px;grid-template-columns:28px minmax(0,1fr) 34px}",
@@ -396,7 +397,10 @@
     "#bfp-talk .bfp-c-av.is-none{background:rgba(255,255,255,.08)}",
     "#bfp-talk .bfp-c-main{grid-column:2;min-width:0;display:flex;flex-direction:column;gap:3px}",
     "#bfp-talk .bfp-c-top{gap:6px;min-height:18px}",
-    "#bfp-talk .bfp-c-name{min-height:0;min-width:0;margin:-13px 0;padding:13px 0;font-weight:700;font-size:13.5px;color:#F2F4FA}",
+    // NAMED (Dec 14 2026, FXB): the name link's hit area gets its 44 px min-width back as an invisible ::after from the name's left edge, so the text and the
+    // time beside it stay where they are. BEFORE no position and no ::after: a short name ("Rose") was a 30 x 44 target
+    "#bfp-talk .bfp-c-name{position:relative;min-height:0;min-width:0;margin:-13px 0;padding:13px 0;font-weight:700;font-size:13.5px;color:#F2F4FA}",
+    "#bfp-talk .bfp-c-name::after{content:\"\";position:absolute;left:0;top:0;bottom:0;width:100%;min-width:44px}",
     "#bfp-talk .bfp-c-time{font-size:12px;color:#8A93AD}",
     "#bfp-talk .bfp-c-body{font-size:14.5px;line-height:1.4;color:#E6EAF5}",
     "#bfp-talk .bfp-c-body:empty{display:none}",
@@ -420,15 +424,28 @@
     "#bfp-talk .bfp-row{align-items:flex-end;gap:8px}",
     "#bfp-talk .bfp-box{flex:1;min-width:0;display:flex;align-items:flex-end;box-sizing:border-box;min-height:42px;border-radius:21px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16)}",
     "#bfp-talk .bfp-box:focus-within{border-color:rgba(34,211,238,.55)}",
-    "#bfp-talk .bfp-input{box-sizing:border-box;height:40px;min-height:40px;max-height:120px;padding:10px 4px 10px 16px;border:0;border-radius:21px;background:transparent;color:#F2F4FA;font-family:inherit;font-size:14.5px;line-height:1.4}",
+    // NAMED (Dec 14 2026, FXB): the comment box's text area is 44 px tall to the touch: 2 px more transparent padding above and below, taken back by an
+    // equal negative margin, so the text, the caret and the drawn box stay put (the cap 120 -> 124 to match; see the input listener).
+    // BEFORE height:40px;min-height:40px;max-height:120px;padding:10px 4px 10px 16px and no margin (a 40 px tall target)
+    "#bfp-talk .bfp-input{box-sizing:border-box;height:44px;min-height:44px;max-height:124px;padding:12px 4px 12px 16px;margin:-2px 0;border:0;border-radius:21px;background:transparent;color:#F2F4FA;font-family:inherit;font-size:14.5px;line-height:1.4}",
     "#bfp-talk .bfp-input::placeholder{color:#8A93AD;opacity:1}",
     "#bfp-talk .bfp-input:focus{outline:none}",
-    "#bfp-talk .bfp-tool{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:40px;min-width:36px;min-height:40px;padding:0;border:0;background:transparent;color:#E6EAF5;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    // NAMED (Dec 14 2026, FXB): position:relative, so each tool's invisible ::before below is measured from it. BEFORE no position
+    "#bfp-talk .bfp-tool{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:40px;min-width:36px;min-height:40px;padding:0;border:0;background:transparent;color:#E6EAF5;cursor:pointer;-webkit-tap-highlight-color:transparent}",
     "#bfp-talk .bfp-tool:last-child{margin-right:6px}",
     "#bfp-talk .bfp-tool[hidden]{display:none}",
+    // NAMED (Dec 14 2026, FXB): each tool (photo, GIF) is 44 x 44 to the touch: 2 px above and below (the box's border and 1 px past it) and 8 px to the
+    // right (the box's border and 7 px of the 8 px gap before Send, whose own area takes the last 1 px), never over the text
+    // box. With the GIF button shown, the photo's area does not reach over it (right:0). BEFORE no ::before: 36 x 40
+    "#bfp-talk .bfp-tool::before{content:\"\";position:absolute;top:-2px;bottom:-2px;left:0;right:-8px}",
+    "#bfp-talk .bfp-tool:has(~ .bfp-tool:not([hidden]))::before{right:0}",
     "#bfp-talk .bfp-tool:focus-visible{outline:2px solid #22D3EE;outline-offset:-2px;border-radius:10px}",
     "#bfp-talk .bfp-tool .bfp-gif-word{box-sizing:border-box;padding:1px 4px;border:1.6px solid currentColor;border-radius:4px;font-family:inherit;font-weight:800;font-size:10px;line-height:1.2}",
     "#bfp-talk .bfp-send{flex:none;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:21px;background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;box-shadow:0 0 12px rgba(34,211,238,.16);color:#F2F4FA;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}",
+    // NAMED (Dec 14 2026, FXB): Send is 44 x 44 to the touch (42 px, 1.5 px border: its padding box 39 + 2.5 + 2.5), drawn the same; its own
+    // rule, so the declaration above stays as MS wrote it. BEFORE no position and no ::before (42 x 42)
+    "#bfp-talk .bfp-send{position:relative}",
+    "#bfp-talk .bfp-send::before{content:\"\";position:absolute;inset:-2.5px}",
     "#bfp-talk .bfp-tm-join{width:auto;height:auto;min-height:44px;padding:0 22px;border-radius:22px}",
     "#bfp-talk .bfp-count[hidden]{display:none}",
     "#bfp-talk .bfp-attach{display:flex;align-items:center;gap:12px;padding:2px 0 2px 2px}",
@@ -1319,7 +1336,8 @@
     input.addEventListener("input", function () {
       var len = Array.from(input.value).length, cnt = talk.querySelector("#bfpTalkCount");
       cnt.textContent = len + " / " + COMMENT_MAX; cnt.hidden = len < COUNT_FROM;
-      input.style.height = ""; input.style.height = Math.min(120, input.scrollHeight) + "px";
+      // NAMED (Dec 14 2026, FXB): at most 124 px, the box's 120 plus the 4 px of hit-area padding its margins take back. BEFORE Math.min(120, ...)
+      input.style.height = ""; input.style.height = Math.min(124, input.scrollHeight) + "px";
     });
     talk.querySelector("#bfpReplyCancel").addEventListener("click", function () { setReply(null); });
     talk.querySelector("#bfpTalkForm").addEventListener("submit", function (e) { e.preventDefault(); sendComment(); });

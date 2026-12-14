@@ -516,13 +516,29 @@ function renderVideoCard(v) {
   '</div>';
 }
 
+// NAMED (Dec 14 2026, FXB): Support mounts whenever scripts/bf-support.js is ready. When the storefront's data arrives before that
+// script has run, it mounts on the window's load event (fired once every script on the page has run), once, in the same place.
+// BEFORE renderStorefront mounted it only if window.BFSupport already existed, so on a slow load Support never appeared.
+var supportWanted = null, supportWaiting = false;
+function mountSupport(opts) {
+  supportWanted = opts;
+  if (window.BFSupport) { supportWanted = null; window.BFSupport.mountPublic(document.getElementById("sec-support"), opts); return; }
+  if (supportWaiting) return;
+  supportWaiting = true;
+  window.addEventListener("load", function () {
+    var o = supportWanted; supportWanted = null; supportWaiting = false;
+    if (o && window.BFSupport) window.BFSupport.mountPublic(document.getElementById("sec-support"), o);
+  });
+}
+
 function renderStorefront(data) {
   var seller = data.seller || {};
   // NAMED (Nov 28 2026, CB1): the seller, for the free-account Buy sheet's Message (scripts/bf-access.js)
   if (seller.user_id) document.body.setAttribute("data-bf-page-seller", seller.user_id);
   setAccent(seller.accent_color);
   // The seller's support links (rebuilt by the server) and Support with BizCash (scripts/bf-support.js).
-  if (window.BFSupport) window.BFSupport.mountPublic(document.getElementById("sec-support"), {
+  // NAMED (Dec 14 2026, FXB): through mountSupport (above). BEFORE if (window.BFSupport) window.BFSupport.mountPublic(...)
+  mountSupport({
     username: seller.username, displayName: seller.display_name || seller.username, links: data.support_links || [], bizcash: true
   });
   document.title = "BizForce AI — " + (seller.display_name || seller.username || "Seller") + " Storefront";
