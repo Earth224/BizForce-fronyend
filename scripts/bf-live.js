@@ -2194,6 +2194,38 @@
      ends 6 above its tile's bottom, at 516. BEFORE [[8, 100, 185, 296], [197, 100, 185, 296], [8, 402, 185, 296], [197, 402, 185, 296]]
      (ending at 698). */
   var GGRID4 = [[8, 100, 185, 208], [197, 100, 185, 208], [8, 314, 185, 208], [197, 314, 185, 208]];
+  /* NAMED (Dec 14 2026, FX2, the owner's 6 px rule): the 2 x 2 tiles are sized from the host's real screen, so the bottom row ends at least
+     6 px above the top of the comment list at its tallest (the host's: 90 px up plus the home bar, 200 px tall; a viewer's is 10 px lower)
+     on every screen, the smallest iPhones too. A screen maps the boards' 844 units onto its height (sh * y / 844), so the row may end at
+     844 * (sh - 90 - bar - 200 - 6) / sh; rows stay at 100 and 6 apart, the tiles never taller than GGRID4's 208 (360 x 780, 390 x 844 and
+     430 x 932 with no home bar get GGRID4 itself, unchanged). At 390 x 844 with a 34 px home bar they are 204; 375 x 812 197 (215 is
+     capped to 208 with none); 375 x 667 181 (160 with a bar). Never under 140: there (screens under about 545 px tall, 608 with a home bar)
+     they stay 140 and the bottom row's name tags and muted mics go to the top of their tiles. BEFORE always GGRID4 (208), tags at the bottom. */
+  var GGRID_MIN = 140, GGRID_LIST = { bottom: 90, maxH: 200, gap: 6 };
+  function gGrid4For(sw, sh, bar) {
+    if (!(sw > 0) || !(sh > 0)) return { cells: GGRID4, tagTop: false };
+    var end = GREF.h * (sh - GGRID_LIST.bottom - (bar > 0 ? bar : 0) - GGRID_LIST.maxH - GGRID_LIST.gap) / sh;
+    var h = Math.min(GGRID4[0][3], Math.floor((end - GGRID4[0][1] - 6) / 2)), tagTop = h < GGRID_MIN;
+    if (tagTop) h = GGRID_MIN;
+    if (h === GGRID4[0][3]) return { cells: GGRID4, tagTop: false };
+    var y2 = GGRID4[0][1] + h + 6;
+    return { cells: [[8, GGRID4[0][1], 185, h], [197, GGRID4[0][1], 185, h], [8, y2, 185, h], [197, y2, 185, h]], tagTop: tagTop };
+  }
+  /* The home bar (env(safe-area-inset-bottom)), read from a hidden probe, at most twice a second. */
+  function gBar() {
+    var p = document.getElementById("bflvGsafe");
+    if (!p) { p = document.createElement("i"); p.id = "bflvGsafe"; p.style.cssText = "position:absolute;left:0;top:0;width:1px;height:env(safe-area-inset-bottom, 0px)"; gHidden().appendChild(p); }
+    return p.offsetHeight || 0;
+  }
+  function gFitGrid(h) {
+    var st = h && h.stage, sw = st ? st.clientWidth : 0, sh = st ? st.clientHeight : 0, now = Date.now(), c = h && h.gFitC;
+    if (!c || c.sw !== sw || c.sh !== sh || now - c.at > 500) {
+      var bar = gBar();
+      if (!c || c.sw !== sw || c.sh !== sh || c.bar !== bar) c = { sw: sw, sh: sh, bar: bar, fit: gGrid4For(sw, sh, bar) };
+      c.at = now; if (h) h.gFitC = c;
+    }
+    return c.fit;
+  }
   function gOk() { return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function gState() { return S.g || (S.g = { snap: null, waiting: 0, me: { state: null }, peers: {}, boxes: {}, menu: null, tab: "requests", sheet: null }); }
   function gOn() { var G = S.g; return G && G.snap && Array.isArray(G.snap.on) ? G.snap.on.slice(0, GMAX) : []; }
@@ -2228,8 +2260,10 @@
   function gTiles(h) {
     var on = gOn(), G = S.g; if (!on.length || !G || !G.snap) return [];
     if (G.snap.layout === "grid") {
-      var cells = on.length === 1 ? GGRID1 : GGRID4, out = [{ id: "host", r: cells[0], host: true }];
-      on.forEach(function (x, i) { out.push({ id: x.id, r: cells[i + 1], guest: x }); });
+      // NAMED (Dec 14 2026, FX2): 2 or 3 guests take the cells fitted to the host's screen (gFitGrid), the bottom row's tags on top when they
+      // are 140. BEFORE var cells = on.length === 1 ? GGRID1 : GGRID4 (and no tagTop)
+      var fit = on.length === 1 ? null : gFitGrid(h), cells = fit ? fit.cells : GGRID1, out = [{ id: "host", r: cells[0], host: true }];
+      on.forEach(function (x, i) { out.push({ id: x.id, r: cells[i + 1], guest: x, tagTop: !!(fit && fit.tagTop && i + 1 >= 2) }); });
       if (on.length === 2) out.push({ id: "empty", r: cells[3] });
       return out;
     }
@@ -2244,8 +2278,10 @@
 
   /* ── drawing (the host's composite) ── */
   function gRound(g, r, k) { rounded(g, r, k); }
-  function gTag(g, r, k, name, host, muted) {
-    var font = gFont(), fs = 11.5 * k, th = 20 * k, pad = 7 * k, x = r[0] + 6 * k, y = r[1] + r[3] - 6 * k - th;
+  /* NAMED (Dec 14 2026, FX2): top puts the tag 6 px down from the tile's top instead of 6 px up from its bottom (the 140 px Grid's bottom
+     row). BEFORE function gTag(g, r, k, name, host, muted), y = r[1] + r[3] - 6 * k - th always */
+  function gTag(g, r, k, name, host, muted, top) {
+    var font = gFont(), fs = 11.5 * k, th = 20 * k, pad = 7 * k, x = r[0] + 6 * k, y = top ? r[1] + 6 * k : r[1] + r[3] - 6 * k - th;
     g.save();
     g.font = "700 " + fs + "px " + font; g.textBaseline = "middle";
     var hw = 0;
@@ -2288,7 +2324,7 @@
       g.fillStyle = "#E6EAF5"; g.font = "600 " + (12 * k) + "px " + gFont(); g.textAlign = "center"; g.textBaseline = "middle";
       g.fillText(x.dropped ? TEXT.gReconnecting : TEXT.gConnecting, r[0] + r[2] / 2, r[1] + r[3] / 2); g.restore();
     }
-    r.tag = gTag(g, r, k, x.name || "A member", false, x.muted);
+    r.tag = gTag(g, r, k, x.name || "A member", false, x.muted, t.tagTop); // NAMED (Dec 14 2026, FX2): t.tagTop. BEFORE no 7th argument
     return r;
   }
   /* Boxes: drawn over the host's camera layout, under the photo (the photo is grabbed first, the Dec 6 rule). */
@@ -2958,6 +2994,6 @@
     // NAMED (Dec 10 2026, CT): the coin tip effect
     // NAMED (Dec 14 2026, MGC): Live guests
     gTiles: gTiles, gStack: gStack, gClamp: gClamp, gFrame: gFrame, gGrid: gGrid, gEvent: gEvent, gSheet: gSheet, gAct: gAct, gFit: gFit, gMix: gMix, gState: gState, gMenu: gMenu, gViewer: gViewer,
-    GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
+    GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, gGrid4For: gGrid4For, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
     fxTip: fxTip, fxPick: fxPick, fxKey: fxKey, fxHash: fxHash, fxBuild: fxBuild, fxStop: fxStop, cmOn: cmOn, FX_T: FX_T, FX_MAX: FX_MAX, FX_KINDS: FX_KINDS, FX_SOUND: FX_SOUND };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();
