@@ -90,6 +90,21 @@
     // the words of Home's Market buy (scripts/bf-home-tabs.js), after a purchase over the live
     bought: function (b) { return "Purchase complete." + (Number.isFinite(Number(b)) ? " New balance: " + Number(b).toLocaleString("en-US") + " BFC" : ""); }
   };
+  // NAMED (Dec 14 2026, MGC): Live guests' words (guests-1.png, guests-2.png). BEFORE: none
+  Object.assign(TEXT, {
+    gGuests: "Guests", gWaiting: function (n) { return n + " waiting"; }, gRequest: "Request to join", gRequested: "Requested", gCancel: "Requested. Tap to take it back",
+    gSpots: function (n) { return n + " of 3 spots open"; }, gRequests: function (n) { return "Requests (" + n + ")"; }, gInvite: "Invite", gOnScreen: function (n) { return "On screen (" + n + ")"; },
+    gDecline: "Decline", gAccept: "Accept", gFollowsYou: "Follows you", gNewViewer: "New viewer", gWatching: "Watching now", gInvited: "Invited",
+    gNote: "Guests join with camera and mic. You can mute or remove anyone at any time.", gNote2: "You join with your camera and mic. Everyone watching sees and hears you.",
+    gLayout: "Layout", gBoxes: "Boxes", gGrid: "Grid", gLayNote: "Switch any time. Everyone watching sees the same layout.",
+    gNoRequests: "No requests yet", gNoRequestsSub: "Viewers can ask to join from your live.", gNoFollowers: "None of your followers is watching right now.", gNobody: "No guests on screen",
+    gOnSub: "On screen", gMutedSub: "Mic muted", gMute: "Mute", gUnmute: "Unmute", gRemoveShort: "Remove",
+    gMuteMic: "Mute mic", gUnmuteMic: "Unmute mic", gProfile: "View profile", gRemove: "Remove from Live",
+    gWith: function (n) { return "You are live with " + n; }, gLeave: "Leave", gMicOff: "Mute your mic", gMicOn: "Unmute your mic", gCamOff: "Turn off your camera", gCamOn: "Turn on your camera", gFlip: "Flip camera",
+    gInvitedYou: function (n) { return n + " invited you to join their live"; }, gJoin: "Join", gNotNow: "Not now",
+    gNoConnect: "Can't connect right now", gDeclined: "The host can't take you right now.", gRemoved: "The host removed you from the live.", gHostMuted: "The host muted your mic.",
+    gReconnecting: "Reconnecting", gConnecting: "Connecting", gYou: "You"
+  });
 
   function api() { return (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK; }
   function token() { try { return localStorage.getItem("bf_token") || ""; } catch (e) { return ""; } }
@@ -138,6 +153,12 @@
     shut: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     image: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>'
   };
+  // NAMED (Dec 14 2026, MGC): Live guests' icons (guests-1.png, guests-2.png): the Guests and Request to join pills, the guest's mic, camera and flip. BEFORE: none
+  ICON.guests = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M19 8v6M16 11h6"/></svg>';
+  ICON.mic = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+  ICON.micOff = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/></svg>';
+  ICON.cam = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12.5" height="10" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg>';
+  ICON.flip = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 1 4.6-1.4M14.5 12.5a2.5 2.5 0 0 1-4.6 1.4"/><path d="M14.3 10.6v1.6h-1.6M9.7 15.4v-1.6h1.6"/></svg>';
 
   /* ── what this phone can do ── */
   function canWatch() {
@@ -375,6 +396,7 @@
     }
     this.src = this.ac.createMediaStreamSource(this.stream);
     this.src.connect(this.proc);
+    gMix();   // NAMED (Dec 14 2026, MGC): the guests' voices and each guest's mix-minus follow a new mic. BEFORE: none
     if (this.ac.state === "suspended") this.ac.resume();
   };
   Host.prototype.start = function (title, audience) {
@@ -541,14 +563,18 @@
   Host.prototype.compose = function () {
     var c = this.cv, g = this.cg, v = this.video; if (!c || !g || !v) return false;
     var W = c.width, H = c.height, L = this.lay, V = this.map().V, vw = v.videoWidth || W, vh = v.videoHeight || H, r = camRect(L.cam, V, W, H);
+    // NAMED (Dec 14 2026, MGC): Grid with guests on is the whole frame (it replaces the camera layouts and the photo). BEFORE: none
+    if (gGrid(this)) { gDrawGrid(this, g, W, H, V, v, vw, vh); gAfter(this); return true; }
     // NAMED (Dec 7 2026, MG-BB): Full draws the camera with cover too (scaled to fill, centred, edges trimmed), never stretched, whatever its shape.
     // BEFORE: if (L.cam === "full") g.drawImage(v, 0, 0, W, H);   (the camera stretched to the frame)
     if (L.cam === "full") cover(g, v, vw, vh, [0, 0, W, H]);
     // NAMED (Dec 7 2026, LT): Split and Corner draw the camera with the host's own framing (camDraw: exactly cover until the host touches it).
     // BEFORE: cover(g, v, vw, vh, r) in both
     else { g.fillStyle = "#0B0F1E"; g.fillRect(0, 0, W, H); if (L.cam === "split") camDraw(g, v, vw, vh, r, L.zoom.split); }
+    gDrawBoxes(this, g, V);   // NAMED (Dec 14 2026, MGC): the guests' boxes over the camera layout, under the photo. BEFORE: none
     var p = L.photo; if (p) g.drawImage(p.img, p.x, p.y, p.w, p.h);
     if (L.cam === "left" || L.cam === "right") { g.save(); rounded(g, r, Math.min(r[2], r[3]) * 0.1); g.clip(); camDraw(g, v, vw, vh, r, L.zoom[L.cam]); g.restore(); }
+    gAfter(this);   // NAMED (Dec 14 2026, MGC): the guests' return feed. BEFORE: none
     return true;
   };
   /* One photo on screen at a time: a new one replaces it, large first. */
@@ -1033,7 +1059,73 @@
     ".bflv-fxl{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0}",
     ".bflv-fxl span{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:18px;background:rgba(5,7,15,.82);border:1px solid rgba(242,220,154,.45);font-weight:700;font-size:14px;color:#E6EAF5}",
     ".bflv-fxl i{width:24px;height:24px;border-radius:12px;background:linear-gradient(135deg,#f0caa8,#cfa07c);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800}",
-    ".bflv-fxl b{color:#F2DC9A}"
+    ".bflv-fxl b{color:#F2DC9A}",
+    // NAMED (Dec 14 2026, MGC): Live guests (guests-1.png, guests-2.png): the host's Guests pill (in the top bar's free space; its word only where
+    // it fits, nothing of the bar moves), the viewer's Request to join (under the X, or under the title), "You are live with" and the guest's controls
+    // (top left, under the host's pill or the title: clear of the guests' boxes on the right, the comments, Tip, Share, Gifts and the card), the return feed, "You", the tap menu, and the starry Guests sheet with its spots bar, chips, Accept and the LAYOUT picker.
+    // Every tap area is at least 44 px (an invisible ::before where a look is smaller). The Guests pill takes any shortfall of the bar
+    // (flex-shrink 1000, min-width 0), so End live keeps its own width; gFit then shows it as icon and count. BEFORE: none
+    ".bflv-gpill{position:relative;flex:0 1000 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;height:36px;min-height:0;box-sizing:border-box;padding:0 12px;border-radius:18px;border:1px solid var(--bf-accent-a, #22D3EE);background:rgba(7,11,24,.72);color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;margin:0}",
+    ".bflv-gpill::before,.bflv-jpill::before,.bflv-gleave::before,.bflv-gdec::before,.bflv-gacc::before{content:\"\";position:absolute;left:0;right:0;top:-4px;bottom:-4px}",
+    ".bflv-gpill svg,.bflv-jpill svg{color:var(--bf-accent-a, #22D3EE);flex:none}",
+    ".bflv-gpill.is-tight{padding:0 10px}",
+    ".bflv-gpill.is-tight .bflv-gword{display:none}",
+    ".bflv-gnum{min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:var(--bf-accent-a, #22D3EE);color:#070B18;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}",
+    ".bflv-jpill{position:absolute;right:8px;top:calc(100px + env(safe-area-inset-top, 0px));z-index:3;display:inline-flex;align-items:center;gap:6px;height:36px;min-height:0;box-sizing:border-box;padding:0 14px;margin:0;border-radius:18px;border:1px solid var(--bf-accent-a, #22D3EE);background:rgba(7,11,24,.72);color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}",
+    ".bflv-jpill[aria-pressed=true]{background:#0F2A3A;color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-jpill[disabled]{opacity:.7}",
+    ".bflv-gwith{left:12px;right:auto;top:calc(108px + env(safe-area-inset-top, 0px));cursor:default;font-size:12.5px;font-weight:600;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}",
+    ".bflv-gctl{position:absolute;left:12px;top:calc(152px + env(safe-area-inset-top, 0px));z-index:3;display:flex;align-items:center;gap:8px}",
+    ".bflv-gc{position:relative;width:44px;height:44px;min-height:0;box-sizing:border-box;border-radius:22px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;font-family:inherit}",
+    ".bflv-gc[aria-pressed=true]{border-color:#E11D48;color:#FCA5A5}",
+    ".bflv-gleave{position:relative;height:36px;min-height:0;box-sizing:border-box;padding:0 16px;margin:0;border-radius:18px;border:1.5px solid #E11D48;background:rgba(0,0,0,.55);color:#FCA5A5;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}",
+    ".bflv-ret{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;pointer-events:none}",
+    ".bflv-ret.is-video{opacity:1}",
+    ".bflv-gyou{position:absolute;z-index:2;box-sizing:border-box;height:20px;line-height:20px;padding:0 7px;border-radius:10px;background:#05070F;color:#FFFFFF;font-size:11.5px;font-weight:700;pointer-events:none}",
+    ".bflv-ghid{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}",
+    ".bflv-ghid video,.bflv-ghid audio{width:1px;height:1px}",
+    ".bflv-gsel{position:absolute;z-index:7;box-sizing:border-box;border:1.5px solid var(--bf-accent-a, #22D3EE);border-radius:10px;pointer-events:none}",
+    ".bflv-gmenu{position:absolute;z-index:8;width:188px;box-sizing:border-box;padding:6px 0;border-radius:12px;background:rgba(11,16,34,.96);border:1px solid #2B3A6B;display:flex;flex-direction:column}",
+    ".bflv-gmi{display:block;width:100%;min-height:44px;padding:0 18px;margin:0;border:0;background:transparent;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}",
+    ".bflv-gmi.is-red{color:#FCA5A5}",
+    /* NAMED (Dec 14 2026, MGCB): the Guests sheet is BFFeed.cosSheet's black glass exactly (rgba(0,0,0,.74), blur 22px, border-top 1px
+       rgba(34,211,238,.28)) with the same star layer (BFFeed.cosStars, added by gStars). BEFORE background-color #070B18 with eleven
+       radial-gradient stars (the .bflv-sheet border-top #2B3A6B). */
+    ".bflv-gsheet{isolation:isolate;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-top:1px solid rgba(34,211,238,.28)}",
+    ".bflv-ghead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}",
+    ".bflv-ghead .bflv-h{flex:none;font-size:17px}",
+    ".bflv-gbar{display:flex;gap:6px;margin-bottom:16px}",
+    ".bflv-gseg{flex:1;height:4px;border-radius:2px;background:#2B3A6B}",
+    ".bflv-gseg.is-on{background:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-gchips{margin-bottom:6px}",
+    /* NAMED (Dec 14 2026, MGCB): the chosen chip in the app's chip style, rgba(0,0,0,.45), a 1.5px #22D3EE border and white text; 0.5 px less
+       padding each side so its box is the same as an unchosen chip's. BEFORE .bflv-chip[aria-pressed=true] (#0F2A3A filled, cyan text). */
+    ".bflv-gchip[aria-pressed=true]{background:rgba(0,0,0,.45);border:1.5px solid #22D3EE;color:#FFFFFF;padding:0 13.5px}",
+    ".bflv-grow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1B2547}",
+    ".bflv-gwho{flex:1;min-width:0;display:flex;flex-direction:column}",
+    ".bflv-gwho b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".bflv-gdec{position:relative;height:36px;min-height:0;box-sizing:border-box;padding:0 14px;margin:0;border-radius:18px;border:1px solid #2B3A6B;background:transparent;color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:700;flex:none;cursor:pointer}",
+    ".bflv-gdec.is-red{border-color:#7F1D1D;color:#FCA5A5}",
+    ".bflv-gdec[disabled]{opacity:.6}",
+    ".bflv-gacc{position:relative;height:36px;min-height:0;box-sizing:border-box;padding:0 16px;margin:0;border-radius:18px;border:0;background:#22D3EE;color:#070B18;font-family:inherit;font-size:13.5px;font-weight:800;flex:none;cursor:pointer}",
+    ".bflv-gacc[disabled]{opacity:.5}",
+    ".bflv-gnote{font-size:12.5px;line-height:1.45;color:#A9B3CC;margin:12px 0 16px}",
+    ".bflv-glays{display:flex;gap:10px}",
+    ".bflv-glay{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px 12px;margin:0;border-radius:14px;border:1px solid #2B3A6B;background:rgba(11,16,34,.8);color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}",
+    ".bflv-glay[aria-pressed=true]{border-color:var(--bf-accent-a, #22D3EE);box-shadow:inset 0 0 0 1px var(--bf-accent-a, #22D3EE)}",
+    ".bflv-gpic{position:relative;display:block;width:100%;height:78px}",
+    ".bflv-gpic i{position:absolute;border-radius:4px;background:#1B2547}",
+    ".bflv-gpic.is-boxes i:nth-child(1){left:0;top:0;width:74%;height:100%}",
+    ".bflv-gpic.is-boxes i:nth-child(n+2){left:80%;width:20%;height:29%;background:rgba(34,211,238,.35)}",
+    ".bflv-gpic.is-boxes i:nth-child(2){top:0}",
+    ".bflv-gpic.is-boxes i:nth-child(3){top:35.5%}",
+    ".bflv-gpic.is-boxes i:nth-child(4){top:71%}",
+    ".bflv-gpic.is-grid i{width:48.5%;height:48%}",
+    ".bflv-gpic.is-grid i:nth-child(1){left:0;top:0}",
+    ".bflv-gpic.is-grid i:nth-child(2){left:51.5%;top:0}",
+    ".bflv-gpic.is-grid i:nth-child(3){left:0;top:52%}",
+    ".bflv-gpic.is-grid i:nth-child(4){left:51.5%;top:52%}",
+    ".bflv-gnum[hidden],.bflv-jpill[hidden],.bflv-gctl[hidden],.bflv-gyou[hidden]{display:none}"
   ].join("\n");
   function addStyle() { if (document.getElementById("bflv-style")) return; var s = document.createElement("style"); s.id = "bflv-style"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -1161,19 +1253,22 @@
       S.host = h; S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null;
       // NAMED (Dec 9 2026, LC): the LIVE pill (LBOptB): LIVE, the running time and the viewer count in one pill, in its own layer above the camera.
       // BEFORE: '<span class="bflv-tag" id="bflvClock">LIVE 0:00</span><span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">0</span></span>'
+      // NAMED (Dec 14 2026, MGC): + gPill(), the Guests pill, after the bar's spacer and before End live (nothing of the bar moves).
+      // BEFORE: '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">'
       var root2 = show('<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-lpill" id="bflvLpill" role="status" aria-label="' + TEXT.live + '">' +
         '<span class="bflv-ldot" aria-hidden="true"></span><b class="bflv-lword">LIVE</b><span class="bflv-ltime" id="bflvClock">00:00</span><span class="bflv-ldiv" aria-hidden="true"></span>' +
         '<span class="bflv-lview">' + ICON.eyeC + '<span id="bflvEye">0</span></span></span>' +
-        '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools(), "cover");
+        '<span style="flex:1"></span>' + gPill() + '<button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools(), "cover");
       root2.querySelector("#bflvStage").appendChild(video); video.play().catch(function () {});
       // NAMED (Dec 6 2026, MG-B): the composite canvas over the camera; the photo's gestures; the slow note
       var comp = document.createElement("canvas"); comp.id = "bflvComp"; comp.setAttribute("aria-hidden", "true");
       root2.querySelector("#bflvStage").appendChild(comp); h.stageOn(root2.querySelector("#bflvStage"), comp);
       h.o.onSlow = function (on) { var e = document.getElementById("bflvSlow"); if (e) e.hidden = !on; };
       phWire(); camWire();   // NAMED (Dec 7 2026, LT): + the camera zoom's gestures
+      gWire(); gFit();   // NAMED (Dec 14 2026, MGC): a guest's tile: tap for the menu, drag a box. BEFORE: none
       cmStart(h.id, true);   // NAMED (Dec 6 2026, MG-A): the live comments over the camera; the host sees every one and can delete, mute and report
       // NAMED (Dec 9 2026, LC): the pill's time, mm:ss then h:mm:ss. BEFORE: c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000)
-      S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = pillClock((performance.now() - h.p0) / 1000); }, 500);
+      S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = pillClock((performance.now() - h.p0) / 1000); gFit(); }, 500);   // NAMED (Dec 14 2026, MGC): + gFit(), the Guests pill's word as the time grows
       wake(true);
     }).catch(function () { btn.disabled = false; msg.textContent = TEXT.loadErr; });
   }
@@ -1326,7 +1421,8 @@
     return C;
   }
   // NAMED (Dec 12 2026, LG): + the gifts stop and leave the page with the screen. BEFORE: the same without the BFGifts line
-  function cmStop() { if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
+  // NAMED (Dec 14 2026, MGC): + gStop(): a guest leaves, the host's guest connections close. BEFORE: function cmStop() { if (S.cm) {
+  function cmStop() { gStop(); if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
   /* NAMED (Dec 12 2026, LG): Live USD gifts. scripts/bf-gifts.js loads when a Live screen opens (as bf-checkout.js does, never in the shell's
      precache). A gift that arrives while watching plays for the host and every viewer (BFGifts.receive: its pin, its effect, its sound)
      and adds a gold line "<name> sent <gift>" to the comments, once per gift; the comments a stream sends back when it opens never play,
@@ -1363,6 +1459,7 @@
   }
   function cmOn(type, d, id, backlog) {
     var C = S.cm; if (!C) return;
+    if (gEvent(type, d)) return;   // NAMED (Dec 14 2026, MGC): guests, the waiting count, one's own guest state, WebRTC set-up. BEFORE: none
     // NAMED (Dec 10 2026, CT): a tip that arrives while watching plays the coin effect (fxTip); the comments the first poll sends back
     // (backlog) never do, nor a tip from someone this viewer hid. BEFORE: function cmOn(type, d, id), and a tip only went to cmAdd.
     if (type === "tip" && !backlog && d && !(!C.host && d.user && C.hidden[d.user.id] && d.user.id !== C.me)) fxTip(d, id);
@@ -1371,6 +1468,7 @@
       // NAMED (Dec 6 2026, MG-B): the pinned product for late joiners; a host whose pin the server no longer holds (it restarted) pins it again
       if (d.product !== undefined) prodShow(d.product);
       if (C.host && !d.product && S.host && S.host.pinned) pinSet(S.host.pinned.id);
+      if (d.guests) gHello(d.guests, C.host);   // NAMED (Dec 14 2026, MGC): who is on screen, the layout, one's own guest state. BEFORE: none
       if (!d.resumed) { var box = document.getElementById("bflvCmts"); if (box) box.innerHTML = ""; C.byId = {}; (d.comments || []).forEach(function (e) { cmAdd(e.data, e.id); }); }
       cmBar(); return;
     }
@@ -1851,7 +1949,8 @@
   /* The photo's place on the host's screen, from its rectangle in the frame. */
   function phPlace() {
     var h = S.host, ph = document.getElementById("bflvPh"); if (!h || !ph) return;
-    var p = h.lay.photo; if (!p) { ph.hidden = true; ph.classList.remove("is-sel"); return; }
+    // NAMED (Dec 14 2026, MGC): no photo in Grid with guests on. BEFORE: var p = h.lay.photo;
+    var p = gGrid(h) ? null : h.lay.photo; if (!p) { ph.hidden = true; ph.classList.remove("is-sel"); return; }
     var m = h.map();
     var x = m.ox + p.x * m.s, y = m.oy + p.y * m.s, w = p.w * m.s, hh = p.h * m.s;
     ph.style.left = x + "px"; ph.style.top = y + "px"; ph.style.width = w + "px"; ph.style.height = hh + "px";
@@ -1905,7 +2004,8 @@
      the point between the fingers and drags it; a finger on the photo is the photo's (it sits over the stage and keeps its own touches).
      Full ignores them. The outline, hint and Reset show while adjusting and hide CAM_HIDE_MS after the last touch. ══ */
   function camBox() {
-    var h = S.host; if (!h || !h.live || !h.lay || h.lay.cam === "full") return null;
+    // NAMED (Dec 14 2026, MGC): + gGrid(h): Grid replaces the camera layouts. BEFORE: ... || h.lay.cam === "full") return null;
+    var h = S.host; if (!h || !h.live || !h.lay || h.lay.cam === "full" || gGrid(h)) return null;
     var m = h.map(), r = camRect(h.lay.cam, m.V, VIDEO.width, VIDEO.height); if (!r) return null;
     return { m: m, r: r, x: m.ox + r[0] * m.s, y: m.oy + r[1] * m.s, w: r[2] * m.s, h: r[3] * m.s };
   }
@@ -2071,6 +2171,627 @@
     return "none";
   }
 
+  /* ══ NAMED (Dec 14 2026, MGC): LIVE GUESTS (boards guests-1.png, guests-2.png; the Dec 6 MG-READ2 design and prototype; the backend's
+     lib/liveGuests.js, migrations 223 and 224). Up to GMAX guests. The host's phone is the hub: each guest sends camera and mic to the
+     host by WebRTC (signalling over the live's own event stream, POST /api/live/:id/signal), the host draws everyone into the one
+     composite every viewer already gets (Host.prototype.compose), and sends each guest a return feed: the composite at G_RET and a
+     mix-minus sound (the host and every other guest, never the guest's own voice). When the host's phone cannot start another video
+     encoder (a send that never encodes, or adding it fails), that guest gets sound only and watches the ordinary stream.
+     Layouts: Boxes (the default; the Dec 6 Corner stack: the host's screen as it is, guests in small boxes down the right side,
+     which the host may drag, kept clear of the comments, Tip, Share, Gifts and the product card) and Grid (1 guest side by side,
+     2 or 3 a 2 x 2 grid; it replaces the camera layouts and the photo while guests are on). Name tags, the cyan HOST tag (Grid) and a
+     red mic when muted are drawn into the stream, so every viewer sees them. No relay at launch: a guest whose network blocks a direct
+     connection sees "Can't connect right now" after G_CONNECT_MS and stays a viewer (the server counts it). ══ */
+  var GMAX = 3, G_CONNECT_MS = 20000, G_STALL_MS = 6000, G_RET = { w: 360, h: 640, bps: 500000 }, G_SEND_BPS = 600000;
+  var GREF = { w: 390, h: 844 };
+  var GBOX = { w: 104, h: 150, right: 12, top: 111, gap: 8 };
+  var GCLEAR = { top: 104, bottom: 648, side: 12, leftX: 270, leftBottom: 484 };
+  var GGRID1 = [[8, 100, 185, 427], [197, 100, 185, 427]];
+  /* NAMED (Dec 14 2026, MGCB, the owner's choice B): the 2 x 2 tiles end above the comment list at its tallest, so no name tag or muted mic
+     is ever under the comments. The list is at most 200 px tall, 80 px up for viewers (12 to 182 px across) and 90 px up for the host (12 to
+     262 px, over the right column too), plus a 34 px home bar on iPhones. In these 844-high units its highest top is, for the host: 530 at
+     360 x 780, 554 at 390 x 844 (520 with the home bar), 581 at 430 x 932 (550). Rows at 100 and 314, 208 tall, ending at 522; each tag
+     ends 6 above its tile's bottom, at 516. BEFORE [[8, 100, 185, 296], [197, 100, 185, 296], [8, 402, 185, 296], [197, 402, 185, 296]]
+     (ending at 698). */
+  var GGRID4 = [[8, 100, 185, 208], [197, 100, 185, 208], [8, 314, 185, 208], [197, 314, 185, 208]];
+  function gOk() { return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function gState() { return S.g || (S.g = { snap: null, waiting: 0, me: { state: null }, peers: {}, boxes: {}, menu: null, tab: "requests", sheet: null }); }
+  function gOn() { var G = S.g; return G && G.snap && Array.isArray(G.snap.on) ? G.snap.on.slice(0, GMAX) : []; }
+  function gSeated(uid) { return gOn().some(function (x) { return x.id === uid; }); }
+  function gIce() {
+    if (!S.gIce) S.gIce = call("GET", "/api/live/ice").then(function (r) { return r.ok && Array.isArray(r.body.iceServers) ? r.body.iceServers : []; })
+      .catch(function () { S.gIce = null; return []; });
+    return S.gIce;
+  }
+  function gSig(to, d) { var C = S.cm; if (!C) return Promise.resolve(); return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/signal", { to: to, data: d }).catch(function () { /* the next try */ }); }
+  function gFont() { try { return getComputedStyle(S.root || document.body).fontFamily || "sans-serif"; } catch (e) { return "sans-serif"; } }
+  function gProfile(p) { return p && p.username ? "/seller.html?u=" + encodeURIComponent(p.username) : "/profile.html?id=" + encodeURIComponent(p && p.id || ""); }
+
+  /* ── where the tiles go (in the 390 x 844 screen of the boards, mapped onto what the host's screen shows of the frame, as camRect does) ── */
+  function gFrame(V, r) { return [V.x + V.w * r[0] / GREF.w, V.y + V.h * r[1] / GREF.h, V.w * r[2] / GREF.w, V.h * r[3] / GREF.h]; }
+  /* The Corner stack: down the right side from under the top bar; with the host's camera in Corner right it starts under that box,
+     smaller, so nothing overlaps. */
+  function gStack(n, cam) {
+    var out = [], top = GBOX.top, w = GBOX.w, h = GBOX.h;
+    if (cam === "right") { top = 265; h = Math.floor((GCLEAR.bottom - top - GBOX.gap * (GMAX - 1)) / GMAX); w = Math.round(h * GBOX.w / GBOX.h); }
+    for (var i = 0; i < n; i++) out.push([GREF.w - GBOX.right - w, top + i * (h + GBOX.gap), w, h]);
+    return out;
+  }
+  /* A dragged box stays on the screen, under the top bar, above the product card and Tools, and clear of the comments on the left. */
+  function gClamp(x, y, w, h) {
+    x = Math.min(Math.max(x, GCLEAR.side), GREF.w - GCLEAR.side - w);
+    y = Math.min(Math.max(y, GCLEAR.top), GCLEAR.bottom - h);
+    if (x < GCLEAR.leftX && y + h > GCLEAR.leftBottom) y = Math.max(GCLEAR.top, GCLEAR.leftBottom - h);
+    return [x, y];
+  }
+  /* Every tile in screen-of-the-boards units: { id, r, host, guest } */
+  function gTiles(h) {
+    var on = gOn(), G = S.g; if (!on.length || !G || !G.snap) return [];
+    if (G.snap.layout === "grid") {
+      var cells = on.length === 1 ? GGRID1 : GGRID4, out = [{ id: "host", r: cells[0], host: true }];
+      on.forEach(function (x, i) { out.push({ id: x.id, r: cells[i + 1], guest: x }); });
+      if (on.length === 2) out.push({ id: "empty", r: cells[3] });
+      return out;
+    }
+    var st = gStack(on.length, h && h.lay ? h.lay.cam : "full");
+    return on.map(function (x, i) {
+      var r = st[i].slice(), b = G.boxes[x.id];
+      if (b) { var c = gClamp(b.x, b.y, r[2], r[3]); r[0] = c[0]; r[1] = c[1]; }
+      return { id: x.id, r: r, guest: x };
+    });
+  }
+  function gGrid(h) { var G = S.g; return !!(G && G.snap && G.snap.layout === "grid" && gOn().length && h && h === S.host); }
+
+  /* ── drawing (the host's composite) ── */
+  function gRound(g, r, k) { rounded(g, r, k); }
+  function gTag(g, r, k, name, host, muted) {
+    var font = gFont(), fs = 11.5 * k, th = 20 * k, pad = 7 * k, x = r[0] + 6 * k, y = r[1] + r[3] - 6 * k - th;
+    g.save();
+    g.font = "700 " + fs + "px " + font; g.textBaseline = "middle";
+    var hw = 0;
+    if (host) { g.font = "800 " + (9 * k) + "px " + font; hw = g.measureText("HOST").width + 8 * k; g.font = "700 " + fs + "px " + font; }
+    var mw = muted ? 20 * k : 0, room = Math.max(10 * k, r[2] - 12 * k - pad * 2 - hw - mw);
+    if (g.measureText(name).width > room) { var cut = String(name); while (cut.length > 1 && g.measureText(cut + "...").width > room) cut = cut.slice(0, -1); name = cut.replace(/\s+$/, "") + "..."; }
+    var nw = g.measureText(name).width;
+    var w = pad + hw + nw + pad + mw;
+    g.fillStyle = "rgba(5,7,15,.78)"; rounded(g, [x, y, w, th], th / 2); g.fill();
+    var cx = x + pad;
+    if (host) {
+      g.fillStyle = "#22D3EE"; rounded(g, [cx, y + 4 * k, hw - 4 * k, th - 8 * k], 3 * k); g.fill();
+      g.fillStyle = "#070B18"; g.font = "800 " + (9 * k) + "px " + font; g.fillText("HOST", cx + 2 * k, y + th / 2 + 0.5 * k);
+      g.font = "700 " + fs + "px " + font; cx += hw;
+    }
+    g.fillStyle = "#FFFFFF"; g.fillText(name, cx, y + th / 2 + 0.5 * k);
+    if (muted) {
+      var mx = cx + nw + pad + 7 * k, my = y + th / 2, mr = 8 * k;
+      g.fillStyle = "#E11D48"; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#FFFFFF"; g.lineWidth = 1.4 * k; g.lineCap = "round";
+      g.beginPath(); rounded(g, [mx - 2 * k, my - 5 * k, 4 * k, 7 * k], 2 * k); g.stroke();
+      g.beginPath(); g.moveTo(mx - 4 * k, my + 4.5 * k); g.lineTo(mx + 4 * k, my - 5.5 * k); g.stroke();
+    }
+    g.restore();
+    return [x, y, w, th];
+  }
+  function gTile(g, r, k, src, sw, sh, z) {
+    g.save(); rounded(g, r, 10 * k); g.clip();
+    g.fillStyle = "#0B1022"; g.fillRect(r[0], r[1], r[2], r[3]);
+    if (src && sw && sh) { if (z) camDraw(g, src, sw, sh, r, z); else cover(g, src, sw, sh, r); }
+    g.restore();
+    g.save(); g.strokeStyle = "rgba(34,211,238,.35)"; g.lineWidth = 1.5 * k; rounded(g, r, 10 * k); g.stroke(); g.restore();
+  }
+  function gGuestTile(g, t, V, k) {
+    var r = gFrame(V, t.r), x = t.guest, p = S.g.peers[x.id], v = p && p.video;
+    var live = v && v.readyState >= 2 && v.videoWidth;
+    gTile(g, r, k, live ? v : null, live ? v.videoWidth : 0, live ? v.videoHeight : 0);
+    if (!live || x.dropped) {
+      g.save(); g.fillStyle = "rgba(0,0,0,.55)"; rounded(g, r, 10 * k); g.fill();
+      g.fillStyle = "#E6EAF5"; g.font = "600 " + (12 * k) + "px " + gFont(); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(x.dropped ? TEXT.gReconnecting : TEXT.gConnecting, r[0] + r[2] / 2, r[1] + r[3] / 2); g.restore();
+    }
+    r.tag = gTag(g, r, k, x.name || "A member", false, x.muted);
+    return r;
+  }
+  /* Boxes: drawn over the host's camera layout, under the photo (the photo is grabbed first, the Dec 6 rule). */
+  function gDrawBoxes(h, g, V) {
+    if (gGrid(h) || h !== S.host) return;
+    var k = V.w / GREF.w, rects = {};
+    gTiles(h).forEach(function (t) { if (t.guest) rects[t.id] = gGuestTile(g, t, V, k); });
+    h.gRects = rects;
+  }
+  /* Grid: the whole frame. The host's camera in the first cell (its own Split framing is not used), the guests after it. */
+  function gDrawGrid(h, g, W, H, V, v, vw, vh) {
+    var k = V.w / GREF.w, rects = {}, me = (S.g.snap && S.g.snap.host) || {};
+    g.fillStyle = "#070B18"; g.fillRect(0, 0, W, H);
+    gTiles(h).forEach(function (t) {
+      var r = gFrame(V, t.r);
+      if (t.host) { gTile(g, r, k, v, vw, vh); r.tag = gTag(g, r, k, me.name || TEXT.gYou, true, false); rects.host = r; }
+      else if (t.guest) rects[t.id] = gGuestTile(g, t, V, k);
+      else gTile(g, r, k, null, 0, 0);
+    });
+    h.gRects = rects;
+  }
+  /* After each frame: the return feed (the composite, small) and, when the tiles moved, each guest's own tile (for their "You"). */
+  function gAfter(h) {
+    var G = S.g; if (!G || h !== S.host) return;
+    var ps = Object.keys(G.peers); if (!ps.length) return;
+    if (h.gret) h.gretG.drawImage(h.cv, 0, 0, G_RET.w, G_RET.h);
+    var now = Date.now(); if (now - (G.tilesAt || 0) < 300) return; G.tilesAt = now;
+    ps.forEach(function (uid) {
+      var p = G.peers[uid], r = h.gRects && h.gRects[uid], t = r && r.tag, key = r ? r.map(Math.round).join(",") + "|" + (t ? t.map(Math.round).join(",") : "") : "";
+      if (p.ready && p.tileKey !== key) { p.tileKey = key; gSig(uid, { tile: r ? r.map(Math.round) : null, tag: t ? t.map(Math.round) : null }); }
+    });
+  }
+  /* The shared return video: the composite drawn small, sent to every guest. */
+  function gRetTrack(h) {
+    if (!h.gret) {
+      var c = document.createElement("canvas"); c.width = G_RET.w; c.height = G_RET.h;
+      h.gret = c; h.gretG = c.getContext("2d", { alpha: false });
+      h.gretG.fillStyle = "#070B18"; h.gretG.fillRect(0, 0, c.width, c.height);
+      try { h.gretT = c.captureStream(30).getVideoTracks()[0] || null; } catch (e) { h.gretT = null; }
+    }
+    return h.gretT;
+  }
+
+  /* ── the host's side of each guest's connection ── */
+  function GPeer(uid) { this.uid = uid; this.inq = []; this.outq = []; this.ready = false; this.mode = "video"; this.t0 = Date.now(); this.frames = -1; this.still = 0; }
+  GPeer.prototype.start = function (offer) {
+    var self = this, h = S.host; if (!h || !h.live) return Promise.resolve();
+    return gIce().then(function (ice) {
+      if (self.closed) return;
+      var pc = self.pc = new RTCPeerConnection({ iceServers: ice });
+      pc.onicecandidate = function (e) { if (!e.candidate) return; if (self.ready) gSig(self.uid, { cand: e.candidate }); else self.outq.push(e.candidate); };
+      pc.ontrack = function (e) { gTrack(self, e); };
+      pc.onconnectionstatechange = function () { self.state = pc.connectionState; };
+      return pc.setRemoteDescription(offer).then(function () {
+        self.inq.forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); }); self.inq = [];
+        var ret = gRetTrack(h);
+        if (ret) { try { self.vs = pc.addTrack(ret, new MediaStream([ret])); } catch (e) { self.mode = "sound"; } } else self.mode = "sound";
+        var dest = self.dest = h.ac.createMediaStreamDestination();
+        pc.addTrack(dest.stream.getAudioTracks()[0], dest.stream);
+        gMix();
+        return pc.createAnswer();
+      }).then(function (a) { return pc.setLocalDescription(a); }).then(function () {
+        gSig(self.uid, { sdp: pc.localDescription, mode: self.mode }); self.ready = true;
+        self.outq.forEach(function (c) { gSig(self.uid, { cand: c }); }); self.outq = [];
+        if (self.vs && self.vs.getParameters) { var pr = self.vs.getParameters(); if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}]; pr.encodings[0].maxBitrate = G_RET.bps; self.vs.setParameters(pr).catch(function () {}); }
+        self.watch = setInterval(function () { self.check(); }, 2000);
+      });
+    }).catch(function (e) { (h.stats.errors || []).push("guest " + (e && e.message)); });
+  };
+  GPeer.prototype.cand = function (c) { if (!this.pc || !this.pc.remoteDescription) this.inq.push(c); else this.pc.addIceCandidate(c).catch(function () {}); };
+  /* The sound-only fallback: a video send that encodes nothing for G_STALL_MS once connected (the phone could not start another encoder). */
+  GPeer.prototype.check = function () {
+    var self = this; if (!this.pc || this.mode !== "video" || this.state !== "connected" || !this.vs) return;
+    this.pc.getStats(this.vs.track).then(function (st) {
+      var n = null; st.forEach(function (x) { if (x.type === "outbound-rtp" && (x.kind === "video" || x.mediaType === "video")) n = (n || 0) + (x.framesEncoded || 0); });
+      if (n === null) return;
+      if (n > self.frames) { self.frames = n; self.still = 0; return; }
+      self.still += 2000;
+      if (self.still >= G_STALL_MS) gSoundOnly(self);
+    }).catch(function () {});
+  };
+  GPeer.prototype.close = function () {
+    this.closed = true; clearInterval(this.watch);
+    try { if (this.pc) this.pc.close(); } catch (e) { /* closed */ }
+    [this.video, this.audio].forEach(function (el) { if (el) { try { el.srcObject = null; } catch (e) { /* gone */ } if (el.parentNode) el.parentNode.removeChild(el); } });
+    try { if (this.src) this.src.disconnect(); if (this.gain) this.gain.disconnect(); if (this.dest) this.dest.disconnect(); } catch (e) { /* gone */ }
+  };
+  function gSoundOnly(p) {
+    if (p.mode === "sound") return;
+    p.mode = "sound";
+    try { if (p.vs) p.vs.replaceTrack(null); } catch (e) { /* stopped */ }
+    gSig(p.uid, { mode: "sound" });
+  }
+  /* A guest's camera goes to a hidden video element (the composite draws it); their voice is played to the host (an audio element, the
+     path the phone's echo canceller knows) and mixed into the viewers' sound and every other guest's return. */
+  function gTrack(p, e) {
+    var box = gHidden(), stream = e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]);
+    if (e.track.kind === "video") {
+      if (!p.video) { p.video = document.createElement("video"); p.video.muted = true; p.video.playsInline = true; p.video.setAttribute("playsinline", ""); box.appendChild(p.video); }
+      p.video.srcObject = new MediaStream([e.track]); p.video.play().catch(function () {});
+    } else {
+      if (!p.audio) { p.audio = document.createElement("audio"); p.audio.autoplay = true; box.appendChild(p.audio); }
+      p.audio.srcObject = stream; p.audio.play().catch(function () {});
+      var h = S.host; if (!h || !h.ac) return;
+      try { p.src = h.ac.createMediaStreamSource(new MediaStream([e.track])); p.gain = h.ac.createGain(); p.src.connect(p.gain); gMix(); } catch (x) { /* no mix */ }
+    }
+  }
+  function gHidden() {
+    var b = document.getElementById("bflvGhid");
+    if (!b) { b = document.createElement("div"); b.id = "bflvGhid"; b.className = "bflv-ghid"; b.setAttribute("aria-hidden", "true"); (S.root || document.body).appendChild(b); }
+    return b;
+  }
+  /* The viewers' sound: the host's mic and every guest (muted ones at 0) into the encoder; each guest's return: the host and the others. */
+  function gMix() {
+    var h = S.host, G = S.g; if (!h || !h.ac || !G) return;
+    var ps = Object.keys(G.peers).map(function (k) { return G.peers[k]; }), muted = {};
+    gOn().forEach(function (x) { muted[x.id] = x.muted; });
+    ps.forEach(function (p) { if (!p.gain) return; try { p.gain.disconnect(); } catch (e) { /* none */ } p.gain.gain.value = muted[p.uid] ? 0 : 1; if (h.proc) p.gain.connect(h.proc); });
+    ps.forEach(function (p) {
+      if (!p.dest) return;
+      if (h.src) { try { h.src.connect(p.dest); } catch (e) { /* none */ } }
+      ps.forEach(function (q) { if (q !== p && q.gain) q.gain.connect(p.dest); });
+    });
+  }
+  function gHostSignal(from, d) {
+    var G = S.g, h = S.host; if (!G || !h || !h.live || !gSeated(from) || !d) return;
+    var p = G.peers[from];
+    if (d.sdp && d.sdp.type === "offer") { if (p) p.close(); p = G.peers[from] = new GPeer(from); p.start(d.sdp); }
+    else if (d.cand && p) p.cand(d.cand);
+  }
+  /* The guests on screen changed: connections of those gone are closed; mutes reach the mix. */
+  function gSync() {
+    var G = S.g; if (!G) return;
+    Object.keys(G.peers).forEach(function (uid) { if (!gSeated(uid)) { G.peers[uid].close(); delete G.peers[uid]; delete G.boxes[uid]; } });
+    if (S.host) gMix();
+  }
+
+  /* ── the host's Guests pill, sheet, tap menu and box dragging ── */
+  function gPill() {
+    return '<button type="button" class="bflv-gpill" id="bflvGpill" data-lv="g-sheet" aria-label="' + TEXT.gGuests + '">' + ICON.guests +
+      '<span class="bflv-gword">' + TEXT.gGuests + '</span><span class="bflv-gnum" id="bflvGnum" hidden>0</span></button>';
+  }
+  /* The pill shows its word only where it fits between the LIVE pill and End live (nothing of the bar moves); otherwise its icon and count. */
+  function gFit() {
+    var p = document.getElementById("bflvGpill"), lp = document.getElementById("bflvLpill"); if (!p || !lp) return;
+    var room = p.parentNode, end = room && room.querySelector(".bflv-end"); if (!end) return;
+    p.classList.remove("is-tight");
+    if (p.scrollWidth > p.clientWidth + 1 || p.getBoundingClientRect().left < lp.getBoundingClientRect().right + 8 || end.getBoundingClientRect().right > room.getBoundingClientRect().right + 0.5) p.classList.add("is-tight");
+  }
+  function gCount() {
+    var n = document.getElementById("bflvGnum"), p = document.getElementById("bflvGpill"), w = (S.g && S.g.waiting) || 0; if (!n) return;
+    n.textContent = w; n.hidden = !w; if (p) p.setAttribute("aria-label", TEXT.gGuests + (w ? ", " + TEXT.gWaiting(w) : ""));
+    gFit();
+  }
+  function gSheet(tab) {
+    var C = S.cm, G = gState(); if (!C || !C.host) return Promise.resolve(null);
+    // NAMED (Dec 14 2026, MGC): an unknown tab falls back (never a sheet with no chip chosen). BEFORE G.tab = tab || G.tab || "requests";
+    G.tab = ["requests", "invite", "on"].indexOf(tab) !== -1 ? tab : (G.tab || "requests");
+    return call("GET", "/api/live/" + encodeURIComponent(C.id) + "/guests").then(function (r) {
+      if (!r.ok) { var s0 = sheet('<h2 class="bflv-h" style="margin-bottom:8px">' + TEXT.gGuests + '</h2><p class="bflv-muted" style="font-size:14px;margin:0 0 16px">' + esc(r.body.error || TEXT.loadErr) + '</p>'); return s0; }
+      G.list = r.body; G.snap = Object.assign({}, G.snap || {}, { layout: r.body.layout, on: r.body.on, host: r.body.host }); G.waiting = r.body.waiting || 0; gCount();
+      var open = S.sheet && S.sheet[1].classList.contains("bflv-gsheet");
+      var html = gSheetHtml(r.body, G.tab);
+      if (open) { S.sheet[1].querySelector(".bflv-gbody").innerHTML = html; return S.sheet[1]; }
+      // NAMED (Dec 14 2026, MGCB): the cosmic star layer first. BEFORE sheet('<div class="bflv-gbody">' + html + '</div>')
+      var s = sheet(gStars() + '<div class="bflv-gbody">' + html + '</div>'); s.classList.add("bflv-gsheet"); s.setAttribute("aria-label", TEXT.gGuests);
+      return s;
+    });
+  }
+  function gSheetHtml(b, tab) {
+    var on = b.on || [], req = b.requests || [], fol = b.followers_watching || [], inv = {}, spots = Math.max(0, GMAX - on.length);
+    (b.invited || []).forEach(function (x) { inv[x.id] = 1; });
+    var bar = ""; for (var i = 0; i < GMAX; i++) bar += '<span class="bflv-gseg' + (i < on.length ? " is-on" : "") + '"></span>';
+    var chip = function (k, word) { return '<button type="button" class="bflv-chip bflv-gchip" data-lv="g-tab-' + k + '" aria-pressed="' + (tab === k) + '">' + esc(word) + '</button>'; };
+    var html = '<div class="bflv-ghead"><h2 class="bflv-h">' + TEXT.gGuests + '</h2><span class="bflv-muted">' + TEXT.gSpots(spots) + '</span></div><div class="bflv-gbar">' + bar + '</div>' +
+      '<div class="bflv-chips bflv-gchips" role="group" aria-label="' + TEXT.gGuests + '">' + chip("requests", TEXT.gRequests(req.length)) + chip("invite", TEXT.gInvite) + chip("on", TEXT.gOnScreen(on.length)) + '</div>';
+    var row = function (p, sub, btns) {
+      return '<div class="bflv-grow">' + avatar(p, 40) + '<span class="bflv-gwho"><b>' + esc(p.name) + '</b><span class="bflv-muted">' + esc(sub) + '</span></span>' + btns + '</div>';
+    };
+    if (tab === "invite") {
+      html += fol.length ? fol.map(function (p) { return row(p, TEXT.gWatching, inv[p.id] ? '<button type="button" class="bflv-gdec" disabled>' + TEXT.gInvited + '</button>'
+        : '<button type="button" class="bflv-gacc" data-lv="g-invite" data-uid="' + esc(p.id) + '">' + TEXT.gInvite + '</button>'); }).join("")
+        : '<div class="bflv-pempty"><b>' + TEXT.gNoFollowers + '</b></div>';
+    } else if (tab === "on") {
+      html += on.length ? on.map(function (p) { return row(p, p.dropped ? TEXT.gReconnecting : p.muted ? TEXT.gMutedSub : TEXT.gOnSub,
+        '<button type="button" class="bflv-gdec" data-lv="g-mute" data-uid="' + esc(p.id) + '" data-muted="' + (p.muted ? 1 : 0) + '">' + (p.muted ? TEXT.gUnmute : TEXT.gMute) + '</button>' +
+        '<button type="button" class="bflv-gdec is-red" data-lv="g-remove" data-uid="' + esc(p.id) + '">' + TEXT.gRemoveShort + '</button>'); }).join("")
+        : '<div class="bflv-pempty"><b>' + TEXT.gNobody + '</b></div>';
+    } else {
+      html += req.length ? req.map(function (p) { return row(p, p.follows_you ? TEXT.gFollowsYou : TEXT.gNewViewer,
+        '<button type="button" class="bflv-gdec" data-lv="g-decline" data-uid="' + esc(p.id) + '">' + TEXT.gDecline + '</button>' +
+        '<button type="button" class="bflv-gacc" data-lv="g-accept" data-uid="' + esc(p.id) + '"' + (spots ? "" : " disabled") + '>' + TEXT.gAccept + '</button>'); }).join("")
+        : '<div class="bflv-pempty"><b>' + TEXT.gNoRequests + '</b><span class="bflv-muted">' + TEXT.gNoRequestsSub + '</span></div>';
+    }
+    html += '<p class="bflv-gnote">' + TEXT.gNote + '</p>';
+    var lay = b.layout === "grid" ? "grid" : "boxes";
+    html += '<div class="bflv-lbl">' + TEXT.gLayout + '</div><div class="bflv-glays" role="group" aria-label="' + TEXT.gLayout + '">' +
+      '<button type="button" class="bflv-glay" data-lv="g-lay-boxes" aria-pressed="' + (lay === "boxes") + '"><span class="bflv-gpic is-boxes"><i></i><i></i><i></i><i></i></span>' + TEXT.gBoxes + '</button>' +
+      '<button type="button" class="bflv-glay" data-lv="g-lay-grid" aria-pressed="' + (lay === "grid") + '"><span class="bflv-gpic is-grid"><i></i><i></i><i></i><i></i></span>' + TEXT.gGrid + '</button></div>' +
+      '<p class="bflv-gnote">' + TEXT.gLayNote + '</p><p class="bflv-msg" id="bflvGmsg" role="status"></p>';
+    return html;
+  }
+  function gRefresh() { if (S.sheet && S.sheet[1].classList.contains("bflv-gsheet")) gSheet(); }
+  function gPost(path, body) {
+    var C = S.cm; if (!C) return Promise.resolve({ ok: false, body: {} });
+    return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/guests/" + path, body || {}).then(function (r) {
+      if (!r.ok) { var m = document.getElementById("bflvGmsg"); if (m) m.textContent = r.body.error || TEXT.loadErr; }
+      return r;
+    }).catch(function () { return { ok: false, body: {} }; });
+  }
+  function gLayout(k) {
+    var G = gState(); if (!G.snap) G.snap = { on: [] };
+    G.snap.layout = k; Array.prototype.forEach.call(document.querySelectorAll("[data-lv^='g-lay-']"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lv") === "g-lay-" + k)); });
+    phPlace(); camPlace();
+    return gPost("layout", { layout: k });
+  }
+  /* The host's tap on a guest's tile (Grid and Boxes): Mute mic, View profile, Remove from Live, beside the tile, its edge in cyan. */
+  function gMenu(uid, sr) {
+    gMenuClose();
+    var x = gOn().find(function (q) { return q.id === uid; }); if (!x || !S.root) return;
+    var sel = document.createElement("div"); sel.className = "bflv-gsel"; sel.id = "bflvGsel";
+    sel.style.left = sr[0] + "px"; sel.style.top = sr[1] + "px"; sel.style.width = sr[2] + "px"; sel.style.height = sr[3] + "px";
+    var m = document.createElement("div"); m.className = "bflv-gmenu"; m.id = "bflvGmenu"; m.setAttribute("role", "menu");
+    m.innerHTML = '<button type="button" role="menuitem" class="bflv-gmi" data-lv="g-mute" data-uid="' + esc(uid) + '" data-muted="' + (x.muted ? 1 : 0) + '">' + (x.muted ? TEXT.gUnmuteMic : TEXT.gMuteMic) + '</button>' +
+      '<button type="button" role="menuitem" class="bflv-gmi" data-lv="g-profile" data-uid="' + esc(uid) + '">' + TEXT.gProfile + '</button>' +
+      '<button type="button" role="menuitem" class="bflv-gmi is-red" data-lv="g-remove" data-uid="' + esc(uid) + '">' + TEXT.gRemove + '</button>';
+    S.root.appendChild(sel); S.root.appendChild(m);
+    var W = S.root.clientWidth, mw = 188, left = Math.min(Math.max(8, sr[0] - 16), W - mw - 8);
+    m.style.left = left + "px"; m.style.top = Math.max(60, sr[1] + 28) + "px";
+    S.g.menu = uid;
+  }
+  function gMenuClose() { ["bflvGsel", "bflvGmenu"].forEach(function (id) { var e = document.getElementById(id); if (e) e.parentNode.removeChild(e); }); if (S.g) S.g.menu = null; }
+  /* One finger on a guest's tile: a tap opens the menu; in Boxes a drag moves the box (kept clear, gClamp). Grabbed before the camera zoom. */
+  function gWire() {
+    var st = document.getElementById("bflvStage"); if (!st || st.getAttribute("data-g")) return;
+    st.setAttribute("data-g", "1");
+    var grab = null;
+    function hit(cx, cy) {
+      var h = S.host; if (!h || !h.live || !gOn().length) return null;
+      var m = h.map(), r = st.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, tiles = gTiles(h);
+      for (var i = tiles.length - 1; i >= 0; i--) {
+        var t = tiles[i]; if (!t.guest) continue;
+        var f = gFrame(m.V, t.r), sx = m.ox + f[0] * m.s, sy = m.oy + f[1] * m.s, sw = f[2] * m.s, sh = f[3] * m.s;
+        if (x >= sx && x <= sx + sw && y >= sy && y <= sy + sh) return { t: t, x: x, y: y, sr: [sx + r.left - (S.root ? S.root.getBoundingClientRect().left : 0), sy + r.top - (S.root ? S.root.getBoundingClientRect().top : 0), sw, sh], k: GREF.w / (m.V.w * m.s) };
+      }
+      return null;
+    }
+    st.addEventListener("pointerdown", function (e) {
+      if (grab) return;
+      var g = hit(e.clientX, e.clientY); if (!g) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      try { st.setPointerCapture(e.pointerId); } catch (z) { /* not captured */ }
+      grab = { id: e.pointerId, g: g, x0: e.clientX, y0: e.clientY, r0: g.t.r.slice(), moved: false };
+    }, true);
+    st.addEventListener("pointermove", function (e) {
+      if (!grab || e.pointerId !== grab.id) return;
+      e.stopImmediatePropagation();
+      var dx = e.clientX - grab.x0, dy = e.clientY - grab.y0;
+      if (!grab.moved && Math.hypot(dx, dy) < 8) return;
+      if (S.g.snap.layout === "grid") return;
+      grab.moved = true; gMenuClose();
+      var c = gClamp(grab.r0[0] + dx * grab.g.k, grab.r0[1] + dy * grab.g.k, grab.r0[2], grab.r0[3]);
+      S.g.boxes[grab.g.t.id] = { x: c[0], y: c[1] };
+    }, true);
+    function up(e) {
+      if (!grab || e.pointerId !== grab.id) return;
+      e.stopImmediatePropagation();
+      var g = grab; grab = null;
+      if (!g.moved) gMenu(g.g.t.id, g.g.sr);
+    }
+    st.addEventListener("pointerup", up, true); st.addEventListener("pointercancel", function (e) { if (grab && e.pointerId === grab.id) grab = null; }, true);
+    document.addEventListener("pointerdown", function (e) {
+      if (!S.g || !S.g.menu) return;
+      if (e.target.closest && (e.target.closest("#bflvGmenu"))) return;
+      gMenuClose();
+    }, true);
+  }
+
+  /* ── the viewer's side: Request to join, an invite, and being a guest ── */
+  function gViewerHtml() {
+    return '<button type="button" class="bflv-jpill" id="bflvJoin" data-lv="g-request" hidden>' + ICON.guests + '<span id="bflvJoinT">' + TEXT.gRequest + '</span></button>' +
+      '<p class="bflv-jpill bflv-gwith" id="bflvGwith" role="status" hidden></p>' +
+      '<span class="bflv-gyou" id="bflvGyou" aria-hidden="true" hidden>' + TEXT.gYou + '</span>' +
+      '<div class="bflv-gctl" id="bflvGctl" hidden>' +
+      '<button type="button" class="bflv-gc" data-lv="g-mic" aria-pressed="false" aria-label="' + TEXT.gMicOff + '">' + ICON.mic + '</button>' +
+      '<button type="button" class="bflv-gc" data-lv="g-cam" aria-pressed="false" aria-label="' + TEXT.gCamOff + '">' + ICON.cam + '</button>' +
+      '<button type="button" class="bflv-gc" data-lv="g-flip" aria-label="' + TEXT.gFlip + '">' + ICON.flip + '</button>' +
+      '<button type="button" class="bflv-gleave" data-lv="g-leave">' + TEXT.gLeave + '</button></div>';
+  }
+  /* Request to join sits under the X; "You are live with" and the guest's controls top left, under the host's pill; all of them under the
+     title when there is one (nothing of the viewer's screen moves). */
+  function gPlace() {
+    var r = S.root; if (!r) return;
+    var d = r.querySelector(".bflv-desc"), top = d && !d.hidden ? Math.round(d.getBoundingClientRect().bottom - r.getBoundingClientRect().top + 8) : null;
+    var j = document.getElementById("bflvJoin"), w = document.getElementById("bflvGwith"), c = document.getElementById("bflvGctl");
+    if (j) j.style.top = top === null ? "" : top + "px";
+    if (w) w.style.top = top === null ? "" : top + "px";
+    if (c) c.style.top = top === null ? "" : (top + 44) + "px";
+  }
+  function gViewer() {
+    var G = S.g, C = S.cm, st = S.watching, b = document.getElementById("bflvJoin"), t = document.getElementById("bflvJoinT"); if (!b || !G || !C || C.host || !st) return;
+    var me = G.me || { state: null }, guest = me.state === "on" || me.state === "dropped";
+    b.hidden = !(G.snap && gOk() && !st.mine && !guest && me.state !== "invited");
+    b.setAttribute("aria-pressed", String(me.state === "requested"));
+    t.textContent = me.state === "requested" ? TEXT.gRequested : TEXT.gRequest;
+    b.setAttribute("aria-label", me.state === "requested" ? TEXT.gCancel : TEXT.gRequest);
+    gPlace();
+  }
+  function gMe(d, fromEvent) {
+    var G = gState(), was = G.me && G.me.state; G.me = d || { state: null };
+    var st = G.me.state;
+    if (fromEvent && st === "invited" && was !== "invited") gInvited(d.host);
+    if ((st === "on" || st === "dropped") && !G.gp) gGuestStart();
+    if (st !== "on" && st !== "dropped" && G.gp) {
+      gGuestStop();
+      var msg = d && d.message ? d.message : st === "removed" ? TEXT.gRemoved : null;
+      if (msg) cmRefused(msg);
+    }
+    if (fromEvent && st === "declined") cmRefused(TEXT.gDeclined);
+    if (G.gp && st === "on") gHostMutedShow();
+    gViewer();
+  }
+  /* NAMED (Dec 14 2026, MGCB): BFFeed.cosSheet's own star layer (bf-feed.js exports it as cosStars); none if bf-feed.js is not on the page. BEFORE none */
+  function gStars() { return window.BFFeed && typeof window.BFFeed.cosStars === "string" ? window.BFFeed.cosStars : ""; }
+  function gInvited(host) {
+    var name = (host && host.name) || (S.watching && S.watching.host && S.watching.host.name) || "The host";
+    // NAMED (Dec 14 2026, MGCB): the cosmic star layer first. BEFORE sheet('<h2 ...
+    var s = sheet(gStars() + '<h2 class="bflv-h" style="margin-bottom:8px">' + esc(TEXT.gInvitedYou(name)) + '</h2><p class="bflv-muted" style="font-size:14px;line-height:1.45;margin:0 0 16px">' + TEXT.gNote2 + '</p>' +
+      '<button type="button" class="bflv-pbtn" data-lv="g-join">' + TEXT.gJoin + '</button><button type="button" class="bflv-gbtn" style="width:100%;margin-top:10px" data-lv="g-notnow">' + TEXT.gNotNow + '</button>');
+    s.classList.add("bflv-gsheet");
+    var j = s.querySelector('[data-lv="g-join"]'); if (j) j.focus();
+  }
+  function gRequest() {
+    var G = gState(); if (!G.snap) return Promise.resolve(null);
+    if (G.me && G.me.state === "requested") return gPost("leave").then(function (r) { if (r.ok) gMe({ state: null }); return r; });
+    if (!gOk()) { cmRefused(TEXT.gNoConnect); return Promise.resolve(null); }
+    var b = document.getElementById("bflvJoin"); if (b) b.disabled = true;
+    return gPost("request").then(function (r) {
+      if (b) b.disabled = false;
+      if (r.ok) gMe({ state: r.body.state || "requested" });
+      else cmRefused(r.body.error || TEXT.loadErr);
+      return r;
+    });
+  }
+  /* Being a guest: the camera and mic to the host (WebRTC), the host's return feed full screen; the ordinary stream stays under it, muted
+     (sound only: it shows again). Not connected in G_CONNECT_MS: "Can't connect right now", a viewer again (the server counts it). */
+  function gGuestStart() {
+    var G = S.g, st = S.watching, C = S.cm; if (!G || !st || !C || G.gp || !gOk()) return;
+    var hostId = (C.flags && C.flags.host_id) || (st.host && st.host.id);
+    var gp = G.gp = { host: hostId, inq: [], outq: [], ready: false, facing: "user", mic: true, cam: true, mode: "video" };
+    if (S.video) S.video.muted = true;
+    var pill = document.getElementById("bflvPill"); if (pill) pill.hidden = true;
+    var w = document.getElementById("bflvGwith"); if (w) { w.textContent = TEXT.gWith((st.host && st.host.name) || "the host"); w.hidden = false; }
+    var ctl = document.getElementById("bflvGctl"); if (ctl) ctl.hidden = false;
+    gp.fail = setTimeout(function () { if (G.gp === gp && gp.state !== "connected") gFailed(); }, G_CONNECT_MS);
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 } },
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }).then(function (cam) {
+      if (G.gp !== gp) { cam.getTracks().forEach(function (t) { t.stop(); }); return; }
+      gp.camS = cam;
+      return gIce().then(function (ice) {
+        if (G.gp !== gp) return;
+        var pc = gp.pc = new RTCPeerConnection({ iceServers: ice });
+        cam.getTracks().forEach(function (t) { var s = pc.addTrack(t, cam); if (t.kind === "video") gp.vs = s; else gp.as = s; });
+        pc.onicecandidate = function (e) { if (!e.candidate) return; if (gp.ready) gSig(gp.host, { cand: e.candidate }); else gp.outq.push(e.candidate); };
+        pc.ontrack = function (e) { gRet(gp, e); };
+        pc.onconnectionstatechange = function () {
+          gp.state = pc.connectionState;
+          if (gp.state === "connected") clearTimeout(gp.fail);
+          if (gp.state === "failed" && G.gp === gp) gFailed();
+        };
+        return pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () {
+          return gSig(gp.host, { sdp: pc.localDescription });
+        }).then(function () {
+          gp.ready = true; gp.outq.forEach(function (c) { gSig(gp.host, { cand: c }); }); gp.outq = [];
+        });
+      });
+    }).catch(function () {
+      if (G.gp !== gp) return;
+      gGuestStop(); gPost("leave"); cmRefused(TEXT.noCamera);
+    });
+  }
+  function gGuestSignal(from, d) {
+    var G = S.g, gp = G && G.gp; if (!gp || !d || from !== gp.host) return;
+    if (d.sdp && d.sdp.type === "answer" && gp.pc) {
+      gp.pc.setRemoteDescription(d.sdp).then(function () {
+        gp.inq.forEach(function (c) { gp.pc.addIceCandidate(c).catch(function () {}); }); gp.inq = [];
+        if (gp.vs && gp.vs.getParameters) { var pr = gp.vs.getParameters(); if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}]; pr.encodings[0].maxBitrate = G_SEND_BPS; gp.vs.setParameters(pr).catch(function () {}); }
+      }).catch(function () {});
+      if (d.mode === "sound") gGuestSound();
+    } else if (d.cand && gp.pc) { if (!gp.pc.remoteDescription) gp.inq.push(d.cand); else gp.pc.addIceCandidate(d.cand).catch(function () {}); }
+    else if (d.mode === "sound") gGuestSound();
+    else if (d.tile !== undefined) { gp.tile = d.tile; gp.tag = d.tag || null; gYou(); }
+  }
+  /* The return feed: the host's composite (video) and everyone's voices but one's own (sound), played in real time. */
+  function gRet(gp, e) {
+    var stg = S.root && S.root.querySelector(".bflv-stage"); if (!stg) return;
+    var v = document.getElementById("bflvRet");
+    if (!v) { v = document.createElement("video"); v.id = "bflvRet"; v.className = "bflv-ret"; v.playsInline = true; v.setAttribute("playsinline", ""); v.autoplay = true; stg.appendChild(v); }
+    var s = v.srcObject || new MediaStream(); s.addTrack(e.track); v.srcObject = s; v.muted = false; v.play().catch(function () {});
+    if (e.track.kind === "video" && gp.mode === "video") v.classList.add("is-video");
+    gYou();
+  }
+  function gGuestSound() {
+    var gp = S.g && S.g.gp; if (!gp) return;
+    gp.mode = "sound"; var v = document.getElementById("bflvRet"); if (v) v.classList.remove("is-video");
+    gYou();
+  }
+  /* "You" over one's own name tag in the return feed (the host sends where the tile is). */
+  function gYou() {
+    var y = document.getElementById("bflvGyou"), gp = S.g && S.g.gp, stg = S.root && S.root.querySelector(".bflv-stage"); if (!y) return;
+    if (!gp || gp.mode !== "video" || !gp.tile || !stg) { y.hidden = true; return; }
+    // "You" lies exactly over one's own name tag (its rectangle comes with the tile), so the name under it never shows
+    var m = viewOf(stg.clientWidth, stg.clientHeight), t = gp.tag || [gp.tile[0] + 11, gp.tile[1] + gp.tile[3] - 48, 80, 37];
+    y.style.left = Math.round(m.ox + t[0] * m.s) + "px"; y.style.top = Math.round(m.oy + t[1] * m.s) + "px";
+    y.style.width = Math.round(t[2] * m.s) + "px"; y.style.height = y.style.lineHeight = Math.round(t[3] * m.s) + "px"; y.style.borderRadius = Math.round(t[3] * m.s / 2) + "px";
+    y.hidden = false;
+  }
+  function gHostMutedShow() {
+    var G = S.g, gp = G && G.gp, me = G && G.me; if (!gp || !me) return;
+    var off = me.host_muted === true || gp.mic === false;
+    if (gp.camS) gp.camS.getAudioTracks().forEach(function (t) { t.enabled = !off; });
+    var b = S.root && S.root.querySelector('[data-lv="g-mic"]');
+    if (b) { b.setAttribute("aria-pressed", String(off)); b.setAttribute("aria-label", off ? TEXT.gMicOn : TEXT.gMicOff); b.innerHTML = off ? ICON.micOff : ICON.mic; }
+  }
+  function gMic() {
+    var G = S.g, gp = G && G.gp; if (!gp) return null;
+    if (G.me && G.me.host_muted) { cmRefused(TEXT.gHostMuted); return "host_muted"; }
+    gp.mic = !gp.mic; gHostMutedShow();
+    gPost("mic", { muted: !gp.mic });
+    return gp.mic ? "on" : "off";
+  }
+  function gCam() {
+    var gp = S.g && S.g.gp; if (!gp || !gp.camS) return null;
+    gp.cam = !gp.cam; gp.camS.getVideoTracks().forEach(function (t) { t.enabled = gp.cam; });
+    var b = S.root && S.root.querySelector('[data-lv="g-cam"]'); if (b) { b.setAttribute("aria-pressed", String(!gp.cam)); b.setAttribute("aria-label", gp.cam ? TEXT.gCamOff : TEXT.gCamOn); }
+    return gp.cam ? "on" : "off";
+  }
+  function gFlip() {
+    var gp = S.g && S.g.gp; if (!gp || !gp.camS) return Promise.resolve(null);
+    var want = gp.facing === "user" ? "environment" : "user";
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: want, width: { ideal: 640 }, height: { ideal: 360 } } }).then(function (s) {
+      var t = s.getVideoTracks()[0]; if (!t) return null;
+      t.enabled = gp.cam;
+      return (gp.vs ? gp.vs.replaceTrack(t) : Promise.resolve()).then(function () {
+        gp.camS.getVideoTracks().forEach(function (o) { o.stop(); gp.camS.removeTrack(o); });
+        gp.camS.addTrack(t); gp.facing = want; return want;
+      });
+    }).catch(function () { return null; });
+  }
+  function gFailed() { gGuestStop(); cmRefused(TEXT.gNoConnect); gPost("failed"); gMe({ state: "left" }); }
+  function gGuestStop() {
+    var G = S.g, gp = G && G.gp; if (!gp) return;
+    G.gp = null; clearTimeout(gp.fail);
+    try { if (gp.pc) gp.pc.close(); } catch (e) { /* closed */ }
+    if (gp.camS) gp.camS.getTracks().forEach(function (t) { t.stop(); });
+    var v = document.getElementById("bflvRet"); if (v) { v.srcObject = null; v.parentNode.removeChild(v); }
+    ["bflvGwith", "bflvGctl", "bflvGyou"].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; });
+    var pill = document.getElementById("bflvPill"); if (pill && S.video && S.video.muted) pill.hidden = false;
+  }
+  function gLeave() { gGuestStop(); return gPost("leave").then(function (r) { gMe({ state: r.ok ? "left" : null }); return r; }); }
+
+  /* ── the event stream's guest events (cmOn) ── */
+  function gHello(d, host) {
+    if (!d) return;
+    var G = gState(); G.snap = { layout: d.layout, host: d.host, on: d.on || [], spots_open: d.spots_open };
+    if (host) { G.waiting = d.waiting || 0; gCount(); gSync(); } else gMe(d.me || { state: null }, false);
+  }
+  function gEvent(type, d) {
+    var C = S.cm; if (!C) return false;
+    if (type === "guests") { var G = gState(); G.snap = d; gSync(); if (C.host) gRefresh(); else gViewer(); return true; }
+    if (type === "guest_requests") { gState().waiting = (d && d.waiting) || 0; gCount(); gRefresh(); return true; }
+    if (type === "guest_me") { gMe(d, true); return true; }
+    if (type === "signal") { if (d) { if (C.host) gHostSignal(d.from, d.d); else gGuestSignal(d.from, d.d); } return true; }
+    return false;
+  }
+  function gStop() {
+    var G = S.g;
+    if (G && G.gp) gPost("leave");   // a guest who closes the live leaves it
+    gGuestStop(); gMenuClose(); if (G) Object.keys(G.peers).forEach(function (k) { G.peers[k].close(); });
+    var hid = document.getElementById("bflvGhid"); if (hid && hid.parentNode) hid.parentNode.removeChild(hid);
+    S.g = null; S.gIce = null;
+  }
+  function gAct(k, a) {
+    var uid = a.getAttribute("data-uid");
+    if (k === "g-sheet") return gSheet("requests");
+    if (k.indexOf("g-tab-") === 0) return gSheet(k.slice(6));
+    if (k === "g-accept") { a.disabled = true; return gPost("accept", { user_id: uid }).then(gRefresh); }
+    if (k === "g-decline") { a.disabled = true; return gPost("decline", { user_id: uid }).then(gRefresh); }
+    if (k === "g-invite") { a.disabled = true; return gPost("invite", { user_id: uid }).then(gRefresh); }
+    if (k === "g-mute") { gMenuClose(); return gPost("mute", { user_id: uid, muted: a.getAttribute("data-muted") !== "1" }).then(gRefresh); }
+    if (k === "g-remove") { gMenuClose(); return gPost("remove", { user_id: uid }).then(gRefresh); }
+    if (k === "g-profile") { var p = gOn().find(function (x) { return x.id === uid; }); gMenuClose(); if (p) window.open(gProfile(p), "_blank", "noopener"); return null; }
+    if (k === "g-lay-boxes" || k === "g-lay-grid") return gLayout(k.slice(6));
+    if (k === "g-request") return gRequest();
+    if (k === "g-join") { closeSheet(); return gPost("join").then(function (r) { if (!r.ok) cmRefused(r.body.error || TEXT.loadErr); else gMe({ state: "on" }); return r; }); }
+    if (k === "g-notnow") { closeSheet(); return gPost("leave").then(function () { gMe({ state: null }); }); }
+    if (k === "g-leave") return gLeave();
+    if (k === "g-mic") return gMic();
+    if (k === "g-cam") return gCam();
+    if (k === "g-flip") return gFlip();
+    return null;
+  }
+
   /* Watching (LVWatch, LVWaiting, LVEndViewer) */
   function watch(id) {
     return call("GET", "/api/live/" + encodeURIComponent(id)).then(function (r) {
@@ -2090,6 +2811,7 @@
         '<span class="bflv-wc"><span id="bflvEye">' + esc(st.watching) + '</span>' + TEXT.watchingN + '</span></span></span></button>' +
         (!st.following && !st.mine ? '<button type="button" class="bflv-pfollow" data-lvfollow="' + esc(host.id) + '">' + TEXT.follow + '</button>' : "") + '</div>' +
         '<button type="button" class="bflv-ib bflv-x" data-lv="back" aria-label="' + TEXT.close2 + '">' + ICON.x + '</button>' +
+        gViewerHtml() +   // NAMED (Dec 14 2026, MGC): Request to join, "You are live with", the guest's controls (hidden until they apply). BEFORE: none
         (st.title ? '<p class="bflv-desc">' + esc(st.title) + '</p>' : "") +
         '<button type="button" class="bflv-pill" id="bflvPill" data-lv="sound">' + TEXT.tapSound + '</button>' + cmLayer(false) +
         '<div class="bflv-prod" id="bflvProd" hidden></div>' +   // NAMED (Dec 6 2026, MG-B)
@@ -2176,6 +2898,7 @@
       else if (k === "layout") { toolsClose(); layTool(); }
       else if (k === "product") { toolsClose(); pinSheet(); }
       else if (k === "buy") buy(a);
+      else if (k.indexOf("g-") === 0) gAct(k, a);   // NAMED (Dec 14 2026, MGC): every guest control. BEFORE: none
       return;
     }
     // NAMED (Dec 6 2026, MG-A): a comment (its menu), the menu's actions and the tip sheet's amounts
@@ -2233,5 +2956,8 @@
     pillClock: pillClock, cmLayout: cmLayout, atText: atText,   // NAMED (Dec 9 2026, LC): the LIVE pill's time, the host's chat
     toolsOpen: toolsOpen, camWire: camWire, camBox: camBox, camDraw: camDraw, camFrame: camFrame, camClamp: camClamp, camShow: camShow, camHide: camHide, ZOOM_MAX: ZOOM_MAX, CAM_HIDE_MS: CAM_HIDE_MS,
     // NAMED (Dec 10 2026, CT): the coin tip effect
+    // NAMED (Dec 14 2026, MGC): Live guests
+    gTiles: gTiles, gStack: gStack, gClamp: gClamp, gFrame: gFrame, gGrid: gGrid, gEvent: gEvent, gSheet: gSheet, gAct: gAct, gFit: gFit, gMix: gMix, gState: gState, gMenu: gMenu, gViewer: gViewer,
+    GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
     fxTip: fxTip, fxPick: fxPick, fxKey: fxKey, fxHash: fxHash, fxBuild: fxBuild, fxStop: fxStop, cmOn: cmOn, FX_T: FX_T, FX_MAX: FX_MAX, FX_KINDS: FX_KINDS, FX_SOUND: FX_SOUND };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();

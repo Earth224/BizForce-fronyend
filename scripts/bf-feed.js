@@ -438,7 +438,9 @@
     // right (the box's border and 7 px of the 8 px gap before Send, whose own area takes the last 1 px), never over the text
     // box. With the GIF button shown, the photo's area does not reach over it (right:0). BEFORE no ::before: 36 x 40
     "#bfp-talk .bfp-tool::before{content:\"\";position:absolute;top:-2px;bottom:-2px;left:0;right:-8px}",
-    "#bfp-talk .bfp-tool:has(~ .bfp-tool:not([hidden]))::before{right:0}",
+    // NAMED (Dec 14 2026, MGC): with GIF shown, Photo's tap area takes the last 8 px of the text box's (left -8px), so it is 44 x 44;
+    // nothing moves or changes colour. BEFORE: "#bfp-talk .bfp-tool:has(~ .bfp-tool:not([hidden]))::before{right:0}" (36 x 44)
+    "#bfp-talk .bfp-tool:has(~ .bfp-tool:not([hidden]))::before{right:0;left:-8px}",
     "#bfp-talk .bfp-tool:focus-visible{outline:2px solid #22D3EE;outline-offset:-2px;border-radius:10px}",
     "#bfp-talk .bfp-tool .bfp-gif-word{box-sizing:border-box;padding:1px 4px;border:1.6px solid currentColor;border-radius:4px;font-family:inherit;font-weight:800;font-size:10px;line-height:1.2}",
     "#bfp-talk .bfp-send{flex:none;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:21px;background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;box-shadow:0 0 12px rgba(34,211,238,.16);color:#F2F4FA;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}",
