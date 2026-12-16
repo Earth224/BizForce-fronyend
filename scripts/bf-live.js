@@ -2202,14 +2202,28 @@
      capped to 208 with none); 375 x 667 181 (160 with a bar). Never under 140: there (screens under about 545 px tall, 608 with a home bar)
      they stay 140 and the bottom row's name tags and muted mics go to the top of their tiles. BEFORE always GGRID4 (208), tags at the bottom. */
   var GGRID_MIN = 140, GGRID_LIST = { bottom: 90, maxH: 200, gap: 6 };
-  function gGrid4For(sw, sh, bar) {
+  /* NAMED (Dec 15 2026, FX3): with a product pinned (#bflv.has-prod) the host's comment list sits 200 px up, not 90 (a viewer's 152, not 80,
+     so the host's is still the higher), above the 80 px card; the tiles end 6 px above that list's tallest top. Grid with 1 guest: that
+     raised list reaches its tiles (at 390 x 844 its top is at 444 in these units, the tags at 521), so with a product pinned they are sized
+     by the same rule (never taller than 427; under 140 they stay 140 and every tag goes on top). With no product pinned nothing changes:
+     GGRID4 and GGRID1 themselves at the sizes where they fit. BEFORE gGrid4For(sw, sh, bar) used 90 always; GGRID1 was never sized. */
+  var GGRID_PROD_BOTTOM = 200;
+  function gGridEnd(sh, bar, prod) { return GREF.h * (sh - (prod ? GGRID_PROD_BOTTOM : GGRID_LIST.bottom) - (bar > 0 ? bar : 0) - GGRID_LIST.maxH - GGRID_LIST.gap) / sh; }
+  function gGrid4For(sw, sh, bar, prod) {
     if (!(sw > 0) || !(sh > 0)) return { cells: GGRID4, tagTop: false };
-    var end = GREF.h * (sh - GGRID_LIST.bottom - (bar > 0 ? bar : 0) - GGRID_LIST.maxH - GGRID_LIST.gap) / sh;
+    var end = gGridEnd(sh, bar, prod);
     var h = Math.min(GGRID4[0][3], Math.floor((end - GGRID4[0][1] - 6) / 2)), tagTop = h < GGRID_MIN;
     if (tagTop) h = GGRID_MIN;
     if (h === GGRID4[0][3]) return { cells: GGRID4, tagTop: false };
     var y2 = GGRID4[0][1] + h + 6;
     return { cells: [[8, GGRID4[0][1], 185, h], [197, GGRID4[0][1], 185, h], [8, y2, 185, h], [197, y2, 185, h]], tagTop: tagTop };
+  }
+  function gGrid1For(sw, sh, bar, prod) {
+    if (!prod || !(sw > 0) || !(sh > 0)) return { cells: GGRID1, tagTop: false };
+    var h = Math.min(GGRID1[0][3], Math.floor(gGridEnd(sh, bar, prod) - GGRID1[0][1])), tagTop = h < GGRID_MIN;
+    h = tagTop ? GGRID_MIN : h;
+    if (h === GGRID1[0][3]) return { cells: GGRID1, tagTop: false };
+    return { cells: [[8, GGRID1[0][1], 185, h], [197, GGRID1[0][1], 185, h]], tagTop: tagTop };
   }
   /* The home bar (env(safe-area-inset-bottom)), read from a hidden probe, at most twice a second. */
   function gBar() {
@@ -2217,12 +2231,15 @@
     if (!p) { p = document.createElement("i"); p.id = "bflvGsafe"; p.style.cssText = "position:absolute;left:0;top:0;width:1px;height:env(safe-area-inset-bottom, 0px)"; gHidden().appendChild(p); }
     return p.offsetHeight || 0;
   }
-  function gFitGrid(h) {
-    var st = h && h.stage, sw = st ? st.clientWidth : 0, sh = st ? st.clientHeight : 0, now = Date.now(), c = h && h.gFitC;
-    if (!c || c.sw !== sw || c.sh !== sh || now - c.at > 500) {
+  /* NAMED (Dec 15 2026, FX3): one = Grid with 1 guest; a pinned product (read every frame, so a pin or unpin resizes at once) is part of
+     the fit. BEFORE function gFitGrid(h), the 2 x 2 only, no product */
+  function gFitGrid(h, one) {
+    var st = h && h.stage, sw = st ? st.clientWidth : 0, sh = st ? st.clientHeight : 0, now = Date.now(), c = h && (one ? h.gFitC1 : h.gFitC);
+    var root = S.root, prod = !!(root && root.classList.contains("has-prod"));
+    if (!c || c.sw !== sw || c.sh !== sh || c.prod !== prod || now - c.at > 500) {
       var bar = gBar();
-      if (!c || c.sw !== sw || c.sh !== sh || c.bar !== bar) c = { sw: sw, sh: sh, bar: bar, fit: gGrid4For(sw, sh, bar) };
-      c.at = now; if (h) h.gFitC = c;
+      if (!c || c.sw !== sw || c.sh !== sh || c.bar !== bar || c.prod !== prod) c = { sw: sw, sh: sh, bar: bar, prod: prod, fit: one ? gGrid1For(sw, sh, bar, prod) : gGrid4For(sw, sh, bar, prod) };
+      c.at = now; if (h) { if (one) h.gFitC1 = c; else h.gFitC = c; }
     }
     return c.fit;
   }
@@ -2262,8 +2279,10 @@
     if (G.snap.layout === "grid") {
       // NAMED (Dec 14 2026, FX2): 2 or 3 guests take the cells fitted to the host's screen (gFitGrid), the bottom row's tags on top when they
       // are 140. BEFORE var cells = on.length === 1 ? GGRID1 : GGRID4 (and no tagTop)
-      var fit = on.length === 1 ? null : gFitGrid(h), cells = fit ? fit.cells : GGRID1, out = [{ id: "host", r: cells[0], host: true }];
-      on.forEach(function (x, i) { out.push({ id: x.id, r: cells[i + 1], guest: x, tagTop: !!(fit && fit.tagTop && i + 1 >= 2) }); });
+      // NAMED (Dec 15 2026, FX3): 1 guest is fitted too (GGRID1 itself unless a product is pinned), its one row's tags (the host's too) on top
+      // at 140. BEFORE var fit = on.length === 1 ? null : gFitGrid(h), cells = fit ? fit.cells : GGRID1, the host tile with no tagTop
+      var one = on.length === 1, fit = gFitGrid(h, one), cells = fit.cells, out = [{ id: "host", r: cells[0], host: true, tagTop: !!(one && fit.tagTop) }];
+      on.forEach(function (x, i) { out.push({ id: x.id, r: cells[i + 1], guest: x, tagTop: !!(fit.tagTop && (one || i + 1 >= 2)) }); });
       if (on.length === 2) out.push({ id: "empty", r: cells[3] });
       return out;
     }
@@ -2340,7 +2359,8 @@
     g.fillStyle = "#070B18"; g.fillRect(0, 0, W, H);
     gTiles(h).forEach(function (t) {
       var r = gFrame(V, t.r);
-      if (t.host) { gTile(g, r, k, v, vw, vh); r.tag = gTag(g, r, k, me.name || TEXT.gYou, true, false); rects.host = r; }
+      // NAMED (Dec 15 2026, FX3): t.tagTop (Grid with 1 guest at 140). BEFORE gTag(g, r, k, me.name || TEXT.gYou, true, false)
+      if (t.host) { gTile(g, r, k, v, vw, vh); r.tag = gTag(g, r, k, me.name || TEXT.gYou, true, false, t.tagTop); rects.host = r; }
       else if (t.guest) rects[t.id] = gGuestTile(g, t, V, k);
       else gTile(g, r, k, null, 0, 0);
     });
@@ -2994,6 +3014,6 @@
     // NAMED (Dec 10 2026, CT): the coin tip effect
     // NAMED (Dec 14 2026, MGC): Live guests
     gTiles: gTiles, gStack: gStack, gClamp: gClamp, gFrame: gFrame, gGrid: gGrid, gEvent: gEvent, gSheet: gSheet, gAct: gAct, gFit: gFit, gMix: gMix, gState: gState, gMenu: gMenu, gViewer: gViewer,
-    GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, gGrid4For: gGrid4For, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
+    GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, gGrid4For: gGrid4For, gGrid1For: gGrid1For, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
     fxTip: fxTip, fxPick: fxPick, fxKey: fxKey, fxHash: fxHash, fxBuild: fxBuild, fxStop: fxStop, cmOn: cmOn, FX_T: FX_T, FX_MAX: FX_MAX, FX_KINDS: FX_KINDS, FX_SOUND: FX_SOUND };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();
