@@ -2236,7 +2236,21 @@
      GCLEAR's 648 and 484, so where those already clear (and with no product pinned, where Tools is below 648) nothing changes.
      BEFORE the fixed GCLEAR.bottom 648 and GCLEAR.leftBottom 484 on every screen. */
   var GPROD_CARD = { bottom: 108, h: 80 };
+  /* NAMED (Dec 16 2026, FX5, the owner's decision 2): the limits also carry leftX, the left-side drag line: 6 px right of the host's full
+     comment list, in the boards' 390 units (a screen maps them onto its width, sw * x / 390, as viewOf does). The host's list is 12 px in
+     and min(250 px, the screen less 90) wide, so it ends at 262 px on every phone here. A box whose left edge is left of leftX is on the
+     list's side: a dragged box there stays above the list (gClamp), and a stack there narrows to clear it (gStack). Never under GCLEAR's
+     270, so at 390 and 430 wide (where 270 already clears the list by 6 px or more) nothing changes; it is 291 at 360 wide and 279 at
+     375. The comments never move. BEFORE function gBoxLimFor(sw, sh, bar, prod, cardTop, toolsTop) returned { bottom, leftBottom } only,
+     and gClamp used GCLEAR.leftX (270) on every screen: 253 px at 360 wide (9 px over the list), 263.5 px at 375 (1.5 px clear). Its
+     body below is unchanged, renamed gBoxLimY. */
+  var GLIST_X = { left: 12, w: 250, room: 90 };
   function gBoxLimFor(sw, sh, bar, prod, cardTop, toolsTop) {
+    var lim = gBoxLimY(sw, sh, bar, prod, cardTop, toolsTop);
+    lim.leftX = sw > 0 && sh > 0 ? Math.max(GCLEAR.leftX, Math.ceil(GREF.w * (GLIST_X.left + Math.min(GLIST_X.w, sw - GLIST_X.room) + GGRID_LIST.gap) / sw)) : GCLEAR.leftX;
+    return lim;
+  }
+  function gBoxLimY(sw, sh, bar, prod, cardTop, toolsTop) {
     if (!(sw > 0) || !(sh > 0)) return { bottom: GCLEAR.bottom, leftBottom: GCLEAR.leftBottom };
     var b = bar > 0 ? bar : 0, edge = prod ? (cardTop >= 0 ? cardTop : sh - GPROD_CARD.bottom - GPROD_CARD.h - b) : Infinity;
     if (toolsTop >= 0) edge = Math.min(edge, toolsTop);
@@ -2297,11 +2311,35 @@
      never under 72 x 104 (GBOX_MIN). With no lim, GCLEAR's 648 as before. BEFORE function gStack(n, cam), always 104 x 150 (Corner right:
      the GMAX-box size fitted to 648) */
   var GBOX_MIN = { w: 72, h: 104 };
+  // NAMED (Dec 16 2026, FX5, the owner's decision 1): the floor and gap of the one Corner right stack that cannot clear the card at 72 x 104. BEFORE (none)
+  var GBOX_SE = { w: 64, h: 92, gap: 7 };
   function gStack(n, cam, lim) {
     var out = [], top = GBOX.top, w = GBOX.w, h = GBOX.h, bottom = lim ? lim.bottom : GCLEAR.bottom;
     if (cam === "right") { top = 265; h = Math.floor((GCLEAR.bottom - top - GBOX.gap * (GMAX - 1)) / GMAX); w = Math.round(h * GBOX.w / GBOX.h); }
     if (n > 0 && top + n * h + (n - 1) * GBOX.gap > bottom) { h = Math.max(GBOX_MIN.h, Math.floor((bottom - top - (n - 1) * GBOX.gap) / n)); w = Math.max(GBOX_MIN.w, Math.round(h * GBOX.w / GBOX.h)); }
-    for (var i = 0; i < n; i++) out.push([GREF.w - GBOX.right - w, top + i * (h + GBOX.gap), w, h]);
+    /* NAMED (Dec 16 2026, FX5, the owner's decision 1): the one stack that cannot clear the card at 72 x 104 (the camera in Corner right,
+       GMAX guests, under the camera from 265; the SE with the home bar and a product pinned, where the boxes may end at 555) may shrink
+       to GBOX_SE, 64 x 92, and only where 92 does not fit with the 8 gaps, its gaps close to 7 (the owner's choice, Dec 16 2026): three
+       64 x 92 boxes end at 555, 6.4 px above the card. Everywhere else the 72 x 104 floor and the 8 gaps stay. BEFORE (none: the
+       72 x 104 floor won, and the third box reached 593, 23.6 px over the card) */
+    var gap = GBOX.gap;
+    if (lim && cam === "right" && n === GMAX && top + n * h + (n - 1) * gap > bottom) {
+      h = Math.floor((bottom - top - (n - 1) * gap) / n);
+      if (h < GBOX_SE.h) { gap = GBOX_SE.gap; h = Math.floor((bottom - top - (n - 1) * gap) / n); }
+      h = Math.max(GBOX_SE.h, h); w = Math.max(GBOX_SE.w, Math.round(h * GBOX.w / GBOX.h));
+    }
+    /* NAMED (Dec 16 2026, FX5, the owner's decision 2): where the stack reaches the host's comment list's side (its last box ends below
+       lim.leftBottom) and its left edge is left of lim.leftX, its boxes narrow, keeping their shape, so every left edge is at least 6 px
+       right of the full list, never under 72 x 104: 87 x 126 at 360 wide, 99 x 143 at 375. Where the stack already clears (390 and 430
+       wide), the same stack as before. BEFORE (none: at 360 wide the boxes overlapped a full list's right 9 px) */
+    var lx = lim && lim.leftX > GCLEAR.leftX ? lim.leftX : GCLEAR.leftX, wMax = GREF.w - GBOX.right - lx;
+    if (n > 0 && w > wMax && top + n * h + (n - 1) * gap > (lim ? lim.leftBottom : GCLEAR.leftBottom)) {
+      var hn = Math.floor((wMax + 0.5) * GBOX.h / GBOX.w);
+      while (hn > 0 && Math.round(hn * GBOX.w / GBOX.h) > wMax) hn--;
+      if (hn < h) { h = Math.max(Math.min(h, GBOX_MIN.h), hn); w = Math.max(Math.min(w, GBOX_MIN.w), Math.round(h * GBOX.w / GBOX.h)); }
+    }
+    // NAMED (Dec 16 2026, FX5): the gap (7 in decision 1's case). BEFORE top + i * (h + GBOX.gap)
+    for (var i = 0; i < n; i++) out.push([GREF.w - GBOX.right - w, top + i * (h + gap), w, h]);
     return out;
   }
   /* A dragged box stays on the screen, under the top bar, above the product card and Tools, and clear of the comments on the left. */
@@ -2309,9 +2347,11 @@
      function gClamp(x, y, w, h) with GCLEAR.bottom (648) and GCLEAR.leftBottom (484) */
   function gClamp(x, y, w, h, lim) {
     var bottom = lim ? lim.bottom : GCLEAR.bottom, leftBottom = lim ? lim.leftBottom : GCLEAR.leftBottom;
+    // NAMED (Dec 16 2026, FX5, the owner's decision 2): the left-side drag line is lim.leftX (6 px right of the full list; 270 where that already clears). BEFORE GCLEAR.leftX always
+    var leftX = lim && lim.leftX > GCLEAR.leftX ? lim.leftX : GCLEAR.leftX;
     x = Math.min(Math.max(x, GCLEAR.side), GREF.w - GCLEAR.side - w);
     y = Math.min(Math.max(y, GCLEAR.top), bottom - h);
-    if (x < GCLEAR.leftX && y + h > leftBottom) y = Math.max(GCLEAR.top, leftBottom - h);
+    if (x < leftX && y + h > leftBottom) y = Math.max(GCLEAR.top, leftBottom - h);
     return [x, y];
   }
   /* Every tile in screen-of-the-boards units: { id, r, host, guest } */
