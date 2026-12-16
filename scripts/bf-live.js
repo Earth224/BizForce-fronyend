@@ -2218,12 +2218,45 @@
     var y2 = GGRID4[0][1] + h + 6;
     return { cells: [[8, GGRID4[0][1], 185, h], [197, GGRID4[0][1], 185, h], [8, y2, 185, h], [197, y2, 185, h]], tagTop: tagTop };
   }
+  /* NAMED (Dec 15 2026, FX4): Grid with 1 guest is sized from the real screen with no product pinned too, by the same 6 px rule (the
+     tiles end 6 px above the host's comment list at its tallest, 90 px up plus the home bar), so no tag is under a full list on the SE,
+     the mini with the home bar or 390 x 844 with the home bar; GGRID1 itself where it already clears. BEFORE
+     if (!prod || !(sw > 0) || !(sh > 0)) return { cells: GGRID1, tagTop: false }; (GGRID1 always with no product) */
   function gGrid1For(sw, sh, bar, prod) {
-    if (!prod || !(sw > 0) || !(sh > 0)) return { cells: GGRID1, tagTop: false };
+    if (!(sw > 0) || !(sh > 0)) return { cells: GGRID1, tagTop: false };
     var h = Math.min(GGRID1[0][3], Math.floor(gGridEnd(sh, bar, prod) - GGRID1[0][1])), tagTop = h < GGRID_MIN;
     h = tagTop ? GGRID_MIN : h;
     if (h === GGRID1[0][3]) return { cells: GGRID1, tagTop: false };
     return { cells: [[8, GGRID1[0][1], 185, h], [197, GGRID1[0][1], 185, h]], tagTop: tagTop };
+  }
+  /* NAMED (Dec 15 2026, FX4): the guest boxes' limits from the real layout. A screen maps the boards' 844 units onto its height
+     (sh * y / 844, as viewOf does), so a box may end at 844 * (edge - 6) / sh, where edge is the top of the pinned product card (read from
+     the card itself when it is shown, else its CSS: 108 px up plus the home bar, 80 tall) and of Tools, whichever is higher; on the left,
+     6 px above the host's comment list at its tallest (90 px up, 200 with a product pinned, plus the home bar, 200 tall). Never lower than
+     GCLEAR's 648 and 484, so where those already clear (and with no product pinned, where Tools is below 648) nothing changes.
+     BEFORE the fixed GCLEAR.bottom 648 and GCLEAR.leftBottom 484 on every screen. */
+  var GPROD_CARD = { bottom: 108, h: 80 };
+  function gBoxLimFor(sw, sh, bar, prod, cardTop, toolsTop) {
+    if (!(sw > 0) || !(sh > 0)) return { bottom: GCLEAR.bottom, leftBottom: GCLEAR.leftBottom };
+    var b = bar > 0 ? bar : 0, edge = prod ? (cardTop >= 0 ? cardTop : sh - GPROD_CARD.bottom - GPROD_CARD.h - b) : Infinity;
+    if (toolsTop >= 0) edge = Math.min(edge, toolsTop);
+    var listTop = sh - (prod ? GGRID_PROD_BOTTOM : GGRID_LIST.bottom) - b - GGRID_LIST.maxH;
+    return { bottom: Math.min(GCLEAR.bottom, Math.floor(GREF.h * (edge - GGRID_LIST.gap) / sh)), leftBottom: Math.min(GCLEAR.leftBottom, Math.floor(GREF.h * (listTop - GGRID_LIST.gap) / sh)) };
+  }
+  /* The live limits: the card's and Tools' real tops on the host's stage (the card only while shown; hidden while typing, its CSS), at
+     most twice a second, or at once on a resize or a pin or unpin. */
+  function gBoxLim(h) {
+    var st = h && h.stage, sw = st ? st.clientWidth : 0, sh = st ? st.clientHeight : 0, now = Date.now(), c = h && h.gLimC;
+    var root = S.root, prod = !!(root && root.classList.contains("has-prod"));
+    if (!c || c.sw !== sw || c.sh !== sh || c.prod !== prod || now - c.at > 500) {
+      var top0 = st ? st.getBoundingClientRect().top : 0, cardTop = -1, toolsTop = -1;
+      var pc = root && root.querySelector("#bflvProd"), tb = root && root.querySelector(".bflv-tbtn");
+      if (prod && pc && !pc.hidden) { var pr = pc.getBoundingClientRect(); if (pr.height > 0) cardTop = pr.top - top0; }
+      if (tb) { var tr = tb.getBoundingClientRect(); if (tr.height > 0) toolsTop = tr.top - top0; }
+      c = { sw: sw, sh: sh, prod: prod, at: now, lim: gBoxLimFor(sw, sh, gBar(), prod, cardTop, toolsTop) };
+      if (h) h.gLimC = c;
+    }
+    return c.lim;
   }
   /* The home bar (env(safe-area-inset-bottom)), read from a hidden probe, at most twice a second. */
   function gBar() {
@@ -2260,17 +2293,25 @@
   function gFrame(V, r) { return [V.x + V.w * r[0] / GREF.w, V.y + V.h * r[1] / GREF.h, V.w * r[2] / GREF.w, V.h * r[3] / GREF.h]; }
   /* The Corner stack: down the right side from under the top bar; with the host's camera in Corner right it starts under that box,
      smaller, so nothing overlaps. */
-  function gStack(n, cam) {
-    var out = [], top = GBOX.top, w = GBOX.w, h = GBOX.h;
+  /* NAMED (Dec 15 2026, FX4): lim (gBoxLim) is where the boxes must end; where n boxes at their size would pass it they shrink to fit,
+     never under 72 x 104 (GBOX_MIN). With no lim, GCLEAR's 648 as before. BEFORE function gStack(n, cam), always 104 x 150 (Corner right:
+     the GMAX-box size fitted to 648) */
+  var GBOX_MIN = { w: 72, h: 104 };
+  function gStack(n, cam, lim) {
+    var out = [], top = GBOX.top, w = GBOX.w, h = GBOX.h, bottom = lim ? lim.bottom : GCLEAR.bottom;
     if (cam === "right") { top = 265; h = Math.floor((GCLEAR.bottom - top - GBOX.gap * (GMAX - 1)) / GMAX); w = Math.round(h * GBOX.w / GBOX.h); }
+    if (n > 0 && top + n * h + (n - 1) * GBOX.gap > bottom) { h = Math.max(GBOX_MIN.h, Math.floor((bottom - top - (n - 1) * GBOX.gap) / n)); w = Math.max(GBOX_MIN.w, Math.round(h * GBOX.w / GBOX.h)); }
     for (var i = 0; i < n; i++) out.push([GREF.w - GBOX.right - w, top + i * (h + GBOX.gap), w, h]);
     return out;
   }
   /* A dragged box stays on the screen, under the top bar, above the product card and Tools, and clear of the comments on the left. */
-  function gClamp(x, y, w, h) {
+  /* NAMED (Dec 15 2026, FX4): lim (gBoxLim) gives the real bottom and the bottom over the comments on the left. BEFORE
+     function gClamp(x, y, w, h) with GCLEAR.bottom (648) and GCLEAR.leftBottom (484) */
+  function gClamp(x, y, w, h, lim) {
+    var bottom = lim ? lim.bottom : GCLEAR.bottom, leftBottom = lim ? lim.leftBottom : GCLEAR.leftBottom;
     x = Math.min(Math.max(x, GCLEAR.side), GREF.w - GCLEAR.side - w);
-    y = Math.min(Math.max(y, GCLEAR.top), GCLEAR.bottom - h);
-    if (x < GCLEAR.leftX && y + h > GCLEAR.leftBottom) y = Math.max(GCLEAR.top, GCLEAR.leftBottom - h);
+    y = Math.min(Math.max(y, GCLEAR.top), bottom - h);
+    if (x < GCLEAR.leftX && y + h > leftBottom) y = Math.max(GCLEAR.top, leftBottom - h);
     return [x, y];
   }
   /* Every tile in screen-of-the-boards units: { id, r, host, guest } */
@@ -2286,10 +2327,12 @@
       if (on.length === 2) out.push({ id: "empty", r: cells[3] });
       return out;
     }
-    var st = gStack(on.length, h && h.lay ? h.lay.cam : "full");
+    // NAMED (Dec 15 2026, FX4): the stack and a dragged box keep to the real limits (gBoxLim). BEFORE gStack(on.length, cam) and
+    // gClamp(b.x, b.y, r[2], r[3]) with the fixed 648 and 484
+    var lim = gBoxLim(h), st = gStack(on.length, h && h.lay ? h.lay.cam : "full", lim);
     return on.map(function (x, i) {
       var r = st[i].slice(), b = G.boxes[x.id];
-      if (b) { var c = gClamp(b.x, b.y, r[2], r[3]); r[0] = c[0]; r[1] = c[1]; }
+      if (b) { var c = gClamp(b.x, b.y, r[2], r[3], lim); r[0] = c[0]; r[1] = c[1]; }
       return { id: x.id, r: r, guest: x };
     });
   }
@@ -2606,7 +2649,8 @@
       if (!grab.moved && Math.hypot(dx, dy) < 8) return;
       if (S.g.snap.layout === "grid") return;
       grab.moved = true; gMenuClose();
-      var c = gClamp(grab.r0[0] + dx * grab.g.k, grab.r0[1] + dy * grab.g.k, grab.r0[2], grab.r0[3]);
+      // NAMED (Dec 15 2026, FX4): the real limits. BEFORE gClamp(grab.r0[0] + dx * grab.g.k, grab.r0[1] + dy * grab.g.k, grab.r0[2], grab.r0[3])
+      var c = gClamp(grab.r0[0] + dx * grab.g.k, grab.r0[1] + dy * grab.g.k, grab.r0[2], grab.r0[3], gBoxLim(S.host));
       S.g.boxes[grab.g.t.id] = { x: c[0], y: c[1] };
     }, true);
     function up(e) {
@@ -3014,6 +3058,6 @@
     // NAMED (Dec 10 2026, CT): the coin tip effect
     // NAMED (Dec 14 2026, MGC): Live guests
     gTiles: gTiles, gStack: gStack, gClamp: gClamp, gFrame: gFrame, gGrid: gGrid, gEvent: gEvent, gSheet: gSheet, gAct: gAct, gFit: gFit, gMix: gMix, gState: gState, gMenu: gMenu, gViewer: gViewer,
-    GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, gGrid4For: gGrid4For, gGrid1For: gGrid1For, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
+    GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, gGrid4For: gGrid4For, gGrid1For: gGrid1For, gBoxLimFor: gBoxLimFor, gBoxLim: gBoxLim, GBOX_MIN: GBOX_MIN, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
     fxTip: fxTip, fxPick: fxPick, fxKey: fxKey, fxHash: fxHash, fxBuild: fxBuild, fxStop: fxStop, cmOn: cmOn, FX_T: FX_T, FX_MAX: FX_MAX, FX_KINDS: FX_KINDS, FX_SOUND: FX_SOUND };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
 })();
