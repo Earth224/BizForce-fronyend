@@ -889,7 +889,9 @@
 
   function init() {
     addStyle();
-    var start = /[?&]post=/.test(window.location.search) ? "following" : keptTab();
+    // NAMED (Dec 17 2026, LDVF fix 7): /home.html?tab=<one of TABS> opens that tab (desktop Live's Following goes to ?tab=following). BEFORE ... : keptTab()
+    var asked = /[?&]tab=([a-z]+)/.exec(window.location.search);
+    var start = /[?&]post=/.test(window.location.search) ? "following" : asked && TABS.indexOf(asked[1]) !== -1 ? asked[1] : keptTab();
     S.tab = TABS.indexOf(start) !== -1 ? start : "following";
     setTab(S.tab, true);
     loadState();

@@ -169,7 +169,8 @@
   function canHost() {
     if (typeof VideoEncoder === "undefined" || typeof AudioEncoder === "undefined" || typeof VideoFrame === "undefined" || typeof AudioData === "undefined" ||
       !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
-    return Promise.all([VideoEncoder.isConfigSupported(VIDEO), AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 1, bitrate: AUDIO_BPS })])
+    // NAMED (Dec 16 2026, LDV): a desktop checks the wide size it would send (WIDE). BEFORE VideoEncoder.isConfigSupported(VIDEO)
+    return Promise.all([VideoEncoder.isConfigSupported(dkNow() ? WIDE : VIDEO), AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 1, bitrate: AUDIO_BPS })])
       .then(function (r) { return !!(r[0].supported && r[1].supported); }).catch(function () { return false; });
   }
 
@@ -419,7 +420,7 @@
       },
       error: function (e) { self.stats.errors.push("venc " + e.message); }
     });
-    this.venc.configure(VIDEO);
+    this.venc.configure(vidOf(this));   // NAMED (Dec 16 2026, LDV): a desktop host's 1280 x 720 (WIDE). BEFORE this.venc.configure(VIDEO)
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!this.ac) this.ac = new AC({ sampleRate: 48000 });
     this.rate = this.ac.sampleRate;
@@ -515,8 +516,9 @@
   };
   Host.prototype.send = function (k, bytes) {
     var self = this;
+    // NAMED (Dec 16 2026, LDV): the stream's own size (WIDE for a desktop host). BEFORE liveInit({ width: VIDEO.width, height: VIDEO.height, ...
     if (!this.initP) {
-      this.initP = this.put(this.urls.init, liveInit({ width: VIDEO.width, height: VIDEO.height, avcC: this.avcC }, { asc: this.asc || new Uint8Array([0x11, 0x88]), sampleRate: this.rate, channels: 1 }))
+      this.initP = this.put(this.urls.init, liveInit({ width: vidOf(this).width, height: vidOf(this).height, avcC: this.avcC }, { asc: this.asc || new Uint8Array([0x11, 0x88]), sampleRate: this.rate, channels: 1 }))
         .then(function () { return call("POST", "/api/live/" + self.id + "/begin", { elapsed_ms: Math.round(performance.now() - self.p0) }); });
     }
     if (this.nextFrom - k < 5) this.heartbeat();
@@ -555,12 +557,14 @@
      over a dark background. The photo is drawn on top in its own rectangle; its outline, corner dots, hint and Remove are page
      elements over the canvas, so they are never in the video. A PNG's see-through parts stay see-through. ══ */
   Host.prototype.stageOn = function (stage, canvas) {
-    this.stage = stage; this.cv = canvas; canvas.width = VIDEO.width; canvas.height = VIDEO.height;
+    this.stage = stage; this.cv = canvas; canvas.width = vidOf(this).width; canvas.height = vidOf(this).height;   // NAMED (Dec 16 2026, LDV): BEFORE canvas.width = VIDEO.width; canvas.height = VIDEO.height
     this.cg = canvas.getContext("2d", { alpha: false });
   };
   /* The canvas on the host's screen: its scale, offset and the part of the frame the screen shows (V, in frame pixels). */
-  Host.prototype.map = function () { return viewOf(this.stage ? this.stage.clientWidth : 0, this.stage ? this.stage.clientHeight : 0); };
+  // NAMED (Dec 16 2026, LDV): + the canvas's own size (a desktop host's is 1280 x 720). BEFORE viewOf(this.stage ? this.stage.clientWidth : 0, this.stage ? this.stage.clientHeight : 0)
+  Host.prototype.map = function () { return viewOf(this.stage ? this.stage.clientWidth : 0, this.stage ? this.stage.clientHeight : 0, this.cv ? this.cv.width : 0, this.cv ? this.cv.height : 0); };
   Host.prototype.compose = function () {
+    if (this.wide) return dkCompose(this);   // NAMED (Dec 16 2026, LDV): a desktop host's composite (the 8 layouts, frame pixels). BEFORE none
     var c = this.cv, g = this.cg, v = this.video; if (!c || !g || !v) return false;
     var W = c.width, H = c.height, L = this.lay, V = this.map().V, vw = v.videoWidth || W, vh = v.videoHeight || H, r = camRect(L.cam, V, W, H);
     // NAMED (Dec 14 2026, MGC): Grid with guests on is the whole frame (it replaces the camera layouts and the photo). BEFORE: none
@@ -600,7 +604,8 @@
   };
   Host.prototype.stepDown = function () {
     if (this.bps === SLOW_BPS || !this.venc || this.venc.state !== "configured") return;
-    try { this.venc.configure(Object.assign({}, VIDEO, { bitrate: SLOW_BPS })); this.bps = SLOW_BPS; this.forceKey = true; this.stats.stepped = Date.now(); }
+    // NAMED (Dec 16 2026, LDV): the stream's own size. BEFORE Object.assign({}, VIDEO, { bitrate: SLOW_BPS })
+    try { this.venc.configure(Object.assign({}, vidOf(this), { bitrate: SLOW_BPS })); this.bps = SLOW_BPS; this.forceKey = true; this.stats.stepped = Date.now(); }
     catch (e) { this.stats.errors.push("rate " + e.message); }
   };
   function slowRule(inflight, recent) {
@@ -609,8 +614,10 @@
     var s = recent.slice().sort(function (a, b) { return a - b; });
     return s[Math.floor(s.length / 2)] > PIECE_MS;
   }
-  function viewOf(sw, sh) {
-    var W = VIDEO.width, H = VIDEO.height; sw = sw || W; sh = sh || H;
+  // NAMED (Dec 16 2026, LDV): + fw, fh, the frame's own size (a desktop host's 1280 x 720); none given, VIDEO's as before.
+  // BEFORE function viewOf(sw, sh) { var W = VIDEO.width, H = VIDEO.height; ...
+  function viewOf(sw, sh, fw, fh) {
+    var W = fw || VIDEO.width, H = fh || VIDEO.height; sw = sw || W; sh = sh || H;
     var s = Math.max(sw / W, sh / H), ox = (sw - W * s) / 2, oy = (sh - H * s) / 2;
     return { s: s, ox: ox, oy: oy, V: { x: -ox / s, y: -oy / s, w: sw / s, h: sh / s } };
   }
@@ -686,7 +693,8 @@
   Host.prototype.replay = function () {
     if (!this.file || !this.meta.video.sizes.length || !this.avcC) return null;
     var raw = this.file.slice(0, this.keep.at);
-    var blob = replayMp4({ v: { width: VIDEO.width, height: VIDEO.height, avcC: this.avcC }, a: { asc: this.asc || new Uint8Array([0x11, 0x88]), sampleRate: this.rate, channels: 1 },
+    // NAMED (Dec 16 2026, LDV): the stream's own size. BEFORE { width: VIDEO.width, height: VIDEO.height, ...
+    var blob = replayMp4({ v: { width: vidOf(this).width, height: vidOf(this).height, avcC: this.avcC }, a: { asc: this.asc || new Uint8Array([0x11, 0x88]), sampleRate: this.rate, channels: 1 },
       video: this.meta.video, audio: this.meta.audio }, raw);
     var name = "BizForce-live-" + new Date().toISOString().slice(0, 10) + ".mp4";
     try { return new File([blob], name, { type: "video/mp4" }); } catch (e) { blob.name = name; return blob; }
@@ -1140,11 +1148,14 @@
   function show(html, mode) {
     var r = root(); closeSheet();
     r.className = mode === "cover" ? "bflv-cover" : "bflv-list";
+    // NAMED (Dec 16 2026, LDV): a desktop screen: the desktop CSS, its class and the site's shell around it (dkShell). BEFORE none
+    if (S.dk) { dkStyle(); if (mode !== "cover") dkStop(); r.className += " bflv-dk"; html = dkShell(html); }
     r.innerHTML = html; r.hidden = false;
     document.documentElement.classList.add("bflv-open");
     return r;
   }
   function closeAll() {
+    dkStop();   // NAMED (Dec 16 2026, LDV): out of full screen, the desktop tick stops. BEFORE none
     cmStop();   // NAMED (Dec 6 2026, MG-A): the event stream closes with the screen
     if (S.viewer) { S.viewer.close(); S.viewer = null; }
     if (S.statusTimer) { clearInterval(S.statusTimer); S.statusTimer = null; }
@@ -1179,6 +1190,7 @@
     show(html, "list");
   }
   function open(btn) {
+    S.dk = dkNow();   // NAMED (Dec 16 2026, LDV): from DK_MIN wide, the desktop screens. BEFORE none
     S.from = btn || null;
     return call("GET", "/api/live").then(function (r) {
       if (r.status === 404 || (!r.ok && r.status !== 503)) { if (window.BFFeed && window.BFFeed.soon) window.BFFeed.soon("live", btn); return "soon"; }
@@ -1193,6 +1205,7 @@
     closeSheet();
     var d = document.createElement("div"); d.className = "bflv-dim"; d.setAttribute("data-lv", "sheetclose");
     var s = document.createElement("div"); s.className = "bflv-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.innerHTML = '<div class="bflv-grab"></div>' + html;
+    if (S.dk) { dkStyle(); s.classList.add("bflv-dksheet"); }   // NAMED (Dec 16 2026, LDV): on desktop a centred card (its style, as Go live opens before any screen). BEFORE none
     document.body.appendChild(d); document.body.appendChild(s); S.sheet = [d, s];
     sheetSwipe(s);   // NAMED (Dec 7 2026, LT): a swipe down closes a sheet with nothing chosen
     return s;
@@ -1212,6 +1225,7 @@
     if (S.sheet) { S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null; }
   }
   function goLive() {
+    S.dk = dkNow();   // NAMED (Dec 16 2026, LDV): BEFORE none
     var b = S.now || {};
     if (b.why_not && b.why_not !== "resting" && b.why_not !== null) {
       var words = { members_only: "Going live is for members.", banned: "This account can't go live.", test_account: "Test accounts can't go live." }[b.why_not] || TEXT.loadErr;
@@ -1231,6 +1245,7 @@
         '<button type="button" class="bflv-chip" data-lvaud="followers" aria-pressed="false">' + TEXT.followers + '</button></div>' +
         '<button type="button" class="bflv-pbtn" data-lv="start">' + TEXT.goLive + '</button>');
       S.host = new Host({});
+      S.host.wide = S.dk;   // NAMED (Dec 16 2026, LDV): a desktop host sends 1280 x 720 (the owner's answer 1). BEFORE none
       var v = s.querySelector("#bflvPrev");
       S.host.preview(v, "user").then(function () { var l = document.getElementById("bflvPrevLbl"); if (l) l.hidden = true; })
         .catch(function () { var m = document.getElementById("bflvMsg"); if (m) m.textContent = TEXT.noCamera; });
@@ -1255,7 +1270,8 @@
       // BEFORE: '<span class="bflv-tag" id="bflvClock">LIVE 0:00</span><span class="bflv-eye">' + ICON.eye + '<span id="bflvEye">0</span></span>'
       // NAMED (Dec 14 2026, MGC): + gPill(), the Guests pill, after the bar's spacer and before End live (nothing of the bar moves).
       // BEFORE: '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">'
-      var root2 = show('<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-lpill" id="bflvLpill" role="status" aria-label="' + TEXT.live + '">' +
+      // NAMED (Dec 16 2026, LDV): on desktop the board 3 screen (dkHostHtml); the phone's below, unchanged. BEFORE show('<div class="bflv-stage" ...
+      var root2 = show(S.dk ? dkHostHtml() : '<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-lpill" id="bflvLpill" role="status" aria-label="' + TEXT.live + '">' +
         '<span class="bflv-ldot" aria-hidden="true"></span><b class="bflv-lword">LIVE</b><span class="bflv-ltime" id="bflvClock">00:00</span><span class="bflv-ldiv" aria-hidden="true"></span>' +
         '<span class="bflv-lview">' + ICON.eyeC + '<span id="bflvEye">0</span></span></span>' +
         '<span style="flex:1"></span>' + gPill() + '<button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools(), "cover");
@@ -1264,8 +1280,8 @@
       var comp = document.createElement("canvas"); comp.id = "bflvComp"; comp.setAttribute("aria-hidden", "true");
       root2.querySelector("#bflvStage").appendChild(comp); h.stageOn(root2.querySelector("#bflvStage"), comp);
       h.o.onSlow = function (on) { var e = document.getElementById("bflvSlow"); if (e) e.hidden = !on; };
-      phWire(); camWire();   // NAMED (Dec 7 2026, LT): + the camera zoom's gestures
-      gWire(); gFit();   // NAMED (Dec 14 2026, MGC): a guest's tile: tap for the menu, drag a box. BEFORE: none
+      phWire(); if (!S.dk) camWire();   // NAMED (Dec 7 2026, LT): + the camera zoom's gestures. NAMED (Dec 16 2026, LDV): not on desktop (Adjust camera frames there). BEFORE phWire(); camWire();
+      if (S.dk) { dkWire(); dkStart(true); } else gWire(); gFit();   // NAMED (Dec 14 2026, MGC): a guest's tile: tap for the menu, drag a box. BEFORE: none. NAMED (Dec 16 2026, LDV): desktop dkWire and dkStart. BEFORE gWire(); gFit();
       cmStart(h.id, true);   // NAMED (Dec 6 2026, MG-A): the live comments over the camera; the host sees every one and can delete, mute and report
       // NAMED (Dec 9 2026, LC): the pill's time, mm:ss then h:mm:ss. BEFORE: c.textContent = "LIVE " + clock((performance.now() - h.p0) / 1000)
       S.clock = setInterval(function () { var c = document.getElementById("bflvClock"); if (c && h.p0) c.textContent = pillClock((performance.now() - h.p0) / 1000); gFit(); }, 500);   // NAMED (Dec 14 2026, MGC): + gFit(), the Guests pill's word as the time grows
@@ -1440,7 +1456,8 @@
     return S.giftsP;
   }
   function giftCtx() {
-    return { root: S.root, audio: function () { return GA.ctx; },
+    // NAMED (Dec 16 2026, LDV): on desktop the player is the gifts' root (they play on the stream, the pins under its pill). BEFORE root: S.root
+    return { root: S.dk && document.getElementById("bfdkPlayer") || S.root, audio: function () { return GA.ctx; },
       canSound: function () { var C = S.cm; return !!C && (C.host || !!(S.video && S.video.muted === false)); } };
   }
   function giftOn(d, id, backlog) {
@@ -1455,7 +1472,8 @@
   }
   function cmGifts(btn) {
     var st = S.watching, C = S.cm; if (!st || !C || C.host || st.mine) return Promise.resolve(null);
-    return giftsJs().then(function (B) { return B.picker({ liveId: st.id, host: (st.host && (st.host.username || st.host.name)) || "host", from: btn }); }).catch(function () { return null; });
+    // NAMED (Dec 16 2026, LDV): + .then(dkPanelSheet), on desktop the picker inside the chat panel. BEFORE B.picker({ ... }) alone
+    return giftsJs().then(function (B) { return B.picker({ liveId: st.id, host: (st.host && (st.host.username || st.host.name)) || "host", from: btn }).then(dkPanelSheet); }).catch(function () { return null; });
   }
   function cmOn(type, d, id, backlog) {
     var C = S.cm; if (!C) return;
@@ -1993,10 +2011,11 @@
   function phMove(a, b) {
     var h = S.host, p = h && h.lay.photo; if (!p) return;
     var m = h.map(), k = a.n > 1 && a.d > 0 ? b.d / a.d : 1;
-    var w = Math.min(Math.max(p.w * k, m.V.w * 0.06), VIDEO.width * 3); k = w / p.w;
+    var fw = h.cv ? h.cv.width : VIDEO.width, fh = h.cv ? h.cv.height : VIDEO.height;   // NAMED (Dec 16 2026, LDV): the frame's own size. BEFORE VIDEO.width and VIDEO.height in the two lines below
+    var w = Math.min(Math.max(p.w * k, m.V.w * 0.06), fw * 3); k = w / p.w;
     var ax = (a.x - m.ox) / m.s, ay = (a.y - m.oy) / m.s, bx = (b.x - m.ox) / m.s, by = (b.y - m.oy) / m.s;
     p.x = bx - (ax - p.x) * k; p.y = by - (ay - p.y) * k; p.w = w; p.h = p.h * k;
-    p.x = Math.min(Math.max(p.x, -p.w / 2), VIDEO.width - p.w / 2); p.y = Math.min(Math.max(p.y, -p.h / 2), VIDEO.height - p.h / 2);
+    p.x = Math.min(Math.max(p.x, -p.w / 2), fw - p.w / 2); p.y = Math.min(Math.max(p.y, -p.h / 2), fh - p.h / 2);
     phPlace();
   }
   window.addEventListener("resize", phPlace);
@@ -2453,7 +2472,7 @@
   function gAfter(h) {
     var G = S.g; if (!G || h !== S.host) return;
     var ps = Object.keys(G.peers); if (!ps.length) return;
-    if (h.gret) h.gretG.drawImage(h.cv, 0, 0, G_RET.w, G_RET.h);
+    if (h.gret) h.gretG.drawImage(h.cv, 0, 0, h.gret.width, h.gret.height);   // NAMED (Dec 16 2026, LDV): the feed's own size. BEFORE G_RET.w, G_RET.h
     var now = Date.now(); if (now - (G.tilesAt || 0) < 300) return; G.tilesAt = now;
     ps.forEach(function (uid) {
       var p = G.peers[uid], r = h.gRects && h.gRects[uid], t = r && r.tag, key = r ? r.map(Math.round).join(",") + "|" + (t ? t.map(Math.round).join(",") : "") : "";
@@ -2463,7 +2482,8 @@
   /* The shared return video: the composite drawn small, sent to every guest. */
   function gRetTrack(h) {
     if (!h.gret) {
-      var c = document.createElement("canvas"); c.width = G_RET.w; c.height = G_RET.h;
+      var R = h.wide ? G_RET_W : G_RET;   // NAMED (Dec 16 2026, LDV): a desktop host's return feed is wide. BEFORE c.width = G_RET.w; c.height = G_RET.h
+      var c = document.createElement("canvas"); c.width = R.w; c.height = R.h;
       h.gret = c; h.gretG = c.getContext("2d", { alpha: false });
       h.gretG.fillStyle = "#070B18"; h.gretG.fillRect(0, 0, c.width, c.height);
       try { h.gretT = c.captureStream(30).getVideoTracks()[0] || null; } catch (e) { h.gretT = null; }
@@ -2557,6 +2577,7 @@
     var p = G.peers[from];
     if (d.sdp && d.sdp.type === "offer") { if (p) p.close(); p = G.peers[from] = new GPeer(from); p.start(d.sdp); }
     else if (d.cand && p) p.cand(d.cand);
+    else if (d.frame) dkFrameIn(from, d.frame);   // NAMED (Dec 16 2026, LDV): a desktop guest's own framing. BEFORE none
   }
   /* The guests on screen changed: connections of those gone are closed; mutes reach the mix. */
   function gSync() {
@@ -2583,6 +2604,7 @@
     gFit();
   }
   function gSheet(tab) {
+    if (S.dk) return dkGuests(tab);   // NAMED (Dec 16 2026, LDV): on desktop the panel's Guests tab. BEFORE none
     var C = S.cm, G = gState(); if (!C || !C.host) return Promise.resolve(null);
     // NAMED (Dec 14 2026, MGC): an unknown tab falls back (never a sheet with no chip chosen). BEFORE G.tab = tab || G.tab || "requests";
     G.tab = ["requests", "invite", "on"].indexOf(tab) !== -1 ? tab : (G.tab || "requests");
@@ -2623,6 +2645,8 @@
         : '<div class="bflv-pempty"><b>' + TEXT.gNoRequests + '</b><span class="bflv-muted">' + TEXT.gNoRequestsSub + '</span></div>';
     }
     html += '<p class="bflv-gnote">' + TEXT.gNote + '</p>';
+    // NAMED (Dec 16 2026, LDV): on desktop the 8 pictured layouts (board 6). BEFORE none (Boxes and Grid only)
+    if (S.dk) return html + dkLayHtml(b.layout) + '<p class="bflv-msg" id="bflvGmsg" role="status"></p>';
     var lay = b.layout === "grid" ? "grid" : "boxes";
     html += '<div class="bflv-lbl">' + TEXT.gLayout + '</div><div class="bflv-glays" role="group" aria-label="' + TEXT.gLayout + '">' +
       '<button type="button" class="bflv-glay" data-lv="g-lay-boxes" aria-pressed="' + (lay === "boxes") + '"><span class="bflv-gpic is-boxes"><i></i><i></i><i></i><i></i></span>' + TEXT.gBoxes + '</button>' +
@@ -2630,7 +2654,8 @@
       '<p class="bflv-gnote">' + TEXT.gLayNote + '</p><p class="bflv-msg" id="bflvGmsg" role="status"></p>';
     return html;
   }
-  function gRefresh() { if (S.sheet && S.sheet[1].classList.contains("bflv-gsheet")) gSheet(); }
+  // NAMED (Dec 16 2026, LDV): + the desktop Guests tab when it is open. BEFORE only the sheet
+  function gRefresh() { if (S.sheet && S.sheet[1].classList.contains("bflv-gsheet")) gSheet(); else if (S.dk && S.dkTab === "guests") dkGuests(); }
   function gPost(path, body) {
     var C = S.cm; if (!C) return Promise.resolve({ ok: false, body: {} });
     return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/guests/" + path, body || {}).then(function (r) {
@@ -2653,6 +2678,8 @@
     var m = document.createElement("div"); m.className = "bflv-gmenu"; m.id = "bflvGmenu"; m.setAttribute("role", "menu");
     m.innerHTML = '<button type="button" role="menuitem" class="bflv-gmi" data-lv="g-mute" data-uid="' + esc(uid) + '" data-muted="' + (x.muted ? 1 : 0) + '">' + (x.muted ? TEXT.gUnmuteMic : TEXT.gMuteMic) + '</button>' +
       '<button type="button" role="menuitem" class="bflv-gmi" data-lv="g-profile" data-uid="' + esc(uid) + '">' + TEXT.gProfile + '</button>' +
+      // NAMED (Dec 16 2026, LDV): desktop: Adjust camera (board 7). BEFORE none
+      (S.dk ? '<button type="button" role="menuitem" class="bflv-gmi" data-lv="g-frame" data-uid="' + esc(uid) + '">' + DKT.adjust + '</button>' : "") +
       '<button type="button" role="menuitem" class="bflv-gmi is-red" data-lv="g-remove" data-uid="' + esc(uid) + '">' + TEXT.gRemove + '</button>';
     S.root.appendChild(sel); S.root.appendChild(m);
     var W = S.root.clientWidth, mw = 188, left = Math.min(Math.max(8, sr[0] - 16), W - mw - 8);
@@ -2841,8 +2868,11 @@
     var y = document.getElementById("bflvGyou"), gp = S.g && S.g.gp, stg = S.root && S.root.querySelector(".bflv-stage"); if (!y) return;
     if (!gp || gp.mode !== "video" || !gp.tile || !stg) { y.hidden = true; return; }
     // "You" lies exactly over one's own name tag (its rectangle comes with the tile), so the name under it never shows
-    var m = viewOf(stg.clientWidth, stg.clientHeight), t = gp.tag || [gp.tile[0] + 11, gp.tile[1] + gp.tile[3] - 48, 80, 37];
-    y.style.left = Math.round(m.ox + t[0] * m.s) + "px"; y.style.top = Math.round(m.oy + t[1] * m.s) + "px";
+    // NAMED (Dec 16 2026, LDV): the stream's own size (a desktop host's is wide) and the stage's place where "You" is not inside it.
+    // BEFORE var m = viewOf(stg.clientWidth, stg.clientHeight), and left and top without the stage's offset
+    var fd = dkFrameDims(), m = viewOf(stg.clientWidth, stg.clientHeight, fd[0], fd[1]), t = gp.tag || [gp.tile[0] + 11, gp.tile[1] + gp.tile[3] - 48, 80, 37];
+    var sx = y.parentNode === stg ? 0 : stg.offsetLeft, sy = y.parentNode === stg ? 0 : stg.offsetTop;
+    y.style.left = Math.round(sx + m.ox + t[0] * m.s) + "px"; y.style.top = Math.round(sy + m.oy + t[1] * m.s) + "px";
     y.style.width = Math.round(t[2] * m.s) + "px"; y.style.height = y.style.lineHeight = Math.round(t[3] * m.s) + "px"; y.style.borderRadius = Math.round(t[3] * m.s / 2) + "px";
     y.hidden = false;
   }
@@ -2922,6 +2952,9 @@
     if (k === "g-remove") { gMenuClose(); return gPost("remove", { user_id: uid }).then(gRefresh); }
     if (k === "g-profile") { var p = gOn().find(function (x) { return x.id === uid; }); gMenuClose(); if (p) window.open(gProfile(p), "_blank", "noopener"); return null; }
     if (k === "g-lay-boxes" || k === "g-lay-grid") return gLayout(k.slice(6));
+    // NAMED (Dec 16 2026, LDV): the desktop host's 8 layouts and Adjust camera on a tile. BEFORE none
+    if (S.dk && k.indexOf("g-lay-") === 0 && DK_LAYS.indexOf(k.slice(6)) !== -1) return gLayout(k.slice(6));
+    if (k === "g-frame") { gMenuClose(); return dkFrameStart(uid); }
     if (k === "g-request") return gRequest();
     if (k === "g-join") { closeSheet(); return gPost("join").then(function (r) { if (!r.ok) cmRefused(r.body.error || TEXT.loadErr); else gMe({ state: "on" }); return r; }); }
     if (k === "g-notnow") { closeSheet(); return gPost("leave").then(function () { gMe({ state: null }); }); }
@@ -2934,6 +2967,8 @@
 
   /* Watching (LVWatch, LVWaiting, LVEndViewer) */
   function watch(id) {
+    // NAMED (Dec 16 2026, LDV): from DK_MIN wide the desktop screen; another live from LIVE NOW closes the open one first. BEFORE none
+    S.dk = dkNow(); if (S.dk && !dkLeave()) return Promise.resolve(null);
     return call("GET", "/api/live/" + encodeURIComponent(id)).then(function (r) {
       if (!r.ok) { show(head(TEXT.live, false) + '<div class="bflv-empty"><b>' + esc(r.body.error || TEXT.loadErr) + '</b></div>', "list"); return; }
       var st = r.body;
@@ -2945,7 +2980,8 @@
          live), the title under it, X top right (as Back did), the live comments bottom left, and the bar: Add a comment..., Tip BFC
          (gold, only where CF1's rules allow) and Share. BEFORE: a top bar (Back, LIVE, the eye count, More) and the host's row at the
          bottom (picture, name, title, Follow). */
-      var r2 = show('<div class="bflv-stage"><video id="bflvVideo" muted playsinline autoplay></video></div><div class="bflv-shade"></div>' +
+      // NAMED (Dec 16 2026, LDV): on desktop the board 1 screen (dkWatchHtml); the phone's below, unchanged. BEFORE show('<div class="bflv-stage">...
+      var r2 = show(S.dk ? dkWatchHtml(st) : '<div class="bflv-stage"><video id="bflvVideo" muted playsinline autoplay></video></div><div class="bflv-shade"></div>' +
         '<div class="bflv-hpill"><button type="button" class="bflv-hwho" data-lv="more" aria-label="' + esc(host.name) + ", " + TEXT.more + '">' + avatar(host, 36) +
         '<span style="display:block;min-width:0"><span class="bflv-hname" style="display:block">' + esc(host.name) + '</span><span class="bflv-hrow"><span class="bflv-tag">LIVE</span>' +
         '<span class="bflv-wc"><span id="bflvEye">' + esc(st.watching) + '</span>' + TEXT.watchingN + '</span></span></span></button>' +
@@ -2972,6 +3008,7 @@
         }
       });
       S.viewer = v; S.video = video;
+      if (S.dk) dkStart(false); else video.addEventListener("resize", wideFit);   // NAMED (Dec 16 2026, LDV): the desktop tick; a phone fits a wide stream (wideFit). BEFORE none
       pill.addEventListener("click", function () { if (pill.getAttribute("data-waiting")) return; muted = false; video.muted = false; video.play().catch(function () {}); pill.hidden = true; });
       // NAMED (Dec 6 2026, MG-A): the check is also run at once when the event stream says the live ended (S.checkNow)
       S.checkNow = function () {
@@ -3039,6 +3076,7 @@
       else if (k === "product") { toolsClose(); pinSheet(); }
       else if (k === "buy") buy(a);
       else if (k.indexOf("g-") === 0) gAct(k, a);   // NAMED (Dec 14 2026, MGC): every guest control. BEFORE: none
+      else if (k.indexOf("dk-") === 0) dkAct(k, a);   // NAMED (Dec 16 2026, LDV): the desktop controls. BEFORE none
       return;
     }
     // NAMED (Dec 6 2026, MG-A): a comment (its menu), the menu's actions and the tip sheet's amounts
@@ -3100,4 +3138,737 @@
     gTiles: gTiles, gStack: gStack, gClamp: gClamp, gFrame: gFrame, gGrid: gGrid, gEvent: gEvent, gSheet: gSheet, gAct: gAct, gFit: gFit, gMix: gMix, gState: gState, gMenu: gMenu, gViewer: gViewer,
     GPeer: GPeer, GMAX: GMAX, GBOX: GBOX, GCLEAR: GCLEAR, GGRID1: GGRID1, GGRID4: GGRID4, gGrid4For: gGrid4For, gGrid1For: gGrid1For, gBoxLimFor: gBoxLimFor, gBoxLim: gBoxLim, GBOX_MIN: GBOX_MIN, G_CONNECT_MS: G_CONNECT_MS, G_STALL_MS: G_STALL_MS, G_RET: G_RET,
     fxTip: fxTip, fxPick: fxPick, fxKey: fxKey, fxHash: fxHash, fxBuild: fxBuild, fxStop: fxStop, cmOn: cmOn, FX_T: FX_T, FX_MAX: FX_MAX, FX_KINDS: FX_KINDS, FX_SOUND: FX_SOUND };   // NAMED (Dec 6 2026, MG-A): + Room, shareLink, share
+  /* ══ NAMED (Dec 16 2026, LDV): desktop Live (the owner's boards live-desktop.png 1-3, live-desktop-2.png 4-6 and live-framing.png 7).
+     A screen opened from DK_MIN (1024 px) wide and up (open, watch, Go live) is the desktop one: the site's left column (Home, Live,
+     Market, Following, Inbox, Profile and LIVE NOW), the stream in the middle, the title row (Follow, Message, Share) or the host's bar
+     (LIVE, watching, Pin product, Camera layout, End live), and the chat panel on the right (the pinned product, the comments, the box,
+     Gifts, Tip, Share, Send; the host's Guests tab). Below DK_MIN every screen is the phone's, unchanged: nothing here runs unless S.dk.
+     Every function is the phone's own (the same routes, rules and limits); only where things sit changes.
+     The owner's answers (Dec 16 2026): a desktop host sends 1280 x 720 (WIDE: the same codec, bitrate and frame rate as VIDEO); a phone
+     host keeps 720 x 1280; players read the size from the stream. An upright stream on the desktop player is Fit (upright in the middle,
+     the soft blurred sides) or Fill (cropped to the full width), the viewer's choice; a wide stream fills the player. Message only opens
+     Inbox with the host. Framing (board 7) is kept in memory for this live only; a reload returns to the automatic fit.
+     The 8 guest layouts are drawn into the host's composite in frame pixels (1280 x 720), so every viewer sees the same picture. No
+     tile reaches the top band (DK.top: the host's pill, Request to join, Guests, Exit full screen) or the bottom right corner (DK.ctlX,
+     DK.ctlY: the view switch and Fit / Fill); the comments, the pinned product and the box are in the panel, beside the stream, and in
+     full screen the stream is placed left of the see-through chat. BEFORE (none: desktop showed the phone's overlay at every width). ══ */
+  var DK_MIN = 1024;
+  var WIDE = Object.assign({}, VIDEO, { width: 1280, height: 720 });
+  var DK = { W: 1280, H: 720, top: 96, side: 24, bottom: 24, gap: 16, ctlX: 680, ctlY: 624, bw: 200, bh: 150, k: 1.8, sh: 120, tr: 0.7 };   // NAMED (Dec 17 2026, LDVF): + sh (Spotlight's row), tr (Grid's upright tile, board 3's 152 x 218). BEFORE k: 1.8 };
+  var DK_LAYS = ["boxes", "boxes_left", "boxes_bottom", "boxes_top", "spotlight", "side", "grid", "grid_row"];
+  var DK_IDLE = 3000;   // NAMED (Dec 17 2026, LDVF): board 1's view controls and the frame buttons hide 3 s after the last mouse move over the player. BEFORE none
+  var DK_ZMIN = 1, DK_ZSTEP = 0.1, DK_ROOM = { viewer: 92, host: 110 }, G_RET_W = { w: 640, h: 360 };
+  var DKT = { search: "Search lives, people, products", nav: "BizForce", home: "Home", market: "Market", following: "Following", inbox: "Inbox", profile: "Profile",
+    liveNow: "LIVE NOW", chat: "Chat", guests: "Guests", message: "Message", gifts: "Gifts", view: "View", standard: "Standard", theater: "Theater", full: "Full screen",
+    exitFull: "Exit full screen", hideChat: "Hide chat", showChat: "Show chat", fitFill: "Picture", fit: "Fit", fill: "Fill", pin: "Pin product", camLayout: "Camera layout",
+    adjust: "Adjust camera", drag: "Drag to move", zoom: "Zoom", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", done: "Done", guestLayout: "Guest layout",
+    layNote: "Drag any box to move it. Everyone watching sees the same layout, in every view.", started: function (ago) { return "started " + ago; },
+    lays: { boxes: "Boxes right", boxes_left: "Boxes left", boxes_bottom: "Boxes bottom", boxes_top: "Boxes top", spotlight: "Spotlight", side: "Side by side", grid: "Grid 2 x 2", grid_row: "Grid row" } };
+  // the screen's CSS width, as a media query reads it (the same as innerWidth in a browser; a page with no matchMedia is a phone's)
+  function dkNow() { return !!(window.matchMedia && window.matchMedia("(min-width: " + DK_MIN + "px)").matches); }
+  function vidOf(h) { return h && h.wide ? WIDE : VIDEO; }
+  function dkLay() { var G = S.g, l = G && G.snap && G.snap.layout; return DK_LAYS.indexOf(l) !== -1 ? l : "boxes"; }
+  function dkCount(n) { n = Number(n) || 0; return n >= 1000 ? (Math.round(n / 100) / 10).toFixed(1).replace(/\.0$/, "") + "K" : String(n); }
+  function dkMe() { try { var u = JSON.parse(window.localStorage.getItem("bf_user") || "null"); return u && typeof u === "object" ? u : { name: "You" }; } catch (e) { return { name: "You" }; } }
+
+  /* ── the 8 layouts, in frame pixels ── */
+  function dkBoxes(lay, n) {
+    var out = [], w = DK.bw, h = DK.bh, g = DK.gap, i, x0 = (DK.W - (n * w + (n - 1) * g)) / 2;
+    for (i = 0; i < n; i++) {
+      if (lay === "boxes_left") out.push([DK.side, DK.top + i * (h + g), w, h]);
+      else if (lay === "boxes_bottom") out.push([DK.side + i * (w + g), DK.H - DK.bottom - h, w, h]);
+      else if (lay === "boxes_top") out.push([x0 + i * (w + g), DK.top, w, h]);
+      else out.push([DK.W - DK.side - w, DK.top + i * (h + g), w, h]);
+    }
+    return out;
+  }
+  function dkCells(lay, n) {
+    var L = DK.side, T = DK.top, g = DK.gap, aw = DK.W - 2 * DK.side, ah = DK.ctlY - T, half = (aw - g) / 2, i, out;
+    // NAMED (Dec 17 2026, LDVF) (fix 2, board 6): Spotlight's guests in one row under the host, its 3 places across the full width (fewer guests centred), above the
+    // view switch. BEFORE out = [[L, T, aw, DK.H - DK.bottom - DK.bh - g - T]] and DK.bw x DK.bh boxes from the left at DK.H - DK.bottom - DK.bh
+    if (lay === "spotlight") {
+      var sw3 = (aw - 2 * g) / 3, sx = L + (aw - (n * sw3 + (n - 1) * g)) / 2;
+      out = [[L, T, aw, ah - DK.sh - g]];
+      for (i = 0; i < n; i++) out.push([sx + i * (sw3 + g), T + ah - DK.sh, sw3, DK.sh]);
+      return out;
+    }
+    if (lay === "side") {
+      var x = L + half + g, hh = (ah - g) / 2, q = (half - g) / 2;
+      // NAMED (Dec 17 2026, LDVF) (fix 2, board 6): the host's half as tall as the guests' (two equal boxes with 1 guest). BEFORE [L, T, half, DK.H - DK.bottom - T]
+      out = [[L, T, half, ah]];
+      if (n === 1) out.push([x, T, half, ah]);
+      else if (n === 2) out.push([x, T, half, hh], [x, T + hh + g, half, hh]);
+      else if (n >= 3) out.push([x, T, q, hh], [x + q + g, T, q, hh], [x, T + hh + g, half, hh]);
+      return out;
+    }
+    if (lay === "grid_row") {
+      // NAMED (Dec 17 2026, LDVF) (fix 2, board 6): near-square tiles (35 x 32 in its picture). BEFORE h = Math.min(ah, Math.round(w * 3 / 4))
+      var m = n + 1, w = (aw - g * (m - 1)) / m, h = Math.min(ah, Math.round(w * 32 / 35)), y = T + (ah - h) / 2;
+      out = []; for (i = 0; i < m; i++) out.push([L + i * (w + g), y, w, h]);
+      return out;
+    }
+    // NAMED (Dec 17 2026, LDVF) (fix 2, board 3): Grid is upright tiles (DK.tr wide to 1 high) centred in the stream: 2 side by side with 1 guest, 2 x 2 with 2 or 3.
+    // BEFORE two halves (half x ah) with 1 guest, else four wide cells (half x (ah - g) / 2) across the whole width
+    var rows = n <= 1 ? 1 : 2, th = rows === 1 ? ah : (ah - g) / 2, tw = Math.round(th * DK.tr), gx = L + (aw - (2 * tw + g)) / 2, cl = [];
+    for (i = 0; i < rows * 2; i++) cl.push([gx + (i % 2) * (tw + g), T + Math.floor(i / 2) * (th + g), tw, th]);
+    return n <= 1 ? cl.slice(0, n + 1) : cl;
+  }
+  /* A dragged box (the Boxes layouts) stays in the safe area and out of the bottom right corner (the shorter way out). */
+  function dkClamp(x, y, w, h) {
+    x = Math.min(Math.max(x, DK.side), DK.W - DK.side - w);
+    y = Math.min(Math.max(y, DK.top), DK.H - DK.bottom - h);
+    if (x + w > DK.ctlX && y + h > DK.ctlY) { if (y + h - DK.ctlY <= x + w - DK.ctlX) y = DK.ctlY - h; else x = DK.ctlX - w; }
+    return [x, y];
+  }
+  /* Every tile: { id, r, host, guest, full, drag }. No guests: the host's camera fills the frame. */
+  function dkTiles(h) {
+    var on = gOn(), lay = dkLay(), n = on.length, out = [];
+    if (!n) return [{ id: "host", r: [0, 0, DK.W, DK.H], host: true, full: true }];
+    if (lay.indexOf("boxes") === 0) {
+      out.push({ id: "host", r: [0, 0, DK.W, DK.H], host: true, full: true });
+      var st = dkBoxes(lay, n), bx = S.dkBoxes || {};
+      on.forEach(function (x, i) {
+        var r = st[i].slice(), b = bx[x.id];
+        if (b && b.lay === lay) { var c = dkClamp(b.x, b.y, r[2], r[3]); r[0] = c[0]; r[1] = c[1]; }
+        out.push({ id: x.id, r: r, guest: x, drag: true });
+      });
+      return out;
+    }
+    var cells = dkCells(lay, n);
+    out.push({ id: "host", r: cells[0], host: true });
+    on.forEach(function (x, i) { out.push({ id: x.id, r: cells[i + 1], guest: x }); });
+    for (var j = n + 1; j < cells.length; j++) out.push({ id: "empty", r: cells[j] });
+    return out;
+  }
+
+  /* ── the composite of a desktop host (Host.prototype.compose sends a wide host here) ── */
+  function dkZ(lay, who) { var m = S.dkZ && S.dkZ[lay]; return m && m[who] || null; }
+  function dkZSet(lay, who, z) { S.dkZ = S.dkZ || {}; (S.dkZ[lay] || (S.dkZ[lay] = {}))[who] = z; }
+  /* Board 7's limits: zoom DK_ZMIN to ZOOM_MAX (1.0 to 3.0) times the automatic fit (cover); the picture always covers its tile. */
+  function dkZClamp(z, r, sw, sh) {
+    z.k = Math.min(Math.max(Number(z.k) || 1, DK_ZMIN), ZOOM_MAX);
+    var s = sw && sh ? Math.max(r[2] / sw, r[3] / sh) * z.k : 0;
+    var mx = s ? Math.max(0, (sw * s - r[2]) / (2 * r[2])) : 0, my = s ? Math.max(0, (sh * s - r[3]) / (2 * r[3])) : 0;
+    z.fx = Math.min(Math.max(Number(z.fx) || 0, -mx), mx); z.fy = Math.min(Math.max(Number(z.fy) || 0, -my), my);
+    return z;
+  }
+  function dkCompose(h) {
+    var c = h.cv, g = h.cg, v = h.video; if (!c || !g || !v) return false;
+    var W = c.width, H = c.height, vw = v.videoWidth || W, vh = v.videoHeight || H, lay = dkLay(), k = DK.k, rects = {}, me = (S.g && S.g.snap && S.g.snap.host) || {};
+    g.fillStyle = "#070B18"; g.fillRect(0, 0, W, H);
+    dkTiles(h).forEach(function (t) {
+      if (t.full) { camDraw(g, v, vw, vh, [0, 0, W, H], dkZ(lay, "host")); return; }
+      if (t.host) { var r = t.r.slice(); gTile(g, r, k, v, vw, vh, dkZ(lay, "host")); r.tag = gTag(g, r, k, me.name || TEXT.gYou, true, false); rects.host = r; return; }
+      if (t.guest) { rects[t.id] = dkGuestTile(g, t, k, lay); return; }
+      gTile(g, t.r, k, null, 0, 0);
+    });
+    var p = h.lay.photo; if (p) g.drawImage(p.img, p.x, p.y, p.w, p.h);
+    h.gRects = rects; gAfter(h);
+    return true;
+  }
+  function dkGuestTile(g, t, k, lay) {
+    var r = t.r.slice(), x = t.guest, p = S.g && S.g.peers[x.id], v = p && p.video, live = v && v.readyState >= 2 && v.videoWidth;
+    gTile(g, r, k, live ? v : null, live ? v.videoWidth : 0, live ? v.videoHeight : 0, dkZ(lay, x.id));
+    if (!live || x.dropped) {
+      g.save(); g.fillStyle = "rgba(0,0,0,.55)"; rounded(g, r, 10 * k); g.fill();
+      g.fillStyle = "#E6EAF5"; g.font = "600 " + (12 * k) + "px " + gFont(); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(x.dropped ? TEXT.gReconnecting : TEXT.gConnecting, r[0] + r[2] / 2, r[1] + r[3] / 2); g.restore();
+    }
+    r.tag = gTag(g, r, k, x.name || "A member", false, x.muted);
+    return r;
+  }
+  /* A desktop guest's own framing, sent by signal: kept per layout, clamped to their tile here. */
+  function dkFrameIn(from, f) {
+    var h = S.host; if (!h || !h.wide || !f || typeof f !== "object" || DK_LAYS.indexOf(f.lay) === -1 || !gSeated(from)) return false;
+    if (f.reset) { if (S.dkZ && S.dkZ[f.lay]) delete S.dkZ[f.lay][from]; return true; }
+    var t = f.lay === dkLay() ? dkTiles(h).filter(function (x) { return x.id === from; })[0] : null, p = S.g && S.g.peers[from], v = p && p.video;
+    var r = t ? t.r : f.lay.indexOf("boxes") === 0 ? dkBoxes(f.lay, 1)[0] : dkCells(f.lay, 1)[1];
+    dkZSet(f.lay, from, dkZClamp({ k: f.k, fx: f.fx, fy: f.fy }, r, v && v.videoWidth || 0, v && v.videoHeight || 0));
+    return true;
+  }
+
+  /* ── the screens ── */
+  function dkStyle() {
+    if (document.getElementById("bflv-dk-style")) return;
+    var s = document.createElement("style"); s.id = "bflv-dk-style"; s.textContent = DK_CSS; document.head.appendChild(s);
+  }
+  function dkShell(html) {
+    var hosting = !!(S.host && S.host.live), tg = hosting ? ' target="_blank" rel="noopener"' : "", main = html.indexOf('<div class="bfdk-main') === 0;
+    return '<div class="bfdk-top"><a class="bfdk-logo" href="/home.html"' + tg + '>BizForce<b>AI</b></a>' +
+      '<button type="button" class="bfdk-search" data-lv="dk-search">' + DKT.search + '</button>' +
+      '<a class="bfdk-me" href="/profile.html"' + tg + ' aria-label="' + DKT.profile + '">' + avatar(dkMe(), 32) + '</a></div>' +
+      '<div class="bfdk-body' + (main ? "" : " is-plain") + '"><nav class="bfdk-nav" aria-label="' + DKT.nav + '">' + dkNav() + '</nav>' +
+      (main ? html : '<div class="bfdk-main bfdk-plain">' + html + '</div>') + '</div>';
+  }
+  function dkNav() {
+    var hosting = !!(S.host && S.host.live), tg = hosting ? ' target="_blank" rel="noopener"' : "";
+    var a = function (w, href) { return '<a class="bfdk-nl" href="' + href + '"' + tg + '>' + w + '</a>'; };
+    return a(DKT.home, "/home.html") +
+      (hosting ? '<span class="bfdk-nl is-on" aria-current="page">' + TEXT.live + '</span>' : '<button type="button" class="bfdk-nl is-on" data-lv="dk-now" aria-current="page">' + TEXT.live + '</button>') +
+      a(DKT.market, "/marketplace.html") + a(DKT.following, "/home.html?tab=following") +   // NAMED (Dec 17 2026, LDVF) (fix 7): the Following feed (home's Following tab). BEFORE "/home.html"
+       a(DKT.inbox, "/inbox.html") + a(DKT.profile, "/profile.html") +
+      '<div class="bfdk-nh">' + DKT.liveNow + '</div><div id="bfdkNow">' + dkNowList() + '</div>';
+  }
+  function dkNowList() {
+    var b = S.now; if (!b) { dkNowFetch(); return ""; }
+    var hosting = !!(S.host && S.host.live), cur = S.watching && S.watching.id;
+    return (b.streams || []).slice(0, 10).map(function (s) {
+      var inner = avatar(s.host, 28) + '<span>' + esc(s.host && s.host.name) + '</span><em>' + esc(dkCount(s.watching)) + '</em>';
+      return hosting || s.id === cur ? '<span class="bfdk-nw' + (s.id === cur ? " is-on" : "") + '">' + inner + '</span>'
+        : '<button type="button" class="bfdk-nw" data-lvwatch="' + esc(s.id) + '">' + inner + '</button>';
+    }).join("");
+  }
+  function dkNowFetch() {
+    if (S.dkNowP) return;
+    S.dkNowP = call("GET", "/api/live").then(function (r) {
+      if (r.ok && !S.now) { S.now = r.body; var e = document.getElementById("bfdkNow"); if (e) e.innerHTML = dkNowList(); }
+    }).catch(function () { /* the list stays empty */ }).then(function () { S.dkNowP = null; });
+  }
+  function dkPill(p, n, mine) {
+    return '<div class="bflv-hpill bfdk-hpill"><button type="button" class="bflv-hwho"' + (mine ? ' tabindex="-1"' : ' data-lv="more"') + ' aria-label="' + esc(p.name) + (mine ? "" : ", " + TEXT.more) + '">' +
+      avatar(p, 26) + '<span class="bflv-hname">' + esc(p.name) + '</span></button><span class="bfdk-ltag">LIVE</span>' +
+      '<span class="bflv-wc"><span data-dkeye="k">' + esc(dkCount(n)) + '</span>' + TEXT.watchingN + '</span></div>';
+  }
+  function dkBr(viewer) {
+    var v = function (k, w) { return '<button type="button" class="bfdk-vb" data-lv="dk-view-' + k + '" aria-pressed="' + (k === "standard") + '">' + w + '</button>'; };
+    return '<div class="bfdk-br">' + (viewer ? '<span class="bfdk-fit" role="group" aria-label="' + DKT.fitFill + '"><button type="button" class="bfdk-vb" data-lv="dk-fit" aria-pressed="true">' + DKT.fit + '</button>' +
+      '<button type="button" class="bfdk-vb" data-lv="dk-fill" aria-pressed="false">' + DKT.fill + '</button></span>' : "") +
+      '<span class="bfdk-views" role="group" aria-label="' + DKT.view + '">' + v("standard", DKT.standard) + v("theater", DKT.theater) + v("full", DKT.full) + '</span></div>';
+  }
+  function dkFullBtns() {
+    return '<button type="button" class="bfdk-pb bfdk-onfull" data-lv="dk-showchat">' + DKT.showChat + '</button><button type="button" class="bfdk-pb bfdk-onfull" data-lv="dk-exitfull">' + DKT.exitFull + '</button>';
+  }
+  function dkChat(host, st) {
+    // NAMED (Dec 17 2026, LDVF) (fix 3, boards 3 and 6): the host's "Say something..." box and Send sit under both tabs, the Guests tab above them. BEFORE the box
+    // inside #bfdkChatPane (cmLayer(host) whole), hidden with the chat
+    var hs = host ? hostSay() : "", cl = cmLayer(host); if (host) cl = cl.slice(0, cl.length - hs.length);
+    var bar = host ? "" : '<div class="bflv-cbar" id="bflvCbar"><input class="bflv-cbox" id="bflvCbox" type="text" maxlength="150" enterkeyhint="send" autocomplete="off" placeholder="' + esc(TEXT.say) + '" aria-label="' + esc(TEXT.say) + '" hidden>' +
+      (st.mine ? "" : '<button type="button" class="bfdk-gb" data-lv="gifts">' + ICON.gift + '<span>' + DKT.gifts + '</span></button>') +
+      '<button type="button" class="bflv-round is-tip" data-lv="tip" aria-label="' + TEXT.tipBfc + '" hidden>' + coinImg(22) + '</button>' +
+      '<button type="button" class="bflv-round" data-lv="share" aria-label="' + TEXT.share + '">' + ICON.share + '</button><span class="bfdk-sp"></span>' +
+      '<button type="button" class="bflv-send" data-lv="send" hidden>' + TEXT.send + '</button></div>';
+    return '<aside class="bfdk-chat" id="bfdkChat" aria-label="' + DKT.chat + '">' + gStars() +
+      '<div class="bfdk-tabs" role="tablist"><button type="button" class="bfdk-tab" role="tab" data-lv="dk-tab-chat" aria-selected="true">' + DKT.chat + '</button>' +
+      (host ? '<button type="button" class="bfdk-tab" role="tab" data-lv="dk-tab-guests" aria-selected="false">' + DKT.guests + '</button>' : "") +
+      '<span class="bfdk-wn"><span data-dkeye="k">' + esc(dkCount(st.watching)) + '</span>' + TEXT.watchingN + '</span>' +
+      '<button type="button" class="bfdk-pb bfdk-hide" data-lv="dk-hidechat">' + DKT.hideChat + '</button></div>' +
+      '<div class="bfdk-pane" id="bfdkChatPane"><div class="bflv-prod' + (host ? " is-host" : "") + '" id="bflvProd" hidden></div>' + cl + bar + '</div>' +
+      (host ? '<div class="bfdk-pane bfdk-gpane" id="bfdkGpane" hidden><div class="bflv-gbody" id="bfdkGbody"></div></div><div class="bfdk-pane bfdk-hsay">' + hs + '</div>' : "") +
+      '<span id="bflvEye" hidden>' + esc(st.watching || 0) + '</span></aside>';
+  }
+  /* Board 1: the viewer. Every id the phone's watch uses is here, so the same code runs it. */
+  function dkWatchHtml(st) {
+    var host = st.host || {}, t0 = st.t0 || Date.parse(st.started_at || ""), ago = t0 ? " &middot; " + esc(DKT.started(minutesAgo(Date.now() - t0))) : "";
+    return '<div class="bfdk-main"><div class="bfdk-player" id="bfdkPlayer"><canvas class="bfdk-blur" id="bfdkBlur" width="64" height="36" aria-hidden="true"></canvas>' +
+      '<div class="bflv-stage" id="bflvStage"><video id="bflvVideo" muted playsinline autoplay></video></div>' +
+      dkPill(host, st.watching, false) + '<button type="button" class="bflv-pill" id="bflvPill" data-lv="sound">' + TEXT.tapSound + '</button>' +
+      // NAMED (Dec 17 2026, LDVF) (fix 5, board 7): + the Adjust camera bar inside the player, on the tile being framed. BEFORE it came after the title row
+      '<div class="bfdk-tr">' + gViewerHtml() + dkFullBtns() + '</div>' + dkBr(true) + '<div class="bfdk-frame" id="bfdkFrame" role="group" aria-label="' + DKT.adjust + '" hidden></div></div>' +
+      '<div class="bfdk-info">' + avatar(host, 44) + '<span class="bfdk-ttl"><b>' + esc(st.title || host.name) + '</b><span>' + esc(host.name) + ago + '</span></span>' +
+      (!st.following && !st.mine ? '<button type="button" class="bflv-follow" data-lvfollow="' + esc(host.id) + '">' + TEXT.follow + '</button>' : "") +
+      // Message is a link to Inbox with the host: it only opens Inbox and never sends anything (the owner's decision 3); Live itself never changes the address
+      (!st.mine && host.id ? '<a class="bfdk-ob bfdk-msg" href="/inbox.html?with=' + esc(encodeURIComponent(host.id)) + '">' + DKT.message + '</a>' : "") +
+      '<button type="button" class="bfdk-rb" data-lv="dk-share" aria-label="' + TEXT.share + '">' + ICON.share + '</button></div></div>' + dkChat(false, st);
+  }
+  /* Boards 3 and 6: the host. The photo's selection sits in the stage (a transformed box, so its fixed Remove and hint place as on the phone). */
+  function dkHostHtml() {
+    var me = dkMe(), dot = function (l, t) { return '<span class="bflv-dot" style="left:' + l + ';top:' + t + '"></span>'; };
+    return '<div class="bfdk-main"><div class="bfdk-player is-host" id="bfdkPlayer"><canvas class="bfdk-blur" id="bfdkBlur" width="64" height="36" aria-hidden="true"></canvas>' +
+      '<div class="bflv-stage" id="bflvStage"><div class="bflv-ph" id="bflvPh" hidden>' + dot("0", "0") + dot("100%", "0") + dot("0", "100%") + dot("100%", "100%") +
+      '<button type="button" class="bflv-rm" data-lv="phremove">' + TEXT.remove + '</button><span class="bflv-hint">' + DKT.drag + '</span></div></div>' +
+      dkPill(me, 0, true) + '<p class="bflv-slow" id="bflvSlow" role="status" hidden>' + TEXT.slowConn + '</p>' +
+      // NAMED (Dec 17 2026, LDVF) (fix 5, board 7): + the Adjust camera bar inside the player. BEFORE it came after the host's bar
+      '<div class="bfdk-tr">' + gPill() + dkFullBtns() + '</div>' + dkBr(false) + '<div class="bfdk-frame" id="bfdkFrame" role="group" aria-label="' + DKT.adjust + '" hidden></div></div>' +
+      '<div class="bfdk-hbar"><span class="bfdk-hlive" role="status" aria-label="' + TEXT.live + '"><b>LIVE</b><span id="bflvClock">00:00</span></span>' +
+      '<span class="bfdk-hw"><span data-dkeye="n">0</span>' + TEXT.watchingN + '</span><span class="bfdk-sp"></span>' +
+      '<button type="button" class="bfdk-hb" data-lv="product" aria-pressed="false">' + DKT.pin + '</button>' +
+      '<span class="bfdk-cw"><button type="button" class="bfdk-hb" id="bfdkCamBtn" data-lv="dk-cam" aria-expanded="false" aria-controls="bfdkCamPop">' + DKT.camLayout + '</button>' +
+      '<span class="bfdk-pop" id="bfdkCamPop" hidden><button type="button" class="bflv-mi" data-lv="dk-adjust">' + DKT.adjust + '</button><button type="button" class="bflv-mi" data-lv="photo">' + TEXT.photo + '</button></span></span>' +
+      '<button type="button" class="bfdk-hb is-red" data-lv="endlive">' + TEXT.endLive + '</button></div>' +
+      '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' +
+      '<input type="file" id="bflvPick" accept="image/*" hidden></div>' + dkChat(true, { watching: 0 });
+  }
+  /* After a desktop watch or Go live screen is shown: "You" into the stage, the view, the tick. */
+  function dkStart(host) {
+    var stg = document.getElementById("bflvStage"), y = document.getElementById("bflvGyou");
+    if (y && stg) stg.appendChild(y);
+    S.dkView = S.dkView || "standard"; S.dkTab = "chat"; if (!host) S.dkFit = "fit";
+    clearInterval(S.dkT); S.dkT = setInterval(dkTick, 100);
+    dkCtlWire();   // NAMED (Dec 17 2026, LDVF) (fix 1). BEFORE none
+    dkMark();
+  }
+  /* NAMED (Dec 17 2026, LDVF) (fix 1, board 1): the view controls (Fit and Fill, Standard, Theater, Full screen) and the frame buttons rest hidden, as a video
+     player's do. A mouse move (or press) over the player shows them; DK_IDLE (3 s) without one hides them again. A keyboard focus in them shows them
+     and keeps them shown while it stays (they never leave the tab order). BEFORE they were always shown. */
+  function dkCtlWire() {
+    var p = document.getElementById("bfdkPlayer"); if (!p || p.getAttribute("data-dkctl")) return;
+    p.setAttribute("data-dkctl", "1");
+    ["pointermove", "pointerdown", "focusin"].forEach(function (t) { p.addEventListener(t, dkCtl); });
+  }
+  function dkCtl() {
+    var p = document.getElementById("bfdkPlayer"); if (!p) return false;
+    p.classList.add("is-ctl"); clearTimeout(S.dkCtlT);
+    S.dkCtlT = setTimeout(function () { p.classList.remove("is-ctl"); }, DK_IDLE);
+    return true;
+  }
+  function dkStop() {
+    clearInterval(S.dkT); S.dkT = null; clearTimeout(S.dkCtlT); dkFrameEnd(true);   // NAMED (Dec 17 2026, LDVF): + clearTimeout(S.dkCtlT). BEFORE without
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { /* already out */ });
+    S.dkView = "standard"; S.dkChatOff = false; S.dkTab = "chat";
+  }
+  /* Watching another live from LIVE NOW: the open one closes first, as Back does. A guest stays where they are. */
+  function dkLeave() {
+    if (S.g && S.g.gp) return false;
+    dkFrameEnd(true); S.watching = null; cmStop();
+    if (S.viewer) { S.viewer.close(); S.viewer = null; }
+    if (S.statusTimer) { clearInterval(S.statusTimer); S.statusTimer = null; }
+    return true;
+  }
+  function dkTick() {
+    if (!S.dk || !S.root || S.root.hidden) return;
+    var pl = dkPlace(); if (!pl) return;
+    var b = document.getElementById("bfdkBlur"), src = S.host && S.host.live ? S.host.cv : S.video;
+    if (b && src && (src.videoWidth || src.width)) { try { b.getContext("2d").drawImage(src, 0, 0, b.width, b.height); } catch (e) { /* not ready */ } }
+    var e1 = document.getElementById("bflvEye"), n = e1 ? Number(e1.textContent) || 0 : 0;
+    Array.prototype.forEach.call(S.root.querySelectorAll("[data-dkeye]"), function (x) { var t = x.getAttribute("data-dkeye") === "n" ? n.toLocaleString("en-US") : dkCount(n); if (x.textContent !== t) x.textContent = t; });
+    if (S.dkF) { if (S.dkF.lay !== dkLay() || !dkFrameRect()) dkFrameEnd(true); else dkFramePlace(); }
+    if (S.g && S.g.gp) { gYou(); dkGuestBtn(); }
+    dkFbs();   // NAMED (Dec 17 2026, LDVF) (fix 5). BEFORE none
+  }
+  function dkFrameDims() {
+    var h = S.host; if (h && h.live && h.cv) return [h.cv.width, h.cv.height];
+    var v = S.video; return v && v.videoWidth ? [v.videoWidth, v.videoHeight] : [VIDEO.width, VIDEO.height];
+  }
+  /* The player's height and the stage's box in it: a wide stream fills a 16:9 player; an upright one is Fit (whole, the blurred sides
+     around it) or Fill (the full width, cropped top and bottom). In full screen with the chat shown, the stage stays left of the chat. */
+  function dkPlace() {
+    var r = S.root, p = document.getElementById("bfdkPlayer"), stg = document.getElementById("bflvStage"); if (!S.dk || !r || !p || !stg) return null;
+    var d = dkFrameDims(), fw = d[0], fh = d[1], up = fh > fw, hosting = !!(S.host && S.host.live), full = r.classList.contains("is-full");
+    r.classList.toggle("is-upright", up && !hosting);
+    if (!full) {
+      var w = p.clientWidth, room = Math.max(240, window.innerHeight - p.getBoundingClientRect().top - (hosting ? DK_ROOM.host : DK_ROOM.viewer));
+      var ph = Math.round(up ? Math.min(w * 0.84, room) : Math.min(w * fh / fw, room)) + "px";
+      if (p.style.height !== ph) p.style.height = ph;
+    } else if (p.style.height) p.style.height = "";
+    var PW = p.clientWidth, PH = p.clientHeight, aw = PW;
+    // NAMED (Dec 17 2026, LDVF) (fix 4, board 5): in full screen the stream fills the monitor under the see-through chat; only an upright stream (Fit's blurred
+    // sides) centres in the room left of the chat. BEFORE if (full && !r.classList.contains("chat-off")), every stream left of the chat
+    if (full && up && !r.classList.contains("chat-off")) { var ch = document.getElementById("bfdkChat"); if (ch) aw = Math.max(200, Math.round(ch.getBoundingClientRect().left - p.getBoundingClientRect().left - 16)); }
+    var sw, sh;
+    // NAMED (Dec 17 2026, LDVF) (fix 6): while guests are on screen an upright stream shows whole (Fill would crop their tiles off the top or bottom); the
+    // viewer's Fill comes back when they leave. BEFORE Fill cropped with guests on too
+    var guests = gOn().length > 0;
+    if (up && !hosting && S.dkFit === "fill" && !guests) { sw = aw; sh = aw * fh / fw; } else { var s = Math.min(aw / fw, PH / fh); sw = fw * s; sh = fh * s; }
+    var box = [Math.round((aw - sw) / 2), Math.round((PH - sh) / 2), Math.round(sw), Math.round(sh)];
+    stg.style.left = box[0] + "px"; stg.style.top = box[1] + "px"; stg.style.width = box[2] + "px"; stg.style.height = box[3] + "px";
+    return { player: [PW, PH], stage: box, area: aw, fit: S.dkFit || "fit", upright: up, guests: guests };   // NAMED (Dec 17 2026, LDVF): + guests
+  }
+  function dkMark() {
+    var r = S.root; if (!r || !S.dk) return;
+    var v = S.dkView || "standard", fill = S.dkFit === "fill";
+    r.classList.toggle("is-full", v === "full"); r.classList.toggle("is-theater", v === "theater"); r.classList.toggle("chat-off", v === "full" && !!S.dkChatOff);
+    Array.prototype.forEach.call(r.querySelectorAll("[data-lv^='dk-view-']"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lv") === "dk-view-" + v)); });
+    Array.prototype.forEach.call(r.querySelectorAll("[data-lv='dk-fit'],[data-lv='dk-fill']"), function (b) { b.setAttribute("aria-pressed", String((b.getAttribute("data-lv") === "dk-fill") === fill)); });
+    dkPlace();
+  }
+  /* Standard, Theater, Full screen (the browser's full screen, of the whole page, so every sheet still shows over it). */
+  function dkView(v) {
+    if (!S.root || !S.dk) return null;
+    S.dkView = v === "theater" || v === "full" ? v : "standard";
+    var de = document.documentElement;
+    if (S.dkView === "full") { if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(function () { S.dkView = "standard"; dkMark(); }); }
+    else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { /* already out */ });
+    dkMark();
+    return S.dkView;
+  }
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && S.dkView === "full") { S.dkView = "standard"; dkMark(); } });
+  function dkTab(t) {
+    S.dkTab = t === "guests" ? "guests" : "chat"; var r = S.root; if (!r) return S.dkTab;
+    Array.prototype.forEach.call(r.querySelectorAll(".bfdk-tab"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-lv") === "dk-tab-" + S.dkTab)); });
+    var c = document.getElementById("bfdkChatPane"), g = document.getElementById("bfdkGpane"); if (c) c.hidden = S.dkTab !== "chat"; if (g) g.hidden = S.dkTab !== "guests";
+    return S.dkTab;
+  }
+  /* The host's Guests tab: the sheet's own content (Requests, Invite, On screen; Accept, Decline, Invite, Mute, Remove), the 8 layouts last. */
+  function dkGuests(tab) {
+    var C = S.cm, G = gState(); if (!C || !C.host) return Promise.resolve(null);
+    G.tab = ["requests", "invite", "on"].indexOf(tab) !== -1 ? tab : (G.tab || "requests");
+    dkTab("guests");
+    return call("GET", "/api/live/" + encodeURIComponent(C.id) + "/guests").then(function (r) {
+      var box = document.getElementById("bfdkGbody"); if (!box) return null;
+      if (!r.ok) { box.innerHTML = '<p class="bflv-muted">' + esc(r.body.error || TEXT.loadErr) + '</p>'; return box; }
+      G.list = r.body; G.snap = Object.assign({}, G.snap || {}, { layout: r.body.layout, on: r.body.on, host: r.body.host }); G.waiting = r.body.waiting || 0; gCount();
+      box.innerHTML = gSheetHtml(r.body, G.tab);
+      return box;
+    });
+  }
+  function dkLayHtml(cur) {
+    cur = DK_LAYS.indexOf(cur) !== -1 ? cur : "boxes";
+    return '<div class="bflv-lbl">' + DKT.guestLayout + '</div><div class="bfdk-lays" role="group" aria-label="' + DKT.guestLayout + '">' + DK_LAYS.map(function (k) {
+      return '<button type="button" class="bfdk-lay" data-lv="g-lay-' + k + '" aria-pressed="' + (k === cur) + '"><span class="bfdk-lpic" aria-hidden="true">' + dkPic(k) + '</span><span class="bfdk-lname">' + DKT.lays[k] + '</span></button>';
+    }).join("") + '</div><p class="bflv-gnote">' + DKT.layNote + '</p>';
+  }
+  /* Each tile's picture is drawn from the layout itself (3 guests). */
+  function dkPic(k) {
+    var t = k.indexOf("boxes") === 0 ? [[0, 0, DK.W, DK.H, 1]].concat(dkBoxes(k, 3)) : dkCells(k, 3).map(function (r, i) { return i ? r : r.concat(1); });
+    return t.map(function (r) {
+      return '<i' + (r[4] ? ' class="is-host"' : "") + ' style="left:' + (100 * r[0] / DK.W).toFixed(1) + '%;top:' + (100 * r[1] / DK.H).toFixed(1) + '%;width:' + (100 * r[2] / DK.W).toFixed(1) + '%;height:' + (100 * r[3] / DK.H).toFixed(1) + '%"></i>';
+    }).join("");
+  }
+  /* The host's stage: a tap on a guest's tile opens its menu (with Adjust camera); in the Boxes layouts a drag moves the box. */
+  function dkWire() {
+    var st = document.getElementById("bflvStage"); if (!st || st.getAttribute("data-dk")) return;
+    st.setAttribute("data-dk", "1");
+    var grab = null;
+    function hit(cx, cy) {
+      var h = S.host; if (!h || !h.live || !gOn().length) return null;
+      var b = st.getBoundingClientRect(), s = b.width / DK.W, x = (cx - b.left) / s, y = (cy - b.top) / s, ts = dkTiles(h);
+      for (var i = ts.length - 1; i >= 0; i--) { var t = ts[i]; if (t.guest && x >= t.r[0] && x <= t.r[0] + t.r[2] && y >= t.r[1] && y <= t.r[1] + t.r[3]) return { t: t, s: s, b: b }; }
+      return null;
+    }
+    st.addEventListener("pointerdown", function (e) {
+      if (grab || S.dkF || e.button > 0) return;
+      if (e.target && e.target.closest && e.target.closest(".bfdk-fb")) return;   // NAMED (Dec 17 2026, LDVF) (fix 5): a frame button is not its tile. BEFORE none
+      var g = hit(e.clientX, e.clientY); if (!g) return;
+      e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch (z) { /* not captured */ }
+      grab = { id: e.pointerId, g: g, x0: e.clientX, y0: e.clientY, r0: g.t.r.slice(), moved: false };
+    });
+    st.addEventListener("pointermove", function (e) {
+      if (!grab || e.pointerId !== grab.id) return;
+      var dx = e.clientX - grab.x0, dy = e.clientY - grab.y0;
+      if (!grab.moved && Math.hypot(dx, dy) < 8) return;
+      grab.moved = true;   // a slide is never a tap, so it opens no menu in a tiled layout either
+      if (!grab.g.t.drag) return;
+      gMenuClose();
+      var c = dkClamp(grab.r0[0] + dx / grab.g.s, grab.r0[1] + dy / grab.g.s, grab.r0[2], grab.r0[3]);
+      (S.dkBoxes || (S.dkBoxes = {}))[grab.g.t.id] = { lay: dkLay(), x: c[0], y: c[1] };
+    });
+    function up(e) {
+      if (!grab || e.pointerId !== grab.id) return;
+      var g = grab; grab = null; if (g.moved || !S.root) return;
+      var rr = S.root.getBoundingClientRect(), r = g.g.t.r, s = g.g.s;
+      gMenu(g.g.t.id, [g.g.b.left - rr.left + r[0] * s, g.g.b.top - rr.top + r[1] * s, r[2] * s, r[3] * s]);
+    }
+    st.addEventListener("pointerup", up);
+    st.addEventListener("pointercancel", function (e) { if (grab && e.pointerId === grab.id) grab = null; });
+    document.addEventListener("pointerdown", function (e) {
+      if (!S.g || !S.g.menu) return;
+      if (e.target.closest && e.target.closest("#bflvGmenu")) return;
+      gMenuClose();
+    }, true);
+  }
+
+  /* ── board 7: framing. The host frames their own camera (Camera layout, Adjust camera) or any guest's tile (its menu); a desktop
+     guest frames their own (Adjust camera in their controls; sent to the host by signal). Zoom by the slider, plus and minus or the
+     wheel; drag to move; Reset; Done. Kept per person per layout, in memory. ── */
+  function dkFrameRect() {
+    var F = S.dkF; if (!F) return null;
+    if (F.guest) {
+      var gp = S.g && S.g.gp, tr = gp && gp.camS && gp.camS.getVideoTracks()[0], cs = tr && tr.getSettings ? tr.getSettings() : {};
+      return gp && gp.tile ? { r: gp.tile, sw: cs.width || 640, sh: cs.height || 360 } : null;
+    }
+    var h = S.host; if (!h || !h.live) return null;
+    var t = dkTiles(h).filter(function (x) { return x.id === F.who; })[0]; if (!t) return null;
+    var v = F.who === "host" ? h.video : S.g && S.g.peers[F.who] && S.g.peers[F.who].video;
+    return { r: t.r, sw: v && v.videoWidth || 0, sh: v && v.videoHeight || 0 };
+  }
+  function dkFrameStart(who) {
+    var stg = document.getElementById("bflvStage"), bar = document.getElementById("bfdkFrame"); if (!S.dk || !stg || !bar) return null;
+    if (S.dkView === "full") dkView("standard");
+    dkFrameEnd(true);
+    var guest = who === "me", lay = dkLay(), z = guest ? S.dkMyZ && S.dkMyZ[lay] : dkZ(lay, who);
+    S.dkF = { who: who, lay: lay, guest: guest, z: z ? { k: z.k, fx: z.fx, fy: z.fy } : { k: 1, fx: 0, fy: 0 } };
+    if (!dkFrameRect()) { S.dkF = null; return null; }
+    var o = document.createElement("div"); o.className = "bfdk-fsel"; o.id = "bfdkFsel"; o.innerHTML = '<span>' + DKT.drag + '</span>'; stg.appendChild(o);
+    bar.innerHTML = '<b>' + DKT.adjust + '</b><button type="button" class="bfdk-zb" data-lv="dk-zout" aria-label="' + DKT.zoomOut + '">&minus;</button>' +
+      '<input type="range" id="bfdkZoom" min="' + (DK_ZMIN * 100) + '" max="' + (ZOOM_MAX * 100) + '" step="1" value="100" aria-label="' + DKT.zoom + '">' +
+      '<button type="button" class="bfdk-zb" data-lv="dk-zin" aria-label="' + DKT.zoomIn + '">+</button>' +
+      '<button type="button" class="bfdk-hb" data-lv="dk-zreset">' + DKT.reset + '</button><button type="button" class="bfdk-hb is-on" data-lv="dk-zdone">' + DKT.done + '</button>';
+    bar.hidden = false;
+    var pl = document.getElementById("bfdkPlayer"); if (pl) pl.classList.add("is-framing");   // NAMED (Dec 17 2026, LDVF) (fix 5). BEFORE none
+    bar.querySelector("#bfdkZoom").addEventListener("input", function () { if (S.dkF) { S.dkF.z.k = Number(this.value) / 100; dkFrameApply(false); } });
+    dkFrameWire(o); dkFrameApply(false);
+    return S.dkF;
+  }
+  function dkFrameWire(o) {
+    var drag = null;
+    o.addEventListener("pointerdown", function (e) {
+      if (e.button > 0) return;
+      e.preventDefault(); e.stopPropagation(); try { o.setPointerCapture(e.pointerId); } catch (x) { /* not captured */ }
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; o.classList.add("is-grab");
+    });
+    o.addEventListener("pointermove", function (e) {
+      var F = S.dkF, R = dkFrameRect(), stg = document.getElementById("bflvStage"); if (!drag || e.pointerId !== drag.id || !F || !R || !stg) return;
+      var s = stg.clientWidth / DK.W;
+      F.z.fx += (e.clientX - drag.x) / s / R.r[2]; F.z.fy += (e.clientY - drag.y) / s / R.r[3]; drag.x = e.clientX; drag.y = e.clientY;
+      dkFrameApply(false);
+    });
+    function up(e) { if (drag && e.pointerId === drag.id) { drag = null; o.classList.remove("is-grab"); dkFrameApply(true); } }
+    o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
+    o.addEventListener("wheel", function (e) { if (!S.dkF) return; e.preventDefault(); dkFrameZoom(e.deltaY < 0 ? DK_ZSTEP : -DK_ZSTEP); }, { passive: false });
+  }
+  function dkFrameZoom(d) { var F = S.dkF; if (!F) return null; F.z.k = Math.round((F.z.k + d) * 100) / 100; dkFrameApply(false); return F.z.k; }
+  /* The clamp, then the host's map (or, for a guest, their own copy and a signal at most every 200 ms, the last one always sent). */
+  function dkFrameApply(send) {
+    var F = S.dkF, R = dkFrameRect(); if (!F || !R) return;
+    dkZClamp(F.z, R.r, R.sw, R.sh);
+    if (F.guest) {
+      (S.dkMyZ || (S.dkMyZ = {}))[F.lay] = { k: F.z.k, fx: F.z.fx, fy: F.z.fy };
+      var now = Date.now(); clearTimeout(F.sendT);
+      if (send || now - (F.sent || 0) >= 200) { F.sent = now; gSig(S.g.gp.host, { frame: { lay: F.lay, k: F.z.k, fx: F.z.fx, fy: F.z.fy } }); }
+      else F.sendT = setTimeout(function () { if (S.dkF === F) dkFrameApply(true); }, 220);
+    } else dkZSet(F.lay, F.who, { k: F.z.k, fx: F.z.fx, fy: F.z.fy });
+    dkFramePlace();
+  }
+  function dkFramePlace() {
+    var F = S.dkF, o = document.getElementById("bfdkFsel"), stg = document.getElementById("bflvStage"), R = dkFrameRect(); if (!F || !o || !stg || !R) return;
+    var s = stg.clientWidth / DK.W, r = R.r;
+    o.style.left = Math.round(r[0] * s) + "px"; o.style.top = Math.round(r[1] * s) + "px"; o.style.width = Math.round(r[2] * s) + "px"; o.style.height = Math.round(r[3] * s) + "px";
+    var zi = document.getElementById("bfdkZoom"); if (zi && document.activeElement !== zi) zi.value = String(Math.round(F.z.k * 100));
+    // NAMED (Dec 17 2026, LDVF) (fix 5, board 7): the bar sits on the framed tile, at its foot, centred on it and kept inside the player. BEFORE under the player
+    var bar = document.getElementById("bfdkFrame"), p = document.getElementById("bfdkPlayer");
+    if (bar && p && !bar.hidden) {
+      var bw = bar.offsetWidth, bh = bar.offsetHeight, cx = stg.offsetLeft + (r[0] + r[2] / 2) * s, by = stg.offsetTop + (r[1] + r[3]) * s - bh - 10;
+      bar.style.left = Math.round(Math.min(Math.max(cx - bw / 2, 8), p.clientWidth - bw - 8)) + "px";
+      bar.style.top = Math.round(Math.min(Math.max(by, 8), p.clientHeight - bh - 8)) + "px";
+    }
+  }
+  function dkFrameReset() {
+    var F = S.dkF; if (!F) return null;
+    F.z = { k: 1, fx: 0, fy: 0 }; clearTimeout(F.sendT);
+    if (F.guest) { if (S.dkMyZ) delete S.dkMyZ[F.lay]; if (S.g && S.g.gp) gSig(S.g.gp.host, { frame: { lay: F.lay, reset: true } }); }
+    else if (S.dkZ && S.dkZ[F.lay]) delete S.dkZ[F.lay][F.who];
+    dkFramePlace();
+    return F.z;
+  }
+  function dkFrameEnd(quiet) {
+    var F = S.dkF; S.dkF = null;
+    var o = document.getElementById("bfdkFsel"); if (o && o.parentNode) o.parentNode.removeChild(o);
+    var b = document.getElementById("bfdkFrame"); if (b) { b.hidden = true; b.innerHTML = ""; }
+    var pl = document.getElementById("bfdkPlayer"); if (pl) pl.classList.remove("is-framing");   // NAMED (Dec 17 2026, LDVF) (fix 5). BEFORE none
+    if (F) clearTimeout(F.sendT);
+    if (F && F.guest && !quiet && S.g && S.g.gp) gSig(S.g.gp.host, { frame: { lay: F.lay, k: F.z.k, fx: F.z.fx, fy: F.z.fy } });
+  }
+  /* A desktop guest of a wide (desktop host's) live: Adjust camera beside their mic, camera and flip. */
+  function dkGuestBtn() {
+    var c = document.getElementById("bflvGctl"); if (!c || !S.dk) return;
+    var b = document.getElementById("bfdkGadj");
+    if (!b) {
+      b = document.createElement("button"); b.type = "button"; b.id = "bfdkGadj"; b.className = "bflv-gc"; b.setAttribute("data-lv", "dk-adjust-me"); b.setAttribute("aria-label", DKT.adjust);
+      b.innerHTML = ICON.layout; c.insertBefore(b, c.querySelector(".bflv-gleave"));
+    }
+    var gp = S.g && S.g.gp, v = S.video; b.hidden = !(gp && gp.mode === "video" && v && v.videoWidth > v.videoHeight);
+  }
+  /* NAMED (Dec 17 2026, LDVF) (fix 5, board 7): a small frame button on each tile this screen may frame: the host's on every tile (their own and each guest's),
+     a desktop guest's on their own. It opens Adjust camera on that tile; the tile menu's Adjust camera stays. The host's own tile, when it is
+     the whole stream, has it under the top band, left (right in Boxes left, where the boxes are). BEFORE none */
+  function dkFbs() {
+    var stg = document.getElementById("bflvStage"); if (!S.dk || !stg) return [];
+    var h = S.host, s = stg.clientWidth / DK.W, list = [], gp = S.g && S.g.gp, me = (S.g && S.g.snap && S.g.snap.host) || {};
+    var at = function (who, name, r) { list.push({ who: who, name: name, x: (r[0] + r[2]) * s - 36, y: r[1] * s + 6 }); };
+    if (h && h.live) dkTiles(h).forEach(function (t) {
+      if (t.id === "empty") return;
+      if (t.full) { var fx = dkLay() === "boxes_left" && gOn().length ? (DK.W - DK.side) * s - 30 : DK.side * s; list.push({ who: "host", name: me.name || "", x: fx, y: DK.top * s }); return; }
+      at(t.host ? "host" : t.id, t.host ? me.name || "" : t.guest.name || "", t.r);
+    });
+    else if (gp && gp.tile) { var gb = document.getElementById("bfdkGadj"); if (gb && !gb.hidden) at("me", "", gp.tile); }
+    var box = document.getElementById("bfdkFbs");
+    if (!box) { box = document.createElement("div"); box.id = "bfdkFbs"; box.className = "bfdk-fbs"; stg.appendChild(box); }
+    var key = list.map(function (f) { return f.who + "|" + f.name; }).join(",");
+    if (box.getAttribute("data-k") !== key) {
+      box.setAttribute("data-k", key);
+      box.innerHTML = list.map(function (f) { return '<button type="button" class="bfdk-fb" data-lv="dk-fb" data-dkwho="' + esc(f.who) + '" aria-label="' + esc(DKT.adjust + (f.name ? ": " + f.name : "")) + '">' + ICON.layout + '</button>'; }).join("");
+    }
+    Array.prototype.forEach.call(box.children, function (b, i) { var f = list[i]; if (!f) return; b.style.left = Math.round(f.x) + "px"; b.style.top = Math.round(f.y) + "px"; });
+    return list;
+  }
+  /* The gift picker (bf-gifts.js, unchanged) opens inside the chat panel: its sheet moves into the panel, without the page dim. */
+  function dkPanelSheet(sh) {
+    var ch = document.getElementById("bfdkChat"); if (!S.dk || !sh || !sh.el || !ch) return sh;
+    if (sh.dim && sh.dim.parentNode) sh.dim.parentNode.removeChild(sh.dim);
+    sh.el.classList.add("bfdk-inpanel"); ch.appendChild(sh.el);
+    if (S.dkChatOff) { S.dkChatOff = false; dkMark(); }
+    return sh;
+  }
+  /* A phone watching a wide (desktop host's) stream: the stage takes the stream's shape across the screen, so the whole picture shows. */
+  function wideFit() {
+    if (S.dk) return false;
+    var v = S.video, st = v && v.parentNode; if (!v || !st || !S.root || !(v.videoWidth > v.videoHeight)) return false;
+    var r = S.root.getBoundingClientRect(), h = Math.round(r.width * v.videoHeight / v.videoWidth);
+    st.style.top = Math.round((r.height - h) / 2) + "px"; st.style.height = h + "px";
+    return true;
+  }
+  function dkAct(k, a) {
+    if (k.indexOf("dk-view-") === 0) return dkView(k.slice(8));
+    if (k === "dk-exitfull") return dkView("standard");
+    if (k === "dk-hidechat" || k === "dk-showchat") { S.dkChatOff = k === "dk-hidechat"; dkMark(); return S.dkChatOff; }
+    if (k === "dk-fit" || k === "dk-fill") { S.dkFit = k.slice(3); dkMark(); return S.dkFit; }
+    // Message only opens Inbox with the host; it never sends anything (the owner's decision 3)
+    if (k === "dk-share") return cmShare();
+    if (k === "dk-search") { if (S.host && S.host.live) return null; closeAll(); if (window.BFHomeTabs && window.BFHomeTabs.openSearch) window.BFHomeTabs.openSearch(); return "search"; }
+    if (k === "dk-now") { if (!dkLeave()) return null; return open(S.from); }
+    if (k === "dk-tab-chat") return dkTab("chat");
+    if (k === "dk-tab-guests") return dkGuests();
+    if (k === "dk-cam") { var pop = document.getElementById("bfdkCamPop"); if (pop) { pop.hidden = !pop.hidden; a.setAttribute("aria-expanded", String(!pop.hidden)); } return pop ? !pop.hidden : null; }
+    if (k === "dk-adjust") return dkFrameStart("host");
+    if (k === "dk-adjust-me") return dkFrameStart("me");
+    if (k === "dk-fb") return dkFrameStart(a.getAttribute("data-dkwho"));   // NAMED (Dec 17 2026, LDVF) (fix 5). BEFORE none
+    if (k === "dk-zin") return dkFrameZoom(DK_ZSTEP);
+    if (k === "dk-zout") return dkFrameZoom(-DK_ZSTEP);
+    if (k === "dk-zreset") return dkFrameReset();
+    if (k === "dk-zdone") return dkFrameEnd(false);
+    return null;
+  }
+  // the Camera layout pop-up closes on any click outside its button
+  document.addEventListener("click", function (e) {
+    var pop = document.getElementById("bfdkCamPop"); if (!pop || pop.hidden) return;
+    if (e.target && e.target.closest && e.target.closest("#bfdkCamBtn")) return;
+    pop.hidden = true; var b = document.getElementById("bfdkCamBtn"); if (b) b.setAttribute("aria-expanded", "false");
+  }, true);
+
+  /* The desktop CSS: its own style element, added only when a desktop screen opens; every rule is under #bflv.bflv-dk (or a desktop sheet).
+     Its colours are the Live screens' own (checkThemeSpectrums: "LDV desktop Live: owner approved Dec 16 2026"). */
+  // the last two rules: the gift picker's price chips (All to $25) all in the panel's width, as on board 2 (bf-gifts.js's own gap 6px and padding 0 11px are a phone's)
+  // NAMED (Dec 17 2026, LDVF): fix 1 the .bfdk-br/.bfdk-fb opacity rules (BEFORE always shown); fix 5 .bfdk-frame absolute in the player (BEFORE align-self:center under it), .bfdk-fbs/.bfdk-fb and is-framing (BEFORE none); fix 3 .bfdk-hsay (BEFORE none)
+  var DK_CSS = [
+    "#bflv.bflv-dk{bottom:0;z-index:2147483200}",
+    "#bflv.bflv-dk .bfdk-top{flex:none;height:64px;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid #1B2547}",
+    "#bflv.bflv-dk .bfdk-logo{flex:none;width:156px;font-size:19px;font-weight:800;color:#E6EAF5;text-decoration:none}",
+    "#bflv.bflv-dk .bfdk-logo b{color:var(--bf-accent-a, #22D3EE);font-weight:800}",
+    "#bflv.bflv-dk .bfdk-search{width:min(420px,40vw);height:38px;box-sizing:border-box;border-radius:19px;border:1px solid #2B3A6B;background:#0B1022;color:#6B7699;text-align:left;padding:0 16px;font-family:inherit;font-size:14px;cursor:text}",
+    "#bflv.bflv-dk .bfdk-me{margin-left:auto;display:flex;text-decoration:none;color:inherit}",
+    "#bflv.bflv-dk .bfdk-body{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:20px;padding:0 20px 0 0}",
+    "#bflv.bflv-dk .bfdk-body.is-plain{grid-template-columns:200px minmax(0,1fr)}",
+    "#bflv.bflv-dk .bfdk-nav{min-height:0;overflow-y:auto;border-right:1px solid #1B2547;padding:20px 12px;display:flex;flex-direction:column;gap:4px}",
+    "#bflv.bflv-dk .bfdk-nl{display:flex;align-items:center;flex:none;width:100%;height:42px;box-sizing:border-box;padding:0 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:#C9D1E6;text-decoration:none;font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}",
+    "#bflv.bflv-dk .bfdk-nl:hover{background:#0D1328}",
+    "#bflv.bflv-dk .bfdk-nl.is-on{background:#0F2A3A;border-color:#2B3A6B;color:#FFFFFF}",
+    "#bflv.bflv-dk .bfdk-nh{margin:20px 14px 6px;font-size:11px;font-weight:700;letter-spacing:1.6px;color:#8E9BBF}",
+    "#bflv.bflv-dk .bfdk-nw{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:7px 14px;border-radius:10px;border:0;background:transparent;color:#E6EAF5;font-family:inherit;font-size:14px;cursor:pointer;text-align:left}",
+    "#bflv.bflv-dk span.bfdk-nw{cursor:default}",
+    "#bflv.bflv-dk .bfdk-nw.is-on{background:#0D1328}",
+    "#bflv.bflv-dk .bfdk-nw > span:not(.bflv-av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#bflv.bflv-dk .bfdk-nw > .bflv-av{flex:none}",
+    "#bflv.bflv-dk .bfdk-nw em{font-style:normal;font-size:11.5px;color:#A9B3CC}",
+    "#bflv.bflv-dk .bfdk-main{min-width:0;min-height:0;overflow-y:auto;padding:20px 0;display:flex;flex-direction:column;gap:14px}",
+    "#bflv.bflv-dk .bfdk-main.bfdk-plain{max-width:760px;padding-left:4px}",
+    "#bflv.bflv-dk .bfdk-player{position:relative;flex:none;height:380px;border-radius:16px;overflow:hidden;background:#0B1022;border:1px solid #1B2547}",
+    "#bflv.bflv-dk .bfdk-blur{position:absolute;left:-40px;top:-40px;width:calc(100% + 80px);height:calc(100% + 80px);filter:blur(28px) brightness(.55);pointer-events:none}",
+    "#bflv.bflv-dk .bfdk-player .bflv-stage{transform:translateZ(0);overflow:hidden}",
+    "#bflv.bflv-dk .bflv-stage .bflv-ph{z-index:3}",
+    "#bflv.bflv-dk .bfdk-hpill{left:12px;top:12px;z-index:4;max-width:calc(50% - 24px);height:34px;padding:0 12px 0 4px;border-radius:17px;background:rgba(5,7,15,.72)}",
+    "#bflv.bflv-dk .bfdk-hpill .bflv-hwho{min-width:0}",
+    "#bflv.bflv-dk .bfdk-hpill .bflv-hname{font-size:13px}",
+    "#bflv.bflv-dk .bfdk-hpill .bflv-wc{flex:none}",
+    "#bflv.bflv-dk .bfdk-ltag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:1px;line-height:16px;color:#FFFFFF;border:1.5px solid var(--bf-accent-a, #22D3EE);border-radius:5px;padding:0 5px}",
+    "#bflv.bflv-dk .bflv-pill{top:12px;transform:translateX(-50%);z-index:4;padding:8px 14px;font-size:13px}",
+    "#bflv.bflv-dk .bfdk-tr{position:absolute;right:12px;top:12px;z-index:4;display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:calc(50% - 24px)}",
+    "#bflv.bflv-dk .bfdk-tr .bflv-jpill,#bflv.bflv-dk .bfdk-tr .bflv-gctl{position:relative;left:auto;right:auto;top:auto}",
+    "#bflv.bflv-dk .bfdk-tr .bflv-gwith{max-width:200px;white-space:nowrap}",
+    "#bflv.bflv-dk .bfdk-tr .bflv-gc{width:36px;height:36px;border-radius:18px}",
+    "#bflv.bflv-dk .bfdk-tr [hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-pb{display:inline-flex;align-items:center;height:34px;box-sizing:border-box;padding:0 14px;border-radius:17px;border:1px solid #2B3A6B;background:rgba(5,7,15,.72);color:#FFFFFF;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}",
+    "#bflv.bflv-dk .bfdk-tr .bfdk-onfull{display:none}",
+    "#bflv.bflv-dk.is-full .bfdk-tr .bfdk-onfull[data-lv=dk-exitfull],#bflv.bflv-dk.is-full.chat-off .bfdk-tr .bfdk-onfull[data-lv=dk-showchat]{display:inline-flex}",
+    "#bflv.bflv-dk .bfdk-br{position:absolute;right:12px;bottom:12px;z-index:4;display:flex;align-items:center;gap:6px}",
+    "#bflv.bflv-dk .bfdk-br > span{display:flex;gap:4px}",
+    "#bflv.bflv-dk .bfdk-br,#bflv.bflv-dk .bfdk-fb{opacity:0;transition:opacity .25s}",
+    "#bflv.bflv-dk .bfdk-player.is-ctl .bfdk-br,#bflv.bflv-dk .bfdk-br:focus-within,#bflv.bflv-dk .bfdk-player.is-ctl .bfdk-fb,#bflv.bflv-dk .bfdk-fb:focus{opacity:1}",
+    "#bflv.bflv-dk .bfdk-player.is-framing .bfdk-br,#bflv.bflv-dk .bfdk-player.is-framing .bfdk-fbs{display:none}",
+    "#bflv.bflv-dk .bfdk-fbs{position:absolute;left:0;top:0;right:0;bottom:0;z-index:6;pointer-events:none}",
+    "#bflv.bflv-dk .bfdk-fb{position:absolute;width:30px;height:30px;box-sizing:border-box;border-radius:15px;border:1px solid #2B3A6B;background:rgba(5,7,15,.72);color:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;pointer-events:auto}",
+    "#bflv.bflv-dk .bfdk-fb svg{width:16px;height:16px}",
+    "#bflv.bflv-dk .bfdk-vb{height:30px;box-sizing:border-box;padding:0 11px;border-radius:15px;border:1px solid #2B3A6B;background:rgba(5,7,15,.72);color:#FFFFFF;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}",
+    "#bflv.bflv-dk .bfdk-vb[aria-pressed=true]{border-color:var(--bf-accent-a, #22D3EE);background:#0F2A3A}",
+    "#bflv.bflv-dk .bfdk-br .bfdk-fit{display:none}",
+    "#bflv.bflv-dk.is-upright .bfdk-br .bfdk-fit{display:flex}",
+    "#bflv.bflv-dk .bfdk-info{display:flex;align-items:center;gap:12px;flex:none}",
+    "#bflv.bflv-dk .bfdk-ttl{flex:1;min-width:0}",
+    "#bflv.bflv-dk .bfdk-ttl b{display:block;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#bflv.bflv-dk .bfdk-ttl span{display:block;margin-top:2px;font-size:12.5px;color:#A9B3CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#bflv.bflv-dk .bfdk-ob{flex:none;display:inline-flex;align-items:center;text-decoration:none;height:36px;box-sizing:border-box;padding:0 16px;border-radius:18px;border:1.5px solid #C9D1E6;background:transparent;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}",
+    "#bflv.bflv-dk .bfdk-rb{flex:none;width:36px;height:36px;box-sizing:border-box;border-radius:18px;border:1px solid #2B3A6B;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}",
+    "#bflv.bflv-dk .bfdk-rb svg{width:18px;height:18px}",
+    "#bflv.bflv-dk .bfdk-hbar{display:flex;align-items:center;gap:10px;flex:none}",
+    "#bflv.bflv-dk .bfdk-hlive{display:inline-flex;align-items:center;gap:6px;height:30px;box-sizing:border-box;padding:0 10px;border-radius:6px;border:1.5px solid var(--bf-accent-a, #22D3EE);background:#0F2A3A;color:#FFFFFF;font-size:13px;font-weight:800}",
+    "#bflv.bflv-dk .bfdk-hw{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;background:#0D1328;font-size:13px;font-weight:700;white-space:pre}",
+    "#bflv.bflv-dk .bfdk-sp{flex:1}",
+    "#bflv.bflv-dk .bfdk-hb{height:36px;box-sizing:border-box;padding:0 16px;border-radius:18px;border:1.5px solid var(--bf-accent-a, #22D3EE);background:transparent;color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}",
+    "#bflv.bflv-dk .bfdk-hb[aria-pressed=true]{background:#0F2A3A}",
+    "#bflv.bflv-dk .bfdk-hb.is-red{border-color:#FCA5A5;color:#FCA5A5}",
+    "#bflv.bflv-dk .bfdk-hb.is-on{background:var(--bf-accent-a, #22D3EE);color:#070B18}",
+    "#bflv.bflv-dk .bfdk-cw{position:relative}",
+    "#bflv.bflv-dk .bfdk-pop{position:absolute;left:0;bottom:44px;z-index:8;width:190px;padding:2px 12px;border-radius:12px;background:#0D1328;border:1px solid #2B3A6B}",
+    "#bflv.bflv-dk .bfdk-pop[hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-pop .bflv-mi:last-child{border-bottom:0}",
+    "#bflv.bflv-dk .bflv-keep{position:static;font-size:12.5px;color:#A9B3CC}",
+    "#bflv.bflv-dk .bfdk-frame{position:absolute;left:0;top:0;z-index:7;display:flex;align-items:center;gap:10px;height:48px;box-sizing:border-box;padding:0 8px 0 18px;border-radius:24px;border:1px solid #2B3A6B;background:#0D1328}",
+    "#bflv.bflv-dk .bfdk-frame[hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-frame b{font-size:13.5px;font-weight:800;margin-right:4px}",
+    "#bflv.bflv-dk .bfdk-zb{width:30px;height:30px;border-radius:15px;border:1px solid #2B3A6B;background:transparent;color:#FFFFFF;font-family:inherit;font-size:18px;font-weight:700;line-height:1;padding:0;cursor:pointer}",
+    "#bflv.bflv-dk .bfdk-frame input[type=range]{width:160px;accent-color:var(--bf-accent-a, #22D3EE)}",
+    "#bflv.bflv-dk .bfdk-frame .bfdk-hb{height:32px;padding:0 14px}",
+    "#bflv.bflv-dk .bfdk-fsel{position:absolute;z-index:5;box-sizing:border-box;border:2px solid var(--bf-accent-a, #22D3EE);border-radius:10px;cursor:grab;touch-action:none}",
+    "#bflv.bflv-dk .bfdk-fsel.is-grab{cursor:grabbing}",
+    "#bflv.bflv-dk .bfdk-fsel span{position:absolute;left:50%;top:8px;transform:translateX(-50%);white-space:nowrap;padding:4px 10px;border-radius:12px;background:rgba(5,7,15,.78);font-size:12px;font-weight:700;color:#FFFFFF;pointer-events:none}",
+    "#bflv.bflv-dk .bfdk-chat{position:relative;margin:20px 0;min-height:0;box-sizing:border-box;border:1px solid #1B2547;border-radius:16px;background:#0B1022;display:flex;flex-direction:column;overflow:hidden}",
+    "#bflv.bflv-dk .bfdk-tabs{position:relative;z-index:1;flex:none;display:flex;align-items:flex-end;gap:18px;height:48px;box-sizing:border-box;padding:0 16px;border-bottom:1px solid #1B2547}",
+    "#bflv.bflv-dk .bfdk-tab{height:40px;padding:0;border:0;border-bottom:2px solid transparent;background:transparent;color:#A9B3CC;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}",
+    "#bflv.bflv-dk .bfdk-tab[aria-selected=true]{color:#FFFFFF;border-bottom-color:var(--bf-accent-a, #22D3EE)}",
+    "#bflv.bflv-dk .bfdk-wn{margin-left:auto;align-self:center;font-size:12px;color:#A9B3CC}",
+    "#bflv.bflv-dk .bfdk-tabs .bfdk-hide{display:none;align-self:center;height:28px;padding:0 10px;font-size:12px}",
+    "#bflv.bflv-dk.is-full .bfdk-tabs .bfdk-hide{display:inline-flex}",
+    "#bflv.bflv-dk.is-full .bfdk-wn{display:none}",
+    "#bflv.bflv-dk .bfdk-pane{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px;overflow:hidden}",
+    "#bflv.bflv-dk .bfdk-pane[hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-gpane{overflow-y:auto}",
+    "#bflv.bflv-dk .bfdk-pane.bfdk-hsay{flex:none;padding-top:0}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-prod,#bflv.bflv-dk .bfdk-pane .bflv-prod.is-off{position:static;display:flex;width:auto;max-width:none;height:60px;flex:none;box-sizing:border-box;padding:0 10px;gap:10px;border-radius:12px;background:#070B18}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-prod[hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-prod.is-host .bflv-pimg{width:40px;height:40px;border-radius:8px}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-prod.is-host .bflv-pt b{font-size:13px;white-space:nowrap;display:block}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-buy{height:36px;padding:0 16px;border-radius:10px}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cmts{position:static;width:auto;max-height:none;flex:1;min-height:0}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-c{background:transparent;padding:3px 0;border-radius:0}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-c.is-host{background:rgba(15,42,58,.85);padding:4px 8px;border-radius:10px}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-refused,#bflv.bflv-dk .bfdk-pane .bflv-reply{position:static;align-self:flex-start;margin:0}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-refused[hidden],#bflv.bflv-dk .bfdk-pane .bflv-reply[hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar{position:static;flex:none;flex-wrap:wrap;gap:8px}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar .bflv-cbox{flex:1 1 100%;height:40px}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar .bflv-round{width:36px;height:36px;box-sizing:border-box;border:1px solid #2B3A6B;background:transparent}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar .bflv-round.is-tip{border-color:#F2DC9A}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar .bflv-round[hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar:not(.is-host) .bflv-send,#bflv.bflv-dk .bfdk-pane .bflv-cbar:not(.is-host) .bflv-send[hidden]{display:inline-flex;align-items:center;height:36px;border-radius:18px}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar.is-host{flex-wrap:nowrap;width:auto}",
+    "#bflv.bflv-dk .bfdk-pane .bflv-cbar.is-host[hidden]{display:none}",
+    "#bflv.bflv-dk .bfdk-gb{display:inline-flex;align-items:center;gap:6px;height:36px;box-sizing:border-box;padding:0 14px;border-radius:18px;border:1.5px solid var(--bf-accent-a, #22D3EE);background:transparent;color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}",
+    "#bflv.bflv-dk .bfdk-gb svg{width:18px;height:18px}",
+    "#bflv.bflv-dk .bfdk-lays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}",
+    "#bflv.bflv-dk .bfdk-lay{position:relative;height:88px;box-sizing:border-box;border-radius:10px;border:1px solid #2B3A6B;background:#070B18;color:#E6EAF5;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;padding:0}",
+    "#bflv.bflv-dk .bfdk-lay[aria-pressed=true]{border-color:var(--bf-accent-a, #22D3EE);background:#0F2A3A}",
+    "#bflv.bflv-dk .bfdk-lpic{position:absolute;left:50%;top:8px;width:96px;height:54px;margin-left:-48px}",
+    "#bflv.bflv-dk .bfdk-lpic i{position:absolute;box-sizing:border-box;border-radius:2px;background:rgba(34,211,238,.55)}",
+    "#bflv.bflv-dk .bfdk-lpic i.is-host{background:#1B2547}",
+    "#bflv.bflv-dk .bfdk-lname{position:absolute;left:0;right:0;bottom:7px;text-align:center}",
+    "#bflv.bflv-dk.is-theater .bfdk-nav{display:none}",
+    "#bflv.bflv-dk.is-theater .bfdk-body{grid-template-columns:minmax(0,1fr) 340px;padding-left:20px}",
+    "#bflv.bflv-dk.is-full .bfdk-top,#bflv.bflv-dk.is-full .bfdk-nav,#bflv.bflv-dk.is-full .bfdk-info,#bflv.bflv-dk.is-full .bfdk-hbar,#bflv.bflv-dk.is-full .bflv-keep,#bflv.bflv-dk.is-full .bfdk-frame{display:none}",
+    "#bflv.bflv-dk.is-full .bfdk-body{display:block;position:relative;padding:0}",
+    "#bflv.bflv-dk.is-full .bfdk-main{height:100%;padding:0;overflow:hidden}",
+    "#bflv.bflv-dk.is-full .bfdk-player{position:absolute;inset:0;height:auto;border:0;border-radius:0}",
+    "#bflv.bflv-dk.is-full .bfdk-chat{position:absolute;right:16px;top:16px;bottom:16px;width:340px;margin:0;z-index:6;background:rgba(11,16,34,.55);border-color:rgba(43,58,107,.6)}",
+    "#bflv.bflv-dk.is-full.chat-off .bfdk-chat{display:none}",
+    "#bflv.bflv-dk.is-full .bfdk-tr,#bflv.bflv-dk.is-full .bfdk-br{right:372px}",
+    "#bflv.bflv-dk.is-full.chat-off .bfdk-tr,#bflv.bflv-dk.is-full.chat-off .bfdk-br{right:12px}",
+    ".bflv-sheet.bflv-dksheet{left:50%;right:auto;top:50%;bottom:auto;width:440px;max-height:calc(100vh - 80px);overflow-y:auto;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:22px;border:1px solid #2B3A6B;padding-bottom:24px}",
+    ".bflv-sheet.bflv-dksheet .bflv-grab{display:none}",
+    "#bflv.bflv-dk .bfcs.bfdk-inpanel{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:62%!important;margin:0;transform:none!important;border-radius:16px 16px 0 0;z-index:7}",
+    "#bflv.bflv-dk .bfcs.bfdk-inpanel .bfcs-grab{display:none}",
+    "#bflv.bflv-dk .bfcs.bfdk-inpanel .bflg-chips{gap:4px}",
+    "#bflv.bflv-dk .bfcs.bfdk-inpanel .bflg-chip{padding:0 8px}"
+  ].join("\n");
+
+  window.BFLive.dk = { MIN: DK_MIN, WIDE: WIDE, DK: DK, LAYS: DK_LAYS, ZMIN: DK_ZMIN, ZSTEP: DK_ZSTEP, CSS: DK_CSS, TEXT: DKT, now: dkNow, vidOf: vidOf, boxes: dkBoxes, cells: dkCells,
+    clamp: dkClamp, tiles: dkTiles, zclamp: dkZClamp, z: function () { return S.dkZ || {}; }, compose: dkCompose, frameIn: dkFrameIn, frameStart: dkFrameStart,
+    frameZoom: dkFrameZoom, frameReset: dkFrameReset, frameEnd: dkFrameEnd, frameApply: dkFrameApply, place: dkPlace, view: dkView, mark: dkMark, act: dkAct, tab: dkTab,
+    guests: dkGuests, layHtml: dkLayHtml, panelSheet: dkPanelSheet, ctl: dkCtl, fbs: dkFbs, IDLE: DK_IDLE, wideFit: wideFit, watchHtml: dkWatchHtml, hostHtml: dkHostHtml, shell: dkShell, tick: dkTick };
 })();
