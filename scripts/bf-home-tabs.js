@@ -639,23 +639,51 @@
     clearTimeout(x._t);
     x._t = setTimeout(function () { x.textContent = ""; }, 4000);
   }
+  /* NAMED (Dec 17 2026, LT): as a post's (scripts/bf-feed.js toggle): the pressed state, the number and the effect (scripts/bf-pop.js) come on
+     the tap, before the server is asked; the server's numbers win when it answers; a refused or failed request quietly puts the state and the
+     number back (no note); while one request is out the button ignores taps (a flag). BEFORE:
+       var on = ...; btn.disabled = true;
+       var was = Number(l.save_count) || 0;
+       if (kind === "save") listingCounts(card, l, { save_count: Math.max(0, was + (on ? 1 : -1)) });
+       call(...).then(function (r) {
+         btn.disabled = false;
+         if (!r.ok) { if (kind === "save") listingCounts(card, l, { save_count: was }); cardNote(card, r.body.error || "That did not work. Try again."); return; }
+         btn.setAttribute("aria-pressed", String(on));
+         if (on) window.BFFeed.pb.play(btn, kind);
+         l[kind === "like" ? "liked" : "saved"] = on;
+         listingCounts(card, l, r.body);
+       }).catch(function () { btn.disabled = false; if (kind === "save") listingCounts(card, l, { save_count: was }); cardNote(card, "That did not work. Check your connection."); });
+     (NAMED (Dec 11 2026, SCM-2) before it: Save's number moved at once, Like's and the state waited for the server) */
   function react(card, l, kind, btn) {
-    var on = btn.getAttribute("aria-pressed") !== "true";
-    btn.disabled = true;
-    // NAMED (Dec 11 2026, SCM-2): as a post's: Save's number moves by one at once, the server's numbers win when it answers (the routes answer
-    // like_count and save_count, migration 218), a refused or failed save puts the number back; liking or saving plays PB's animation.
-    var was = Number(l.save_count) || 0;
-    if (kind === "save") listingCounts(card, l, { save_count: Math.max(0, was + (on ? 1 : -1)) });
+    if (btn._ltBusy) return;
+    var on = btn.getAttribute("aria-pressed") !== "true", key = kind === "like" ? "liked" : "saved", ck = kind === "like" ? "like_count" : "save_count";
+    var was = Number(l[ck]) || 0;
+    var set = function (state, count) {
+      var b = {}; b[ck] = count;
+      btn.setAttribute("aria-pressed", String(state));
+      l[key] = state;
+      listingCounts(card, l, b);
+    };
+    btn._ltBusy = true;
+    set(on, Math.max(0, was + (on ? 1 : -1)));
+    if (window.BFPop) window.BFPop.play(btn, on, kind);
+    else if (on) window.BFFeed.pb.play(btn, kind);
     call(on ? "POST" : "DELETE", "/api/listings/" + encodeURIComponent(l.id) + "/" + kind).then(function (r) {
-      btn.disabled = false;
-      if (!r.ok) { if (kind === "save") listingCounts(card, l, { save_count: was }); cardNote(card, r.body.error || "That did not work. Try again."); return; }
-      btn.setAttribute("aria-pressed", String(on));
-      if (on) window.BFFeed.pb.play(btn, kind);
-      // NAMED (Dec 11 2026, SCM-2): BEFORE if (kind === "save") btn.querySelector("span").textContent = on ? "Saved" : "Save";
-      l[kind === "like" ? "liked" : "saved"] = on;
+      btn._ltBusy = false;
+      // NAMED (Dec 17 2026, LTB): a refusal that gives its reason (a 4xx with a message) puts the state and the number back AND shows that
+      // reason in the card's note (cardNote), as before LT; any other failure (a 5xx, no message, no answer) stays quiet.
+      // BEFORE if (!r.ok) { set(!on, was); return; }
+      if (!r.ok) { set(!on, was); if (r.status >= 400 && r.status < 500 && r.body && typeof r.body.error === "string" && r.body.error !== "") cardNote(card, r.body.error); return; }
       listingCounts(card, l, r.body);
-    }).catch(function () { btn.disabled = false; if (kind === "save") listingCounts(card, l, { save_count: was }); cardNote(card, "That did not work. Check your connection."); });
+    }).catch(function () { btn._ltBusy = false; set(!on, was); });
   }
+  /* NAMED (Dec 17 2026, LT): a listing's Like and Save turn on the pointer's release (scripts/bf-pop.js measures the tap). BEFORE only the
+     click handler below turned them. */
+  (window.BFPopTaps = window.BFPopTaps || []).push({ sel: '.bfm-act[data-mact="like"],.bfm-act[data-mact="save"]', fn: function (btn) {
+    var card = btn.closest(".bfm-card"), l = card && S.market.list[card.getAttribute("data-listing")];
+    if (!l) return false;
+    react(card, l, btn.getAttribute("data-mact"), btn);
+  } });
   /* NAMED (Dec 11 2026, SCM-2): a listing's Like and Save numbers (and their spoken labels), from the server's answer or the tap's one-step change. */
   function listingCounts(card, l, b) {
     ["like_count", "save_count"].forEach(function (k) { if (b && typeof b[k] === "number") l[k] = b[k]; });

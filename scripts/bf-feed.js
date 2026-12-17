@@ -1014,26 +1014,58 @@
     x.textContent = n(v);
     if (x.parentNode && x.parentNode.setAttribute) x.parentNode.setAttribute("aria-label", "Save, " + n(v));
   }
+  /* NAMED (Dec 17 2026, LT): Like and Save turn at once. The pressed state, the number and the effect (scripts/bf-pop.js: the pop, the Light
+     Thread and its sound; or the dip when turned off) come on the tap, before the server is asked; the server's numbers win when it answers
+     (refreshCounts); a refused or failed request quietly puts the state and the number back (no note). While one request is out the
+     button ignores taps (a flag, so nothing about it looks different). BEFORE:
+       if (needSignIn(el)) return;
+       var id = ..., on = ...; btn.disabled = true;
+       var was = Number((posts[id] || {}).save_count) || 0;
+       if (kind === "save") pbSaveCount(el, Math.max(0, was + (on ? 1 : -1)));
+       call(...).then(function (r) {
+         btn.disabled = false;
+         if (!r.ok) { if (kind === "save") pbSaveCount(el, was); note(el, r.body.error || "That did not work. Try again."); return; }
+         btn.setAttribute("aria-pressed", String(on));
+         if (on) pbPlay(btn, kind);   // NAMED (Dec 10 2026, PB): the Sunburst (like) or the dip and spring (save), on liking or saving only
+         if (kind === "save") posts[id].saved = on; else posts[id].liked = on;
+         refreshCounts(el, r.body);
+       }).catch(function () { btn.disabled = false; if (kind === "save") pbSaveCount(el, was); note(el, "That did not work. Check your connection."); });
+     (the Like number moved only when the server answered; the state and the Sunburst waited for it too) */
+  /* NAMED (Dec 17 2026, LTB): a server refusal with a reason to show: a 4xx whose answer carries a message. BEFORE none */
+  function refusal(r) { return !!r && r.status >= 400 && r.status < 500 && !!r.body && typeof r.body.error === "string" && r.body.error !== ""; }
   function toggle(el, kind, btn) {
     if (needSignIn(el)) return;
-    var id = el.getAttribute("data-post"), on = btn.getAttribute("aria-pressed") !== "true";
-    btn.disabled = true;
-    // NAMED (Dec 11 2026, SCM-2): Save's number moves by one at once on the tap; the server's number wins when it answers (refreshCounts); a refused
-    // or failed save puts the number back.
-    var was = Number((posts[id] || {}).save_count) || 0;
-    if (kind === "save") pbSaveCount(el, Math.max(0, was + (on ? 1 : -1)));
+    if (btn._ltBusy) return;
+    var id = el.getAttribute("data-post"), on = btn.getAttribute("aria-pressed") !== "true", p = posts[id] || {};
+    var key = kind === "save" ? "saved" : "liked", was = Number(p[kind === "save" ? "save_count" : "like_count"]) || 0;
+    var set = function (state, count) {
+      btn.setAttribute("aria-pressed", String(state));
+      if (posts[id]) posts[id][key] = state;
+      if (kind === "save") pbSaveCount(el, count);
+      else { if (posts[id]) posts[id].like_count = count; refreshCounts(el, {}); }
+    };
+    btn._ltBusy = true;
+    set(on, Math.max(0, was + (on ? 1 : -1)));
+    if (window.BFPop) window.BFPop.play(btn, on, kind);
+    else if (on) pbPlay(btn, kind);
     call(on ? "POST" : "DELETE", "/api/posts/" + encodeURIComponent(id) + "/" + kind).then(function (r) {
-      btn.disabled = false;
-      if (!r.ok) { if (kind === "save") pbSaveCount(el, was); note(el, r.body.error || "That did not work. Try again."); return; }
-      btn.setAttribute("aria-pressed", String(on));
-      if (on) pbPlay(btn, kind);   // NAMED (Dec 10 2026, PB): the Sunburst (like) or the dip and spring (save), on liking or saving only
-      // NAMED (Dec 10 2026, PB): the Save word has its own class (the icon is a span now). BEFORE btn.querySelector("span")
-      // NAMED (Dec 11 2026, SCM-2): no Save or Saved word any more (the number is set above). BEFORE btn.querySelector(".bfp-save-w").textContent = on ? "Saved" : "Save"
-      if (kind === "save") posts[id].saved = on;
-      else posts[id].liked = on;
+      btn._ltBusy = false;
+      // NAMED (Dec 17 2026, LTB): a refusal that gives its reason (a 4xx with a message, for example an unconfirmed email) puts the state and
+      // the number back AND shows that reason in the post's note, as before LT; any other failure (a 5xx, no message, no answer) stays quiet.
+      // BEFORE if (!r.ok) { set(!on, was); return; }
+      if (!r.ok) { set(!on, was); if (refusal(r)) note(el, r.body.error); return; }
       refreshCounts(el, r.body);
-    }).catch(function () { btn.disabled = false; if (kind === "save") pbSaveCount(el, was); note(el, "That did not work. Check your connection."); });
+    }).catch(function () { btn._ltBusy = false; set(!on, was); });
   }
+  /* NAMED (Dec 17 2026, LT): a post's Like and Save turn on the pointer's release (scripts/bf-pop.js measures the tap); your own post's
+     number still opens Who engaged (the click below). BEFORE only the click below turned them. */
+  (window.BFPopTaps = window.BFPopTaps || []).push({ sel: '.bfp-act[data-act="like"],.bfp-act[data-act="save"]', fn: function (act, e) {
+    var post = act.closest(".bfp-post");
+    if (!post) return false;
+    var kind = act.getAttribute("data-act");
+    if (kind === "like" && whoTap(post, act, e)) return false;
+    toggle(post, kind, act);
+  } });
   function share(el) {
     var id = el.getAttribute("data-post"), p = posts[id] || {};
     var url = ORIGIN + "/p/" + id;
