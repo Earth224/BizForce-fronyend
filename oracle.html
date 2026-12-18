@@ -114,10 +114,13 @@
       );
     }
 
-    /* Oracle profile panel only — let the abyss show through instead of
-       the shared .bf-glass dark frosted fill. */
+    /* Oracle profile panel only — no shared .bf-glass dark frosted fill.
+       NAMED (Dec 17 2026, OB): THE PROFILE PANEL IS SOLID AT EVERY WIDTH. BEFORE "background: transparent" (let the abyss
+       show through): at 600 px and up the moon and the chat's border showed through the profile's fields. AFTER the fill
+       this page already uses below 600 px (FX4B) and for the Celestial panel's list (.cel-dd-list), rgba(6,3,16,0.96).
+       No blur, no frost; the same panel, place, size, rim and contents. */
     .oracle-profile-panel.bf-glass {
-      background: transparent;
+      background: rgba(6,3,16,0.96);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
@@ -1769,6 +1772,46 @@
     @media (max-width: 599.98px) {
       .abyss-moon { top: calc(127px + env(safe-area-inset-top, 0px)); }
     }
+    /* NAMED (Dec 17 2026, OB): THE ORACLE ON A PHONE: THE STAR AND THE TWO SHEETS (the owner approved the star's function and
+       place: the right side, beside the moon, about 64 px at 390 px). Every rule is inside @media (max-width: 760px), the range
+       of css/bf-phone.css (PH1). BEFORE PH1's decoration rule (bf-phone.css, G) put #oracleCornerStar under the page (z-index -1,
+       no taps), so on a phone nothing opened Your Oracle Profile; the profile and Celestial panels opened as the desktop's
+       floating panels (300 and 320 px wide, 130 and 160 px up from the bottom). AFTER, for this one element only, the star
+       has the desktop's z-index (5) and takes taps: the same SVG, facets, glint, sparks, drop-shadow and breathing, only sized
+       and placed. It sits in the space right of the moon, its top on the moon's top, centred in that space: below 600 px the
+       moon is 54vw wide from 23vw, so the space is 23vw and the star is 23vw - 26 px (64 px at 390, 57 at 360, 72 at 430, at
+       least 13 px clear on each side); from 600 to 760 px the moon is the desktop's (8% down, 12vw from the right), so the
+       space is 12vw. A place the star was dragged to on a desktop is not used on a phone (these four sides win over the drag's
+       inline ones) and the phone has no drag (the star's script). Both panels are bottom sheets: the full width, on the
+       screen's bottom edge, at most 80% of its height, scrolling inside, the same fill as below 600 px (FX4B) also from 600 to
+       760 px, the same 20 px radius on the top corners, the same open and close animation, 40 px in from each side so the
+       Guide tab (0 to 32 px, above everything) covers none of their contents (FX4A's sync card rule). Their close buttons are
+       already 44 px targets on a phone (css/bf-phone.css's minimums for buttons). */
+    @media (max-width: 760px) {
+      .corner-star#oracleCornerStar {
+        --ob-star: clamp(48px, calc(23vw - 26px), 72px);
+        z-index: 5 !important; pointer-events: auto !important; cursor: pointer;
+        width: var(--ob-star); height: var(--ob-star);
+        left: auto !important; bottom: auto !important;
+        right: calc((23vw - var(--ob-star)) / 2) !important;
+        top: calc(127px + env(safe-area-inset-top, 0px)) !important;
+      }
+      .oracle-profile-panel, .celestial-panel {
+        left: 0; right: 0; top: auto; bottom: 0; width: auto; box-sizing: border-box;
+        max-height: 80vh; max-height: 80dvh; overscroll-behavior: contain;
+        border-radius: 20px 20px 0 0; transform-origin: bottom center;
+      }
+      .oracle-profile-panel { padding: 28px 40px calc(28px + env(safe-area-inset-bottom, 0px)); }
+      .celestial-panel { padding: 24px 40px calc(24px + env(safe-area-inset-bottom, 0px)); }
+      .oracle-profile-panel.bf-glass, .celestial-panel { background: rgba(6,3,16,0.96); }
+    }
+    @media (min-width: 600px) and (max-width: 760px) {
+      .corner-star#oracleCornerStar {
+        --ob-star: clamp(48px, calc(12vw - 26px), 64px);
+        right: calc((12vw - var(--ob-star)) / 2) !important;
+        top: 8% !important;
+      }
+    }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -2234,7 +2277,11 @@
           document.getElementById("chatScreen").classList.remove("hidden");
         }, 800);
       }
-      setTimeout(function () { document.getElementById("chatInput").focus(); }, 900);
+      /* NAMED (Dec 17 2026, OB): THE PHONE OPENS AT THE TOP. BEFORE the chat field was focused 900 ms after the chat showed at
+         every width, so on a phone the page scrolled to it (469 px down at 390) and the keyboard rose. AFTER at 760 px and under
+         (css/bf-phone.css's range) it is not focused when the page opens on the chat (openChat(true), a saved seeker); after
+         the member's own Sync tap (openChat(false)) and on wider screens it is focused as before. */
+      setTimeout(function () { if (instant && window.matchMedia && window.matchMedia("(max-width: 760px)").matches) return; document.getElementById("chatInput").focus(); }, 900);
     }
 
     /* ── Chat flow ── */
@@ -2895,7 +2942,12 @@
       star.style.bottom = "auto";
     }
 
+    /* NAMED (Dec 17 2026, OB): THE PHONE'S STAR IS TAP ONLY. BEFORE a press always started a drag (on a phone it never came:
+       the star took no taps). AFTER at 760 px and under a press starts no drag, so a tap is always a tap and the star stays
+       in its place beside the moon (the page's CSS, OB); wider screens drag and keep their saved place as before. */
+    var obPhone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : { matches: false };
     star.addEventListener("pointerdown", function (e) {
+      if (obPhone.matches) { dragging = false; dragMoved = false; return; }
       pressX     = e.clientX;
       pressY     = e.clientY;
       dragMoved  = false;
@@ -4189,33 +4241,75 @@
       });
     }
 
+    /* NAMED (Dec 17 2026, OB): THE PROFILE AS A PHONE SHEET. BEFORE the star opened and closed the panel by a click and its
+       ✕ closed it, at every width (a phone could not reach the star). AFTER, the same at every width, and at 760 px and under
+       also: the star is a button to assistive tech (role, name, tab stop, expanded state; on wider screens it stays
+       aria-hidden as before); Enter or Space on it toggles; opening moves focus to the ✕; a tap outside the sheet, the ✕ or
+       Escape closes it and focus returns to the star. The same fields, prefill and Save. */
+    function obStarA11y() {
+      if (obPhone.matches) {
+        star.removeAttribute("aria-hidden"); star.setAttribute("role", "button"); star.setAttribute("tabindex", "0");
+        star.setAttribute("aria-label", "Your Oracle Profile"); star.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      } else {
+        star.setAttribute("aria-hidden", "true"); star.removeAttribute("role"); star.removeAttribute("tabindex");
+        star.removeAttribute("aria-label"); star.removeAttribute("aria-expanded");
+      }
+    }
+
     function openProfile() {
       if (isOpen || !panel) return;
       isOpen = true;
       // collapseStar(); // star stays visible while the profile panel is open
       panel.classList.add("is-open");
+      if (obPhone.matches) {
+        panel.setAttribute("aria-hidden", "false"); star.setAttribute("aria-expanded", "true");
+        if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); } }
+      }
       prefillProfile();
       fetchNumerology();
     }
 
-    function closeProfile() {
+    function closeProfile(returnFocus) {
       if (!isOpen || !panel) return;
       isOpen = false;
       panel.classList.remove("is-open");
       // settleStar(); // no longer needed — star was never collapsed
+      if (obPhone.matches) {
+        panel.setAttribute("aria-hidden", "true"); star.setAttribute("aria-expanded", "false");
+        if (returnFocus) { try { star.focus({ preventScroll: true }); } catch (err) { star.focus(); } }
+      }
     }
 
     star.addEventListener("click", function () {
       if (dragMoved) return;
-      if (isOpen) { closeProfile(); } else { openProfile(); }
+      if (isOpen) { closeProfile(true); } else { openProfile(); }
+    });
+    star.addEventListener("keydown", function (e) {
+      if (!obPhone.matches || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      if (isOpen) { closeProfile(true); } else { openProfile(); }
     });
 
     if (closeBtn) {
       closeBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        closeProfile();
+        closeProfile(true);
       });
     }
+
+    /* A tap outside the open sheet closes it and does nothing else: it stops there (capture on the document), so it reaches
+       no button, link, field, star or moon under it. */
+    document.addEventListener("click", function (e) {
+      if (!isOpen || !obPhone.matches || !panel) return;
+      if (panel.contains(e.target) || star.contains(e.target)) return;
+      e.obSheetClosed = true; e.stopPropagation(); e.preventDefault();
+      closeProfile(true);
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isOpen && obPhone.matches) { closeProfile(true); }
+    });
+    obStarA11y();
+    if (obPhone.addEventListener) obPhone.addEventListener("change", obStarA11y);
 
     /* pre-fill the profile form on initial load, not only when the panel is opened */
     prefillProfile();
@@ -5128,8 +5222,70 @@
       if (isOpen) { closePanel(); } else { openPanel(); }
     });
     if (closeBtn) {
-      closeBtn.addEventListener("click", function () { closePanel(); });
+      closeBtn.addEventListener("click", function () { closePanel(); obReturnFocus(); });
     }
+
+    /* NAMED (Dec 17 2026, OB): THE MOON OPENS THE CELESTIAL SHEET ON A PHONE. BEFORE the moon's own click (above) opened the
+       panel, but the page's screens lie over the whole moon (ORX: 0 of about 310 points of its disc reached it at 1440 and
+       390), so no tap ever did. AFTER at 760 px and under (css/bf-phone.css's range) a tap that lands on the moon's disc (the
+       lit circle the moon's script draws: radius (size / 2 - 10) of its viewBox) opens the panel as a bottom sheet (the page's
+       CSS, OB), unless it lands on text, a message, a link, a button, a field or the star; the moon's own click still works
+       where it is reached, and a tap that closed the profile sheet does nothing else. Opening moves focus to the sheet's ✕;
+       the ✕, a tap outside the sheet or Escape closes it, and focus returns to what had it. The moon's art, size, place
+       and drag do not change; wider screens are as before. */
+    var obPhone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : { matches: false };
+    var obFocusBack = null;
+    function obReturnFocus() {
+      if (!obPhone.matches) return;
+      var el = obFocusBack; obFocusBack = null;
+      if (el && el.isConnected && el !== document.body && typeof el.focus === "function") {
+        try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
+      } else if (document.activeElement && panel.contains(document.activeElement)) { document.activeElement.blur(); }
+    }
+    function obOpenSheet() {
+      obFocusBack = document.activeElement;
+      openPanel();
+      if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); } }
+    }
+    function obOnMoonDisc(x, y) {
+      var r = toggleBtn.getBoundingClientRect(), svg = toggleBtn.querySelector("svg");
+      if (!r.width || !svg || !svg.viewBox || !svg.viewBox.baseVal || !svg.viewBox.baseVal.width) return false;
+      var vb = svg.viewBox.baseVal.width, rad = (r.width / 2) * ((vb / 2 - 10) / (vb / 2));
+      var dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+      return dx * dx + dy * dy <= rad * rad;
+    }
+    function obOnText(x, y) {
+      var node = null;
+      if (document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(x, y); node = cp && cp.offsetNode; }
+      else if (document.caretRangeFromPoint) { var cr = document.caretRangeFromPoint(x, y); node = cr && cr.startContainer; }
+      if (!node || node.nodeType !== 3 || !/\S/.test(node.nodeValue)) return false;
+      var range = document.createRange(); range.selectNodeContents(node);
+      var rects = range.getClientRects();
+      for (var i = 0; i < rects.length; i++) {
+        var q = rects[i];
+        if (x >= q.left && x <= q.right && y >= q.top && y <= q.bottom) return true;
+      }
+      return false;
+    }
+    document.addEventListener("click", function (e) {
+      if (!obPhone.matches || e.obSheetClosed || isOpen) return;
+      var t = e.target;
+      if (!t || !t.closest || toggleBtn.contains(t) || panel.contains(t)) return;
+      if (t.closest("a, button, input, textarea, select, label, summary, [role='button'], [contenteditable], .oracle-msg, #oracleCornerStar, #oracleProfilePanel")) return;
+      if (!obOnMoonDisc(e.clientX, e.clientY) || obOnText(e.clientX, e.clientY)) return;
+      obOpenSheet();
+    });
+    document.addEventListener("click", function (e) {
+      if (!isOpen || !obPhone.matches) return;
+      if (panel.contains(e.target) || toggleBtn.contains(e.target)) return;
+      e.obSheetClosed = true; e.stopPropagation(); e.preventDefault();
+      closePanel(); obReturnFocus();
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !isOpen || !obPhone.matches) return;
+      if (celCalendarList && !celCalendarList.hidden) return;   // the calendar list's own Escape closes the list first
+      closePanel(); obReturnFocus();
+    }, true);   // capture, added before the list's own (added as the list opens), so this reads the list still open
 
     /* ── Drag the moon (mirrors the corner star's exact drag pattern) ── */
     var MOON_POS_KEY        = "bf_oracle_moon_pos";
