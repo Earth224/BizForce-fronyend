@@ -23,6 +23,11 @@
    or when it cannot.
 
    PHONE ONLY. Nothing runs above 760 px: no request, no drawing, no image.
+
+   NAMED (Dec 18 2026, OM): the copy follows oracle.html, where the abyss moon's drawing became one function,
+   realisticMoonSvg (its markup for the abyss unchanged, byte for byte), which the Celestial tracker now draws too.
+   BEFORE the copy held the drawing inline in renderAbyssMoon. What this file paints (the abyss drawing) is unchanged;
+   the copy's renderMoon still draws nothing here (no open panel).
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   var PHONE_QUERY = "(max-width: 760px)";
@@ -194,6 +199,64 @@
         '</svg>';
     }
 
+
+    /* NAMED (Dec 18 2026, OM): the abyss moon's drawing, lifted out of renderAbyssMoon unchanged so the Celestial panel's
+       tracker draws the same realistic moon (the same photo, MOON_IMG_URL, the same masks, glows and terminator). Every id is
+       suffixed with p: "" for the abyss (its markup is byte for byte what renderAbyssMoon built before), "Cel" for the tracker,
+       so the two SVGs never share an id. BEFORE this markup was written inline in renderAbyssMoon only. */
+    function realisticMoonSvg(size, r, cx, cy, imgR, terminatorPath, p) {
+      return (
+          '<svg viewBox="0 0 ' + size + ' ' + size + '" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs>' +
+              '<filter id="moonTerminatorBlur' + p + '" x="-50%" y="-50%" width="200%" height="200%">' +
+                '<feGaussianBlur stdDeviation="4"/>' +
+              '</filter>' +
+              '<mask id="moonLitMask' + p + '">' +
+                '<rect x="0" y="0" width="' + size + '" height="' + size + '" fill="#000"/>' +
+                '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.97) + '" fill="#fff"/>' +
+                '<path d="' + terminatorPath + '" fill="#000" filter="url(#moonTerminatorBlur' + p + ')"/>' +
+              '</mask>' +
+              '<filter id="glowMaskBlur' + p + '" x="-50%" y="-50%" width="200%" height="200%">' +
+                '<feGaussianBlur stdDeviation="8"/>' +
+              '</filter>' +
+              '<mask id="glowMask' + p + '">' +
+                '<rect x="0" y="0" width="' + size + '" height="' + size + '" fill="#000"/>' +
+                '<g filter="url(#glowMaskBlur' + p + ')">' +
+                  '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.05) + '" fill="#fff"/>' +
+                  '<path d="' + terminatorPath + '" fill="#000"/>' +
+                '</g>' +
+              '</mask>' +
+              '<radialGradient id="moonGlowGrad' + p + '" cx="50%" cy="50%" r="50%">' +
+                '<stop offset="0%" stop-color="#bfe0ff" stop-opacity="0.75"/>' +
+                '<stop offset="45%" stop-color="#9ec9ff" stop-opacity="0.55"/>' +
+                '<stop offset="80%" stop-color="#9ec9ff" stop-opacity="0.12"/>' +
+                '<stop offset="100%" stop-color="#9ec9ff" stop-opacity="0"/>' +
+              '</radialGradient>' +
+              '<filter id="moonGlowSoftBlur' + p + '" x="-50%" y="-50%" width="200%" height="200%">' +
+                '<feGaussianBlur stdDeviation="3"/>' +
+              '</filter>' +
+              '<radialGradient id="moonBodyGlow' + p + '" cx="42%" cy="40%" r="65%">' +
+                '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>' +
+                '<stop offset="70%" stop-color="#eef2ff" stop-opacity="0.12"/>' +
+                '<stop offset="100%" stop-color="#eef2ff" stop-opacity="0"/>' +
+              '</radialGradient>' +
+              '<filter id="moonEdgeGlow' + p + '" x="-60%" y="-60%" width="220%" height="220%">' +
+                '<feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#dfe8ff" flood-opacity="0.9"/>' +
+              '</filter>' +
+              '<radialGradient id="moonBackGlow' + p + '" cx="50%" cy="50%" r="50%">' +
+                '<stop offset="0%" stop-color="#cfe0ff" stop-opacity="0.55"/>' +
+                '<stop offset="60%" stop-color="#cfe0ff" stop-opacity="0.2"/>' +
+                '<stop offset="100%" stop-color="#cfe0ff" stop-opacity="0"/>' +
+              '</radialGradient>' +
+            '</defs>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.28) + '" fill="url(#moonGlowGrad' + p + ')" mask="url(#glowMask' + p + ')" filter="url(#moonGlowSoftBlur' + p + ')" style="mix-blend-mode: screen;"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.15) + '" fill="url(#moonBackGlow' + p + ')" mask="url(#moonLitMask' + p + ')"/>' +
+            '<image href="' + MOON_IMG_URL + '" x="' + (cx - imgR) + '" y="' + (cy - imgR) + '" width="' + (2 * imgR) + '" height="' + (2 * imgR) + '" preserveAspectRatio="xMidYMid slice" mask="url(#moonLitMask' + p + ')" filter="url(#moonEdgeGlow' + p + ')"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.97) + '" fill="url(#moonBodyGlow' + p + ')" mask="url(#moonLitMask' + p + ')" style="mix-blend-mode: screen;"/>' +
+          '</svg>'
+      );
+    }
+
     function renderMoon() {
       var moment = getActiveMoment();
       var moon = getMoonData(moment);
@@ -230,7 +293,16 @@
       var smallKey = (waxing ? "waxing" : "waning") + "|" + illumPercent + "|" + phaseName + "|" + (isNow && cachedRealMoonPhase ? "live " + phaseAngleDeg : "calc");
       if (smallMoonEl && smallMoonEl.closest && smallMoonEl.closest(".is-open") && smallKey !== smallMoonKey) {
         smallMoonKey = smallKey;
-        drawSmallMoonSVG(smallMoonEl, phaseAngleDeg, illumPercent / 100, waxing);
+        /* NAMED (Dec 18 2026, OM): BEFORE drawSmallMoonSVG drew the tracker as a flat cream disc (#f5f3e8 over a dark circle,
+           no photo) at every width, which reads as a plain white shape on the phone. AFTER the tracker draws the abyss moon's
+           own realistic drawing (realisticMoonSvg: MOON_IMG_URL, the same masks and glows) at the abyss's proportions
+           (viewBox 200, r 90), with the same phase (cachedRealMoonPhase from /api/moon, else getMoonData), in the tracker's
+           own 72 px box. Should the photo fail to load, the flat disc is drawn instead, as before. */
+        var smSize = 200, smR = smSize / 2 - 10, smImgR = smR * 1.18;
+        smallMoonEl.innerHTML = realisticMoonSvg(smSize, smR, smSize / 2, smSize / 2, smImgR, buildMoonTerminatorPath(smSize / 2, smSize / 2, smR, phaseAngleDeg, waxing), "Cel");
+        var smImg = smallMoonEl.querySelector("image");
+        var smArgs = [phaseAngleDeg, illumPercent / 100, waxing];
+        if (smImg) smImg.addEventListener("error", function () { drawSmallMoonSVG(smallMoonEl, smArgs[0], smArgs[1], smArgs[2]); });
       }
     }
     var smallMoonKey = null;
@@ -280,55 +352,8 @@
         return;
       }
 
-      container.innerHTML =
-        '<svg viewBox="0 0 ' + size + ' ' + size + '" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs>' +
-            '<filter id="moonTerminatorBlur" x="-50%" y="-50%" width="200%" height="200%">' +
-              '<feGaussianBlur stdDeviation="4"/>' +
-            '</filter>' +
-            '<mask id="moonLitMask">' +
-              '<rect x="0" y="0" width="' + size + '" height="' + size + '" fill="#000"/>' +
-              '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.97) + '" fill="#fff"/>' +
-              '<path d="' + terminatorPath + '" fill="#000" filter="url(#moonTerminatorBlur)"/>' +
-            '</mask>' +
-            '<filter id="glowMaskBlur" x="-50%" y="-50%" width="200%" height="200%">' +
-              '<feGaussianBlur stdDeviation="8"/>' +
-            '</filter>' +
-            '<mask id="glowMask">' +
-              '<rect x="0" y="0" width="' + size + '" height="' + size + '" fill="#000"/>' +
-              '<g filter="url(#glowMaskBlur)">' +
-                '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.05) + '" fill="#fff"/>' +
-                '<path d="' + terminatorPath + '" fill="#000"/>' +
-              '</g>' +
-            '</mask>' +
-            '<radialGradient id="moonGlowGrad" cx="50%" cy="50%" r="50%">' +
-              '<stop offset="0%" stop-color="#bfe0ff" stop-opacity="0.75"/>' +
-              '<stop offset="45%" stop-color="#9ec9ff" stop-opacity="0.55"/>' +
-              '<stop offset="80%" stop-color="#9ec9ff" stop-opacity="0.12"/>' +
-              '<stop offset="100%" stop-color="#9ec9ff" stop-opacity="0"/>' +
-            '</radialGradient>' +
-            '<filter id="moonGlowSoftBlur" x="-50%" y="-50%" width="200%" height="200%">' +
-              '<feGaussianBlur stdDeviation="3"/>' +
-            '</filter>' +
-            '<radialGradient id="moonBodyGlow" cx="42%" cy="40%" r="65%">' +
-              '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>' +
-              '<stop offset="70%" stop-color="#eef2ff" stop-opacity="0.12"/>' +
-              '<stop offset="100%" stop-color="#eef2ff" stop-opacity="0"/>' +
-            '</radialGradient>' +
-            '<filter id="moonEdgeGlow" x="-60%" y="-60%" width="220%" height="220%">' +
-              '<feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#dfe8ff" flood-opacity="0.9"/>' +
-            '</filter>' +
-            '<radialGradient id="moonBackGlow" cx="50%" cy="50%" r="50%">' +
-              '<stop offset="0%" stop-color="#cfe0ff" stop-opacity="0.55"/>' +
-              '<stop offset="60%" stop-color="#cfe0ff" stop-opacity="0.2"/>' +
-              '<stop offset="100%" stop-color="#cfe0ff" stop-opacity="0"/>' +
-            '</radialGradient>' +
-          '</defs>' +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.28) + '" fill="url(#moonGlowGrad)" mask="url(#glowMask)" filter="url(#moonGlowSoftBlur)" style="mix-blend-mode: screen;"/>' +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.15) + '" fill="url(#moonBackGlow)" mask="url(#moonLitMask)"/>' +
-          '<image href="' + MOON_IMG_URL + '" x="' + (cx - imgR) + '" y="' + (cy - imgR) + '" width="' + (2 * imgR) + '" height="' + (2 * imgR) + '" preserveAspectRatio="xMidYMid slice" mask="url(#moonLitMask)" filter="url(#moonEdgeGlow)"/>' +
-          '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.97) + '" fill="url(#moonBodyGlow)" mask="url(#moonLitMask)" style="mix-blend-mode: screen;"/>' +
-        '</svg>';
+      /* NAMED (Dec 18 2026, OM): BEFORE the markup was written out here; AFTER the same markup comes from realisticMoonSvg (p "") */
+      container.innerHTML = realisticMoonSvg(size, r, cx, cy, imgR, terminatorPath, "");
 
       var imgEl = container.querySelector("image");
       if (imgEl) {
