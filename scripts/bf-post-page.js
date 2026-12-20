@@ -41,6 +41,29 @@
     else said(url);
   });
 
+  /* NAMED (Dec 19 2026, LX, the owner's descriptions mock-up): a photo or video post's description shows two lines, then "more" (and
+     "less" once open), as in the feed; the button shows only when the text is longer. A text post's card is the post and stays whole.
+     BEFORE the whole description always showed. */
+  var ppBody = document.getElementById("ppBody");
+  if (ppBody && !ppBody.classList.contains("is-text")) {
+    var ppStyle = document.createElement("style");
+    ppStyle.textContent = "#ppBody.pp-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
+      "#ppBody.pp-clamp.is-open{display:block;-webkit-line-clamp:unset;overflow:visible}" +
+      ".pp-more{display:block;margin:-10px 0 14px;padding:0;border:0;background:none;color:inherit;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}.pp-more[hidden]{display:none}";
+    document.head.appendChild(ppStyle);
+    ppBody.classList.add("pp-clamp");
+    var ppMore = document.createElement("button");
+    ppMore.type = "button"; ppMore.className = "pp-more"; ppMore.id = "ppMore"; ppMore.textContent = "more"; ppMore.setAttribute("aria-expanded", "false");
+    ppBody.parentNode.insertBefore(ppMore, ppBody.nextSibling);
+    var ppFit = function () { if (!ppBody.classList.contains("is-open")) ppMore.hidden = !(ppBody.scrollHeight > ppBody.clientHeight + 2); };
+    ppMore.addEventListener("click", function () {
+      var open = ppBody.classList.toggle("is-open");
+      ppMore.textContent = open ? "less" : "more"; ppMore.setAttribute("aria-expanded", String(open));
+      ppFit();
+    });
+    ppFit(); window.addEventListener("resize", ppFit);
+  }
+
   var menu = document.getElementById("ppMenu");
   if (menu && window.BFSafety) window.BFSafety.mount(menu, { type: "post", id: id, handle: handle || null, where: url });
 })();

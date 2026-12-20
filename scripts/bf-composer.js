@@ -35,7 +35,9 @@
   if (typeof window === "undefined" || typeof document === "undefined" || window.BFComposer) return;
 
   var API_FALLBACK = "https://dynamic-prosperity-production-5382.up.railway.app";
-  var BODY_MAX = 2200, PHOTOS_MAX = 4, LONG_EDGE = 1080, THUMB_EDGE = 360, WEBP_Q = 0.8, JPEG_Q = 0.82, PHOTO_MAX_BYTES = 600 * 1024;
+  // NAMED (Dec 19 2026, LX): a description is at most 4,000 characters (lib/posts.js BODY_MAX), a listing's too (LDESC_MAX). BEFORE BODY_MAX = 2200
+  var LDESC_MAX = 4000;
+  var BODY_MAX = 4000, PHOTOS_MAX = 4, LONG_EDGE = 1080, THUMB_EDGE = 360, WEBP_Q = 0.8, JPEG_Q = 0.82, PHOTO_MAX_BYTES = 600 * 1024;
   var BREAKPOINT = "(max-width: 760px)";
   // NAMED (Nov 21 2026, P3-1B)
   var SEO_TITLE_MAX = 70, SEO_DESCRIPTION_MAX = 160;
@@ -46,6 +48,16 @@
   function token() { try { return localStorage.getItem("bf_token") || ""; } catch (e) { return ""; } }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function chars(s) { return Array.from(String(s)).length; }
+  /* NAMED (Dec 19 2026, LX, the owner's descriptions mock-up): a counter's words "1,234 / 4,000" and its colour: amber from 90 percent of
+     the limit, red at the limit (the box stops there). BEFORE the counter read k + " / " + BODY_MAX, red only over the limit. */
+  function countText(k, max) { return Number(k).toLocaleString("en-US") + " / " + Number(max).toLocaleString("en-US"); }
+  function countShow(el, k, max) {
+    if (!el) return;
+    el.textContent = countText(k, max);
+    el.classList.toggle("is-warn", k >= max * 0.9 && k < max);
+    el.classList.toggle("is-max", k >= max);
+    el.classList.toggle("is-over", k > max);
+  }
   function whenAccess(cb) {   // NAMED (Nov 21 2026, P3-1B): scripts/bf-access.js ready, now or once it loads
     if (window.bfAccess && window.bfAccess.ready) { window.bfAccess.ready.then(cb); return; }
     document.addEventListener("bf-access", function (e) { cb(e.detail); }, { once: true });
@@ -71,6 +83,10 @@
     ".bfc-text:focus,.bfc-in:focus{outline:2px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.6);outline-offset:1px}",
     ".bfc-count{align-self:flex-end;font-size:13px;line-height:16px;color:#a9b3cc}",
     ".bfc-count.is-over{color:#fca5a5;font-weight:700}",
+    // NAMED (Dec 19 2026, LX): amber from 90 percent, red at the limit (the mock-up's #F2B66B and #ff6b81); the listing's counter shows in an Offer. BEFORE none
+    ".bfc-count.is-warn{color:#F2B66B}",
+    ".bfc-count.is-max{color:#ff6b81}",
+    ".bfc-lcount{display:block;text-align:right;margin:-4px 0 8px}",
     ".bfc-offer{display:flex;flex-direction:column;gap:8px}",
     ".bfc-in{display:block;box-sizing:border-box;width:100%;height:44px;padding:0 13px;border-radius:12px;border:1px solid #2b3a6b;background:#0b1022;color:#e6eaf5;",
     "font:16px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
@@ -149,6 +165,7 @@
     ".bfc-form.is-offer{gap:11px}",
     ".bfc-form.is-offer .bfc-ichips{margin:-4px 0}",
     ".bfc-form.is-offer #bfcTextL,.bfc-form.is-offer .bfc-count{display:none}",
+    ".bfc-form.is-offer .bfc-count.bfc-lcount{display:block}",   // NAMED (Dec 19 2026, LX): the listing description's counter. BEFORE none
     ".bfc-form.is-offer .bfc-text{height:48px;min-height:48px;padding:13px 12px;resize:none}",
     ".bfc-form.is-mine .bfc-text{height:80px;min-height:80px}",
     ".bfc-form.is-mine #bfcTextSec{order:3}",
@@ -513,13 +530,16 @@
       '<div class="bfc-sec" id="bfcTextSec"><label class="bfc-lab" for="bfcText" id="bfcTextL">' + esc(TEXT_LABEL.share) + '</label>' +
       '<div class="bfc-offer" id="bfcOffer" hidden><input type="hidden" id="bfcListing" value="">' +
       '<p class="bfc-sub" id="bfcOfferNone" hidden>' + esc(OMSG.noMine) + '</p></div>' +
-      '<textarea id="bfcText" class="bfc-text" maxlength="' + (BODY_MAX + 200) + '" placeholder="' + esc(TEXT_HINT.share) + '"></textarea>' +
-      '<span class="bfc-count" id="bfcCount" aria-live="polite">0 / ' + BODY_MAX + '</span></div>' +
+      // NAMED (Dec 19 2026, LX): the box stops at BODY_MAX and the counter reads "0 / 4,000". BEFORE maxlength (BODY_MAX + 200) and "0 / " + BODY_MAX
+      '<textarea id="bfcText" class="bfc-text" maxlength="' + BODY_MAX + '" placeholder="' + esc(TEXT_HINT.share) + '"></textarea>' +
+      '<span class="bfc-count" id="bfcCount" aria-live="polite">' + countText(0, BODY_MAX) + '</span></div>' +
       // NAMED (Nov 30 2026, CB4): THE LISTING (an Offer with New listing)
       '<div class="bfc-lcard" id="bfcLCard" hidden><span class="bfc-llab">The listing</span>' +
       '<div class="bfc-ichips" id="bfcKinds" role="radiogroup" aria-label="What kind of listing">' + radios("bfcKind", KINDS, "bfc-ichip", "product") + '</div>' +
       '<input type="text" id="bfcLTitle" class="bfc-fld" maxlength="150" placeholder="Title" aria-label="Title">' +
-      '<textarea id="bfcLDesc" class="bfc-fld bfc-ldesc" maxlength="2000" placeholder="Description" aria-label="Description"></textarea>' +
+      // NAMED (Dec 19 2026, LX): + 4,000 characters and its counter. BEFORE maxlength="2000" and no counter
+      '<textarea id="bfcLDesc" class="bfc-fld bfc-ldesc" maxlength="' + LDESC_MAX + '" placeholder="Description" aria-label="Description"></textarea>' +
+      '<span class="bfc-count bfc-lcount" id="bfcLCount" aria-live="polite">' + countText(0, LDESC_MAX) + '</span>' +
       '<div class="bfc-lphotos" id="bfcLPhotos"></div>' +
       '<input type="file" id="bfcLFile" accept="image/jpeg,image/png,image/webp" multiple hidden>' +
       '<div class="bfc-digital" id="bfcDigital" hidden><label class="bfc-gbtn" for="bfcDFile" tabindex="0" role="button">Choose the file buyers get</label>' +
@@ -715,10 +735,11 @@
       if (intent() === "offer") linkedCategory();
       rules();
     }).catch(function () { info = { offers: [] }; drawMine(); });
+    // NAMED (Dec 19 2026, LX): "1,234 / 4,000", amber from 90 percent, red at the limit (countShow). BEFORE count.textContent = k + " / " + BODY_MAX;
+    // count.classList.toggle("is-over", k > BODY_MAX);
     function upd() {
       var k = chars(text.value);
-      count.textContent = k + " / " + BODY_MAX;
-      count.classList.toggle("is-over", k > BODY_MAX);
+      countShow(count, k, BODY_MAX);
       rules();
     }
     function draw() {
@@ -786,7 +807,8 @@
     dfile.addEventListener("change", function () { var f = dfile.files && dfile.files[0]; dname.textContent = f ? f.name : "No file chosen"; err.textContent = ""; });
     digital.querySelector("label").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dfile.click(); } });
     ltitle.addEventListener("input", function () { err.textContent = ""; rules(); });
-    ldesc.addEventListener("input", function () { rules(); });
+    // NAMED (Dec 19 2026, LX): + the listing description's counter. BEFORE function () { rules(); }
+    ldesc.addEventListener("input", function () { countShow(el.querySelector("#bfcLCount"), chars(ldesc.value), LDESC_MAX); rules(); });
     drawL();
     text.addEventListener("input", function () { err.textContent = ""; upd(); });
     file.addEventListener("change", function () {

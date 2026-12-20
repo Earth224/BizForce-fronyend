@@ -48,7 +48,7 @@
   var ORIGIN = "https://bizforceai.net";
   var BREAKPOINT = "(max-width: 760px)";
   var COMMENT_MAX = 1000;
-  var BODY_MAX = 2200;
+  var BODY_MAX = 4000;   // NAMED (Dec 19 2026, LX): lib/posts.js BODY_MAX. BEFORE var BODY_MAX = 2200;
 
   function api() { return (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK; }
   function token() { try { return localStorage.getItem("bf_token") || ""; } catch (e) { return ""; } }
@@ -254,6 +254,15 @@
     ".bfp-feed.is-full .bfp-info:empty{display:none}",
     ".bfp-feed.is-full .bfp-note{position:absolute;left:14px;right:80px;top:70px;z-index:3;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.6)}",
     ".bfp-feed.is-full .bfp-info .bfp-text{font-size:15px;line-height:1.4;color:#e6eaf5;max-height:5.6em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}",
+    /* NAMED (Dec 19 2026, LX, the owner's descriptions mock-up): a description shows two lines; "more" opens the rest (scrolling past 40% of
+       the screen in the full-screen feed) and "less" closes it. The button shows only when the text is longer than two lines.
+       BEFORE a card showed the whole text and the full-screen feed four lines (the rule above), with no more or less. */
+    ".bfp-text.bfp-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+    ".bfp-text.bfp-clamp.is-open{display:block;-webkit-line-clamp:unset;overflow:visible}",
+    ".bfp-feed.is-full .bfp-info .bfp-text.bfp-clamp{-webkit-line-clamp:2;max-height:2.8em}",
+    ".bfp-feed.is-full .bfp-info .bfp-text.bfp-clamp.is-open{display:block;-webkit-line-clamp:unset;max-height:40vh;overflow-y:auto}",
+    ".bfp-more{align-self:flex-start;margin:-4px 0 0;padding:0;border:0;background:none;color:#fff;font-family:inherit;font-size:13px;font-weight:800;line-height:1.4;cursor:pointer}",
+    ".bfp-more[hidden]{display:none}",
     /* the rail: 10 px from the right edge, 60 px wide, its bottom 16 px above the bar, items 18 px apart: the author's
        picture (52 px, the cyan-to-violet gradient with initials when there is no photo) with the 22 px follow "+" on its
        bottom edge; Like, Talk, Tip BFC (gold, seen by a paid member; a free viewer's slot is kept, unseen, so nothing
@@ -339,6 +348,7 @@
     ".bfp-send{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--bf-accent-a, #22d3ee);color:#04121a;font:800 .9rem system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;cursor:pointer}",
     ".bfp-send[disabled]{opacity:.55;cursor:default}",
     ".bfp-count{font-size:.75rem;color:#8e98c2;align-self:flex-end}",
+    ".bfp-count.is-warn{color:#F2B66B}.bfp-count.is-max{color:#ff6b81}",   // NAMED (Dec 19 2026, LX). BEFORE none
     ".bfp-err{margin:0;font-size:.85rem;color:#fca5a5}",
     ".bfp-err:empty{display:none}",
     ".bfp-empty{margin:0;color:#8892b8;font-size:.9rem;text-align:center;padding:20px 0}",
@@ -926,6 +936,25 @@
     video.io.observe(box);
   }
 
+  /* NAMED (Dec 19 2026, LX, the owner's descriptions mock-up): "more" and "less" under a description clamped to two lines. The button
+     shows only when the text is longer (measured once the post is on the page, and again when the window changes size); a tap opens
+     or closes it and goes no further (no like, pause or open). BEFORE none */
+  var MORE_BTN = '<button type="button" class="bfp-more" aria-expanded="false" hidden>more</button>';
+  function moreFit(t) {
+    var b = t && t.nextElementSibling; if (!b || !b.classList.contains("bfp-more") || t.classList.contains("is-open")) return;
+    b.hidden = !(t.scrollHeight > t.clientHeight + 2);
+  }
+  function moreWire(root) {
+    var t = root.querySelector(".bfp-text.bfp-clamp"), b = t && t.nextElementSibling; if (!b || !b.classList.contains("bfp-more")) return;
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var open = t.classList.toggle("is-open");
+      b.textContent = open ? "less" : "more"; b.setAttribute("aria-expanded", String(open));
+      if (!open) moreFit(t);
+    });
+    (window.requestAnimationFrame || setTimeout)(function () { moreFit(t); });
+  }
+  window.addEventListener("resize", function () { Array.prototype.forEach.call(document.querySelectorAll(".bfp-text.bfp-clamp"), moreFit); });
   function postEl(p) {
     posts[p.id] = p;
     var a = p.author || {};
@@ -952,8 +981,10 @@
       : p.status === "hidden" ? '<p class="bfp-status">Hidden by review. Only you can see it.</p>' : "";
     el.setAttribute("data-intent", p.intent === "offer" || p.intent === "need" ? p.intent : "share");   // NAMED (Nov 23 2026, P3-3)
     el.innerHTML = stage + '<span class="bfp-shade" aria-hidden="true"></span><div class="bfp-meta">' + kindHtml(p) + head +
-      '<div class="bfp-info">' + (textPost && !needText ? "" : (p.body ? '<p class="bfp-text">' + esc(p.body) + '</p>' : "")) + status + stripHtml(p) + helpHtml(p) + '</div></div>' +
+      // NAMED (Dec 19 2026, LX): the description two lines, then "more" (moreWire). BEFORE '<p class="bfp-text">' + esc(p.body) + '</p>'
+      '<div class="bfp-info">' + (textPost && !needText ? "" : (p.body ? '<p class="bfp-text bfp-clamp">' + esc(p.body) + '</p>' + MORE_BTN : "")) + status + stripHtml(p) + helpHtml(p) + '</div></div>' +
       actionsHtml(p) + '<p class="bfp-note" role="status"></p>';
+    moreWire(el);   // NAMED (Dec 19 2026, LX). BEFORE none
     mountMenu(el, p);
     if (p.mine === true) auHintWatch(el);   // NAMED (Dec 11 2026, AU, board AUPost): "Tap a number to see who", once per member. BEFORE none
     if (isVideo) watchVideo(el.querySelector(".bfp-video"));   // NAMED (Nov 30 2026, CB6)
@@ -1211,7 +1242,12 @@
       '<span class="bfp-count" id="bfpEditCount"></span>' + editCatHtml(p) + editNeedHtml(p) + editAudienceHtml(p) + editSeoHtml(p) + '<p class="bfp-err" id="bfpEditErr" role="alert"></p>' +
       '<div class="bfp-dlg-acts"><button type="button" class="bfp-send" id="bfpEditSave">Save</button><button type="button" class="bfp-quiet" id="bfpEditCancel">Cancel</button></div>', "#bfpEditBody");
     var box = d.querySelector("#bfpEditBody"), count = d.querySelector("#bfpEditCount");
-    var upd = function () { count.textContent = Array.from(box.value).length + " / " + BODY_MAX; };
+    // NAMED (Dec 19 2026, LX): "1,234 / 4,000", amber from 90 percent, red at the limit. BEFORE count.textContent = Array.from(box.value).length + " / " + BODY_MAX;
+    var upd = function () {
+      var k = Array.from(box.value).length;
+      count.textContent = k.toLocaleString("en-US") + " / " + BODY_MAX.toLocaleString("en-US");
+      count.classList.toggle("is-warn", k >= BODY_MAX * 0.9 && k < BODY_MAX); count.classList.toggle("is-max", k >= BODY_MAX);
+    };
     upd(); box.addEventListener("input", upd);
     fillEditCats(d, p); chosenInView(d.querySelector("#bfpEditCats"));   // NAMED (Dec 3 2026, CF1)
     // NAMED (Nov 25 2026, LR-4): the audience; Show in Google is offered only while Public is chosen

@@ -105,6 +105,21 @@
     gNoConnect: "Can't connect right now", gDeclined: "The host can't take you right now.", gRemoved: "The host removed you from the live.", gHostMuted: "The host muted your mic.",
     gReconnecting: "Reconnecting", gConnecting: "Connecting", gYou: "You"
   });
+  /* NAMED (Dec 19 2026, LX): the words of the owner's three mock-ups (Share your Live; Live camera zoom; Descriptions, Live titles and
+     covers). BEFORE: none */
+  Object.assign(TEXT, {
+    lxShareTitle: "Share your Live", lxShareWord: "Share", lxIsLive: function (n) { return n + " is live"; }, lxTapWatch: "Tap to watch.", lxSendIn: "Send in BizForce",
+    lxSearch: "Search people", lxSend: "Send", lxSendTo: function (k) { return "Send to " + k + " " + (k > 1 ? "people" : "person"); },
+    lxSent: function (k) { return "Sent to " + k + " " + (k > 1 ? "people" : "person") + ". It arrives in their Inbox as a Live card."; },
+    lxSentSome: function (k, n) { return "Sent to " + k + " of " + n + ". The others can't get messages from you right now."; },
+    lxSentNone: "It wasn't sent. They can't get messages from you right now.", lxNoPeople: "No one to show yet. Search for someone.",
+    lxOutside: "Share outside BizForce", lxCopy: "Copy link", lxText: "Text", lxEmail: "Email", lxMore: "More", lxCopied: "Link copied",
+    lxCover: "Cover photo", lxPick: "Choose from photos", lxTake: "Take a photo", lxUseProfile: "Use profile photo", lxProfilePhoto: "Profile photo",
+    lxYourCover: "Your cover", lxCoverFail: "That photo couldn't be used as your cover. Try another one.", lxTitle: "Live title",
+    lxTitlePh: "What is this Live about?", lxTitleHint: "Short and clear works best. It shows on your cover in the LIVE grid.",
+    lxWatching: function (n) { return n + " watching"; }, lxZoom: function (k) { return k.toFixed(1) + "x"; }
+  });
+  var LX_TITLE_MAX = 32;   // NAMED (Dec 19 2026, LX): lib/live.js TITLE_MAX. BEFORE the title box took 80
 
   function api() { return (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK; }
   function token() { try { return localStorage.getItem("bf_token") || ""; } catch (e) { return ""; } }
@@ -158,6 +173,10 @@
   ICON.mic = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
   ICON.micOff = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/></svg>';
   ICON.cam = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12.5" height="10" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg>';
+  // NAMED (Dec 19 2026, LX, the Share your Live mock-up): Copy link, Text and Email. BEFORE: none
+  ICON.link = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+  ICON.sms = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+  ICON.mail = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h17v12h-17zM3.5 6l8.5 7 8.5-7"/></svg>';
   ICON.flip = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 1 4.6-1.4M14.5 12.5a2.5 2.5 0 0 1-4.6 1.4"/><path d="M14.3 10.6v1.6h-1.6M9.7 15.4v-1.6h1.6"/></svg>';
 
   /* ── what this phone can do ── */
@@ -372,6 +391,8 @@
       if (self.stream) self.stream.getAudioTracks().forEach(function (t) { t.stop(); });
       self.stream = s; self.facing = facing || "user";
       self.video.srcObject = s;
+      // NAMED (Dec 19 2026, LX): a new camera (Switch camera) keeps the host's zoom, real or cropped, at the same level. BEFORE none
+      self.fzNoHw = false; if (self.live && self.fz && self.fz.k > 1 && S.host === self) fzSet(self.fz.k, false);
       return self.video.play().catch(function () { /* muted preview plays */ }).then(function () { if (self.live) { self.wireAudio(); self.forceKey = true; } return s; });
     });
   };
@@ -400,11 +421,15 @@
     gMix();   // NAMED (Dec 14 2026, MGC): the guests' voices and each guest's mix-minus follow a new mic. BEFORE: none
     if (this.ac.state === "suspended") this.ac.resume();
   };
-  Host.prototype.start = function (title, audience) {
-    var self = this;
-    return call("POST", "/api/live/start", { title: title, audience: audience }).then(function (r) {
+  // NAMED (Dec 19 2026, LX): + cover, the chosen cover's media id (none: the profile photo), and self.info, the title and cover the
+  // server kept (the Share card). BEFORE Host.prototype.start = function (title, audience) and the body { title, audience }
+  Host.prototype.start = function (title, audience, cover) {
+    var self = this, body = { title: title, audience: audience };
+    if (cover) body.cover_media_id = cover;
+    return call("POST", "/api/live/start", body).then(function (r) {
       if (!r.ok) return r;
       self.id = r.body.id; Object.assign(self.urls, r.body.urls); self.nextFrom = r.body.next_from;
+      self.info = { title: r.body.title || null, cover_url: r.body.cover_url || null };
       self.keep = new Keep(self.id);
       return self.keep.open().then(function () { return self.encoders(); }).then(function () { return r; });
     });
@@ -571,7 +596,9 @@
     if (gGrid(this)) { gDrawGrid(this, g, W, H, V, v, vw, vh); gAfter(this); return true; }
     // NAMED (Dec 7 2026, MG-BB): Full draws the camera with cover too (scaled to fill, centred, edges trimmed), never stretched, whatever its shape.
     // BEFORE: if (L.cam === "full") g.drawImage(v, 0, 0, W, H);   (the camera stretched to the frame)
-    if (L.cam === "full") cover(g, v, vw, vh, [0, 0, W, H]);
+    // NAMED (Dec 19 2026, LX): + the host's zoom in Full: the part the camera's own zoom does not cover is a centred crop (coverZoom), so
+    // every viewer sees what the host sees. At 1x exactly cover, as before. BEFORE if (L.cam === "full") cover(g, v, vw, vh, [0, 0, W, H]);
+    if (L.cam === "full") { if (this.fz && this.fz.crop > 1) coverZoom(g, v, vw, vh, [0, 0, W, H], this.fz.crop); else cover(g, v, vw, vh, [0, 0, W, H]); }
     // NAMED (Dec 7 2026, LT): Split and Corner draw the camera with the host's own framing (camDraw: exactly cover until the host touches it).
     // BEFORE: cover(g, v, vw, vh, r) in both
     else { g.fillStyle = "#0B0F1E"; g.fillRect(0, 0, W, H); if (L.cam === "split") camDraw(g, v, vw, vh, r, L.zoom.split); }
@@ -641,6 +668,12 @@
   function cover(g, src, sw, sh, r) {
     if (!sw || !sh) return;
     var s = Math.max(r[2] / sw, r[3] / sh), cw = r[2] / s, ch = r[3] / s;
+    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, r[0], r[1], r[2], r[3]);
+  }
+  /* NAMED (Dec 19 2026, LX): cover, k times closer around the picture's centre (k 1 is exactly cover). BEFORE: none */
+  function coverZoom(g, src, sw, sh, r, k) {
+    if (!sw || !sh) return;
+    var s = Math.max(r[2] / sw, r[3] / sh) * Math.max(1, k), cw = r[2] / s, ch = r[3] / s;
     g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, r[0], r[1], r[2], r[3]);
   }
   /* ══ NAMED (Dec 7 2026, LT): the host's camera zoom in Split and Corner (LZTight, LZPinch, LZFit, LZCorner). A framing z = { k, fx, fy }: k times
@@ -1133,7 +1166,76 @@
     ".bflv-gpic.is-grid i:nth-child(2){left:51.5%;top:0}",
     ".bflv-gpic.is-grid i:nth-child(3){left:0;top:52%}",
     ".bflv-gpic.is-grid i:nth-child(4){left:51.5%;top:52%}",
-    ".bflv-gnum[hidden],.bflv-jpill[hidden],.bflv-gctl[hidden],.bflv-gyou[hidden]{display:none}"
+    ".bflv-gnum[hidden],.bflv-jpill[hidden],.bflv-gctl[hidden],.bflv-gyou[hidden]{display:none}",
+    /* NAMED (Dec 19 2026, LX, the owner's three mock-ups). BEFORE: none of these rules.
+       Share your Live: the host bar's Share (a round button outlined in the cyan-to-violet gradient), the sheet (a centred card on desktop)
+       and the desktop host bar's Share. */
+    ".bflv-xsw{position:absolute;right:76px;bottom:calc(30px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:3px;z-index:22}",
+    "#bflv.tools-open .bflv-xsw{display:none}",
+    ".bflv-xsbtn{position:relative;flex:none;width:42px;height:42px;box-sizing:border-box;padding:0;border-radius:21px;border:1.5px solid transparent;background:linear-gradient(rgba(7,11,24,.92),rgba(7,11,24,.92)) padding-box,linear-gradient(90deg,var(--bf-accent-a, #22D3EE),#4F7BFF,#7C5CFF) border-box;color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}",
+    ".bflv-xsbtn::before{content:\"\";position:absolute;left:-4px;right:-4px;top:-4px;bottom:-4px}",
+    ".bflv-xsbtn svg{width:18px;height:18px}",
+    "#bflv.bflv-dk .bfdk-hb.bflv-xsdk{display:inline-flex;align-items:center;gap:8px;border-color:transparent;background:linear-gradient(#070B18,#070B18) padding-box,linear-gradient(90deg,var(--bf-accent-a, #22D3EE),#4F7BFF,#7C5CFF) border-box}",
+    "#bflv.bflv-dk .bfdk-hb.bflv-xsdk svg{width:16px;height:16px}",
+    ".bflv-xshead{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}",
+    ".bflv-xsh{margin:0;font:800 13px Inter,sans-serif;font-family:inherit;letter-spacing:.16em;text-transform:uppercase;color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-xsx{width:36px;height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}",
+    ".bflv-xsx svg{width:16px;height:16px}",
+    ".bflv-xscard{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);margin-bottom:6px}",
+    ".bflv-xsth{position:relative;width:56px;height:74px;flex:none;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#7C5CFF,var(--bf-accent-a, #22D3EE));display:flex;align-items:center;justify-content:center;font-weight:800;color:#FFFFFF}",
+    ".bflv-xsth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+    ".bflv-xsth .bflv-tag{position:absolute;left:4px;top:4px;font-size:9px;padding:1px 4px;border-radius:3px}",
+    ".bflv-xscard b{display:block;font-size:13.5px;color:#F2F4FA}",
+    ".bflv-xscard span.bflv-xsct{display:block;font-size:13px;color:#8A93AD;line-height:1.4;overflow-wrap:anywhere}",
+    ".bflv-xsl{font:800 11px Inter,sans-serif;font-family:inherit;letter-spacing:.12em;text-transform:uppercase;color:#8A93AD;margin:10px 0 8px}",
+    ".bflv-xsq{width:100%;height:40px;box-sizing:border-box;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#F2F4FA;padding:0 14px;font-family:inherit;font-size:14px;outline:none}",
+    ".bflv-xsq:focus{border-color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-xsp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;min-height:78px}",
+    ".bflv-xsp .bflv-muted{grid-column:1/-1;align-self:center;text-align:center}",
+    ".bflv-xspp{min-width:0;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11.5px Inter,sans-serif;font-family:inherit;color:#C9D1E6;cursor:pointer}",
+    ".bflv-xspp > span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".bflv-xsring{position:relative;display:flex;border-radius:29px;border:2px solid transparent;font-style:normal}",
+    ".bflv-xspp[aria-pressed=true] .bflv-xsring{border-color:var(--bf-accent-a, #22D3EE)}",
+    ".bflv-xspp[aria-pressed=true] .bflv-xsring::after{content:\"\";position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;box-sizing:border-box;border-radius:9px;background:linear-gradient(135deg,var(--bf-accent-a, #22D3EE),#7C5CFF);border:2px solid #0D1328}",
+    ".bflv-xssend{width:100%;height:46px;border:0;border-radius:23px;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),#4F7BFF,#7C5CFF);color:#05070F;font:800 15px Inter,sans-serif;font-family:inherit;cursor:pointer}",
+    ".bflv-xssend:disabled{opacity:.35;cursor:not-allowed}",
+    ".bflv-xsm{margin:8px 0 0;font-size:13px;color:#C9D1E6;min-height:0}",
+    ".bflv-xsm:empty{display:none}",
+    ".bflv-xso{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}",
+    ".bflv-xsoo{min-width:0;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 11.5px Inter,sans-serif;font-family:inherit;color:#C9D1E6;text-decoration:none;cursor:pointer}",
+    ".bflv-xsoo i{width:52px;height:52px;box-sizing:border-box;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;color:#FFFFFF}",
+    /* Live camera zoom: the readout while pinching and the chip while zoomed (page elements over the stage, never in the video) */
+    ".bflv-zx{position:absolute;left:50%;top:46%;z-index:4;transform:translate(-50%,-50%) scale(.9);padding:8px 16px;border-radius:20px;border:1.5px solid transparent;background:linear-gradient(rgba(8,10,20,.75),rgba(8,10,20,.75)) padding-box,linear-gradient(90deg,var(--bf-accent-a, #22D3EE),#4F7BFF,#7C5CFF) border-box;color:#FFFFFF;font:800 22px Inter,sans-serif;font-family:inherit;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}",
+    ".bflv-zx.is-on{opacity:1;transform:translate(-50%,-50%) scale(1)}",
+    ".bflv-zc{position:absolute;right:16px;top:calc(96px + env(safe-area-inset-top, 0px));z-index:3;height:26px;padding:0 10px;border-radius:13px;background:rgba(0,0,0,.5);color:#FFFFFF;font:800 12px/26px Inter,sans-serif;font-family:inherit;pointer-events:none}",
+    ".bflv-zc[hidden],.bflv-zx[hidden]{display:none}",
+    "@media (prefers-reduced-motion: reduce){.bflv-zx{transition:none}}",
+    /* Go live: the cover (the profile photo unless one is chosen or taken) and the title's counter */
+    ".bflv-cov{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}",
+    ".bflv-covbox{position:relative;width:96px;height:128px;flex:none;box-sizing:border-box;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:linear-gradient(135deg,#7C5CFF,var(--bf-accent-a, #22D3EE));display:flex;align-items:center;justify-content:center;font:800 26px Inter,sans-serif;font-family:inherit;color:#FFFFFF}",
+    ".bflv-covbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+    ".bflv-covbox span{position:absolute;left:0;right:0;bottom:0;padding:4px;font-size:10px;font-weight:700;text-align:center;background:rgba(0,0,0,.55)}",
+    ".bflv-copts{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}",
+    ".bflv-copt{height:38px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#E6EAF5;font:700 13px Inter,sans-serif;font-family:inherit;text-align:left;padding:0 12px;cursor:pointer}",
+    ".bflv-lbl.bflv-lblc{display:flex;justify-content:space-between;align-items:baseline}",
+    ".bflv-ct{letter-spacing:0}.bflv-ct.is-warn{color:#F2B66B}.bflv-ct.is-max{color:#ff6b81}",
+    ".bflv-thint{margin:-4px 2px 12px;font-size:12.5px;color:#8A93AD}",
+    /* The LIVE grid: each Live's cover, title (two lines), host and viewer count; your own outlined in cyan */
+    ".bflv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 16px;overflow-y:auto;flex:1;align-content:start}",
+    ".bflv-tile{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:linear-gradient(135deg,#7C5CFF,var(--bf-accent-a, #22D3EE));padding:0;color:#FFFFFF;font-family:inherit;text-align:left;cursor:pointer;display:block;width:100%}",
+    ".bflv-tile.is-you{outline:2px solid var(--bf-accent-a, #22D3EE);outline-offset:-2px}",
+    ".bflv-tile > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+    ".bflv-tile .bflv-tini{position:absolute;left:0;right:0;top:38%;text-align:center;font:800 26px Inter,sans-serif;font-family:inherit}",
+    ".bflv-tile .bflv-tag{position:absolute;left:8px;top:8px;font-size:10px;padding:2px 6px;border-radius:4px}",
+    ".bflv-tvw{position:absolute;right:8px;top:8px;font-size:10.5px;font-weight:700;background:rgba(0,0,0,.55);border-radius:4px;padding:2px 6px}",
+    ".bflv-tmeta{position:absolute;left:0;right:0;bottom:0;padding:24px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85))}",
+    ".bflv-tmeta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.25;overflow-wrap:anywhere}",
+    ".bflv-tmeta span{display:block;font-size:11.5px;color:#C9D1E6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#bflv.bflv-dk .bflv-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}",
+    "#bflv.bflv-dk .bfdk-nw > .bflv-av.bfdk-nwc{width:30px;height:40px;border-radius:6px;object-fit:cover;flex:none}",
+    "#bflv.bflv-dk .bfdk-nw > span.bfdk-nwt.bfdk-nwt{white-space:normal;display:flex;flex-direction:column}",
+    ".bfdk-nwt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.25;overflow-wrap:anywhere}",
+    ".bfdk-nwt span{font-size:11.5px;color:#A9B3CC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
   ].join("\n");
   function addStyle() { if (document.getElementById("bflv-style")) return; var s = document.createElement("style"); s.id = "bflv-style"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -1169,24 +1271,34 @@
       (withGo ? '<button type="button" class="bflv-go" data-lv="golive">' + TEXT.goLive + '</button>' : "") + '</div>';
   }
 
+  /* NAMED (Dec 19 2026, LX): a Live's cover picture: its own cover, else the host's profile photo (https only), else null. BEFORE: none */
+  function lxCoverOf(s) {
+    var c = s && s.cover_url, a = s && s.host && s.host.avatar_url;
+    return /^https:\/\//.test(c || "") ? c : /^https:\/\//.test(a || "") ? a : null;
+  }
+  function lxTitleOf(s) { return (s && s.title) || TEXT.lxIsLive((s && s.host && s.host.name) || TEXT.live); }
+  function lxTile(s) {
+    var pic = lxCoverOf(s), host = s.host || {};
+    return '<button type="button" class="bflv-tile' + (s.mine ? " is-you" : "") + '" data-lvwatch="' + esc(s.id) + '" aria-label="' + esc(lxTitleOf(s) + ", " + (host.name || "")) + '">' +
+      (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : '<span class="bflv-tini" aria-hidden="true">' + esc(initials(host.name)) + '</span>') +
+      '<span class="bflv-tag">LIVE</span><span class="bflv-tvw">' + esc(TEXT.lxWatching(dkCount(s.watching))) + '</span>' +
+      '<span class="bflv-tmeta"><b>' + esc(lxTitleOf(s)) + '</b><span>' + esc(host.username ? "@" + host.username : (host.name || "")) + '</span></span></button>';
+  }
   /* Live now (LVNow, LVEmpty, LVResting) */
   function renderNow(b) {
     S.now = b;
     var rest = b.why_not === "resting";
     var html = head(TEXT.now, !rest);
-    var list = (b.streams || []).map(function (s) {
-      var started = Date.now() - Date.parse(s.started_at);
-      return '<button type="button" class="bflv-row" data-lvwatch="' + esc(s.id) + '">' + avatar(s.host, 44) + '<span style="flex:1;min-width:0;display:block">' +
-        '<span style="display:flex;align-items:center;gap:8px"><span class="bflv-name">' + esc(s.host && s.host.name) + '</span><span class="bflv-tag">LIVE</span></span>' +
-        (s.title ? '<span class="bflv-title" style="display:block">' + esc(s.title) + '</span>' : "") +
-        '<span class="bflv-muted" style="display:block">' + esc(s.watching) + ' watching &middot; started ' + minutesAgo(started) + '</span></span></button>';
-    }).join("");
+    /* NAMED (Dec 19 2026, LX, the owner's descriptions, titles and covers mock-up): the LIVE grid: each Live's cover (else the host's
+       profile photo), its title in two lines at most ("<name> is live" without one), the host and the viewer count; your own outlined.
+       BEFORE: a row per Live (avatar, name, LIVE, the title, "N watching · started X ago") in '<div class="bflv-scroll">' */
+    var list = (b.streams || []).map(lxTile).join("");
     if (rest) {
       var d = new Date(b.resting_until + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
       html += '<div class="bflv-empty" style="padding:40px 24px"><b style="margin-bottom:8px">' + esc(TEXT.resting(d)) + '</b><div class="bflv-muted">' + TEXT.restingSub + '</div></div>' +
-        (list ? '<div class="bflv-scroll">' + list + '</div>' : "");
+        (list ? '<div class="bflv-grid">' + list + '</div>' : "");
     } else if (!list) html += '<div class="bflv-empty"><b>' + TEXT.empty + '</b><div class="bflv-muted">' + TEXT.emptySub + '</div></div>';
-    else html += '<div class="bflv-scroll">' + list + '</div>';
+    else html += '<div class="bflv-grid">' + list + '</div>';
     show(html, "list");
   }
   function open(btn) {
@@ -1224,8 +1336,65 @@
     if (S.host && !S.host.live) { S.host.stopPreview(); S.host = null; }
     if (S.sheet) { S.sheet.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); S.sheet = null; }
   }
+  /* ══ NAMED (Dec 19 2026, LX, the owner's descriptions, titles and covers mock-up): Go live's cover and title. The cover is the profile
+     photo (GET /api/live's me) unless one is chosen from photos or taken: it is made at most 1080 px on its long side (WebP, else JPEG) and
+     uploaded at once through the app's photo upload (POST /api/posts/photos); Go live waits for it and sends its id. A photo that can't
+     be used says so and the cover goes back to the profile photo. BEFORE: none ══ */
+  function lxCount(k) { return k + " / " + LX_TITLE_MAX; }
+  function lxMe() { var m = S.now && S.now.me; return { id: m && m.id || null, name: (m && m.name) || dkMe().name || TEXT.gYou, avatar_url: m && /^https:\/\//.test(m.avatar_url || "") ? m.avatar_url : null }; }
+  function lxCovBox() {
+    var me = lxMe(), c = S.cov;
+    var pic = c && c.url ? c.url : me.avatar_url;
+    return (pic ? '<img src="' + esc(pic) + '" alt="">' : esc(initials(me.name))) + '<span>' + (c ? TEXT.lxYourCover : TEXT.lxProfilePhoto) + '</span>';
+  }
+  function lxCovDraw() { var b = document.getElementById("bflvCovBox"); if (b) b.innerHTML = lxCovBox(); }
+  function lxCovPrep(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1080 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+        var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { if (b && b.type === "image/webp") return ok(b); c.toBlob(function (j) { if (j) ok(j); else no(new Error("encode")); }, "image/jpeg", 0.82); }, "image/webp", 0.8);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); no(new Error("read")); };
+      img.src = u;
+    });
+  }
+  function lxCovUpload(blob) {
+    var fd = new FormData(); fd.append("file", blob, blob.type === "image/webp" ? "cover.webp" : "cover.jpg");
+    return fetch(api() + "/api/posts/photos", { method: "POST", headers: { "Authorization": "Bearer " + token() }, body: fd })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, body: d || {} }; }); });
+  }
+  function lxCovChosen(file) {
+    if (!file) return null;
+    var c = { url: URL.createObjectURL(file), id: null };
+    S.cov = c; lxCovDraw();
+    c.p = lxCovPrep(file).then(lxCovUpload).then(function (r) {
+      if (!r.ok || !r.body.item || !r.body.item.id) throw new Error(r.body.error || "upload");
+      c.id = r.body.item.id; return c.id;
+    }).catch(function () {
+      if (S.cov === c) { S.cov = null; lxCovDraw(); var m = document.getElementById("bflvMsg"); if (m) m.textContent = TEXT.lxCoverFail; }
+      return null;
+    });
+    return c;
+  }
+  function lxGoWire(s) {
+    S.cov = null;
+    var t = s.querySelector("#bflvTitle"), ct = s.querySelector("#bflvTitleCt");
+    if (t && ct) t.addEventListener("input", function () {
+      var k = Array.from(t.value).length; ct.textContent = lxCount(k);
+      ct.classList.toggle("is-warn", k >= LX_TITLE_MAX * 0.9 && k < LX_TITLE_MAX); ct.classList.toggle("is-max", k >= LX_TITLE_MAX);
+    });
+    ["bflvCovPick", "bflvCovTake"].forEach(function (id) {
+      var f = s.querySelector("#" + id); if (f) f.addEventListener("change", function () { lxCovChosen(f.files && f.files[0]); f.value = ""; });
+    });
+  }
+  /* The cover's media id once its upload is done (null: the profile photo). */
+  function lxCovReady() { var c = S.cov; return c && c.p ? c.p.then(function () { return S.cov === c ? c.id : null; }) : Promise.resolve(null); }
   function goLive() {
     S.dk = dkNow();   // NAMED (Dec 16 2026, LDV): BEFORE none
+    S.cov = null;   // NAMED (Dec 19 2026, LX): each Go live starts from the profile photo. BEFORE none
     var b = S.now || {};
     if (b.why_not && b.why_not !== "resting" && b.why_not !== null) {
       var words = { members_only: "Going live is for members.", banned: "This account can't go live.", test_account: "Test accounts can't go live." }[b.why_not] || TEXT.loadErr;
@@ -1239,13 +1408,23 @@
       }
       var s = sheet('<h2 class="bflv-h" style="margin-bottom:12px">' + TEXT.goLive + '</h2>' +
         '<div class="bflv-prev"><video id="bflvPrev" muted playsinline autoplay></video><span class="bflv-muted" id="bflvPrevLbl">' + TEXT.preview + '</span><button type="button" class="bflv-gbtn" data-lv="switch">' + TEXT.switchCam + '</button></div>' +
-        '<input class="bflv-fld" id="bflvTitle" maxlength="80" placeholder="' + esc(TEXT.titlePh) + '" aria-label="Title">' +
+        /* NAMED (Dec 19 2026, LX, the owner's descriptions, titles and covers mock-up): + the cover (the profile photo unless one is chosen
+           from photos or taken) and the title at most 32 characters with its counter and hint.
+           BEFORE '<input class="bflv-fld" id="bflvTitle" maxlength="80" placeholder="' + esc(TEXT.titlePh) + '" aria-label="Title">' */
+        '<div class="bflv-lbl">' + TEXT.lxCover + '</div><div class="bflv-cov"><div class="bflv-covbox" id="bflvCovBox">' + lxCovBox() + '</div>' +
+        '<div class="bflv-copts"><button type="button" class="bflv-copt" data-lv="cov-pick">' + TEXT.lxPick + '</button><button type="button" class="bflv-copt" data-lv="cov-take">' + TEXT.lxTake + '</button>' +
+        '<button type="button" class="bflv-copt" data-lv="cov-prof">' + TEXT.lxUseProfile + '</button></div></div>' +
+        '<input type="file" id="bflvCovPick" accept="image/*" hidden><input type="file" id="bflvCovTake" accept="image/*" capture="environment" hidden>' +
+        '<div class="bflv-lbl bflv-lblc"><span>' + TEXT.lxTitle + '</span><span class="bflv-ct" id="bflvTitleCt" aria-live="polite">' + lxCount(0) + '</span></div>' +
+        '<input class="bflv-fld" id="bflvTitle" maxlength="' + LX_TITLE_MAX + '" placeholder="' + esc(TEXT.lxTitlePh) + '" aria-label="' + esc(TEXT.lxTitle) + '">' +
+        '<p class="bflv-thint">' + TEXT.lxTitleHint + '</p>' +
         '<p class="bflv-msg" id="bflvMsg" role="status"></p>' +
         '<div class="bflv-lbl">' + TEXT.who + '</div><div class="bflv-chips" role="group" aria-label="' + TEXT.who + '"><button type="button" class="bflv-chip" data-lvaud="public" aria-pressed="true">' + TEXT.everyone + '</button>' +
         '<button type="button" class="bflv-chip" data-lvaud="followers" aria-pressed="false">' + TEXT.followers + '</button></div>' +
         '<button type="button" class="bflv-pbtn" data-lv="start">' + TEXT.goLive + '</button>');
       S.host = new Host({});
       S.host.wide = S.dk;   // NAMED (Dec 16 2026, LDV): a desktop host sends 1280 x 720 (the owner's answer 1). BEFORE none
+      lxGoWire(s);   // NAMED (Dec 19 2026, LX): the cover's choices and the title's counter. BEFORE none
       var v = s.querySelector("#bflvPrev");
       S.host.preview(v, "user").then(function () { var l = document.getElementById("bflvPrevLbl"); if (l) l.hidden = true; })
         .catch(function () { var m = document.getElementById("bflvMsg"); if (m) m.textContent = TEXT.noCamera; });
@@ -1261,7 +1440,8 @@
     var h = S.host, title = s.querySelector("#bflvTitle").value;
     h.o.onWatching = function (n) { var e = document.getElementById("bflvEye"); if (e) e.textContent = n; };
     h.o.onEnded = function () { endHost(); };
-    h.start(title, aud).then(function (r) {
+    // NAMED (Dec 19 2026, LX): after the chosen cover's upload, its id goes with the start (none: the profile photo). BEFORE h.start(title, aud).then(...)
+    lxCovReady().then(function (cov) { return h.start(title, aud, cov); }).then(function (r) {
       if (!r.ok) { btn.disabled = false; msg.textContent = r.body.error || TEXT.loadErr; return; }
       var video = h.video;
       S.sheet[1].querySelector(".bflv-prev").removeChild(video);
@@ -1274,12 +1454,16 @@
       var root2 = show(S.dk ? dkHostHtml() : '<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-lpill" id="bflvLpill" role="status" aria-label="' + TEXT.live + '">' +
         '<span class="bflv-ldot" aria-hidden="true"></span><b class="bflv-lword">LIVE</b><span class="bflv-ltime" id="bflvClock">00:00</span><span class="bflv-ldiv" aria-hidden="true"></span>' +
         '<span class="bflv-lview">' + ICON.eyeC + '<span id="bflvEye">0</span></span></span>' +
-        '<span style="flex:1"></span>' + gPill() + '<button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools(), "cover");
+        // NAMED (Dec 19 2026, LX, the Share your Live mock-up): + Share (lxShareBtn) in the bottom row left of Tools (the mock-up's bottom bar; in the top bar it squeezed
+        // the Guests pill and End live at 390 px), and the zoom's readout and chip. BEFORE neither
+        // (the Live camera zoom mock-up) after the bar. BEFORE gPill() + '<button type="button" class="bflv-end" ...></div>' + cmLayer(true)
+        '<span style="flex:1"></span>' + gPill() + '<button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + lxZoomHtml() + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools() + lxShareBtn(), "cover");
       root2.querySelector("#bflvStage").appendChild(video); video.play().catch(function () {});
       // NAMED (Dec 6 2026, MG-B): the composite canvas over the camera; the photo's gestures; the slow note
       var comp = document.createElement("canvas"); comp.id = "bflvComp"; comp.setAttribute("aria-hidden", "true");
       root2.querySelector("#bflvStage").appendChild(comp); h.stageOn(root2.querySelector("#bflvStage"), comp);
       h.o.onSlow = function (on) { var e = document.getElementById("bflvSlow"); if (e) e.hidden = !on; };
+      if (!S.dk) fzWire();   // NAMED (Dec 19 2026, LX): the Full camera's pinch zoom, a phone host only. BEFORE none
       phWire(); if (!S.dk) camWire();   // NAMED (Dec 7 2026, LT): + the camera zoom's gestures. NAMED (Dec 16 2026, LDV): not on desktop (Adjust camera frames there). BEFORE phWire(); camWire();
       if (S.dk) { dkWire(); dkStart(true); } else gWire(); gFit();   // NAMED (Dec 14 2026, MGC): a guest's tile: tap for the menu, drag a box. BEFORE: none. NAMED (Dec 16 2026, LDV): desktop dkWire and dkStart. BEFORE gWire(); gFit();
       cmStart(h.id, true);   // NAMED (Dec 6 2026, MG-A): the live comments over the camera; the host sees every one and can delete, mute and report
@@ -2098,6 +2282,7 @@
   }
   function laySet(k) {
     var h = S.host; if (!h) return;
+    if (k !== "full" && h.fz && h.fz.k > 1) fzSet(1, false);   // NAMED (Dec 19 2026, LX): leaving Full puts its zoom back to 1x. BEFORE none
     h.setLayout(k);
     closeSheet();
     camHide(); phPlace();
@@ -2189,6 +2374,200 @@
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function () { cmRefused(TEXT.copied, true); }).catch(function () { /* not allowed */ }); return "copy"; }
     return "none";
   }
+
+  /* ══ NAMED (Dec 19 2026, LX, the owner's "Share your Live mock-up"): SHARE YOUR LIVE, the host's own. The host bar's Share (phone; the
+     desktop host bar's too) opens a sheet (a centred card on desktop) with the Live's card (the cover, "<name> is live", the title).
+     Send in BizForce: the host's recent chats, then followers (or a search for anyone); several may be chosen; Send posts one ordinary
+     message each (POST /api/messages with live_id; every rule of a message applies, blocks either way included), which the Inbox
+     draws as a Live card. Outside BizForce: Copy link, Text (sms:), Email (mailto: with the title and link) and More (the phone's own
+     share menu, only where navigator.share exists). The link is the one viewers share (shareLink). BEFORE: none ══ */
+  function lxShareBtn() { return '<div class="bflv-xsw"><button type="button" class="bflv-xsbtn" id="bflvXsBtn" data-lv="lxshare" aria-label="' + esc(TEXT.lxShareTitle) + '">' + ICON.share + '</button><span class="bflv-tlbl" aria-hidden="true">' + TEXT.lxShareWord + '</span></div>'; }
+  function lxLine(h) { var t = h.info && h.info.title; return TEXT.lxIsLive(lxMe().name) + (t ? ": " + t : ""); }
+  function lxShare() {
+    var h = S.host; if (!h || !h.live || !h.id) return null;
+    var me = lxMe(), info = h.info || {}, url = shareLink(h.id), line = lxLine(h), pic = /^https:\/\//.test(info.cover_url || "") ? info.cover_url : me.avatar_url;
+    S.lx = { sel: {}, order: [], base: null, q: "", seq: 0 };
+    var s = sheet('<div class="bflv-xshead"><h2 class="bflv-xsh">' + TEXT.lxShareTitle + '</h2><button type="button" class="bflv-xsx" data-lv="sheetclose" aria-label="' + TEXT.close + '">' + ICON.x + '</button></div>' +
+      '<div class="bflv-xscard"><span class="bflv-xsth">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : esc(initials(me.name))) + '<span class="bflv-tag">LIVE</span></span>' +
+      '<span><b>' + esc(TEXT.lxIsLive(me.name)) + '</b><span class="bflv-xsct">' + esc((info.title ? info.title + ". " : "") + TEXT.lxTapWatch) + '</span></span></div>' +
+      '<div class="bflv-xsl">' + TEXT.lxSendIn + '</div>' +
+      '<input class="bflv-xsq" id="bflvXsQ" type="search" placeholder="' + TEXT.lxSearch + '" aria-label="' + TEXT.lxSearch + '" autocomplete="off" maxlength="80">' +
+      '<div class="bflv-xsp" id="bflvXsP" role="group" aria-label="' + TEXT.lxSendIn + '"></div>' +
+      '<button type="button" class="bflv-xssend" id="bflvXsSend" data-lv="lx-send" disabled>' + TEXT.lxSend + '</button>' +
+      '<p class="bflv-xsm" id="bflvXsMsg" role="status"></p>' +
+      '<div class="bflv-xsl" style="margin-top:18px">' + TEXT.lxOutside + '</div><div class="bflv-xso">' +
+      '<button type="button" class="bflv-xsoo" data-lv="lx-copy"><i>' + ICON.link + '</i>' + TEXT.lxCopy + '</button>' +
+      '<a class="bflv-xsoo" id="bflvXsSms" href="' + esc("sms:?&body=" + encodeURIComponent(line + " " + url)) + '"><i>' + ICON.sms + '</i>' + TEXT.lxText + '</a>' +
+      '<a class="bflv-xsoo" id="bflvXsMail" href="' + esc("mailto:?subject=" + encodeURIComponent(line) + "&body=" + encodeURIComponent(line + "\n" + url)) + '"><i>' + ICON.mail + '</i>' + TEXT.lxEmail + '</a>' +
+      (typeof navigator.share === "function" ? '<button type="button" class="bflv-xsoo" id="bflvXsMore" data-lv="lx-more"><i>' + ICON.more + '</i>' + TEXT.lxMore + '</button>' : "") +
+      '</div>');
+    s.classList.add("bflv-xs"); s.setAttribute("aria-label", TEXT.lxShareTitle);
+    var q = s.querySelector("#bflvXsQ");
+    q.addEventListener("input", function () { clearTimeout(S.lx.qt); S.lx.qt = setTimeout(function () { lxFind(q.value); }, 250); });
+    lxDraw();
+    return lxBase().then(function () { return s; });
+  }
+  /* The first people shown: recent chats first, then followers (blocked people never come back from either). */
+  function lxBase() {
+    var L = S.lx, meId = lxMe().id, seq = L.seq;
+    var chats = call("GET", "/api/inbox/conversations").then(function (r) { return r.ok ? (r.body.conversations || []).map(function (c) { var p = c.person || {}; return { id: c.other_id, name: p.name, avatar_url: p.avatar_url }; }) : []; }).catch(function () { return []; });
+    var fols = meId ? call("GET", "/api/follows/" + encodeURIComponent(meId) + "/followers").then(function (r) { return r.ok ? (r.body.people || []).map(function (p) { return { id: p.user_id, name: p.name, avatar_url: p.avatar_url }; }) : []; }).catch(function () { return []; }) : Promise.resolve([]);
+    return Promise.all([chats, fols]).then(function (x) {
+      if (S.lx !== L) return;
+      var seen = {}, out = [];
+      x[0].concat(x[1]).forEach(function (p) { if (p && p.id && p.id !== meId && !seen[p.id]) { seen[p.id] = true; out.push(p); } });
+      L.base = out; if (L.seq === seq && !L.q) { L.shown = out; lxDraw(); }
+    });
+  }
+  /* A search for anyone (GET /api/search, people; two characters or more), else the first people again. */
+  function lxFind(text) {
+    var L = S.lx; if (!L) return null;
+    var t = String(text || "").trim(); L.q = t; var seq = ++L.seq;
+    if (t.length < 2) { L.shown = L.base || []; lxDraw(); return Promise.resolve(L.shown); }
+    return call("GET", "/api/search?scope=people&q=" + encodeURIComponent(t)).then(function (r) {
+      if (S.lx !== L || L.seq !== seq) return null;
+      var meId = lxMe().id;
+      L.shown = r.ok ? (r.body.items || []).filter(function (p) { return p.user_id !== meId && !p.mine; }).map(function (p) { return { id: p.user_id, name: p.name, avatar_url: p.avatar_url }; }) : [];
+      lxDraw(); return L.shown;
+    }).catch(function () { return null; });
+  }
+  function lxDraw() {
+    var L = S.lx, box = document.getElementById("bflvXsP"), send = document.getElementById("bflvXsSend"); if (!L || !box) return;
+    var shown = (L.shown || []).slice(0, 8), ids = shown.map(function (p) { return p.id; });
+    var chosen = L.order.filter(function (id) { return ids.indexOf(id) === -1; }).map(function (id) { return L.sel[id]; });
+    var all = chosen.concat(shown);
+    box.innerHTML = all.length ? all.map(function (p) {
+      var first = String(p.name || "").trim().split(/\s+/)[0] || "";
+      return '<button type="button" class="bflv-xspp" data-lxp="' + esc(p.id) + '" aria-pressed="' + (!!L.sel[p.id]) + '" aria-label="' + esc(p.name || "") + '"><i class="bflv-xsring">' + avatar(p, 50) + '</i><span>' + esc(first) + '</span></button>';
+    }).join("") : (L.base || L.q ? '<span class="bflv-muted">' + TEXT.lxNoPeople + '</span>' : "");
+    var k = L.order.length;
+    if (send) { send.disabled = !k || !!L.sending; send.textContent = k ? TEXT.lxSendTo(k) : TEXT.lxSend; }
+  }
+  function lxPick(b) {
+    var L = S.lx; if (!L || L.sending) return null;
+    var id = b.getAttribute("data-lxp"), p = (L.shown || []).concat(L.order.map(function (x) { return L.sel[x]; })).filter(function (x) { return x && x.id === id; })[0];
+    if (!p) return null;
+    if (L.sel[id]) { delete L.sel[id]; L.order = L.order.filter(function (x) { return x !== id; }); } else { L.sel[id] = p; L.order.push(id); }
+    lxDraw(); return !!L.sel[id];
+  }
+  /* One message per person chosen, one after the other; the sheet closes when any was sent. */
+  function lxSend() {
+    var L = S.lx, h = S.host; if (!L || !h || !h.id || !L.order.length || L.sending) return Promise.resolve(null);
+    L.sending = true; lxDraw();
+    var ids = L.order.slice(), content = lxLine(h) + "\n" + shareLink(h.id), ok = 0, firstErr = null;
+    var chain = Promise.resolve();
+    ids.forEach(function (id) {
+      chain = chain.then(function () {
+        return call("POST", "/api/messages", { receiver_id: id, content: content, live_id: h.id }).then(function (r) { if (r.ok) ok++; else if (!firstErr) firstErr = r.body.error || null; })
+          .catch(function () { /* counted as not sent */ });
+      });
+    });
+    return chain.then(function () {
+      L.sending = false;
+      if (!ok) { var m = document.getElementById("bflvXsMsg"); if (m) m.textContent = ids.length === 1 && firstErr ? firstErr : TEXT.lxSentNone; lxDraw(); return { sent: 0, of: ids.length }; }
+      closeSheet(); S.lx = null;
+      cmRefused(ok === ids.length ? TEXT.lxSent(ok) : TEXT.lxSentSome(ok, ids.length), true);
+      return { sent: ok, of: ids.length };
+    });
+  }
+  function lxCopy() {
+    var h = S.host, m = document.getElementById("bflvXsMsg"); if (!h || !h.id) return "none";
+    var url = shareLink(h.id);
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function () { if (m) m.textContent = TEXT.lxCopied; }, function () { if (m) m.textContent = url; }); return "copy"; }
+    if (m) m.textContent = url; return "shown";
+  }
+  function lxMore() {
+    var h = S.host; if (!h || !h.id || typeof navigator.share !== "function") return "none";
+    var line = lxLine(h);
+    navigator.share({ title: line, text: line, url: shareLink(h.id) }).catch(function () { /* closed */ });
+    return "share";
+  }
+
+  /* ══ NAMED (Dec 19 2026, LX, the owner's "Live camera zoom mock-up"): THE FULL CAMERA'S ZOOM, a phone host live in Full. Two fingers on
+     the picture pinch from 1x to FZ_MAX (5x); the readout (2.4x) shows while pinching and FZ_SHOW_MS after; the chip shows the level while
+     zoomed; a double-tap goes back to 1x. Where the camera's track offers zoom (getCapabilities().zoom), applyConstraints zooms the camera
+     itself up to its own limit and the rest is a centred crop in the composite (coverZoom); without it the whole zoom is the crop. Either
+     way it is in the stream, so viewers see what the host sees. Only touches on the picture itself count, and while two fingers are down
+     (and FZ_GUARD_MS after) no tap reaches anything else: no comment, like, menu or swipe. Leaving Full puts it back to 1x. Split and
+     Corner keep their own framing (camWire) and desktop its Adjust camera, unchanged. BEFORE: Full had no zoom. ══ */
+  var FZ_MAX = 5, FZ_SHOW_MS = 700, FZ_TAP_MS = 300, FZ_GUARD_MS = 400;
+  function lxZoomHtml() { return '<div class="bflv-zx" id="bflvZx" aria-hidden="true" hidden>1.0x</div><span class="bflv-zc" id="bflvZc" role="status" hidden>1.0x</span>'; }
+  function fzOn() { var h = S.host; return !!(h && h.live && !h.wide && h.lay && h.lay.cam === "full" && !gGrid(h)); }
+  function fzCaps(h) {
+    var t = h && h.stream && h.stream.getVideoTracks ? h.stream.getVideoTracks()[0] : null;
+    var c = t && typeof t.getCapabilities === "function" ? t.getCapabilities() : null;
+    if (!c || !c.zoom || typeof c.zoom.max !== "number") return null;
+    var min = typeof c.zoom.min === "number" && c.zoom.min > 0 ? c.zoom.min : 1;
+    return c.zoom.max > min ? { t: t, min: min, max: c.zoom.max } : null;
+  }
+  function fzApply(h, c, v) {
+    h.fzWant = v; if (h.fzBusy) return;
+    h.fzBusy = true;
+    var want = v;
+    Promise.resolve().then(function () { return c.t.applyConstraints({ advanced: [{ zoom: want }] }); }).then(function () {
+      h.fzBusy = false; if (h.fzWant !== want) fzApply(h, c, h.fzWant);
+    }, function () {
+      h.fzBusy = false; h.fzNoHw = true;
+      if (h.fz) { h.fz.hw = 1; h.fz.crop = h.fz.k; h.fz.real = false; }
+    });
+  }
+  /* The zoom to k (1 to FZ_MAX): the camera's own part and the crop. Returns the level. */
+  function fzSet(k, show) {
+    var h = S.host; if (!h) return 1;
+    k = Math.min(Math.max(Number(k) || 1, 1), FZ_MAX); if (k < 1.02) k = 1;
+    var c = h.fzNoHw ? null : fzCaps(h), hw = 1;
+    if (c) { hw = Math.min(k, c.max / c.min); fzApply(h, c, c.min * hw); }
+    h.fz = { k: k, hw: hw, crop: k / hw, real: !!c };
+    fzShow(show);
+    return k;
+  }
+  function fzShow(show) {
+    var h = S.host, k = (h && h.fz && h.fz.k) || 1, x = document.getElementById("bflvZx"), c = document.getElementById("bflvZc");
+    // the readout is display:none (hidden) while unused: an invisible layer over the stage changed the dimmed screens by a rounding step
+    if (x) { x.textContent = TEXT.lxZoom(k); if (show) { x.hidden = false; void x.offsetWidth; x.classList.add("is-on"); clearTimeout(S.fzT); clearTimeout(S.fzT2);
+      S.fzT = setTimeout(function () { x.classList.remove("is-on"); S.fzT2 = setTimeout(function () { if (!x.classList.contains("is-on")) x.hidden = true; }, 220); }, FZ_SHOW_MS); } }
+    if (c) { c.textContent = TEXT.lxZoom(k); c.hidden = k < 1.05; }
+  }
+  function fzWire() {
+    var st = document.getElementById("bflvStage"); if (!st || st.getAttribute("data-fz")) return;
+    st.setAttribute("data-fz", "1");
+    var pts = {}, d0 = 0, k0 = 1, tap = null, lastTap = 0;
+    function mine(e) { var t = e.target; return t === st || (t && (t.id === "bflvComp" || t.tagName === "VIDEO") && t.parentNode === st); }
+    function n() { return Object.keys(pts).length; }
+    function dist() { var l = Object.keys(pts).map(function (k) { return pts[k]; }); return l.length > 1 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : 0; }
+    st.addEventListener("pointerdown", function (e) {
+      if (!fzOn() || !mine(e)) return;
+      e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch (z) { /* not captured */ }
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (n() === 2) { d0 = dist(); k0 = (S.host.fz && S.host.fz.k) || 1; S.fzPinch = true; tap = null; lastTap = 0; }
+      else if (n() === 1) tap = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+    st.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (n() > 1 && d0 > 0) { e.preventDefault(); fzSet(k0 * dist() / d0, true); }
+      else if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;
+    });
+    function up(e) {
+      if (!pts[e.pointerId]) return;
+      delete pts[e.pointerId];
+      if (n() < 2) d0 = 0;
+      if (n()) return;
+      if (S.fzPinch) { S.fzPinch = false; S.fzEnd = performance.now(); tap = null; return; }
+      var now = performance.now();
+      if (tap && e.type === "pointerup" && now - tap.t < 250) {
+        if (now - lastTap < FZ_TAP_MS) { lastTap = 0; if (S.host && S.host.fz && S.host.fz.k > 1) fzSet(1, true); S.fzEnd = now; }
+        else lastTap = now;
+      }
+      tap = null;
+    }
+    st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  }
+  // While two fingers are down, and just after, a tap reaches nothing else (no comment, like, menu or swipe).
+  document.addEventListener("click", function (e) {
+    if (!S.host || !S.host.live || S.host.wide) return;
+    if (S.fzPinch || (S.fzEnd && performance.now() - S.fzEnd < FZ_GUARD_MS)) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
 
   /* ══ NAMED (Dec 14 2026, MGC): LIVE GUESTS (boards guests-1.png, guests-2.png; the Dec 6 MG-READ2 design and prototype; the backend's
      lib/liveGuests.js, migrations 223 and 224). Up to GMAX guests. The host's phone is the hub: each guest sends camera and mic to the
@@ -3075,6 +3454,13 @@
       else if (k === "layout") { toolsClose(); layTool(); }
       else if (k === "product") { toolsClose(); pinSheet(); }
       else if (k === "buy") buy(a);
+      // NAMED (Dec 19 2026, LX): Share your Live (the sheet's Send, Copy link and More) and Go live's cover choices. BEFORE none
+      else if (k === "lxshare") lxShare();
+      else if (k === "lx-send") lxSend();
+      else if (k === "lx-copy") lxCopy();
+      else if (k === "lx-more") lxMore();
+      else if (k === "cov-pick" || k === "cov-take") { var cf = document.getElementById(k === "cov-pick" ? "bflvCovPick" : "bflvCovTake"); if (cf) cf.click(); }
+      else if (k === "cov-prof") { S.cov = null; lxCovDraw(); }
       else if (k.indexOf("g-") === 0) gAct(k, a);   // NAMED (Dec 14 2026, MGC): every guest control. BEFORE: none
       else if (k.indexOf("dk-") === 0) dkAct(k, a);   // NAMED (Dec 16 2026, LDV): the desktop controls. BEFORE none
       return;
@@ -3082,6 +3468,8 @@
     // NAMED (Dec 6 2026, MG-A): a comment (its menu), the menu's actions and the tip sheet's amounts
     var lc = t.closest("[data-lvc]");
     if (lc && S.root && S.root.contains(lc)) { cmMenu(lc); return; }
+    var lxp = t.closest("[data-lxp]");   // NAMED (Dec 19 2026, LX): a person in Share your Live's Send in BizForce. BEFORE none
+    if (lxp && S.sheet && S.sheet[1].contains(lxp)) { lxPick(lxp); return; }
     var lm = t.closest("[data-lvm]");
     if (lm && S.sheet && S.sheet[1].contains(lm)) { cmMenuAct(lm.getAttribute("data-lvm")); return; }
     var lt = t.closest("[data-lvtip]");
@@ -3125,6 +3513,10 @@
   window.BFLive = { TEXT: TEXT, PIECE_MS: PIECE_MS, VIDEO: VIDEO, SAVE_MAX_MS: SAVE_MAX_MS, open: open, close: closeAll, goLive: goLive, watch: watch, canHost: canHost, canWatch: canWatch,
     Host: Host, Viewer: Viewer, Keep: Keep, liveInit: liveInit, livePiece: livePiece, replayMp4: replayMp4, saveReplay: saveReplay, endHost: endHost, state: function () { return S; },
     Room: Room, shareLink: shareLink, share: cmShare,
+    // NAMED (Dec 19 2026, LX): Share your Live, the Full camera's zoom, Go live's cover and the LIVE grid's tile. BEFORE none
+    lxShare: lxShare, lxSend: lxSend, lxCopy: lxCopy, lxMore: lxMore, lxFind: lxFind, lxPick: lxPick, fzSet: fzSet, fzCaps: fzCaps, coverZoom: coverZoom,
+    lxTile: lxTile, lxCovChosen: lxCovChosen, lxCovReady: lxCovReady, FZ_MAX: FZ_MAX, LX_TITLE_MAX: LX_TITLE_MAX,
+    lxGoWire: lxGoWire, lxCovDraw: lxCovDraw, lxZoomHtml: lxZoomHtml, lxShareBtn: lxShareBtn, fzWire: fzWire, renderNow: renderNow, dkNowList: dkNowList,
     postTipFx: postTipFx,   // NAMED (Dec 11 2026, TP)
     giftOn: giftOn, giftsJs: giftsJs, cmGifts: cmGifts, giftAudio: function () { return GA.ctx; },   // NAMED (Dec 12 2026, LG)
     // NAMED (Dec 6 2026, MG-B)
@@ -3313,7 +3705,11 @@
     var b = S.now; if (!b) { dkNowFetch(); return ""; }
     var hosting = !!(S.host && S.host.live), cur = S.watching && S.watching.id;
     return (b.streams || []).slice(0, 10).map(function (s) {
-      var inner = avatar(s.host, 28) + '<span>' + esc(s.host && s.host.name) + '</span><em>' + esc(dkCount(s.watching)) + '</em>';
+      // NAMED (Dec 19 2026, LX): the Live's cover (else the profile photo), its title in two lines and the host. BEFORE
+      // avatar(s.host, 28) + '<span>' + esc(s.host && s.host.name) + '</span><em>' + ...
+      var pic = lxCoverOf(s);
+      var inner = (pic ? '<img class="bflv-av bfdk-nwc" src="' + esc(pic) + '" alt="">' : '<span class="bflv-av bfdk-nwc" aria-hidden="true">' + esc(initials(s.host && s.host.name)) + '</span>') +
+        '<span class="bfdk-nwt"><b>' + esc(lxTitleOf(s)) + '</b><span>' + esc(s.host && s.host.name) + '</span></span><em>' + esc(dkCount(s.watching)) + '</em>';
       return hosting || s.id === cur ? '<span class="bfdk-nw' + (s.id === cur ? " is-on" : "") + '">' + inner + '</span>'
         : '<button type="button" class="bfdk-nw" data-lvwatch="' + esc(s.id) + '">' + inner + '</button>';
     }).join("");
@@ -3381,6 +3777,8 @@
       '<div class="bfdk-tr">' + gPill() + dkFullBtns() + '</div>' + dkBr(false) + '<div class="bfdk-frame" id="bfdkFrame" role="group" aria-label="' + DKT.adjust + '" hidden></div></div>' +
       '<div class="bfdk-hbar"><span class="bfdk-hlive" role="status" aria-label="' + TEXT.live + '"><b>LIVE</b><span id="bflvClock">00:00</span></span>' +
       '<span class="bfdk-hw"><span data-dkeye="n">0</span>' + TEXT.watchingN + '</span><span class="bfdk-sp"></span>' +
+      // NAMED (Dec 19 2026, LX, the Share your Live mock-up): + Share, outlined in the gradient, before Pin product. BEFORE none
+      '<button type="button" class="bfdk-hb bflv-xsdk" data-lv="lxshare">' + ICON.share + '<span>' + TEXT.share + '</span></button>' +
       '<button type="button" class="bfdk-hb" data-lv="product" aria-pressed="false">' + DKT.pin + '</button>' +
       '<span class="bfdk-cw"><button type="button" class="bfdk-hb" id="bfdkCamBtn" data-lv="dk-cam" aria-expanded="false" aria-controls="bfdkCamPop">' + DKT.camLayout + '</button>' +
       '<span class="bfdk-pop" id="bfdkCamPop" hidden><button type="button" class="bflv-mi" data-lv="dk-adjust">' + DKT.adjust + '</button><button type="button" class="bflv-mi" data-lv="photo">' + TEXT.photo + '</button></span></span>' +

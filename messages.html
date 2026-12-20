@@ -86,6 +86,17 @@
     .thread-pane #sendBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:21px;background:rgba(0,0,0,.55);border:1.5px solid #22D3EE;box-shadow:0 0 12px rgba(34,211,238,.16);color:#F2F4FA;letter-spacing:0}
     .thread-pane #sendBtn:hover{transform:none;box-shadow:0 0 16px rgba(34,211,238,.28)}
     .thread-pane #sendBtn .send-word{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    /* NAMED (Dec 19 2026, LXB): a shared Live's card in a conversation (liveCardHtml), the same rules as inbox.html's: the cover, LIVE,
+       "<name> is live" and the title; an ended one dimmed with "This Live has ended" and no link. BEFORE: none (a Live share was its text bubble) */
+    .live-card{display:flex;gap:10px;align-items:center;width:260px;max-width:100%;box-sizing:border-box;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:#F2F4FA;text-decoration:none}
+    a.live-card{border:1.5px solid transparent;background:linear-gradient(#0b0d1a,#0b0d1a) padding-box,linear-gradient(90deg,var(--bf-accent-a, #22D3EE),#4F7BFF,#7C5CFF) border-box}
+    .live-card.is-ended{opacity:.7}
+    .lc-th{position:relative;width:56px;height:74px;flex:none;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#7C5CFF,var(--bf-accent-a, #22D3EE));display:flex;align-items:center;justify-content:center;font-weight:800}
+    .lc-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .lc-tag{position:absolute;left:4px;top:4px;padding:1px 4px;border-radius:3px;background:#E11D48;color:#fff;font-size:9px;font-weight:800;letter-spacing:.06em}
+    .lc-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .lc-tx b{font-size:13.5px}
+    .lc-tx span{font-size:12.5px;color:#8A93AD;line-height:1.4;overflow-wrap:anywhere}
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -350,6 +361,16 @@ function latestTheirs() {
   safetyItem.type = "profile"; safetyItem.id = safetyItem.userId;
 }
 
+/* NAMED (Dec 19 2026, LXB): the Live card, the identical function of inbox.html's liveCardHtml (checkLiveExtras proves the two the same).
+   While the Live is on: the cover (else the host's profile photo), "<name> is live" and the title, opening the Live (home.html?live=<id>).
+   Once it has ended: "This Live has ended" and nothing to open (the owner's decision, Dec 19 2026). BEFORE: none */
+function liveCardHtml(l) {
+  var host = l.host || {}, name = host.name || "A member", pic = /^https:\/\//.test(l.cover_url || "") ? l.cover_url : (/^https:\/\//.test(host.avatar_url || "") ? host.avatar_url : "");
+  var thumb = '<span class="lc-th">' + (pic ? '<img src="' + escapeHtml(pic) + '" alt="">' : '<b>' + escapeHtml(name.charAt(0).toUpperCase()) + '</b>') + (l.state === "live" ? '<span class="lc-tag">LIVE</span>' : "") + '</span>';
+  if (l.state !== "live") return '<div class="live-card is-ended">' + thumb + '<span class="lc-tx"><b>This Live has ended</b><span>' + escapeHtml(name + (l.title ? ": " + l.title : "")) + '</span></span></div>';
+  return '<a class="live-card" href="/home.html?live=' + encodeURIComponent(l.id) + '">' + thumb + '<span class="lc-tx"><b>' + escapeHtml(name + " is live") + '</b><span>' +
+    escapeHtml((l.title ? l.title + ". " : "") + "Tap to watch.") + '</span></span></a>';
+}
 function renderThread() {
   var container = document.getElementById("threadMessages");
   var retryThread = function () { return loadThread(activeThreadUserId); };
@@ -366,8 +387,10 @@ function renderThread() {
   latestTheirs();
   container.innerHTML = threadMessages.map(function (m) {
     var isMine = m.sender_id === currentUserId;
+    // NAMED (Dec 19 2026, LXB): a message that shares a Live (the server's m.live, GET /api/messages/:userId) is its Live card, as in
+    // inbox.html. BEFORE every message was its bubble of text
     return '<div class="msg-row ' + (isMine ? "msg-mine" : "msg-theirs") + '">' +
-      '<div class="msg-bubble">' + escapeHtml(m.content) + '</div>' +
+      (m.live ? liveCardHtml(m.live) : '<div class="msg-bubble">' + escapeHtml(m.content) + '</div>') +
       '<div class="msg-time">' + formatTime(m.created_at) + '</div>' +
     '</div>';
   }).join("");
