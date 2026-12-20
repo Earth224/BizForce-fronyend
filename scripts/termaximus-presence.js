@@ -1897,6 +1897,9 @@
     /* TF 2026-12-20: the device's IANA time zone, sent exactly as oracle.html sends it (MCB), so the floating Termaximus names
        the next 30 days by the member's own calendar day. BEFORE only the message, the agent type and the files were sent (UTC). */
     try { var tfZone = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tfZone) formData.append("tz", String(tfZone).slice(0, 64)); } catch (e) { /* the server uses UTC */ }
+    /* TM 2026-12-20: the same page context the Guide tab sends (page, what is open, the last pages), so Termaximus
+       knows the screen; the server checks it with the Guide's validator and drops anything else. BEFORE: not sent. */
+    try { formData.append("page_context", JSON.stringify({ page: tmxPageKey(), visible: tmxVisibleState(), trail: tmxTrailForRequest() })); } catch (e) { /* sent without it */ }
     filesForRequest.forEach(function (file) {
       formData.append("files", file);
     });

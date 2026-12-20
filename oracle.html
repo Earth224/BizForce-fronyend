@@ -2433,6 +2433,8 @@
       /* NAMED (Dec 19 2026, MCB): the device's IANA time zone, so Termaximus names the next 30 days by the member's own calendar
          day. The server checks it and never stores it. BEFORE only the message, the agent type and the files were sent. */
       try { var obZone = Intl.DateTimeFormat().resolvedOptions().timeZone; if (obZone) formData.append("tz", String(obZone).slice(0, 64)); } catch (e) { /* the server uses UTC */ }
+      // TM 2026-12-20: the page context, so Termaximus knows the member is on this page. BEFORE: not sent.
+      formData.append("page_context", JSON.stringify({ page: "oracle" }));
       filesForRequest.forEach(function (file) {
         formData.append("files", file);
       });
