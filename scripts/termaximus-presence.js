@@ -1894,6 +1894,9 @@
     var formData = new FormData();
     formData.append("message", txt);
     formData.append("agent_type", "oracle");
+    /* TF 2026-12-20: the device's IANA time zone, sent exactly as oracle.html sends it (MCB), so the floating Termaximus names
+       the next 30 days by the member's own calendar day. BEFORE only the message, the agent type and the files were sent (UTC). */
+    try { var tfZone = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tfZone) formData.append("tz", String(tfZone).slice(0, 64)); } catch (e) { /* the server uses UTC */ }
     filesForRequest.forEach(function (file) {
       formData.append("files", file);
     });
