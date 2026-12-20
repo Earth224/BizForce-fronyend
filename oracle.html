@@ -2294,6 +2294,18 @@
     chatInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     });
+    /* NAMED (Dec 19 2026, MC): A QUESTION READY FROM MY CHART. BEFORE the Oracle always opened with an empty field. AFTER
+       oracle.html?ask=<question> (My Chart's "Ask Termaximus about my Chiron", "... to read my sigil", "... what this sky
+       means for me" and its calendar rows) puts the question in the field, unsent: the member reads it, edits it and
+       sends it. The parameter is then taken out of the address bar so a reload does not put it back. */
+    (function () {
+      try {
+        var ask = new URLSearchParams(window.location.search).get("ask");
+        if (!ask) return;
+        chatInput.value = String(ask).slice(0, 900);
+        if (window.history && window.history.replaceState) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      } catch (e) { /* a malformed address leaves the field empty, as before */ }
+    }());
 
     /* ── File attach — click-to-attach and drag-and-drop onto the chat box ── */
     /* The file types the Oracle takes: the ONE list. The picker's accept list
@@ -2418,6 +2430,9 @@
       var formData = new FormData();
       formData.append("message", text);
       formData.append("agent_type", "oracle");
+      /* NAMED (Dec 19 2026, MCB): the device's IANA time zone, so Termaximus names the next 30 days by the member's own calendar
+         day. The server checks it and never stores it. BEFORE only the message, the agent type and the files were sent. */
+      try { var obZone = Intl.DateTimeFormat().resolvedOptions().timeZone; if (obZone) formData.append("tz", String(obZone).slice(0, 64)); } catch (e) { /* the server uses UTC */ }
       filesForRequest.forEach(function (file) {
         formData.append("files", file);
       });
