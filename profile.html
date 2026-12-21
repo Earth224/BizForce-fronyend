@@ -930,9 +930,26 @@
     /* ── Edit-only elements ──────────────────────────────────────────────── */
     .edit-only { display: none !important; }
     body.edit-mode .edit-only { display: flex !important; }
-    body.edit-mode .pf-custom-fab { display: flex; }
-    body.edit-mode .pf-banner-upload-zone.can-edit { pointer-events: all; }
-    body.edit-mode .pf-avatar-edit.can-edit { pointer-events: all; }
+    /* PID 2026-12-20: the accent dots button (Customise) no longer shows in edit mode, as the owner decided; the inline mode
+       (Edit products, portfolio, videos and music) edits those items only, so the banner and photo stay closed there (the
+       Edit profile sheet changes them). BEFORE: edit mode showed the Customise button and opened the banner and photo uploads. */
+    body.edit-mode:not(.pf-inline) .pf-banner-upload-zone.can-edit { pointer-events: all; }
+    body.edit-mode:not(.pf-inline) .pf-avatar-edit.can-edit { pointer-events: all; }
+    body.pf-inline #saveAboutBtn { display: none !important; }
+    /* PID 2026-12-20: the inline mode's small fixed top bar, Cancel and Done. BEFORE: none */
+    .pf-inline-bar { position: fixed; z-index: 2147480000; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 52px; padding: env(safe-area-inset-top, 0px) 12px 0; box-sizing: content-box; background: rgba(7,11,24,.94); border-bottom: 1px solid rgba(255,255,255,.08);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #e6eaf5; font: 600 14px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+    .pf-inline-bar[hidden] { display: none; }
+    .pf-inline-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: #a9b3cc; font-weight: 500; }
+    .pf-inline-bar button { flex: none; min-width: 72px; height: 38px; padding: 0 14px; border-radius: 19px; font: 700 14px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; cursor: pointer; }
+    .pf-inline-bar .pf-ib-cancel { border: 1px solid rgba(255,255,255,.18); background: transparent; color: #e6eaf5; }
+    .pf-inline-bar .pf-ib-done { border: 0; background: linear-gradient(90deg, #22D3EE, #4F7BFF, #7C5CFF); color: #05070f; }
+    body.pf-inline { padding-top: 52px; }
+    /* PID 2026-12-20: the BizForce ID chip under the name and handle (scripts/bf-bizforce-id.js), only for active members. BEFORE: none */
+    #pfIdChip { margin: 6px 0 4px; }
+    #pfIdChip[hidden] { display: none; }
+    html[data-pd-layout=classic] #pfIdChip { display: flex; justify-content: center; }
 
     /* ── Toast ───────────────────────────────────────────────────────────── */
     .pf-toast {
@@ -1098,7 +1115,7 @@
       Share
     </button>
     <button class="pf-nav-btn pf-nav-btn-share" id="customiseBtn" type="button" hidden>Customise profile</button>
-    <button class="pf-nav-btn pf-nav-btn-edit" id="editBtn" onclick="toggleEditMode()">
+    <button class="pf-nav-btn pf-nav-btn-edit" id="editBtn" onclick="openProfileEditor()"><!-- PID 2026-12-20: opens the Edit profile sheet. BEFORE: the inline edit mode -->
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
       Edit Profile
     </button>
@@ -1139,6 +1156,7 @@
         <h1 class="pf-display-name" id="displayName">Loading…</h1>
         <span class="pf-title-badge" id="titleBadge" style="display:none"></span>
       </div>
+      <div id="pfIdChip" hidden></div><!-- PID 2026-12-20: the BIZFORCE ID chip. BEFORE: none -->
       <p class="pf-tagline" id="taglineEl"></p>
       <div class="pf-meta-row" id="metaRow"></div>
       <div id="profileLoadError" style="display:none;margin-top:14px"></div>
@@ -1446,6 +1464,12 @@
 <div class="pf-toast" id="toast"></div>
 
 <!-- Customization FAB (shown in edit mode) -->
+<!-- PID 2026-12-20: the inline mode's bar (Edit products, portfolio, videos and music). BEFORE: none -->
+<div class="pf-inline-bar" id="pfInlineBar" hidden role="toolbar" aria-label="Editing products, portfolio, videos and music">
+  <button type="button" class="pf-ib-cancel" id="pfInlineCancel" onclick="exitInlineItems()">Cancel</button>
+  <span>Products, portfolio, videos and music</span>
+  <button type="button" class="pf-ib-done" id="pfInlineDone" onclick="exitInlineItems()">Done</button>
+</div>
 <button class="pf-custom-fab" id="customFab" onclick="toggleCustomPanel()" title="Customize">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M14.83 9.17a4 4 0 0 1 0 5.66M4.93 19.07a10 10 0 0 1 0-14.14M9.17 14.83a4 4 0 0 1 0-5.66"/></svg>
 </button>
@@ -1655,6 +1679,7 @@ async function loadAll() {
   if (typeof renderShareCard === "function") renderShareCard();
   renderSupport();
   applyProfileDesign();
+  mountIdChip();   // PID 2026-12-20: the BIZFORCE ID chip. BEFORE: none
   if (!isOwner) {
     var eb = document.getElementById("editBtn");
     if (eb) eb.style.display = "none";
@@ -1858,6 +1883,70 @@ async function toggleEditMode() {
   if (typeof renderPortfolio === "function") renderPortfolio();
   if (typeof renderVideos    === "function") renderVideos();
   if (typeof renderMusic     === "function") renderMusic();
+}
+
+/* PID 2026-12-20: Edit profile opens the editor sheet (scripts/bf-profile-sheet.js). Its "Edit products, portfolio, videos
+   and music" row closes it and turns on the inline mode for those items only, with a small fixed bar: Cancel and Done.
+   Each item saves in its own window as before, so nothing waits on Done; Done and Cancel both close the mode, and Escape
+   and Back act as Cancel. Without the sheet (its script failed to load) the old inline edit mode is kept. BEFORE: Edit
+   Profile turned on the inline edit mode for everything, left only by Done, which a failed About save kept the member in. */
+var pidIsMember = false;
+var pidInlinePushed = false;
+function openProfileEditor() {
+  if (editMode && document.body.classList.contains("pf-inline")) { exitInlineItems(); return; }
+  if (!isOwner || !window.BFProfileSheet || bfProfileLoadState !== "ready") { toggleEditMode(); return; }
+  var blocked = profileSaveBlockedMessage();
+  if (blocked) { showToast(blocked, true); return; }
+  window.BFProfileSheet.open({
+    profile: profileData, design: profileDesign, sections: JSON.parse(JSON.stringify(sectionVis)), isMember: pidIsMember, userId: myUserId,
+    onSaved: function (res) {
+      if (res && res.profile) profileData = Object.assign(profileData || {}, res.profile);
+      if (res && res.design !== undefined && profileData) {
+        profileData.profile_design = res.design;
+        if (res.photo_url !== undefined) profileData.design_photo_url = res.photo_url;
+      }
+      applyProfile(profileData);
+      applyProfileDesign();
+      if (window.BFProfileShell && window.BFProfileShell.refresh) window.BFProfileShell.refresh(profileData);
+      showToast("Profile saved");
+    },
+    onInline: enterInlineItems
+  });
+}
+function enterInlineItems() {
+  if (editMode) return;
+  editMode = true;
+  document.body.classList.add("edit-mode", "pf-inline");
+  document.getElementById("pfInlineBar").hidden = false;
+  try { history.pushState({ pfInline: true }, ""); pidInlinePushed = true; } catch (e) { pidInlinePushed = false; }
+  renderProducts();
+  if (typeof renderPortfolio === "function") renderPortfolio();
+  if (typeof renderVideos    === "function") renderVideos();
+  if (typeof renderMusic     === "function") renderMusic();
+  document.getElementById("pfInlineDone").focus();
+}
+function exitInlineItems(fromBack) {
+  if (!editMode || !document.body.classList.contains("pf-inline")) return;
+  editMode = false;
+  document.body.classList.remove("edit-mode", "pf-inline");
+  document.getElementById("pfInlineBar").hidden = true;
+  if (pidInlinePushed && !fromBack) { pidInlinePushed = false; try { history.back(); } catch (e) { /* none */ } }
+  pidInlinePushed = false;
+  renderProducts();
+  if (typeof renderPortfolio === "function") renderPortfolio();
+  if (typeof renderVideos    === "function") renderVideos();
+  if (typeof renderMusic     === "function") renderMusic();
+}
+window.addEventListener("popstate", function () { if (document.body.classList.contains("pf-inline")) exitInlineItems(true); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && document.body.classList.contains("pf-inline") && !document.querySelector(".pf-overlay.open")) exitInlineItems();
+});
+/* The BIZFORCE ID chip under the name (both layouts), and whether the owner is a member (the sheet's BIZFORCE ID row). */
+function mountIdChip() {
+  if (!window.BFId || bfPreview || bfProfileLoadState !== "ready") return;
+  var uid = isOwner ? myUserId : viewUserId;
+  if (uid) window.BFId.mountChip(document.getElementById("pfIdChip"), uid);
+  if (isOwner) window.BFId.api("/api/id/me").then(function (r) { pidIsMember = !!(r.ok && r.body && r.body.member !== false && !r.body.unavailable); }, function () {});
 }
 
 // ── Section visibility ───────────────────────────────────────────────────────
@@ -2962,6 +3051,11 @@ function renderShareCard() {
 <script src="/scripts/bf-safety.js"></script>
 <script src="/scripts/bf-profile-design.js"></script>
 <script src="/scripts/bf-profile-editor.js"></script>
+<!-- PID 2026-12-20: the Edit profile sheet, the cropper and the BizForce ID card (with its QR library). BEFORE: none -->
+<script src="/scripts/vendor/qrcode-1.4.4.min.js"></script>
+<script src="/scripts/bf-crop.js"></script>
+<script src="/scripts/bf-bizforce-id.js"></script>
+<script src="/scripts/bf-profile-sheet.js"></script>
 <script src="/scripts/bf-verified.js"></script><!-- NAMED (Nov 21 2026, P3-2): the Verified badge -->
 <script src="/scripts/bf-pop.js"></script><!-- NAMED (Dec 17 2026, LT): Like and Save, the instant tap and the Light Thread (scripts/bf-pop.js). BEFORE none -->
 <script src="/scripts/bf-feed.js"></script><!-- NAMED (Nov 20 2026, FX1): its Coming soon sheet, for the Reviews tab -->

@@ -95,11 +95,12 @@
       "The card has no QR code unless you switch on \"Show QR code on card\" in the \"QR Code\" tab, which also makes a QR for any web link.",
       "Under the card, \"Visits to your card\" counts 30 days of opens and taps; \"Leads\" lists what visitors leave once \"Let visitors leave their details\" is on."
     ],
-    "business-id.html": [
-      "Fill in \"Business Name\", \"Industry\", \"Tagline / Bio\" and your contact fields, then press \"Save Profile\".",
-      "The card above the form is redrawn from what you saved, with a \"BizForce AI Member\" badge.",
-      "The card is drawn only on this page, for you; nothing on the platform shows it to other members.",
-      "No \"Saved successfully!\" after saving? The save did not land; check your connection and press \"Save Profile\" again."
+    // PID 2026-12-20: business-id.html now opens My BizForce ID; these tips are that page's. BEFORE: the old form's four tips
+    "bizforce-id.html": [
+      "Every choice redraws your card at once; press \"Done\" to save it. \"Back\" with unsaved changes asks \"Discard your changes?\".",
+      "Tap the card or press \"Flip card\" to see the back, with the QR code that verifies your ID number at bizforceai.net/id.",
+      "Drag your signature on the card to place it; \"Reset position\" puts it back. Size, Angle, the ink and the font are under \"Signature style\".",
+      "Under \"Details on the card\", the switches choose what shows. Your home address and full birth date are never on the card."
     ],
     "business-chat.html": [
       "Type a question about your business and press \"Send\"; the answer is written with your saved Business Profile in view.",

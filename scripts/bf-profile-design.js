@@ -52,7 +52,8 @@
 
   var HEX = /^#[0-9a-f]{6}$/;
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  var LAYOUTS = ["standard", "classic", "split", "magazine", "minimal"];
+  // PID 2026-12-20: "side", the editor sheet's Side layout (the photo larger, on the right). BEFORE: the five designer layouts only
+  var LAYOUTS = ["standard", "classic", "split", "magazine", "minimal", "side"];
   var BANNER_HEIGHTS = ["s", "m", "l", "full", "custom"];
   var PHOTO_SIZES = ["s", "m", "l", "xl"];
   var SHAPES = ["circle", "rounded", "square", "hexagon", "octagon", "shield", "diamond", "blob"];
@@ -108,11 +109,12 @@
   };
   var SHAPE_NAMES = { circle: "Circle", rounded: "Rounded square", square: "Square", hexagon: "Hexagon", octagon: "Octagon",
     shield: "Shield", diamond: "Diamond", blob: "Soft blob" };
-  var LAYOUT_NAMES = { standard: "Standard", classic: "Classic centred", split: "Split hero", magazine: "Magazine", minimal: "Minimal" };
+  var LAYOUT_NAMES = { standard: "Standard", classic: "Classic centred", split: "Split hero", magazine: "Magazine", minimal: "Minimal", side: "Side" };   // PID 2026-12-20: side. BEFORE: five names
   var SECTION_NAMES = { links: "Links", about: "About", support: "Support", listings: "Listings", grid: "Portfolio grid", videos: "Videos", music: "Music" };
   /* Where each section is on profile.html. */
   var SECTION_IDS = { links: "sec-links", about: "sec-about", support: "sec-support", listings: "sec-products", grid: "sec-portfolio", videos: "sec-videos", music: "sec-music" };
   var ATTRS = ["data-pd", "data-pd-layout", "data-pd-banner", "data-pd-feather", "data-pd-photo-size", "data-pd-shape", "data-pd-ring",
+    "data-pd-banner-blank",   // PID 2026-12-20: the Blank banner pill. BEFORE: not listed
     "data-pd-grid-cols", "data-pd-grid-style", "data-pd-grid-gap", "data-pd-video-layout", "data-pd-featured", "data-pd-page"];
   var TOKENS = ["--pd-banner-h", "--pd-focus", "--pd-zoom", "--pd-overlay", "--pd-feather", "--pd-photo", "--pd-ring-w", "--pd-ring-glow",
     "--pd-ring-color", "--pd-glow-color", "--pd-cols", "--pd-gap"];
@@ -139,6 +141,7 @@
       Object.keys(rg).forEach(function (k) { d[part][k] = clamp(src[k], rg[k], d[part][k]); });
       if (part === "photo" && typeof src.ring_color === "string" && HEX.test(src.ring_color)) d.photo.ring_color = src.ring_color;
       if (part === "videos" && typeof src.featured === "boolean") d.videos.featured = src.featured;
+      if (part === "banner" && src.blank === true) d.banner.blank = true;   // PID 2026-12-20: the Blank pill. BEFORE: not read
       if ((part === "grid" || part === "videos") && Array.isArray(src.order)) {
         d[part].order = src.order.filter(function (id, i, all) { return typeof id === "string" && UUID.test(id) && all.indexOf(id) === i; }).slice(0, part === "grid" ? 200 : 100);
       }
@@ -214,6 +217,13 @@
     "html[data-pd-layout=minimal] .pf-banner>*{display:none}",
     "html[data-pd-layout=minimal] .pf-header{margin-top:40px;flex-direction:row-reverse;justify-content:space-between;align-items:center}",
     "html[data-pd-layout=minimal] .pf-display-name{font-size:clamp(2rem,6vw,3.2rem)}",
+    /* PID 2026-12-20: Side, the photo larger and on the right over the bottom of the banner, the name and handle on the left;
+       Blank, the banner with no picture (its gradient stays). BEFORE: neither existed. */
+    "html[data-pd-layout=side] .pf-header{flex-direction:row-reverse;justify-content:space-between;align-items:flex-end;flex-wrap:nowrap}",
+    "html[data-pd-layout=side] .pf-name-block{min-width:0;text-align:left}",
+    "html[data-pd-layout=side] .pd-ring{width:calc(var(--pd-photo) * 1.22);height:calc(var(--pd-photo) * 1.22)}",
+    "@media (max-width:680px){html[data-pd-layout=side] .pd-ring{width:calc(var(--pd-photo) * .92);height:calc(var(--pd-photo) * .92)}}",
+    "html[data-pd-banner-blank=on] .pf-banner-img,html[data-pd-banner-blank=on] .pf-banner img,html[data-pd-banner-blank=on] .pf-banner video{display:none!important}",
     "html[data-pd-layout=minimal] .pd-ring{width:min(var(--pd-photo),96px);height:min(var(--pd-photo),96px)}",
     "@media (max-width:760px){html[data-pd-layout=split] .pf-header,html[data-pd-layout=minimal] .pf-header{flex-direction:column;align-items:center;text-align:center;flex-wrap:wrap;gap:16px}" +
       "html[data-pd-layout=split] .pf-name-row,html[data-pd-layout=minimal] .pf-name-row,html[data-pd-layout=split] .pf-meta-row,html[data-pd-layout=minimal] .pf-meta-row{justify-content:center}" +
@@ -374,6 +384,7 @@
     root.setAttribute("data-pd-layout", page === "profile" ? d.layout : "standard");
     root.setAttribute("data-pd-banner", b.height);
     root.setAttribute("data-pd-feather", b.feather > 0 ? "on" : "off");
+    if (b.blank === true) root.setAttribute("data-pd-banner-blank", "on");   // PID 2026-12-20: the Blank pill. BEFORE: none
     root.setAttribute("data-pd-photo-size", p.size);
     root.setAttribute("data-pd-shape", p.shape);
     root.setAttribute("data-pd-ring", p.ring);

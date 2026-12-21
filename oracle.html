@@ -4331,6 +4331,15 @@
     /* pre-fill the profile form on initial load, not only when the panel is opened */
     prefillProfile();
 
+    /* PID 2026-12-20: oracle.html?profile=open (the compatibility screen's "add your birth details" link) opens the profile
+       star's panel at once; the parameter is then taken out of the address bar. BEFORE: the panel opened only from the star. */
+    try {
+      if (new URLSearchParams(window.location.search).get("profile") === "open") {
+        openProfile();
+        if (window.history && window.history.replaceState) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      }
+    } catch (e) { /* a malformed address opens nothing, as before */ }
+
   }());
   </script>
 

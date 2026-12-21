@@ -1172,6 +1172,10 @@
        and the desktop host bar's Share. */
     ".bflv-xsw{position:absolute;right:76px;bottom:calc(30px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:3px;z-index:22}",
     "#bflv.tools-open .bflv-xsw{display:none}",
+    /* PID 2026-12-20: on a phone, Share your Live sits directly above Tools on the right (centred on it, 8 px above its label),
+       in its own style, clear of the comments on the left. A desktop is unchanged. BEFORE: on a phone it sat left of Tools
+       (right 76 px, level with it). */
+    "@media (max-width: 760px){#bflv:not(.bflv-dk) .bflv-xsw{right:14px;width:50px;bottom:calc(106px + env(safe-area-inset-bottom, 0px))}}",
     ".bflv-xsbtn{position:relative;flex:none;width:42px;height:42px;box-sizing:border-box;padding:0;border-radius:21px;border:1.5px solid transparent;background:linear-gradient(rgba(7,11,24,.92),rgba(7,11,24,.92)) padding-box,linear-gradient(90deg,var(--bf-accent-a, #22D3EE),#4F7BFF,#7C5CFF) border-box;color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}",
     ".bflv-xsbtn::before{content:\"\";position:absolute;left:-4px;right:-4px;top:-4px;bottom:-4px}",
     ".bflv-xsbtn svg{width:18px;height:18px}",
@@ -2665,6 +2669,9 @@
       var pc = root && root.querySelector("#bflvProd"), tb = root && root.querySelector(".bflv-tbtn");
       if (prod && pc && !pc.hidden) { var pr = pc.getBoundingClientRect(); if (pr.height > 0) cardTop = pr.top - top0; }
       if (tb) { var tr = tb.getBoundingClientRect(); if (tr.height > 0) toolsTop = tr.top - top0; }
+      /* PID 2026-12-20: on a phone Share your Live is above Tools, so the guests' corner keeps above it too. BEFORE: Tools only */
+      var xs = root && root.querySelector(".bflv-xsw");
+      if (xs && toolsTop !== -1) { var xr = xs.getBoundingClientRect(); if (xr.height > 0 && xr.top - top0 < toolsTop) toolsTop = xr.top - top0; }
       c = { sw: sw, sh: sh, prod: prod, at: now, lim: gBoxLimFor(sw, sh, gBar(), prod, cardTop, toolsTop) };
       if (h) h.gLimC = c;
     }

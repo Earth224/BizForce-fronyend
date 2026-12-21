@@ -1132,6 +1132,22 @@ window.addEventListener("load", function () {
 })();
 </script>
 <script src="/scripts/bf-support.js"></script>
+<script>
+/* PID 2026-12-20: opened from a BizForce ID card's Business card button (from=id), the view shows "Back to ID", which returns
+   to the ID it came from (a path on this site only). Without from=id nothing here shows. BEFORE: no such button. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get("from") !== "id") return;
+  var back = q.get("back") || "";
+  if (!/^\/[a-z0-9_\-./?=&%]*$/i.test(back) || back.indexOf("//") !== -1) back = "/bizforce-id.html";
+  var b = document.createElement("a");
+  b.href = back; b.id = "bfBackToId"; b.textContent = "Back to ID";
+  b.style.cssText = "position:fixed;z-index:9999;top:calc(12px + env(safe-area-inset-top,0px));left:12px;display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:20px;" +
+    "background:rgba(10,15,35,.88);border:1px solid rgba(34,211,238,.45);color:#e6eaf5;font:700 14px system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-decoration:none;backdrop-filter:blur(8px)";
+  b.addEventListener("click", function (e) { if (history.length > 1 && document.referrer.indexOf(location.origin) === 0) { e.preventDefault(); history.back(); } });
+  document.body.appendChild(b);
+})();
+</script>
 <script src="/scripts/termaximus-presence.js"></script>
 <script src="/scripts/termaximus-guide.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>

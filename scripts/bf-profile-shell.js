@@ -128,6 +128,9 @@
     /* NAMED (Nov 20 2026, FX1): the phone header's own parts; a desktop shows none of them, as before */
     // NAMED (Dec 13 2026, RV): the Reviews tab shows on a desktop too. BEFORE ".pfs-bar,.pfs-pic,.pfs-msg,.pfs-tab.is-reviews,.pfs-cell-label,.pfs-saved-head{display:none}"
     ".pfs-bar,.pfs-pic,.pfs-msg,.pfs-cell-label,.pfs-saved-head{display:none}",
+    // PID 2026-12-20: the phone header's BIZFORCE ID chip and Side name block are a phone's only (a desktop shows the chip in
+    // the page's own header). BEFORE: neither existed
+    ".pfs-idchip,.pfs-sideid{display:none}",
     /* NAMED (Nov 21 2026, FX2): the phone header's optional banner and its edit row; a desktop shows neither (its page has its own banner) */
     ".pfs-banner,.pfs-banner-edit{display:none}",
     "#pfs-menu-back{position:fixed;inset:0;z-index:2147483150;background:rgba(2,4,12,.6)}",
@@ -209,6 +212,27 @@
     ".pfs.has-banner .pfs-icon svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}",
     "body.edit-mode .pfs-banner{display:none}",
     "body.edit-mode .pfs-banner-edit{display:flex;gap:8px;margin:10px 16px 0}",
+    /* PID 2026-12-20: the inline mode for products, portfolio, videos and music keeps this phone header as it is (the Edit
+       profile sheet edits the banner, photo and name); the BIZFORCE ID chip under the handle, only for an active member (no
+       height until it shows); the Side layout: the photo larger on the right over the bottom of the banner, the name with
+       its badge and the handle on the left; Large and Rounded square from the sheet; Blank hides the banner picture.
+       BEFORE: edit mode always swapped in the page's own header, and none of the rest existed. */
+    "body.pf-inline .pf-nav,body.pf-inline .pf-banner,body.pf-inline .pf-header-wrap{display:none}",
+    "body.pf-inline .pfs-banner{display:block}",
+    "body.pf-inline .pfs-banner-edit{display:none}",
+    ".pfs-idchip{display:flex;justify-content:center;margin-top:8px}",
+    ".pfs-idchip[hidden]{display:none}",
+    "html[data-pd-layout=side] .pfs-pic{justify-content:space-between;align-items:flex-end;gap:12px;padding:0 16px}",
+    "html[data-pd-layout=side] .pfs-av{width:116px;height:116px}",
+    "html[data-pd-layout=side] .pfs-sideid{display:block;flex:1;min-width:0;padding-bottom:4px;text-align:left}",
+    ".pfs-sideid b{display:block;font:800 19px/1.25 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5;overflow-wrap:anywhere}",
+    ".pfs-sideid>span{display:block;margin-top:2px;font-size:15px;line-height:20px;color:#a9b3cc;overflow-wrap:anywhere}",
+    ".pfs-sideid .pfs-idchip{justify-content:flex-start;margin-top:6px}",
+    "html[data-pd-layout=side] .pfs-top>.pfs-handle,html[data-pd-layout=side] .pfs-top>.pfs-idchip{display:none}",
+    "html[data-pd-photo-size=l] .pfs-av,html[data-pd-photo-size=xl] .pfs-av{width:112px;height:112px}",
+    "html[data-pd-layout=side][data-pd-photo-size=l] .pfs-av,html[data-pd-layout=side][data-pd-photo-size=xl] .pfs-av{width:136px;height:136px}",
+    "html[data-pd-shape=rounded] .pfs-av,html[data-pd-shape=rounded] .pfs-av-in{border-radius:22%}",
+    "html[data-pd-banner-blank=on] .pfs-banner{display:none!important}",
     ".pfs-banner-edit .pfs-btn{flex:1 1 0;height:44px;padding:0 8px;border-radius:12px;background:#1a2244;color:#e6eaf5;font:600 14px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
     "}"
   ].join("");
@@ -313,10 +337,13 @@
         '<h2 class="pfs-title">' + esc(name) + vb(state.verified) + '</h2>' +
         '<button type="button" class="pfs-icon" id="pfsMenu" aria-label="Menu" aria-haspopup="dialog">' + svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 24) + '</button>' +
       '</div>' +
-      '<div class="pfs-pic"><span class="pfs-av"><span class="pfs-av-in">' + pic + '</span></span></div>' +
+      // PID 2026-12-20: the Side layout's name block (shown only in Side). BEFORE: the picture alone
+      '<div class="pfs-pic"><div class="pfs-sideid"><b>' + esc(name) + vb(state.verified) + '</b>' + (handle ? '<span>@' + esc(handle) + '</span>' : '') +
+        '<div class="pfs-idchip" id="pfsIdChipSide" hidden></div></div><span class="pfs-av"><span class="pfs-av-in">' + pic + '</span></span></div>' +
       '<div class="pfs-top">' +
         '<p class="pfs-handle">' + (handle ? "@" + esc(handle) + (paid ? " &middot; BizForce member" : "") : (owner ? "No handle yet. Choose one in Edit profile." : (paid ? "BizForce member" : ""))) + '</p>' +
         // NAMED (Dec 13 2026, RV): the rating pill under the handle, hidden (no gap, no height) until the member has reviews. BEFORE none
+        '<div class="pfs-idchip" id="pfsIdChip" hidden></div>' +   // PID 2026-12-20: the BIZFORCE ID chip. BEFORE: none
         '<div id="pfsRating" hidden></div>' +
         counts() +
         '<div class="pfs-actions">' + followBtn + msgBtn +
@@ -341,8 +368,16 @@
       window.BFReviews.pill(document.getElementById("pfsRating"), viewId);
       if (state.tab === "reviews") window.BFReviews.tab(document.getElementById("pfsReviews"), viewId, name);
     }
+    // PID 2026-12-20: the BIZFORCE ID chips (scripts/bf-bizforce-id.js caches the answer, so a re-render asks once). BEFORE: none
+    if (window.BFId && viewId && !(window.bfPreview)) {
+      window.BFId.mountChip(document.getElementById("pfsIdChip"), viewId);
+      window.BFId.mountChip(document.getElementById("pfsIdChipSide"), viewId);
+    }
     var edit = document.getElementById("pfsEdit");
     if (edit) edit.addEventListener("click", function () {
+      // PID 2026-12-20: Edit profile opens the editor sheet (profile.html openProfileEditor). BEFORE: the inline edit mode, then
+      // a scroll up to the page's own header
+      if (typeof window.openProfileEditor === "function" && window.BFProfileSheet) { window.openProfileEditor(); return; }
       if (typeof window.toggleEditMode === "function") window.toggleEditMode();
       var top = document.querySelector(".pf-header-wrap");
       if (top && top.scrollIntoView) top.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -551,7 +586,9 @@
     if (owner) get("/api/auth/me", true).then(function (d) { state.member = !!(d && d.access && d.access.tier === "member"); render(); }).catch(function () { /* unknown: not shown */ });
   }
 
-  window.BFProfileShell = { render: render, state: state, owner: owner, setBanner: setBanner };   // NAMED (Nov 21 2026, FX2): + setBanner
+  // PID 2026-12-20: refresh(profile), after the Edit profile sheet saves. BEFORE: no refresh
+  function refresh(profile) { if (profile) state.profile = Object.assign(state.profile || {}, profile); render(); }
+  window.BFProfileShell = { render: render, state: state, owner: owner, setBanner: setBanner, refresh: refresh };   // NAMED (Nov 21 2026, FX2): + setBanner
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

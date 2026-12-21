@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="robots" content="noindex"/>
+  <title>BizForce AI — Verify a BizForce ID</title>
+  <!-- PID 2026-12-20: the public page a BizForce ID card's QR opens (bizforceai.net/id/<number>, _redirects). It shows only what
+       GET /api/id/verify/:number answers: whether the number is held, by an active member or not, and that member's public
+       name, handle, photo and member-since month. BEFORE: none. -->
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e6eaf5;background:#070b18}
+    main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+    .idp-brand{display:flex;align-items:center;gap:8px;font:900 15px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.16em}
+    .idp-brand span{background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+    h1{margin:22px 0 6px;font:800 24px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    .idp-num{margin:0 0 18px;font:700 16px/1 ui-monospace,Consolas,monospace;color:#F2C46B;letter-spacing:.08em}
+    .idp-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:rgba(18,26,54,.75);border:1px solid rgba(255,255,255,.08)}
+    .idp-card img,.idp-ini{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.6);background:#121a36;display:flex;align-items:center;justify-content:center;font-weight:800}
+    .idp-who b{display:block;font-size:17px}
+    .idp-who span{display:block;margin-top:3px;font-size:14px;color:#a9b3cc}
+    .idp-state{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;font:800 11px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+    .idp-state.on{background:rgba(52,229,161,.14);color:#34E5A1}.idp-state.off{background:rgba(255,92,122,.14);color:#FF8FA3}
+    .idp-open{display:flex;align-items:center;justify-content:center;margin-top:16px;min-height:48px;border-radius:14px;background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);color:#05070f;font-weight:800;text-decoration:none}
+    .idp-msg{padding:16px;border-radius:16px;background:rgba(18,26,54,.75);color:#cfd6e8;font-size:15px;line-height:1.45}
+    .idp-note{margin:18px 0 0;font-size:12.5px;color:#7f8bb0}
+    h2{margin:30px 0 8px;font:800 12px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#22D3EE}
+    .idc-field input{width:100%;height:46px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0d1230;color:#e6eaf5;font:600 16px ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+    .idc-vmsg{margin:8px 0 0;font-size:14px;min-height:20px}.idc-vmsg.ok{color:#34E5A1}.idc-vmsg.bad{color:#FF8FA3}.idc-vmsg a{color:#22D3EE}
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css">
+</head>
+<body>
+<main>
+  <div class="idp-brand"><svg width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path d="M50,2 L54.21,39.84 L69.09,30.91 L60.16,45.79 L98,50 L60.16,54.21 L69.09,69.09 L54.21,60.16 L50,98 L45.79,60.16 L30.91,69.09 L39.84,54.21 L2,50 L39.84,45.79 L30.91,30.91 L45.79,39.84 Z" fill="#22D3EE"/></svg><span>BIZFORCE AI</span></div>
+  <h1>BizForce ID check</h1>
+  <p class="idp-num" id="idpNum"></p>
+  <div id="idpOut" aria-live="polite"><p class="idp-msg">Checking...</p></div>
+  <p class="idp-note">A BizForce ID card shows BizForce membership only. It is not a government ID.</p>
+  <h2>Verify a BizForce ID</h2>
+  <label class="idc-field"><input id="idpVerify" placeholder="BF-XXXX-XXXX" maxlength="14" autocomplete="off" spellcheck="false" aria-label="ID number"></label>
+  <p class="idc-vmsg" id="idpVerifyMsg" aria-live="polite"></p>
+</main>
+<script src="/scripts/bf-id-verify.js"></script>
+<script>
+(function () {
+  "use strict";
+  var V = window.BFIdVerify, out = document.getElementById("idpOut");
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
+  var fromPath = (location.pathname.match(/^\/id\/([^/?#]+)/) || [])[1];
+  var raw = decodeURIComponent(fromPath || new URLSearchParams(location.search).get("n") || "");
+  V.mount(document.getElementById("idpVerify"), document.getElementById("idpVerifyMsg"));
+  if (!raw) { out.innerHTML = '<p class="idp-msg">Type a BizForce ID number below to check it.</p>'; return; }
+  var r = V.read(raw);
+  document.getElementById("idpNum").textContent = V.shape(raw);
+  if (r.state !== "whole") { out.innerHTML = '<p class="idp-msg">That is not a BizForce ID number.</p>'; return; }
+  V.lookup(r.number).then(function (a) {
+    if (!a || (a.status !== "active" && a.status !== "inactive")) { out.innerHTML = '<p class="idp-msg">' + V.answerHtml(a).html + "</p>"; return; }
+    var h = a.holder || {}, photo = typeof h.photo === "string" && /^https:\/\/[^\s"'<>]+$/.test(h.photo) ? h.photo : null;
+    var since = h.member_since ? new Date(h.member_since) : null;
+    out.innerHTML = '<div class="idp-card">' + (photo ? '<img src="' + esc(photo) + '" alt="">' : '<span class="idp-ini">' + esc(String(h.name || "?").charAt(0)) + "</span>") +
+      '<div class="idp-who"><b>' + esc(h.name || "A BizForce member") + "</b>" + (h.handle ? "<span>@" + esc(h.handle) + "</span>" : "") +
+      (since && !isNaN(since) ? "<span>Member since " + esc(since.toLocaleDateString(undefined, { month: "long", year: "numeric" })) + "</span>" : "") +
+      '<span class="idp-state ' + (a.status === "active" ? "on" : "off") + '">' + (a.status === "active" ? "ACTIVE MEMBER" : "MEMBERSHIP NOT ACTIVE") + "</span></div></div>" +
+      (h.handle ? '<a class="idp-open" href="/@' + encodeURIComponent(h.handle) + '">Open profile</a>' : "");
+  }, function () { out.innerHTML = '<p class="idp-msg">Checking is not available just now. Try again in a little while.</p>'; });
+})();
+</script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>

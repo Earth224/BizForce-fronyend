@@ -53,7 +53,9 @@
     classic: "Everything centred under the banner.",
     split: "A split hero: your photo on the left, your name and details on the right.",
     magazine: "A big banner with your photo overlapping it, the name in large type.",
-    minimal: "Text first: a slim accent line, your name large, the photo small."
+    minimal: "Text first: a slim accent line, your name large, the photo small.",
+    // PID 2026-12-20: the Side layout, also chosen in the Edit profile sheet. BEFORE: five notes
+    side: "Your photo larger, on the right over the banner; your name and handle on the left."
   };
   var MSG = {
     unsaved: "Unsaved changes. Save to show them to visitors.",
@@ -563,8 +565,11 @@
     if (!window.BFProfileDesign) return false;
     ctx = opts || {};
     saved = ctx.saved ? clone(ctx.saved) : null;
+    /* PID 2026-12-20: the panel opens from the Edit profile sheet's "More design options" row (scripts/bf-profile-sheet.js);
+       the separate Customise profile button stays hidden, as the owner decided. BEFORE: mount showed that button and gave it
+       openPanel. */
     var b = doc.getElementById("customiseBtn");
-    if (b) { b.hidden = false; b.onclick = openPanel; }
+    if (b) { b.hidden = true; b.onclick = openPanel; }
     return true;
   }
 

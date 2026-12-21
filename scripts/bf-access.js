@@ -49,6 +49,8 @@
     "oracle.html", "mychart.html", "synastry.html", "the-third.html",
     // NAMED (Nov 21 2026, P3-2, the owner's decision): the media library and the business ID; their write routes are members only
     "media.html", "business-id.html",
+    // PID 2026-12-20: My BizForce ID, the member's ID card (business-id.html opens it). BEFORE: not listed
+    "bizforce-id.html",
     // NAMED (Nov 21 2026, P3-1B): the wallet and receipts (BizCash in every form) and campaigns. support.html is the public
     // "Support a member" page and stays open; sending support is members only on the server.
     "wallet.html", "receipts.html", "campaigns.html",

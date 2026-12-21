@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <script src="/scripts/bf-theme.js"></script>
+<!-- PID 2026-12-20: the old Business ID page now opens My BizForce ID (bizforce-id.html), the member's ID card. Its business name
+     and city are carried into the new card's details when the card is first made (lib/memberIds.js carryOver); the other
+     fields it edited stay in the account profile, untouched. Its head is kept as it was; its body is only this redirect.
+     BEFORE: a form editing business name, industry, bio, website, phone, location and email, with a simple card preview. -->
+<script>location.replace("/bizforce-id.html" + location.search);</script>
+<noscript><meta http-equiv="refresh" content="0; url=/bizforce-id.html"></noscript>
   <meta charset="UTF-8"/>
   <meta name="robots" content="noindex"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -70,173 +76,9 @@
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
 <body>
-<div class="page">
-  <nav class="top-nav">
-    <a href="dashboard.html" class="back-link">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      Executive HQ
-    </a>
-    <span class="brand-badge" data-bf-boombox-anchor>BizForce AI</span>
-  </nav>
-
-  <div class="hero">
-    <div class="hero-eyebrow">BUSINESS IDENTITY</div>
-    <h1 class="hero-title">Business ID Card</h1>
-    <p class="hero-sub">Your official BizForce AI business identity. Keep it complete and up to date.</p>
-  </div>
-
-  <div class="id-card-wrap" id="cardWrap">
-    <div class="loading-state">Loading profile...</div>
-  </div>
-
-  <div class="edit-section">
-    <div class="edit-heading">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-      Edit Business Profile
-    </div>
-    <div class="form-grid" id="editForm">
-      <div class="form-group">
-        <label class="form-label">Business Name</label>
-        <input class="form-input" id="fBizName" type="text" placeholder="Your company name" maxlength="120">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Industry</label>
-        <input class="form-input" id="fIndustry" type="text" placeholder="e.g. Technology, Marketing" maxlength="120">
-      </div>
-      <div class="form-group full">
-        <label class="form-label">Tagline / Bio</label>
-        <textarea class="form-textarea" id="fBio" placeholder="A short description of your business..." maxlength="500"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Website</label>
-        <input class="form-input" id="fWebsite" type="url" placeholder="https://yoursite.com" maxlength="200">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Phone</label>
-        <input class="form-input" id="fPhone" type="tel" placeholder="+1 (555) 000-0000" maxlength="40">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Location</label>
-        <input class="form-input" id="fLocation" type="text" placeholder="City, State / Country" maxlength="120">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Contact Email</label>
-        <input class="form-input" id="fContactEmail" type="email" placeholder="hello@yoursite.com" maxlength="200">
-      </div>
-    </div>
-    <div class="form-footer">
-      <span class="save-status" id="saveStatus"></span>
-      <button class="save-btn" id="saveBtn" onclick="saveProfile()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Save Profile
-      </button>
-    </div>
-  </div>
-</div>
-
-<script>
-var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
-var token = localStorage.getItem("bf_token");
-var profile = null;
-
-async function loadProfile() {
-  try {
-    var res = await fetch(API_URL + "/api/profile/me", {
-      headers: { "Authorization": "Bearer " + token }
-    });
-    if (!res.ok) throw new Error("fetch failed");
-    var data = await res.json();
-    profile = data.profile;
-    renderCard(profile);
-    fillForm(profile);
-  } catch (e) {
-    document.getElementById("cardWrap").innerHTML = '<div class="loading-state">Unable to load profile.</div>';
-  }
-}
-
-function getInitials(name) {
-  if (!name) return "BF";
-  var words = name.trim().split(/\s+/);
-  if (words.length === 1) return name.slice(0, 2).toUpperCase();
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-}
-
-function renderCard(p) {
-  if (!p) { document.getElementById("cardWrap").innerHTML = '<div class="loading-state">No profile found.</div>'; return; }
-  var initials = getInitials(p.business_name || p.full_name || "BF");
-  var websiteDisplay = p.website ? p.website.replace(/^https?:\/\//, "") : "";
-  var html = '<div class="id-card">' +
-    '<div class="id-card-accent"></div>' +
-    '<div class="id-card-body">' +
-      '<div class="id-card-avatar">' + initials + '</div>' +
-      '<div class="id-card-info">' +
-        '<div class="id-card-company">' + (p.business_name || "Your Business Name") + '</div>' +
-        (p.industry ? '<div class="id-card-industry">' + p.industry + '</div>' : '<div class="id-card-industry" style="color:#4a5280">Industry not set</div>') +
-        (p.bio ? '<div class="id-card-bio">&ldquo;' + p.bio.slice(0, 160) + '&rdquo;</div>' : '') +
-        '<div class="id-card-contacts">' +
-          (p.website ? '<div class="id-card-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><a href="' + p.website + '" target="_blank" rel="noopener">' + websiteDisplay + '</a></div>' : '') +
-          (p.contact_phone ? '<div class="id-card-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 5.92 5.92l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' + p.contact_phone + '</div>' : '') +
-          (p.contact_email ? '<div class="id-card-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>' + p.contact_email + '</div>' : '') +
-          (p.location ? '<div class="id-card-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + p.location + '</div>' : '') +
-        '</div>' +
-        '<div class="id-card-verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>BizForce AI Member</div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="id-card-watermark">BIZFORCE AI</div>' +
-  '</div>';
-  document.getElementById("cardWrap").innerHTML = html;
-}
-
-function fillForm(p) {
-  if (!p) return;
-  document.getElementById("fBizName").value      = p.business_name    || "";
-  document.getElementById("fIndustry").value     = p.industry         || "";
-  document.getElementById("fBio").value          = p.bio              || "";
-  document.getElementById("fWebsite").value      = p.website          || "";
-  document.getElementById("fPhone").value        = p.contact_phone    || "";
-  document.getElementById("fLocation").value     = p.location         || "";
-  document.getElementById("fContactEmail").value = p.contact_email    || "";
-}
-
-async function saveProfile() {
-  var btn = document.getElementById("saveBtn");
-  var status = document.getElementById("saveStatus");
-  btn.disabled = true;
-  status.textContent = "Saving...";
-  status.className = "save-status";
-  var body = {
-    business_name:  document.getElementById("fBizName").value.trim(),
-    industry:       document.getElementById("fIndustry").value.trim(),
-    bio:            document.getElementById("fBio").value.trim(),
-    website:        document.getElementById("fWebsite").value.trim(),
-    contact_phone:  document.getElementById("fPhone").value.trim(),
-    location:       document.getElementById("fLocation").value.trim(),
-    contact_email:  document.getElementById("fContactEmail").value.trim()
-  };
-  try {
-    var res = await fetch(API_URL + "/api/profile/me", {
-      method: "PUT",
-      headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    if (!res.ok) { var e = await res.json(); throw new Error(e.error || "Save failed"); }
-    var data = await res.json();
-    profile = data.profile;
-    renderCard(profile);
-    status.textContent = "Saved successfully!";
-    status.className = "save-status ok";
-    setTimeout(function() { status.textContent = ""; }, 3000);
-  } catch (e) {
-    status.textContent = e.message || "Save failed";
-    status.className = "save-status err";
-  }
-  btn.disabled = false;
-}
-
-loadProfile();
-</script>
+<p style="padding:24px">Opening <a href="/bizforce-id.html">My BizForce ID</a>...</p>
 <script src="/scripts/termaximus-presence.js"></script>
-<script src="/scripts/termaximus-guide.js"></script>
+<!-- PID 2026-12-20: no Guide on this redirect page; its tips moved to bizforce-id.html. BEFORE: the page loaded the Guide. -->
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
 </body>

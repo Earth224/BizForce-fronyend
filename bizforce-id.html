@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="robots" content="noindex"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>BizForce AI — My BizForce ID</title>
+  <script src="/scripts/bf-session.js"></script>
+  <!-- PID 2026-12-20: My BizForce ID, the customizer of the member's ID card. BEFORE: business-id.html, a plain business-profile form (it now opens this page). -->
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e6eaf5;background:#070b18}
+    body{min-height:100vh}
+    .idc-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px;padding:0 12px;
+      padding-top:env(safe-area-inset-top,0px);box-sizing:content-box;background:rgba(7,11,24,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.07)}
+    .idc-top h1{margin:0;font:800 17px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    .idc-ghost{min-width:72px;height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#e6eaf5;font:600 15px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .idc-done{min-width:72px;height:40px;padding:0 18px;border-radius:20px;border:0;background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);color:#05070f;font:800 15px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+    .idc-done:disabled{opacity:.45;cursor:default}
+    .idc-page{max-width:640px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+    .idc-card{margin:0 auto}
+    .idc-row{display:flex;gap:10px;margin:12px 0 4px}
+    .idc-row button{flex:1;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#121a36;color:#e6eaf5;font:600 14px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+    .idc-h{margin:26px 0 10px;font:800 12px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#22D3EE}
+    .idc-box{padding:14px;border-radius:16px;background:rgba(18,26,54,.7);border:1px solid rgba(255,255,255,.06)}
+    .idc-photo{display:flex;align-items:center;gap:14px}
+    .idc-photo .idc-thumb{width:60px;height:80px;border-radius:7px;background:#0d1230 center/cover;border:1.5px solid rgba(34,211,238,.6);flex:none}
+    .idc-btn{height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#1a2244;color:#e6eaf5;font:600 14px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+    .idc-swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .idc-sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:#cfd6e8;font:600 11.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:center}
+    .idc-sw i{display:block;width:34px;height:34px;border-radius:50%}
+    .idc-sw[aria-pressed="true"]{border-color:#22D3EE;background:rgba(34,211,238,.08)}
+    .idc-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .idc-opt{min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.1);background:#121a36;color:#e6eaf5;font:600 14px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left}
+    .idc-opt[aria-pressed="true"]{border-color:transparent;background:linear-gradient(#121a36,#121a36) padding-box,linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF) border-box}
+    .idc-sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .idc-sw-row:last-of-type{border-bottom:0}
+    .idc-sw-row span{font-size:15px}
+    .idc-switch{position:relative;flex:none;width:50px;height:30px;border-radius:15px;border:0;background:#2a3358;cursor:pointer;padding:0}
+    .idc-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e6eaf5;transition:left .18s}
+    .idc-switch[aria-checked="true"]{background:linear-gradient(90deg,#22D3EE,#4F7BFF)}
+    .idc-switch[aria-checked="true"]::after{left:23px}
+    .idc-note{margin:10px 0 0;font-size:13px;color:#8f9abb}
+    .idc-always{margin:0 0 6px;font-size:13px;color:#a9b3cc}
+    .idc-field{display:block;margin-bottom:12px}
+    .idc-field span{display:block;margin-bottom:6px;font-size:13px;color:#a9b3cc}
+    .idc-field input{width:100%;height:46px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0d1230;color:#e6eaf5;font:500 16px system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    .idc-fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:320px;overflow-y:auto;padding:2px}
+    .idc-font{min-height:58px;padding:6px 10px;border-radius:12px;border:1.5px solid rgba(255,255,255,.08);background:#0d1230;color:#e6eaf5;cursor:pointer;text-align:left;overflow:hidden}
+    .idc-font b{display:block;font-size:20px;font-weight:400;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .idc-font small{display:block;margin-top:2px;font:600 10.5px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#7f8bb0;letter-spacing:.06em}
+    .idc-font[aria-pressed="true"]{border-color:#22D3EE;background:rgba(34,211,238,.08)}
+    .idc-slider{display:grid;grid-template-columns:70px 1fr 44px;align-items:center;gap:10px;margin-top:12px;font-size:14px}
+    .idc-slider input{width:100%;accent-color:#22D3EE}
+    .idc-inks{display:flex;gap:8px;margin-top:12px}
+    .idc-inks .idc-opt{flex:1;text-align:center}
+    .idc-verify input{text-transform:uppercase;letter-spacing:.06em;font-family:ui-monospace,Consolas,monospace}
+    .idc-vmsg{margin:8px 0 0;font-size:14px;min-height:20px}
+    .idc-vmsg.ok{color:#34E5A1}.idc-vmsg.bad{color:#FF8FA3}
+    .idc-vmsg a{color:#22D3EE}
+    .idc-status{margin:12px 0 0;font-size:14px;min-height:20px;color:#a9b3cc}
+    .idc-status.err{color:#FF8FA3}
+    .idc-locked{margin:40px auto;max-width:460px;padding:22px 20px;border-radius:18px;background:rgba(10,15,35,.94);border:1px solid rgba(255,255,255,.1);text-align:center}
+    .idc-locked p{margin:0 0 16px;font-size:15px;line-height:1.45}
+    .idc-locked a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:14px;background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);color:#05070f;font-weight:800;text-decoration:none}
+    [hidden]{display:none !important}
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css">
+</head>
+<body>
+<header class="idc-top">
+  <a class="idc-ghost" id="idcBack" href="/profile.html">Back</a>
+  <h1>My BizForce ID</h1>
+  <button type="button" class="idc-done" id="idcDone" disabled>Done</button>
+</header>
+<main class="idc-page">
+  <div id="idcLocked" class="idc-locked" hidden>
+    <p>Member ID cards are part of the BizForce membership. Join to see member IDs and get your own.</p>
+    <a href="/billing.html">See membership</a>
+  </div>
+  <p id="idcUnavailable" class="idc-status" hidden>Your BizForce ID is not available just now. Try again in a little while.</p>
+  <p id="idcLoading" class="idc-status">Loading your BizForce ID...</p>
+  <div id="idcEditor" hidden>
+    <div class="idc-card" id="idcCard"></div>
+    <div class="idc-row"><button type="button" id="idcFlip">Flip card</button><button type="button" id="idcFull">View full screen</button></div>
+    <p class="idc-status" id="idcStatus" role="status"></p>
+
+    <h2 class="idc-h">ID photo</h2>
+    <div class="idc-box idc-photo">
+      <div class="idc-thumb" id="idcThumb"></div>
+      <button type="button" class="idc-btn" id="idcAdjust">Adjust</button>
+      <button type="button" class="idc-btn" id="idcChange">Change</button>
+      <input type="file" id="idcFile" accept="image/*" hidden>
+    </div>
+
+    <h2 class="idc-h">Card colour</h2>
+    <div class="idc-box idc-swatches" id="idcColours"></div>
+
+    <h2 class="idc-h">Background imagery</h2>
+    <div class="idc-box idc-opts" id="idcImagery"></div>
+
+    <h2 class="idc-h">Finish</h2>
+    <div class="idc-box idc-opts" id="idcFinish"></div>
+
+    <h2 class="idc-h">Details on the card</h2>
+    <div class="idc-box" id="idcShow">
+      <p class="idc-always">Always shown: your photo, name, @handle and ID number, and on the back the code that verifies it.</p>
+    </div>
+    <p class="idc-note">Home address and full birth date are never on the card.</p>
+
+    <h2 class="idc-h">Details</h2>
+    <div class="idc-box">
+      <label class="idc-field"><span>Business</span><input id="idcBusiness" maxlength="60" autocomplete="organization"></label>
+      <label class="idc-field"><span>Title</span><input id="idcTitle" maxlength="60" autocomplete="organization-title"></label>
+      <label class="idc-field"><span>City</span><input id="idcCity" maxlength="60" autocomplete="address-level2"></label>
+      <label class="idc-field" style="margin-bottom:0"><span>Signature text</span><input id="idcSignature" maxlength="40" autocomplete="name"></label>
+    </div>
+
+    <h2 class="idc-h">Signature style</h2>
+    <div class="idc-box">
+      <div class="idc-fonts" id="idcFonts" role="group" aria-label="Signature font"></div>
+      <div class="idc-inks" id="idcInks" role="group" aria-label="Ink"></div>
+      <label class="idc-slider"><span>Size</span><input type="range" id="idcSize" min="0.6" max="1.8" step="0.05"><b id="idcSizeV"></b></label>
+      <label class="idc-slider"><span>Angle</span><input type="range" id="idcAngle" min="-15" max="10" step="1"><b id="idcAngleV"></b></label>
+      <div class="idc-row"><button type="button" id="idcResetPos">Reset position</button></div>
+      <p class="idc-note">Drag the signature on the card to place it.</p>
+    </div>
+
+    <h2 class="idc-h">Verify a BizForce ID</h2>
+    <div class="idc-box idc-verify">
+      <label class="idc-field" style="margin-bottom:0"><span>ID number</span><input id="idcVerify" placeholder="BF-XXXX-XXXX" maxlength="14" autocomplete="off" spellcheck="false" inputmode="text"></label>
+      <p class="idc-vmsg" id="idcVerifyMsg" aria-live="polite"></p>
+    </div>
+  </div>
+</main>
+<script src="/scripts/vendor/qrcode-1.4.4.min.js"></script>
+<script src="/scripts/bf-crop.js"></script>
+<script src="/scripts/bf-bizforce-id.js"></script>
+<script src="/scripts/bf-id-verify.js"></script>
+<script>
+/* PID 2026-12-20: the customizer. Every change redraws the card at once; Done saves (PUT /api/id/me/card). Back with unsaved
+   changes asks "Discard your changes?". BEFORE: none. */
+(function () {
+  "use strict";
+  var B = window.BFId, data = null, saved = null, draft = null, ctl = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var SHOW = [["business", "Business"], ["title", "Title"], ["city", "City"], ["since", "Member since"], ["sun", "Sun sign"]];
+  function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
+  function dirty() { return !!saved && JSON.stringify(draft) !== JSON.stringify(saved); }
+  function backHref() {
+    var b = new URLSearchParams(location.search).get("back");
+    return b && /^\/[a-z0-9_\-./?=&%]*$/i.test(b) && b.indexOf("//") === -1 ? b : "/profile.html";
+  }
+  $("idcBack").setAttribute("href", backHref());
+  function redraw() {
+    data.card = clone(draft);
+    if (ctl) ctl.update(data);
+    $("idcDone").disabled = !dirty();
+    var t = $("idcThumb"); var p = draft.photo_url || (data.holder && data.holder.photo);
+    t.style.backgroundImage = p ? "url('" + String(p).replace(/'/g, "%27") + "')" : "";
+    paintControls();
+  }
+  function set(k, v) { draft[k] = v; redraw(); }
+  function pressed(host, key, val) { Array.prototype.forEach.call(host.querySelectorAll("[data-v]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === String(val))); }); }
+  function paintControls() {
+    pressed($("idcColours"), "colour", draft.colour); pressed($("idcImagery"), "imagery", draft.imagery); pressed($("idcFinish"), "finish", draft.finish);
+    pressed($("idcFonts"), "font", draft.font); pressed($("idcInks"), "ink", draft.ink);
+    Array.prototype.forEach.call($("idcShow").querySelectorAll("[data-show]"), function (s) {
+      var k = s.getAttribute("data-show"), on = k === "business_button" ? draft.business_button : k === "compat" ? draft.compat : draft.show[k] !== false;
+      s.setAttribute("aria-checked", String(on));
+    });
+    $("idcSize").value = draft.size; $("idcSizeV").textContent = Number(draft.size).toFixed(2) + "x";
+    $("idcAngle").value = draft.angle; $("idcAngleV").textContent = draft.angle + "°";
+    var sigText = draft.signature || (data.holder && data.holder.name) || "Signature";
+    Array.prototype.forEach.call($("idcFonts").querySelectorAll(".idc-font b"), function (b) { b.textContent = sigText; });
+  }
+  function build() {
+    Object.keys(B.COLOURS).forEach(function (k) {
+      var c = B.COLOURS[k].c, b = document.createElement("button");
+      b.type = "button"; b.className = "idc-sw"; b.setAttribute("data-v", k);
+      b.innerHTML = '<i style="background:linear-gradient(135deg,' + c[0] + "," + c[1] + "," + c[2] + ')"></i>' + B.COLOURS[k].name;
+      b.addEventListener("click", function () { set("colour", k); });
+      $("idcColours").appendChild(b);
+    });
+    Object.keys(B.IMAGERY).forEach(function (k) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "idc-opt"; b.setAttribute("data-v", k); b.textContent = B.IMAGERY[k];
+      b.addEventListener("click", function () { set("imagery", k); }); $("idcImagery").appendChild(b);
+    });
+    [["holo", "Holographic"], ["matte", "Matte"]].forEach(function (f) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "idc-opt"; b.setAttribute("data-v", f[0]); b.textContent = f[1];
+      b.addEventListener("click", function () { set("finish", f[0]); }); $("idcFinish").appendChild(b);
+    });
+    SHOW.concat([["business_button", "Business card button on my ID"], ["compat", "Let members check compatibility with me"]]).forEach(function (s) {
+      var row = document.createElement("div"); row.className = "idc-sw-row";
+      row.innerHTML = '<span id="idcs-' + s[0] + '">' + s[1] + '</span><button type="button" class="idc-switch" role="switch" aria-labelledby="idcs-' + s[0] + '" data-show="' + s[0] + '"></button>';
+      row.querySelector("button").addEventListener("click", function () {
+        if (s[0] === "business_button" || s[0] === "compat") draft[s[0]] = !draft[s[0]];
+        else draft.show[s[0]] = draft.show[s[0]] === false;
+        redraw();
+      });
+      $("idcShow").appendChild(row);
+    });
+    B.FONTS.forEach(function (f) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "idc-font"; b.setAttribute("data-v", f[0]);
+      b.innerHTML = '<b style="font-family:' + f[3].replace(/"/g, "&quot;") + '"></b><small>' + f[1] + "</small>";
+      b.addEventListener("click", function () { set("font", f[0]); });
+      $("idcFonts").appendChild(b);
+      B.loadFont(f[0]);
+    });
+    [["silver", "Silver"], ["gold", "Gold"], ["card", "Card colour"]].forEach(function (k) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "idc-opt"; b.setAttribute("data-v", k[0]); b.textContent = k[1];
+      b.addEventListener("click", function () { set("ink", k[0]); }); $("idcInks").appendChild(b);
+    });
+    $("idcSize").addEventListener("input", function () { set("size", Number(this.value)); });
+    $("idcAngle").addEventListener("input", function () { set("angle", Number(this.value)); });
+    $("idcResetPos").addEventListener("click", function () { draft.x = 50; draft.y = 86; redraw(); });
+    [["idcBusiness", "business"], ["idcTitle", "title"], ["idcCity", "city"], ["idcSignature", "signature"]].forEach(function (f) {
+      $(f[0]).value = draft[f[1]] || "";
+      $(f[0]).addEventListener("input", function () { set(f[1], this.value); });
+    });
+    $("idcFlip").addEventListener("click", function () { if (ctl) ctl.flip(); });
+    $("idcFull").addEventListener("click", function () { var d = clone(data); d.self = true; B.openViewer(d, {}); });
+    $("idcChange").addEventListener("click", function () { $("idcFile").click(); });
+    $("idcAdjust").addEventListener("click", function () {
+      var src = draft.photo_original_url || draft.photo_url || (data.holder && data.holder.photo);
+      if (!src) { $("idcFile").click(); return; }
+      crop(src, null);
+    });
+    $("idcFile").addEventListener("change", function () {
+      var f = this.files && this.files[0]; this.value = "";
+      if (!f) return;
+      crop(URL.createObjectURL(f), f);
+    });
+  }
+  function status(t, err) { var s = $("idcStatus"); s.textContent = t || ""; s.className = "idc-status" + (err ? " err" : ""); }
+  /* The ID photo: cropped 3:4; a new file's original is kept too (compressed), so Adjust re-opens the original. */
+  function crop(src, file) {
+    window.BFCrop.open({ src: src, shape: "rect", aspect: 3 / 4, title: "ID photo", onCancel: function () {},
+      onUse: function (out) {
+        status("Uploading your ID photo...");
+        var keepOriginal = file ? window.BFCrop.compress(file).then(function (b) { return window.BFCrop.upload(b, "avatars", "id-original"); }) : Promise.resolve(draft.photo_original_url);
+        keepOriginal.then(function (orig) {
+          return window.BFCrop.upload(out.blob, "avatars", "id-photo").then(function (url) { draft.photo_url = url; draft.photo_original_url = orig || null; status(""); redraw(); });
+        }).catch(function (e) { status(e.message || "The photo could not be uploaded. Try again.", true); });
+      } });
+  }
+  function save() {
+    $("idcDone").disabled = true; status("Saving...");
+    return window.BFId.api("/api/id/me/card", "PUT", { card: draft }).then(function (r) {
+      if (!r.ok) { status((r.body && r.body.error) || "Your card could not be saved. Try again.", true); $("idcDone").disabled = !dirty(); return false; }
+      data = r.body; saved = clone(data.card); draft = clone(data.card); redraw(); status("Saved."); return true;
+    }, function () { status("Your card could not be saved. Try again.", true); $("idcDone").disabled = !dirty(); return false; });
+  }
+  $("idcDone").addEventListener("click", function () { save().then(function (ok) { if (ok) location.href = backHref(); }); });
+  $("idcBack").addEventListener("click", function (e) {
+    if (!dirty()) return;
+    e.preventDefault();
+    if (window.BFProfileSheet && window.BFProfileSheet.confirmDiscard) window.BFProfileSheet.confirmDiscard(function () { location.href = backHref(); });
+    else location.href = backHref();
+  });
+  window.BFId.api("/api/id/me").then(function (r) {
+    $("idcLoading").hidden = true;
+    if (!r.ok || !r.body) { $("idcUnavailable").hidden = false; return; }
+    if (r.body.member === false) { $("idcLocked").hidden = false; return; }
+    if (r.body.unavailable || !r.body.card || typeof r.body.card !== "object" || !r.body.card.show) { $("idcUnavailable").hidden = false; return; }
+    data = r.body; saved = clone(data.card); draft = clone(data.card);
+    $("idcEditor").hidden = false;
+    build();
+    ctl = B.card($("idcCard"), data, { editable: true, onPlace: function (x, y, end) { draft.x = x; draft.y = y; if (end) redraw(); else $("idcDone").disabled = !dirty(); } });
+    redraw();
+    if (window.BFIdVerify) window.BFIdVerify.mount($("idcVerify"), $("idcVerifyMsg"));
+  }, function () { $("idcLoading").hidden = true; $("idcUnavailable").hidden = false; });
+})();
+</script>
+<script src="/scripts/bf-profile-sheet.js"></script>
+<script src="/scripts/termaximus-presence.js"></script>
+<script src="/scripts/termaximus-guide.js"></script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>
