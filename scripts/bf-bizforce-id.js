@@ -17,6 +17,13 @@
    the signature floating over it all; the holographic or matte finish; the back with the strip, the barcode and a REAL QR
    (scripts/vendor/qrcode-1.4.4.min.js, node-qrcode, MIT) of https://bizforceai.net/id/<ID>.
    NEVER on the card: Life Path or any numerology, an address, a full birth date (the server sends none of them).
+
+   PIDB 2026-12-20: the ghost is the person only (scripts/bf-ghost.js makes the cut-out; a soft oval fade when there is none);
+   the signature is typed in one of 24 self-hosted fonts (css/bf-signature-fonts.css, no Google Fonts call), or the member's
+   own drawn or uploaded signature as a vector, which only its owner's card draws (GET /api/id/signature/me); a visitor sees
+   the font version, or with the member's switch on the server's protected picture (GET /api/id/sigimg/:userId). Ink
+   gradients (Silver, Gold, Card colour), an optional flourish underline, and the signature kept inside the card. Saving,
+   dragging and selecting are off on every card. "Sun sign" is "Astrology". BEFORE: a grey square ghost, 31 Google fonts.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -33,57 +40,65 @@
   };
   var IMAGERY = { star: "Profile Star", constellation: "Constellation", triangle: "Divine Triangle", banner: "My banner photo" };
   var INKS = { silver: "#E8ECF4", gold: "#F2C46B" };
-  /* EXACTLY the digital card editor's fonts (digital-cards.html _FONT_GROUPS, _GF and _FONT_CSS), loaded the same way: one
-     Google Fonts stylesheet per font, the first time it is used. scripts/checkBizforceId.js proves the lists are equal. */
+  /* PIDB 2026-12-20: each ink is a gradient (light, the ink, deep); "card" follows the card's colour. BEFORE: one flat colour. */
+  var INK_STOPS = { silver: ["#ffffff", "#E8ECF4", "#9aa3b8"], gold: ["#fff0c2", "#F2C46B", "#b9852c"] };
+  /* PIDB 2026-12-20: the 24 signature fonts, in their two groups, self-hosted (css/bf-signature-fonts.css, from the @fontsource
+     packages: 23 under the SIL Open Font License 1.1, Yellowtail under the Apache License 2.0). [id, name, group, CSS family,
+     weight, style]. The server's list (lib/memberIds.js FONT_GROUPS) is the same, in the same order. BEFORE: the digital card
+     editor's 31, loaded from Google Fonts. */
   var FONTS = [
-    ["default", "Default", null, "inherit"],
-    ["orbitron", "Orbitron", "Orbitron:wght@400;700;900", "'Orbitron', sans-serif"],
-    ["exo2", "Exo 2", "Exo+2:wght@400;700;900", "'Exo 2', sans-serif"],
-    ["rajdhani", "Rajdhani", "Rajdhani:wght@400;600;700", "'Rajdhani', sans-serif"],
-    ["audiowide", "Audiowide", "Audiowide", "'Audiowide', sans-serif"],
-    ["syncopate", "Syncopate", "Syncopate:wght@400;700", "'Syncopate', sans-serif"],
-    ["cormorant", "Cormorant Garamond", "Cormorant+Garamond:ital,wght@0,400;0,600;1,400", "'Cormorant Garamond', serif"],
-    ["playfair", "Playfair Display", "Playfair+Display:ital,wght@0,400;0,700;1,400", "'Playfair Display', serif"],
-    ["cinzel", "Cinzel", "Cinzel:wght@400;600;700", "'Cinzel', serif"],
-    ["imfell", "IM Fell English", "IM+Fell+English:ital@0;1", "'IM Fell English', serif"],
-    ["baskerville", "Libre Baskerville", "Libre+Baskerville:ital,wght@0,400;0,700;1,400", "'Libre Baskerville', serif"],
-    ["bebas", "Bebas Neue", "Bebas+Neue", "'Bebas Neue', sans-serif"],
-    ["oswald", "Oswald", "Oswald:wght@400;600;700", "'Oswald', sans-serif"],
-    ["anton", "Anton", "Anton", "'Anton', sans-serif"],
-    ["blackhan", "Black Han Sans", "Black+Han+Sans", "'Black Han Sans', sans-serif"],
-    ["righteous", "Righteous", "Righteous", "'Righteous', sans-serif"],
-    ["dancing", "Dancing Script", "Dancing+Script:wght@400;700", "'Dancing Script', cursive"],
-    ["pacifico", "Pacifico", "Pacifico", "'Pacifico', cursive"],
-    ["lobster", "Lobster", "Lobster", "'Lobster', cursive"],
-    ["satisfy", "Satisfy", "Satisfy", "'Satisfy', cursive"],
-    ["greatvibes", "Great Vibes", "Great+Vibes", "'Great Vibes', cursive"],
-    ["montserrat", "Montserrat", "Montserrat:wght@400;600;700;900", "'Montserrat', sans-serif"],
-    ["raleway", "Raleway", "Raleway:wght@400;600;700;900", "'Raleway', sans-serif"],
-    ["poppins", "Poppins", "Poppins:wght@400;600;700;900", "'Poppins', sans-serif"],
-    ["nunito", "Nunito", "Nunito:wght@400;600;700;900", "'Nunito', sans-serif"],
-    ["lato", "Lato", "Lato:wght@400;700;900", "'Lato', sans-serif"],
-    ["vt323", "VT323", "VT323", "'VT323', monospace"],
-    ["pressstart", "Press Start 2P", "Press+Start+2P", "'Press Start 2P', monospace"],
-    ["permanentmarker", "Permanent Marker", "Permanent+Marker", "'Permanent Marker', cursive"],
-    ["russoone", "Russo One", "Russo+One", "'Russo One', sans-serif"],
-    ["bungee", "Bungee", "Bungee", "'Bungee', sans-serif"]
-  ];
+    ["allison", "Allison", "SIGNATURE"], ["hurricane", "Hurricane", "SIGNATURE"], ["qwitchergrypen", "Qwitcher Grypen", "SIGNATURE"],
+    ["herrvonmuellerhoff", "Herr Von Muellerhoff", "SIGNATURE"], ["babylonica", "Babylonica", "SIGNATURE"], ["monsieurladoulaise", "Monsieur La Doulaise", "SIGNATURE"],
+    ["mrssaintdelafield", "Mrs Saint Delafield", "SIGNATURE"], ["sassyfrass", "Sassy Frass", "SIGNATURE"], ["inspiration", "Inspiration", "SIGNATURE"],
+    ["mrdafoe", "Mr Dafoe", "SIGNATURE"],
+    ["parisienne", "Parisienne", "SCRIPT"], ["greatvibes", "Great Vibes", "SCRIPT"], ["allura", "Allura", "SCRIPT"], ["italianno", "Italianno", "SCRIPT"],
+    ["tangerine", "Tangerine", "SCRIPT"], ["sacramento", "Sacramento", "SCRIPT"], ["lobster", "Lobster", "SCRIPT"], ["lobstertwo", "Lobster Two", "SCRIPT", 700, "italic"],
+    ["pacifico", "Pacifico", "SCRIPT"], ["yellowtail", "Yellowtail", "SCRIPT"], ["kaushanscript", "Kaushan Script", "SCRIPT"], ["courgette", "Courgette", "SCRIPT"],
+    ["dancingscript", "Dancing Script", "SCRIPT"], ["fondamento", "Fondamento", "SCRIPT"]
+  ].map(function (f) { return [f[0], f[1], f[2], "'BFSig " + f[1] + "', cursive", f[3] || 400, f[4] || "normal"]; });
+  var FONT_GROUPS = ["SIGNATURE", "SCRIPT"];
+  /* A card saved with one of PID's fonts keeps it, drawn with the font if this device has it and a script face if not (nothing
+     is fetched); the four PID shares with the 24 are the self-hosted ones. */
+  var LEGACY = { "default": "Default", orbitron: "Orbitron", exo2: "Exo 2", rajdhani: "Rajdhani", audiowide: "Audiowide", syncopate: "Syncopate",
+    cormorant: "Cormorant Garamond", playfair: "Playfair Display", cinzel: "Cinzel", imfell: "IM Fell English", baskerville: "Libre Baskerville",
+    bebas: "Bebas Neue", oswald: "Oswald", anton: "Anton", blackhan: "Black Han Sans", righteous: "Righteous", dancing: "Dancing Script", satisfy: "Satisfy",
+    montserrat: "Montserrat", raleway: "Raleway", poppins: "Poppins", nunito: "Nunito", lato: "Lato", vt323: "VT323", pressstart: "Press Start 2P",
+    permanentmarker: "Permanent Marker", russoone: "Russo One", bungee: "Bungee" };
+  var DEFAULT_FONT = "allison";
   var STAR = "M50,2 L54.21,39.84 L69.09,30.91 L60.16,45.79 L98,50 L60.16,54.21 L69.09,69.09 L54.21,60.16 L50,98 L45.79,60.16 L30.91,69.09 L39.84,54.21 L2,50 L39.84,45.79 L30.91,30.91 L45.79,39.84 Z";
-  var uid = 0, fontLinks = {};
+  var uid = 0, fontCss = null, fontLoads = {};
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
   function safeUrl(u) { return typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : null; }
   function hex(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function mix(a, b, t) { var x = hex(a), y = hex(b); return "#" + [0, 1, 2].map(function (i) { return ("0" + Math.round(x[i] * t + y[i] * (1 - t)).toString(16)).slice(-2); }).join(""); }
   function rgba(h, a) { var x = hex(h); return "rgba(" + x[0] + "," + x[1] + "," + x[2] + "," + a + ")"; }
-  function fontOf(v) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === v) return FONTS[i]; return FONTS[0]; }
-  function loadFont(v) {
-    var f = fontOf(v);
-    if (!f[2] || fontLinks[v]) return;
-    var l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=" + f[2] + "&display=swap";
-    document.head.appendChild(l); fontLinks[v] = l;
+  /* fontOf(id): [id, name, group, family, weight, style]; a legacy id keeps its name, drawn with a local face or a script one. */
+  function fontOf(v) {
+    for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === v) return FONTS[i];
+    if (v === "dancing") return [v, "Dancing Script", "LEGACY", "'BFSig Dancing Script', cursive", 400, "normal"];
+    if (Object.prototype.hasOwnProperty.call(LEGACY, v)) return [v, LEGACY[v], "LEGACY", v === "default" ? "inherit" : "'" + LEGACY[v] + "', 'BFSig Allison', cursive", 400, "normal"];
+    return fontOf(DEFAULT_FONT);
   }
+  /* The one CSS file of @font-face rules (a browser downloads a face only when text uses it), and loadFont(id) -> Promise once
+     that face is ready, so a card loads only its own font. */
+  function fontStyles() {
+    if (fontCss || typeof document === "undefined") return;
+    fontCss = document.createElement("link");
+    fontCss.rel = "stylesheet"; fontCss.href = "/css/bf-signature-fonts.css"; fontCss.id = "bf-sig-fonts";
+    document.head.appendChild(fontCss);
+  }
+  function loadFont(v) {
+    fontStyles();
+    var f = fontOf(v);
+    if (fontLoads[f[0]]) return fontLoads[f[0]];
+    var ready = fontCss && !fontCss.sheet ? new Promise(function (res) { fontCss.addEventListener("load", res); fontCss.addEventListener("error", res); setTimeout(res, 3000); }) : Promise.resolve();
+    fontLoads[f[0]] = ready.then(function () {
+      return document.fonts && document.fonts.load && f[2] !== "LEGACY" ? document.fonts.load(f[5] + " " + f[4] + " 30px " + f[3].split(",")[0]).catch(function () { return []; }) : [];
+    });
+    return fontLoads[f[0]];
+  }
+  function inkStops(ink, c) { return ink === "gold" ? INK_STOPS.gold : ink === "card" ? [mix(c[0], "#ffffff", 0.45), c[0], c[1]] : INK_STOPS.silver; }
   function parse(input) {
     var s = String(input == null ? "" : input).trim().toUpperCase().replace(/\s+/g, "");
     if (!/^BF-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/.test(s)) return { reason: "format" };
@@ -126,6 +141,14 @@
       ".bfid-dv{font:600 11.5px/1.2 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}",
       ".bfid-sig{position:absolute;white-space:nowrap;mix-blend-mode:screen;pointer-events:none;line-height:1;transform-origin:50% 50%;user-select:none}",
       ".bfid-sig.is-editable{pointer-events:auto;cursor:grab;touch-action:none}",
+      /* PIDB 2026-12-20: the signature's parts, the ghost, and no saving, dragging or selecting on any card. BEFORE: none */
+      ".bfid-box,.bfid-box *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}",
+      ".bfid-box img{pointer-events:none}",
+      ".bfid-sigt{display:block;-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em}",
+      ".bfid-sigart{display:block;overflow:visible}",
+      ".bfid-sigimg{display:block;background:center/100% 100% no-repeat}",
+      ".bfid-flourish{position:absolute;left:-6%;width:112%;overflow:visible;pointer-events:none}",
+      ".bfid-ghost{position:absolute;pointer-events:none;filter:grayscale(1) contrast(1.15);opacity:.3;mix-blend-mode:screen;background-repeat:no-repeat}",
       ".bfid-holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.34;",
       "background:radial-gradient(circle at var(--mx,30%) var(--my,30%),rgba(255,255,255,.55),rgba(255,255,255,0) 38%),",
       "linear-gradient(115deg,rgba(255,92,122,.0) 20%,rgba(255,92,122,.35) 32%,rgba(242,196,107,.35) 42%,rgba(52,229,161,.35) 52%,rgba(34,211,238,.35) 62%,rgba(124,92,255,.35) 72%,rgba(124,92,255,0) 84%);",
@@ -245,12 +268,12 @@
     if (show.title !== false && card.title) details.push(["Title", card.title]);
     if (show.city !== false && card.city) details.push(["City", card.city]);
     if (show.since !== false && h.member_since) details.push(["Member since", monthYear(h.member_since)]);
-    if (show.sun !== false && d.sun) details.push(["Sun sign", d.sun]);
+    if (show.sun !== false && d.sun) details.push(["Astrology", d.sun]);   // PIDB 2026-12-20: the label. BEFORE: "Sun sign"
     var grid = details.map(function (x, i) {
       return '<div class="bfid-abs" style="left:' + (210 + (i % 2) * 150) + 'px;top:' + (180 + Math.floor(i / 2) * 36) + 'px;width:140px"><div class="bfid-label">' + esc(x[0]) + '</div><div class="bfid-dv">' + esc(x[1]) + "</div></div>";
     }).join("");
-    var ink = card.ink === "gold" ? INKS.gold : card.ink === "card" ? c[0] : INKS.silver;
-    var f = fontOf(card.font); loadFont(f[0]);
+    var stops = inkStops(card.ink, c);
+    var f = fontOf(card.font || DEFAULT_FONT);
     var sigText = card.signature || h.name || "";
     var bc = o.businessCard && d.business_card ? '<button type="button" class="bfid-bc" data-bfid="business" style="right:94px;bottom:28px;--a:' + c[0] + ';--b:' + c[1] + ';--c:' + c[2] + '" aria-label="Open my business card">' +
       '<span class="bfid-orb"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><rect x=".8" y=".8" width="18.4" height="12.4" rx="2" fill="none" stroke="#fff" stroke-width="1.4"/>' +
@@ -263,7 +286,7 @@
       '<div class="bfid-abs" style="left:22px;right:22px;top:63px;height:1px;background:linear-gradient(90deg,' + rgba(c[0], 0.7) + ',' + rgba(c[2], 0.15) + ')"></div>' +
       // the left column: 30% of the width
       '<div class="bfid-abs" style="left:26px;top:84px;width:132px;height:176px;border-radius:7px;border:1.5px solid ' + c[0] + ';overflow:hidden;background:#121a36;display:flex;align-items:center;justify-content:center;font:800 36px/1 system-ui,sans-serif;color:' + c[0] + '">' +
-        (photo ? '<img src="' + esc(photo) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(initials(h.name))) + "</div>" +
+        (photo ? '<img src="' + esc(photo) + '" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(initials(h.name))) + "</div>" +
       '<div class="bfid-abs" style="left:26px;top:318px;width:150px;height:1px;background:rgba(230,234,245,.45)"></div>' +
       '<div class="bfid-abs bfid-label" style="left:26px;top:325px">Signature</div>' +
       // the right column
@@ -271,14 +294,57 @@
       '<div class="bfid-abs" style="left:210px;top:122px;display:flex;align-items:center"><span class="bfid-name">' + esc(h.name || "") + "</span>" + badge(c, id) + "</div>" +
       (h.handle ? '<div class="bfid-abs bfid-handle" style="left:210px;top:152px;color:' + c[0] + '">@' + esc(h.handle) + "</div>" : "") +
       grid +
-      (photo ? '<img class="bfid-abs" src="' + esc(photo) + '" alt="" style="right:24px;bottom:22px;width:62px;height:83px;object-fit:cover;border-radius:5px;filter:grayscale(1);opacity:.22">' : "") +
+      ghost(card, photo) +
       bc +
-      (sigText ? '<div class="bfid-sig' + (o.editable ? " is-editable" : "") + '" data-bfid="sig" style="left:' + (card.x == null ? 50 : card.x) + '%;top:' + (card.y == null ? 86 : card.y) + '%;' +
-        'font-family:' + f[3] + ';font-size:' + Math.round(30 * (card.size || 1)) + 'px;color:' + ink + ';transform:translate(-50%,-50%) rotate(' + (card.angle == null ? -6 : card.angle) + 'deg);filter:url(#bfidink' + id + ')">' + esc(sigText) + "</div>" : "") +
+      signature(card, sigText, f, stops, id, o) +
       '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bfidink' + id + '"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/>' +
         '<feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>' +
       (card.finish === "matte" ? "" : '<div class="bfid-holo"></div>') +
       "</div>";
+  }
+  /* PIDB 2026-12-20: the ghost: the person cut out (card.ghost_url, a transparent PNG), or the photo in a soft oval. Never a
+     square. Grayscale, contrast raised, 30%, screen blend, at the bottom right. BEFORE: the photo as a grey square. */
+  function ghost(card, photo) {
+    var cut = safeUrl(card.ghost_url);
+    if (cut) return '<div class="bfid-ghost" data-bfid="ghost" data-ghost="cutout" style="right:10px;bottom:0;width:120px;height:160px;background-image:url(\'' + esc(cut) + '\');background-position:right bottom;background-size:contain"></div>';
+    if (!photo) return "";
+    var m = "radial-gradient(ellipse 50% 50% at 50% 50%,#000 42%,transparent 72%)";
+    return '<div class="bfid-ghost" data-bfid="ghost" data-ghost="oval" style="right:16px;bottom:10px;width:96px;height:128px;background-image:url(\'' + esc(photo) + '\');background-position:center;background-size:cover;' +
+      '-webkit-mask-image:' + m + ';mask-image:' + m + '"></div>';
+  }
+  /* The signature: typed (the text in its font, filled with the ink gradient), drawn or uploaded (the owner's own vector,
+     o.art.kind "svg", or their traced-upload fallback picture, "png", filled with the ink through a mask), or for a visitor
+     the server's protected picture ("image"). Size: typed 30 px x Size; drawn or uploaded 1.25 x that tall. */
+  function signature(card, text, f, stops, id, o) {
+    var mode = card.sig_mode || "type", art = o.art || null, size = card.size || 1, fs = Math.round(30 * size);
+    var g = "bfidsg" + id, grad = "linear-gradient(100deg," + stops[0] + " 0%," + stops[1] + " 45%," + stops[2] + " 100%)", inner = "", kind = "type";
+    if ((mode === "draw" || mode === "upload" || mode === "image") && art && art.w > 0 && art.h > 0) {
+      var hh = Math.round(fs * 1.25), ww = Math.round(hh * art.w / art.h);
+      if (ww > 540) { hh = Math.round(hh * 540 / ww); ww = 540; }
+      kind = art.kind;
+      if (art.kind === "svg") {
+        inner = '<svg class="bfid-sigart" width="' + ww + '" height="' + hh + '" viewBox="0 0 ' + art.w + " " + art.h + '" aria-hidden="true" focusable="false"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + art.w + '" y2="' + (art.h * 0.4).toFixed(1) + '">' +
+          '<stop offset="0" stop-color="' + stops[0] + '"/><stop offset=".45" stop-color="' + stops[1] + '"/><stop offset="1" stop-color="' + stops[2] + '"/></linearGradient></defs>' +
+          art.ds.map(function (d) { return '<path d="' + esc(d) + '" fill="url(#' + g + ')"/>'; }).join("") + "</svg>";
+      } else if (art.kind === "png") {
+        var mk = "url('" + esc(art.url) + "') center/100% 100% no-repeat";
+        inner = '<div class="bfid-sigimg" style="width:' + ww + "px;height:" + hh + "px;background:" + grad + ";-webkit-mask:" + mk + ";mask:" + mk + '"></div>';
+      } else {
+        inner = '<div class="bfid-sigimg" style="width:' + ww + "px;height:" + hh + "px;background-image:url('" + esc(art.url) + "')\"></div>";
+      }
+    } else {
+      if (!text) return "";
+      inner = '<span class="bfid-sigt" style="font-family:' + esc(f[3]) + ";font-weight:" + f[4] + ";font-style:" + f[5] + ";background-image:" + grad + '">' + esc(text) + "</span>";
+    }
+    var fl = "";
+    if (card.flourish === true) {
+      var top = kind === "type" ? "top:82%;height:.36em" : "top:calc(100% - 3px);height:" + Math.max(8, Math.round(fs * 0.3)) + "px";
+      fl = '<svg class="bfid-flourish" data-bfid="flourish" style="' + top + '" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+        '<path d="M2 12 C22 3 46 4 60 10 S86 19 98 5" fill="none" stroke="' + stops[1] + '" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+        '<path d="M10 16 C32 10 62 19 92 11" fill="none" stroke="' + stops[1] + '" stroke-opacity=".55" stroke-width="1" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    }
+    return '<div class="bfid-sig' + (o.editable ? " is-editable" : "") + '" data-bfid="sig" data-sig="' + kind + '" draggable="false" style="left:' + (card.x == null ? 50 : card.x) + "%;top:" + (card.y == null ? 86 : card.y) + "%;" +
+      "font-size:" + fs + "px;transform:translate(-50%,-50%) rotate(" + (card.angle == null ? -6 : card.angle) + "deg);filter:url(#bfidink" + id + ')">' + inner + fl + "</div>";
   }
   function qrSvg(text, size) {
     if (!window.QRCode || !window.QRCode.create) return '<div style="width:' + size + 'px;height:' + size + 'px;background:#fff"></div>';
@@ -308,10 +374,74 @@
 
   /* card(host, data, opts): opts.editable (the signature drags; dragging never flips), opts.onPlace(x, y) (percent),
      opts.businessCard (draw the button; default true), opts.onBusiness(url) */
+  /* PIDB 2026-12-20: the owner's own handwritten signature (vector, or the traced-upload fallback) and visitors' protected
+     pictures, each fetched once a page. BEFORE: none. */
+  var ownArtP = null, imgArt = {};
+  function readSvg(svg) {
+    var vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(String(svg || "")), ds = [], re = /<path d="([MLQCZ0-9. -]+)"\/>/g, m;
+    while ((m = re.exec(String(svg || "")))) ds.push(m[1]);
+    return vb && ds.length ? { kind: "svg", ds: ds, w: Number(vb[1]), h: Number(vb[2]) } : null;
+  }
+  function ownArt(fresh) {
+    if (fresh || !ownArtP) {
+      ownArtP = api("/api/id/signature/me").then(function (r) {
+        if (!r.ok || !r.body) return null;
+        if (r.body.svg) return readSvg(r.body.svg);
+        if (typeof r.body.png === "string" && r.body.png.indexOf("data:image/png;base64,") === 0) return { kind: "png", url: r.body.png, w: Number(r.body.w), h: Number(r.body.h) };
+        return null;
+      }, function () { return null; });
+    }
+    return ownArtP;
+  }
+  function visitorArt(holderId) {
+    var k = String(holderId || "").toLowerCase();
+    if (!/^[0-9a-f-]{36}$/.test(k)) return Promise.resolve(null);
+    if (!imgArt[k]) {
+      var t = token();
+      imgArt[k] = !t ? Promise.resolve(null) : fetch(API + "/api/id/sigimg/" + encodeURIComponent(k), { headers: { Authorization: "Bearer " + t }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.blob() : null; })
+        .then(function (b) {
+          if (!b || b.type !== "image/png") return null;
+          var url = URL.createObjectURL(b);
+          return new Promise(function (res) { var im = new Image(); im.onload = function () { res({ kind: "image", url: url, w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = function () { res(null); }; im.src = url; });
+        }, function () { return null; });
+    }
+    return imgArt[k];
+  }
+  /* The whole signature (its flourish too) inside the card, 6 px in from every edge: moved in, and drawn smaller when it is
+     wider or taller than the card itself (the saved size stays). */
+  function keepInside(fr, sig, k) {
+    if (!sig || !fr || !sig.getBoundingClientRect) return null;
+    var R = fr.getBoundingClientRect();
+    if (!R.width) return null;
+    var m = 6 * k;
+    function bounds() {
+      var rs = [sig.getBoundingClientRect()], fl = sig.querySelector("[data-bfid=flourish]");
+      if (fl) rs.push(fl.getBoundingClientRect());
+      return { L: Math.min.apply(null, rs.map(function (x) { return x.left; })), T: Math.min.apply(null, rs.map(function (x) { return x.top; })),
+        R: Math.max.apply(null, rs.map(function (x) { return x.right; })), B: Math.max.apply(null, rs.map(function (x) { return x.bottom; })) };
+    }
+    var b = bounds(), base = sig.style.transform.replace(/\s*scale\([^)]*\)/, ""), fit = Math.min(1, (R.width - 2 * m) / (b.R - b.L), (R.height - 2 * m) / (b.B - b.T));
+    if (fit < 1) { sig.style.transform = base + " scale(" + (fit * 0.98).toFixed(3) + ")"; b = bounds(); }
+    var dx = 0, dy = 0;
+    if (b.L < R.left + m) dx = R.left + m - b.L; else if (b.R > R.right - m) dx = R.right - m - b.R;
+    if (b.T < R.top + m) dy = R.top + m - b.T; else if (b.B > R.bottom - m) dy = R.bottom - m - b.B;
+    if (!dx && !dy) return null;
+    var x = parseFloat(sig.style.left) + dx / R.width * 100, y = parseFloat(sig.style.top) + dy / R.height * 100;
+    sig.style.left = x + "%"; sig.style.top = y + "%";
+    return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  }
+  function saveGhost(fields) {
+    return api("/api/id/me").then(function (r) {
+      if (!r.ok || !r.body || !r.body.card || !r.body.card.show) return;
+      var c = r.body.card; c.ghost_url = fields.ghost_url; c.ghost_from = fields.ghost_from;
+      return api("/api/id/me/card", "PUT", { card: c });
+    });
+  }
   function card(host, data, opts) {
     css();
     opts = opts || {};
-    var id = ++uid, flipped = false, d = data;
+    var id = ++uid, flipped = false, d = data, art = null, artKey = "";
     var box = document.createElement("div");
     box.className = "bfid-box";
     box.innerHTML = '<div class="bfid-inner" role="button" tabindex="0" aria-label="BizForce ID card. Tap to flip."><div class="bfid-face bfid-front"></div><div class="bfid-face bfid-back"></div></div>';
@@ -322,12 +452,48 @@
       box.style.setProperty("--k", k);
       Array.prototype.forEach.call(box.querySelectorAll(".bfid-draw"), function (el) { el.style.transform = "scale(" + k + ")"; });
     }
+    var own = function () { return opts.own === true || d.self === true; };
     function paint() {
-      fr.innerHTML = front(d, id, { editable: !!opts.editable, businessCard: opts.businessCard !== false && (d.card || {}).business_button !== false });
+      var cd = d.card || {}, mode = cd.sig_mode || "type";
+      fr.innerHTML = front(d, id, { editable: !!opts.editable, businessCard: opts.businessCard !== false && cd.business_button !== false, art: mode === "type" ? null : art });
       bk.innerHTML = back(d, id);
       fit();
       var sig = fr.querySelector("[data-bfid=sig]");
       if (sig && opts.editable) dragSig(sig);
+      inside(false);
+      if (mode === "type") loadFont(cd.font || DEFAULT_FONT).then(function () { inside(false); });
+      else wantArt(mode);
+      wantGhost();
+    }
+    function inside(report) {
+      var sig = fr.querySelector("[data-bfid=sig]"), k = (box.clientWidth || W) / W, at = keepInside(fr, sig, k);
+      if (at && report && opts.onPlace) opts.onPlace(at[0], at[1], true);
+      return at;
+    }
+    /* the handwritten signature: the owner's vector, or a visitor's protected picture; the font version until it comes */
+    function wantArt(mode) {
+      var key = own() ? "own:" + mode : mode === "image" ? "img:" + (opts.holderId || "") : "";
+      if (!key || key === artKey) return;
+      artKey = key;
+      var p = own() ? (opts.art ? Promise.resolve(opts.art()) : ownArt()) : mode === "image" ? visitorArt(opts.holderId) : Promise.resolve(null);
+      p.then(function (a) { if (artKey !== key) return; art = a; if (a) paint(); });
+    }
+    /* the owner's ghost cut-out, made once for each ID photo (existing members get theirs the first time their card shows) */
+    var ghostTried = {};
+    function wantGhost() {
+      var cd = d.card || {}, photo = safeUrl(cd.photo_url) || safeUrl((d.holder || {}).photo);
+      if (!own() || !photo || cd.ghost_from === photo || ghostTried[photo] || opts.ghost === false) return;
+      ghostTried[photo] = true;
+      var go = function () {
+        return window.BFGhost.ensure(photo).then(function (g) {
+          var fields = { ghost_url: g.url, ghost_from: photo };
+          if (d.card) { d.card.ghost_url = g.url; d.card.ghost_from = photo; }
+          paint();
+          return opts.onGhost ? opts.onGhost(fields) : saveGhost(fields);
+        });
+      };
+      (window.BFGhost ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/scripts/bf-ghost.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }))
+        .then(go).catch(function () { /* the oval stands */ });
     }
     var dragging = false;
     function dragSig(sig) {
@@ -346,6 +512,7 @@
           var r = fr.getBoundingClientRect();
           if (opts.onPlace) opts.onPlace(Math.round(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)) * 10) / 10,
             Math.round(Math.max(0, Math.min(100, ((ev.clientY - r.top) / r.height) * 100)) * 10) / 10, true);
+          inside(true);   // PIDB 2026-12-20: never left hanging off the card. BEFORE: the pointer's place as it was
           setTimeout(function () { dragging = false; }, 0);
         }
         sig.addEventListener("pointermove", move); sig.addEventListener("pointerup", up); sig.addEventListener("pointercancel", up);
@@ -370,10 +537,13 @@
         el.style.setProperty("--gx", Math.round(x * 100) + "%"); el.style.setProperty("--gy", Math.round(y * 100) + "%");
       });
     });
-    var ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+    /* PIDB 2026-12-20: no right-click or long-press save, no dragging pictures out, no selecting, on every card. BEFORE: none */
+    ["contextmenu", "dragstart", "selectstart"].forEach(function (t) { box.addEventListener(t, function (e) { e.preventDefault(); }); });
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(); inside(false); }) : null;
     if (ro) ro.observe(box); else window.addEventListener("resize", fit);
     paint();
     return { el: box, flip: flip, flipped: function () { return flipped; }, update: function (nd) { d = nd; paint(); if (flipped) box.classList.add("is-flipped"); }, fit: fit,
+      setArt: function (a) { art = a; artKey = a ? "own:" + ((d.card || {}).sig_mode || "") : ""; paint(); }, inside: inside,
       destroy: function () { if (ro) ro.disconnect(); } };
   }
 
@@ -429,7 +599,7 @@
     vo = vo || {};
     var o = overlay("BizForce ID card");
     var stage = document.createElement("div"); stage.className = "bfid-stage"; o.appendChild(stage);
-    var ctl = card(stage, data, { businessCard: true });
+    var ctl = card(stage, data, { businessCard: true, holderId: vo.userId });
     var hint = document.createElement("p"); hint.className = "bfid-hint"; hint.textContent = "Tap the card to flip it"; o.appendChild(hint);
     var h = data.holder || {}, first = firstName(h.name, h.handle);
     if (!data.self && vo.viewerIsMember !== false && data.holder_member) {
@@ -538,6 +708,7 @@
   }
 
   window.BFId = { card: card, openViewer: openViewer, openLocked: openLocked, mountChip: mountChip, openCompat: openCompat, closeOverlay: closeOverlay,
-    parse: parse, api: api, loadFont: loadFont, openBusiness: openBusiness, COLOURS: COLOURS, IMAGERY: IMAGERY, FONTS: FONTS, INKS: INKS, STAR: STAR,
-    _html: { front: front, back: back, compat: compatHtml, qr: qrSvg }, mix: mix };
+    parse: parse, api: api, loadFont: loadFont, fontOf: fontOf, openBusiness: openBusiness, COLOURS: COLOURS, IMAGERY: IMAGERY, FONTS: FONTS, FONT_GROUPS: FONT_GROUPS,
+    LEGACY: LEGACY, DEFAULT_FONT: DEFAULT_FONT, INKS: INKS, INK_STOPS: INK_STOPS, inkStops: inkStops, STAR: STAR, ownArt: ownArt, readSvg: readSvg,
+    _html: { front: front, back: back, compat: compatHtml, qr: qrSvg, signature: signature, ghost: ghost }, mix: mix };
 })();
