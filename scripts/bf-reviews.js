@@ -69,9 +69,16 @@
     var p = String(name || "").replace(/^@/, "").trim().split(/\s+/);
     return (((p[0] || "")[0] || "") + (p.length > 1 ? (p[p.length - 1][0] || "") : "")).toUpperCase() || "M";
   }
+  /* PIFX 2026-12-21: a member photo carries its member's id, so scripts/bf-avatar.js (loaded here once) gives it the member's
+     shape and ring (Live, a new post). BEFORE: none */
+  function avAttr(id) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ""))) return "";
+    if (!window.BFAvatar && !document.getElementById("bfAvJs")) { var s = document.createElement("script"); s.id = "bfAvJs"; s.src = "/scripts/bf-avatar.js"; document.head.appendChild(s); }
+    return ' data-bf-av="' + String(id).toLowerCase() + '"';
+  }
   function avatar(person) {
     var name = (person && person.name) || "A member", url = safeUrl(person && person.avatar_url);
-    if (url) return '<span class="bfrv-av"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async"></span>';
+    if (url) return '<span class="bfrv-av"><img' + avAttr(person && person.id) + ' data-bf-av-ring="off" src="' + esc(url) + '" alt="" loading="lazy" decoding="async"></span>';
     var h = 0;
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
     return '<span class="bfrv-av" style="background:' + AV[h % AV.length] + '" aria-hidden="true">' + esc(initials(name)) + "</span>";

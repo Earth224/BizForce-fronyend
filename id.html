@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <meta name="robots" content="noindex"/>
   <title>BizForce AI — Verify a BizForce ID</title>
+  <!-- PIFX 2026-12-21: after the verified bar, where the member's code opens (GET /api/id/scan/:number: their profile, business card,
+       credentials and resume, website after an "Opening <domain>" step, or one listing) and "Send <name> my contact"
+       (scripts/bf-id-scan.js). Until migration 232 runs, or when that answer cannot be read, the page is as it was. BEFORE: Open profile only. -->
   <!-- PID 2026-12-20: the public page a BizForce ID card's QR opens (bizforceai.net/id/<number>, _redirects). It shows only what
        GET /api/id/verify/:number answers: whether the number is held, by an active member or not, and that member's public
        name, handle, photo and member-since month. BEFORE: none. -->
@@ -44,6 +47,7 @@
   <p class="idc-vmsg" id="idpVerifyMsg" aria-live="polite"></p>
 </main>
 <script src="/scripts/bf-id-verify.js"></script>
+<script src="/scripts/bf-id-scan.js"></script>
 <script>
 (function () {
   "use strict";
@@ -64,7 +68,19 @@
       '<div class="idp-who"><b>' + esc(h.name || "A BizForce member") + "</b>" + (h.handle ? "<span>@" + esc(h.handle) + "</span>" : "") +
       (since && !isNaN(since) ? "<span>Member since " + esc(since.toLocaleDateString(undefined, { month: "long", year: "numeric" })) + "</span>" : "") +
       '<span class="idp-state ' + (a.status === "active" ? "on" : "off") + '">' + (a.status === "active" ? "ACTIVE MEMBER" : "MEMBERSHIP NOT ACTIVE") + "</span></div></div>" +
-      (h.handle ? '<a class="idp-open" href="/@' + encodeURIComponent(h.handle) + '">Open profile</a>' : "");
+      (h.handle ? '<a class="idp-open" href="/@' + encodeURIComponent(h.handle) + '">Open profile</a>' : "") + '<div id="idpDest"></div>';
+    if (a.status !== "active" || !window.BFIdScan) return;
+    // PIFX 2026-12-21: the member's chosen destination and the contact swap. BEFORE: none
+    var api = (typeof window.API_URL === "string" && window.API_URL) || "https://dynamic-prosperity-production-5382.up.railway.app";
+    fetch(api + "/api/id/scan/" + encodeURIComponent(r.number)).then(function (x) { return x.ok ? x.json() : null; }).then(function (s) {
+      if (!s || s.status !== "active" || !s.open) return;
+      if (s.dest !== "profile" || s.swap) {
+        var o = out.querySelector(".idp-open");
+        if (o && s.dest !== "profile") o.remove();
+        if (s.dest === "profile" && o) s.open = null;
+        window.BFIdScan.render(document.getElementById("idpDest"), s, {});
+      }
+    }, function () { /* the profile link stands */ });
   }, function () { out.innerHTML = '<p class="idp-msg">Checking is not available just now. Try again in a little while.</p>'; });
 })();
 </script>

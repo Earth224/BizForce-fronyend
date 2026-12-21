@@ -120,8 +120,27 @@
     var api = (typeof window.API_URL === "string" && window.API_URL) || API_FALLBACK;
     window.fetch(api + "/api/inbox/counts", { headers: { "Authorization": "Bearer " + token() } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && "bfc_in" in d) S.last = heard(d.bfc_in); })
+      .then(function (d) {
+        if (d && "bfc_in" in d) S.last = heard(d.bfc_in);
+        giftIn(d && d.gift_in);   // PIFX 2026-12-21: the "Gift received" toast rides this poll. BEFORE: bfc_in only
+      })
       .catch(function () { /* the next poll asks again */ });
+  }
+  /* PIFX 2026-12-21: a new, fresh gift (gift_in, GET /api/inbox/counts) loads scripts/bf-bag.js once and lets it show the
+     "Gift received" toast. The first answer ever only sets the mark, as bfc_in does. BEFORE: none */
+  var giftMark = null;
+  function giftIn(g) {
+    if (!g || typeof g.id !== "string") return;
+    var k = me() ? "bf_gift_seen:" + me() : null, mark = null;
+    try { mark = k ? JSON.parse(window.localStorage.getItem(k) || "null") : giftMark; } catch (e) { mark = giftMark; }
+    if (mark && mark.id === g.id) return;
+    var since = mark && mark.at ? mark.at : null;
+    giftMark = { id: g.id, at: g.at };
+    try { if (k) window.localStorage.setItem(k, JSON.stringify(giftMark)); } catch (e) { /* once per page */ }
+    if (!mark || !(Number(g.age_s) <= 300) || document.visibilityState === "hidden") return;
+    function show() { if (window.BFBag && window.BFBag.received) window.BFBag.received(since); }
+    if (window.BFBag) { show(); return; }
+    var s = document.createElement("script"); s.src = "/scripts/bf-bag.js"; s.onload = show; document.head.appendChild(s);
   }
   function start() {
     // after the page's load event: a media element that is still fetching holds its page's load event, so three sounds preloaded any
@@ -133,5 +152,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
-  window.BFCoinSound = { play: play, unlock: unlock, heard: heard, poll: poll, state: function () { return S; }, SRC: SRC, POLL_MS: POLL_MS, FRESH_S: FRESH_S };
+  window.BFCoinSound = { play: play, unlock: unlock, heard: heard, poll: poll, giftIn: giftIn, state: function () { return S; }, SRC: SRC, POLL_MS: POLL_MS, FRESH_S: FRESH_S };
 })();

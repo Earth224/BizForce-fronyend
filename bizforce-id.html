@@ -26,6 +26,10 @@
     .idc-box{padding:14px;border-radius:16px;background:rgba(18,26,54,.7);border:1px solid rgba(255,255,255,.06)}
     .idc-photo{display:flex;align-items:center;gap:14px}
     .idc-photo .idc-thumb{width:60px;height:80px;border-radius:7px;background:#0d1230 center/cover;border:1.5px solid rgba(34,211,238,.6);flex:none}
+    /* PIFX 2026-12-21: an empty ID photo slot is dashed; the photo row wraps on small phones; two signature tabs. BEFORE: none */
+    .idc-photo{flex-wrap:wrap}
+    .idc-photo .idc-thumb.is-empty{border-style:dashed;background:rgba(255,255,255,.04)}
+    .idc-wide{width:100%;margin-top:10px}
     .idc-btn{height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#1a2244;color:#e6eaf5;font:600 14px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
     .idc-swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
     .idc-sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:#cfd6e8;font:600 11.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:center}
@@ -47,7 +51,7 @@
     .idc-field span{display:block;margin-bottom:6px;font-size:13px;color:#a9b3cc}
     .idc-field input{width:100%;height:46px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0d1230;color:#e6eaf5;font:500 16px system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
     /* PIDB 2026-12-20: the signature's 3-way switch (the selected one in the BizForce gradient). BEFORE: the font grid's rules */
-    .idc-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:#0d1230;border:1px solid rgba(255,255,255,.08)}
+    .idc-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:#0d1230;border:1px solid rgba(255,255,255,.08)}
     .idc-seg button{min-height:42px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:#cfd6e8;font:700 13.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
     .idc-seg button[aria-selected="true"]{background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);color:#05070f}
     .idc-sigpane{margin-bottom:6px}
@@ -86,10 +90,21 @@
     <div class="idc-row"><button type="button" id="idcFlip">Flip card</button><button type="button" id="idcFull">View full screen</button></div>
     <p class="idc-status" id="idcStatus" role="status"></p>
 
+    <!-- PIFX 2026-12-21: scan to connect (scripts/bf-id-scan.js), first, as spec-01 orders it. BEFORE: none -->
+    <h2 class="idc-h">When someone scans my ID</h2>
+    <div class="idc-box" id="idcScan">
+      <div id="idcScanOpts"></div>
+      <div class="idc-sw-row"><span id="idcs-swap">Let people send me their contact</span><button type="button" class="idc-switch" role="switch" aria-labelledby="idcs-swap" id="idcSwap"></button></div>
+      <p class="idc-note" id="idcSwapNote"></p>
+      <button type="button" class="idc-btn idc-wide" id="idcScanPreview">See what they see when they scan</button>
+      <p class="idc-status" id="idcScanStatus" role="status"></p>
+    </div>
+
     <h2 class="idc-h">ID photo</h2>
     <div class="idc-box idc-photo">
       <div class="idc-thumb" id="idcThumb"></div>
       <button type="button" class="idc-btn" id="idcAdjust">Adjust</button>
+      <button type="button" class="idc-btn" id="idcRemovePhoto">Remove</button><!-- PIFX 2026-12-21: Remove. BEFORE: Adjust and Change only -->
       <button type="button" class="idc-btn" id="idcChange">Change</button>
       <input type="file" id="idcFile" accept="image/*" hidden>
     </div>
@@ -117,27 +132,26 @@
     </div>
 
     <!-- PIDB 2026-12-20: the signature: fonts, draw yours, upload yours; the flourish; who sees the handwritten one. BEFORE: "Signature style", a font grid -->
+    <!-- PIFX 2026-12-21 (spec-01): two tabs, Signature fonts and Upload a mark; Size 80 to 115% and Angle -8 to 6 in place; Reset size
+         and angle; the mark always shows to visitors through the protected picture, so its switch is gone. BEFORE: a Draw yours tab,
+         Size 0.6 to 1.8, Angle -15 to 10, Reset position, dragging, and the "Show my handwritten signature to others" switch -->
     <h2 class="idc-h">Signature</h2>
     <div class="idc-box">
       <div class="idc-seg" id="idcSigSeg" role="tablist" aria-label="Signature">
         <button type="button" role="tab" data-mode="type" id="idcTabType" aria-controls="idcPaneType">Signature fonts</button>
-        <button type="button" role="tab" data-mode="draw" id="idcTabDraw" aria-controls="idcPaneDraw">Draw yours</button>
-        <button type="button" role="tab" data-mode="upload" id="idcTabUpload" aria-controls="idcPaneUpload">Upload yours</button>
+        <button type="button" role="tab" data-mode="upload" id="idcTabUpload" aria-controls="idcPaneUpload">Upload a mark</button>
       </div>
       <div class="idc-sigpane" id="idcPaneType" role="tabpanel" aria-labelledby="idcTabType">
         <label class="idc-field"><span>Signature text</span><input id="idcSignature" maxlength="40" autocomplete="name"></label>
         <div id="idcFontPick"></div>
       </div>
-      <div class="idc-sigpane" id="idcPaneDraw" role="tabpanel" aria-labelledby="idcTabDraw" hidden></div>
       <div class="idc-sigpane" id="idcPaneUpload" role="tabpanel" aria-labelledby="idcTabUpload" hidden></div>
-      <div class="idc-inks" id="idcInks" role="group" aria-label="Ink"></div>
-      <label class="idc-slider"><span>Size</span><input type="range" id="idcSize" min="0.6" max="1.8" step="0.05"><b id="idcSizeV"></b></label>
-      <label class="idc-slider"><span>Angle</span><input type="range" id="idcAngle" min="-15" max="10" step="1"><b id="idcAngleV"></b></label>
-      <div class="idc-row"><button type="button" id="idcResetPos">Reset position</button></div>
-      <p class="idc-note">Drag the signature on the card to place it.</p>
       <div class="idc-sw-row" style="margin-top:8px"><span id="idcs-flourish">Flourish underline</span><button type="button" class="idc-switch" role="switch" aria-labelledby="idcs-flourish" id="idcFlourish"></button></div>
-      <div class="idc-sw-row"><span id="idcs-sigpublic">Show my handwritten signature to others</span><button type="button" class="idc-switch" role="switch" aria-labelledby="idcs-sigpublic" id="idcSigPublic"></button></div>
-      <p class="idc-note">When off, others see your signature in your chosen font. Only you see your handwritten one.</p>
+      <div class="idc-inks" id="idcInks" role="group" aria-label="Ink"></div>
+      <label class="idc-slider"><span>Size</span><input type="range" id="idcSize" min="80" max="115" step="1"><b id="idcSizeV"></b></label>
+      <label class="idc-slider"><span>Angle</span><input type="range" id="idcAngle" min="-8" max="6" step="0.5"><b id="idcAngleV"></b></label>
+      <div class="idc-row"><button type="button" id="idcResetPos">Reset size and angle</button></div>
+      <p class="idc-note">Your signature always sits on the signature line under your photo, sized to fit. Size and angle adjust it in place; it never leaves the line or gets cut off.</p>
       <p class="idc-status" id="idcSigStatus" role="status"></p>
     </div>
 
@@ -153,6 +167,7 @@
 <script src="/scripts/bf-bizforce-id.js"></script>
 <script src="/scripts/bf-signature.js"></script>
 <script src="/scripts/bf-id-verify.js"></script>
+<script src="/scripts/bf-id-scan.js"></script>
 <script>
 /* PID 2026-12-20: the customizer. Every change redraws the card at once; Done saves (PUT /api/id/me/card). Back with unsaved
    changes asks "Discard your changes?". BEFORE: none. */
@@ -163,7 +178,10 @@
   var SHOW = [["business", "Business"], ["title", "Title"], ["city", "City"], ["since", "Member since"], ["sun", "Astrology"]];   // PIDB 2026-12-20: "Astrology". BEFORE: "Sun sign"
   var picker = null, tab = "type", savedSig = null;   // PIDB 2026-12-20: the signature section's state. BEFORE: none
   function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
-  function dirty() { return !!saved && JSON.stringify(draft) !== JSON.stringify(saved); }
+  /* PIFX 2026-12-21: the scan settings are part of the same Done. BEFORE: the card only */
+  var scan = null, scanSaved = null, scanDraft = null, scanUnavailable = false;
+  function scanDirty() { return !!scanSaved && JSON.stringify(scanDraft) !== JSON.stringify(scanSaved); }
+  function dirty() { return (!!saved && JSON.stringify(draft) !== JSON.stringify(saved)) || scanDirty(); }
   function backHref() {
     var b = new URLSearchParams(location.search).get("back");
     return b && /^\/[a-z0-9_\-./?=&%]*$/i.test(b) && b.indexOf("//") === -1 ? b : "/profile.html";
@@ -173,8 +191,12 @@
     data.card = clone(draft);
     if (ctl) ctl.update(data);
     $("idcDone").disabled = !dirty();
-    var t = $("idcThumb"); var p = draft.photo_url || (data.holder && data.holder.photo);
+    // PIFX 2026-12-21: the ID photo only; an empty one is a dashed slot. BEFORE: or the profile photo
+    var t = $("idcThumb"); var p = draft.photo_url;
     t.style.backgroundImage = p ? "url('" + String(p).replace(/'/g, "%27") + "')" : "";
+    t.classList.toggle("is-empty", !p);
+    $("idcRemovePhoto").disabled = !p;
+    $("idcAdjust").textContent = p ? "Adjust" : "Add photo";
     paintControls();
   }
   function set(k, v) { draft[k] = v; redraw(); }
@@ -183,15 +205,17 @@
     pressed($("idcColours"), "colour", draft.colour); pressed($("idcImagery"), "imagery", draft.imagery); pressed($("idcFinish"), "finish", draft.finish);
     pressed($("idcInks"), "ink", draft.ink);
     $("idcFlourish").setAttribute("aria-checked", String(draft.flourish === true));
-    $("idcSigPublic").setAttribute("aria-checked", String(draft.sig_public === true));
     Array.prototype.forEach.call($("idcSigSeg").querySelectorAll("[data-mode]"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-mode") === tab)); });
-    ["type", "draw", "upload"].forEach(function (m) { $("idcPane" + m.charAt(0).toUpperCase() + m.slice(1)).hidden = m !== tab; });
+    ["type", "upload"].forEach(function (m) { $("idcPane" + m.charAt(0).toUpperCase() + m.slice(1)).hidden = m !== tab; });   // PIFX 2026-12-21: two panes. BEFORE: three
+    if (scanDraft) { $("idcSwap").setAttribute("aria-checked", String(scanDraft.swap !== false)); }
     Array.prototype.forEach.call($("idcShow").querySelectorAll("[data-show]"), function (s) {
       var k = s.getAttribute("data-show"), on = k === "business_button" ? draft.business_button : k === "compat" ? draft.compat : draft.show[k] !== false;
       s.setAttribute("aria-checked", String(on));
     });
-    $("idcSize").value = draft.size; $("idcSizeV").textContent = Number(draft.size).toFixed(2) + "x";
-    $("idcAngle").value = draft.angle; $("idcAngleV").textContent = draft.angle + "°";
+    // PIFX 2026-12-21: Size in percent (80 to 115), Angle -8 to 6. BEFORE: 0.60x to 1.80x, -15 to 10
+    var sz = Math.round(Math.max(0.8, Math.min(1.15, Number(draft.size) || 1)) * 100), an = Math.max(-8, Math.min(6, draft.angle == null ? -6 : Number(draft.angle)));
+    $("idcSize").value = sz; $("idcSizeV").textContent = sz + "%";
+    $("idcAngle").value = an; $("idcAngleV").textContent = an + "°";
     if (picker) picker.refresh();
   }
   function sigText() { return draft.signature || (data.holder && data.holder.name) || "Signature"; }
@@ -201,7 +225,7 @@
   function saveSig(mode, out, say) {
     say = say || sigStatus;
     say("Saving your signature...");
-    var body = out.png ? { mode: mode, png: out.png, attest: true } : { mode: mode, paths: out.paths, w: out.w, h: out.h, attest: mode === "upload" ? true : undefined };
+    var body = out.png ? { mode: mode, png: out.png, attest: true } : { mode: mode, paths: out.paths, w: out.w, h: out.h, attest: true };   // PIFX 2026-12-21: uploads only. BEFORE: drawn ones had no tick
     return window.BFId.api("/api/id/me/signature", "PUT", body).then(function (r) {
       if (!r.ok) { say((r.body && r.body.error) || "Your signature could not be saved. Try again.", true); return; }
       savedSig = mode;
@@ -241,27 +265,31 @@
       $("idcShow").appendChild(row);
     });
     picker = window.BFSig.fontPicker($("idcFontPick"), { value: draft.font, text: sigText, onPick: function (id) { set("font", id); } });
-    window.BFSig.pad($("idcPaneDraw"), { onUse: function (out, say) { saveSig("draw", out, say); } });
+    /* PIFX 2026-12-21: no drawing pad (the server takes no new drawn signatures); a drawn one already saved stays, shown as a mark
+       under Upload a mark. BEFORE: the Draw yours pad */
     window.BFSig.upload($("idcPaneUpload"), { onUse: function (out, say) { saveSig("upload", out, say); } });
     savedSig = draft.sig_mode === "draw" || draft.sig_mode === "upload" ? draft.sig_mode : null;
-    tab = draft.sig_mode === "draw" || draft.sig_mode === "upload" ? draft.sig_mode : "type";
+    tab = draft.sig_mode === "draw" || draft.sig_mode === "upload" ? "upload" : "type";
     Array.prototype.forEach.call($("idcSigSeg").querySelectorAll("[data-mode]"), function (b) {
       b.addEventListener("click", function () {
         tab = b.getAttribute("data-mode");
         if (tab === "type") draft.sig_mode = "type";
-        else if (savedSig === tab) draft.sig_mode = tab;
+        else if (savedSig) draft.sig_mode = savedSig;   // PIFX 2026-12-21: the saved mark, drawn or uploaded. BEFORE: only the tab's own mode
         sigStatus(""); redraw();
       });
     });
     $("idcFlourish").addEventListener("click", function () { set("flourish", draft.flourish !== true); });
-    $("idcSigPublic").addEventListener("click", function () { set("sig_public", draft.sig_public !== true); });
+
     [["silver", "Silver"], ["gold", "Gold"], ["card", "Card colour"]].forEach(function (k) {
       var b = document.createElement("button"); b.type = "button"; b.className = "idc-opt"; b.setAttribute("data-v", k[0]); b.textContent = k[1];
       b.addEventListener("click", function () { set("ink", k[0]); }); $("idcInks").appendChild(b);
     });
-    $("idcSize").addEventListener("input", function () { set("size", Number(this.value)); });
+    // PIFX 2026-12-21: Size is sent as a fraction (0.80 to 1.15); arrow keys step the sliders as browsers do. BEFORE: 0.6 to 1.8
+    $("idcSize").addEventListener("input", function () { set("size", Math.round(Number(this.value)) / 100); });
     $("idcAngle").addEventListener("input", function () { set("angle", Number(this.value)); });
-    $("idcResetPos").addEventListener("click", function () { draft.x = 50; draft.y = 86; redraw(); if (ctl && ctl.inside) ctl.inside(true); });
+    // PIFX 2026-12-21: the same id, now "Reset size and angle" (100% and -6 degrees). BEFORE: "Reset position", the signature to 50%, 86%
+    $("idcResetPos").addEventListener("click", function () { draft.size = 1; draft.angle = -6; redraw(); });
+    $("idcRemovePhoto").addEventListener("click", function () { draft.photo_url = null; draft.photo_original_url = null; draft.ghost_url = null; draft.ghost_from = null; redraw(); });
     [["idcBusiness", "business"], ["idcTitle", "title"], ["idcCity", "city"], ["idcSignature", "signature"]].forEach(function (f) {   // the signature text now in the Signature fonts pane
       $(f[0]).value = draft[f[1]] || "";
       $(f[0]).addEventListener("input", function () { set(f[1], this.value); });
@@ -270,7 +298,7 @@
     $("idcFull").addEventListener("click", function () { var d = clone(data); d.self = true; B.openViewer(d, {}); });
     $("idcChange").addEventListener("click", function () { $("idcFile").click(); });
     $("idcAdjust").addEventListener("click", function () {
-      var src = draft.photo_original_url || draft.photo_url || (data.holder && data.holder.photo);
+      var src = draft.photo_original_url || draft.photo_url;   // PIFX 2026-12-21: no profile photo fallback. BEFORE: or the profile photo
       if (!src) { $("idcFile").click(); return; }
       crop(src, null);
     });
@@ -292,12 +320,57 @@
         }).catch(function (e) { status(e.message || "The photo could not be uploaded. Try again.", true); });
       } });
   }
+  /* PIFX 2026-12-21: Done saves the scan choice first (when changed), then the card. BEFORE: the card only */
+  function saveScan() {
+    if (!scanDirty()) return Promise.resolve(true);
+    var e = scan && scan.error();
+    if (e) { scanStatus(e, true); $("idcScan").scrollIntoView({ block: "start" }); return Promise.resolve(false); }
+    return window.BFId.api("/api/id/me/scan", "PUT", scanDraft).then(function (r) {
+      if (!r.ok) { scanStatus((r.body && r.body.error) || "Your scan choice could not be saved. Try again.", true); return false; }
+      scanSaved = clone(r.body.settings); delete scanSaved.resume_url; scanDraft = clone(scanSaved); data.scan_dest = scanSaved.dest; scanStatus(""); return true;
+    }, function () { scanStatus("Your scan choice could not be saved. Try again.", true); return false; });
+  }
+  function scanStatus(t, err) { var s = $("idcScanStatus"); s.textContent = t || ""; s.className = "idc-status" + (err ? " err" : ""); }
   function save() {
     $("idcDone").disabled = true; status("Saving...");
-    return window.BFId.api("/api/id/me/card", "PUT", { card: draft }).then(function (r) {
-      if (!r.ok) { status((r.body && r.body.error) || "Your card could not be saved. Try again.", true); $("idcDone").disabled = !dirty(); return false; }
-      data = r.body; saved = clone(data.card); draft = clone(data.card); redraw(); status("Saved."); return true;
-    }, function () { status("Your card could not be saved. Try again.", true); $("idcDone").disabled = !dirty(); return false; });
+    return saveScan().then(function (scanOk) {
+      if (!scanOk) { status(""); $("idcDone").disabled = !dirty(); return false; }
+      if (JSON.stringify(draft) === JSON.stringify(saved)) { redraw(); status("Saved."); return true; }
+      return window.BFId.api("/api/id/me/card", "PUT", { card: draft }).then(function (r) {
+        if (!r.ok) { status((r.body && r.body.error) || "Your card could not be saved. Try again.", true); $("idcDone").disabled = !dirty(); return false; }
+        var dest = data.scan_dest; data = r.body; data.scan_dest = dest; saved = clone(data.card); draft = clone(data.card); redraw(); status("Saved."); return true;
+      }, function () { status("Your card could not be saved. Try again.", true); $("idcDone").disabled = !dirty(); return false; });
+    });
+  }
+  function buildScan() {
+    var first = String((data.holder && data.holder.name) || "").trim().split(/\s+/)[0] || "you";
+    $("idcSwapNote").textContent = "They get a \u201cSend " + first + " my contact\u201d button. It lands in your Inbox, so you swap details in one scan.";
+    window.BFId.api("/api/id/me/scan").then(function (r) {
+      var b = (r.ok && r.body) || {};
+      scanUnavailable = !r.ok || b.unavailable === true;
+      var s = b.settings || { dest: "profile", swap: true, credentials: [] };
+      scanSaved = { dest: s.dest || "profile", website: s.website || "", item_id: s.item_id || null, swap: s.swap !== false, resume_path: s.resume_path || null, credentials: s.credentials || [] };
+      scanDraft = clone(scanSaved);
+      scan = window.BFIdScan.settings($("idcScanOpts"), { value: s, listings: b.listings || [], businessCard: b.business_card || null,
+        onChange: function (v) { scanDraft.dest = v.dest; scanDraft.website = v.website; scanDraft.item_id = v.item_id; scanDraft.resume_path = v.resume_path; scanDraft.credentials = v.credentials;
+          scanStatus(""); data.scan_dest = v.dest; if (ctl) ctl.update(data); $("idcDone").disabled = !dirty(); } });
+      if (scanUnavailable) {
+        Array.prototype.forEach.call($("idcScan").querySelectorAll("button"), function (x) { if (x.id !== "idcScanPreview") x.disabled = true; });
+        scanStatus("Choosing where your code opens is not available just now. Your code opens your profile.");
+      }
+      paintControls();
+    });
+    $("idcSwap").addEventListener("click", function () { if (!scanDraft || scanUnavailable) return; scanDraft.swap = scanDraft.swap === false; paintControls(); $("idcDone").disabled = !dirty(); });
+    $("idcScanPreview").addEventListener("click", function () {
+      var v = scanDraft || { dest: "profile", swap: true }, h = data.holder || {}, open;
+      var prof = h.handle ? "/@" + h.handle : "/profile.html";
+      if (v.dest === "site" && window.BFIdScan.checkWebsite(v.website).url) { var w = window.BFIdScan.checkWebsite(v.website); open = { kind: "site", url: w.url, domain: w.domain }; }
+      else if (v.dest === "card" && data.business_card) open = { kind: "card", url: data.business_card };
+      else if (v.dest === "creds") open = { kind: "creds", credentials: v.credentials || [], resume_url: scan ? scan.resumeUrl() : null, profile: prof };
+      else if (v.dest === "item" && v.item_id) open = { kind: "item", url: "/listing/" + v.item_id, label: "listing" };
+      else open = { kind: "profile", url: prof };
+      window.BFIdScan.preview({ number: data.id_number, holder: { name: h.name, photo: h.photo }, swap: v.swap !== false, open: open });
+    });
   }
   $("idcDone").addEventListener("click", function () { save().then(function (ok) { if (ok) location.href = backHref(); }); });
   $("idcBack").addEventListener("click", function (e) {
@@ -314,11 +387,13 @@
     data = r.body; saved = clone(data.card); draft = clone(data.card);
     $("idcEditor").hidden = false;
     build();
-    ctl = B.card($("idcCard"), data, { editable: true, own: true, onPlace: function (x, y, end) { draft.x = x; draft.y = y; if (end) redraw(); else $("idcDone").disabled = !dirty(); },
+    buildScan();
+    // PIFX 2026-12-21: the ADD PHOTO tile opens the photo chooser; no signature dragging. BEFORE: onPlace(x, y) from the drag
+    ctl = B.card($("idcCard"), data, { editable: true, own: true, addPhoto: function () { $("idcFile").click(); },
       /* PIDB 2026-12-20: the ghost's cut-out, made for the ID photo: kept with the card (saved now when that photo is already saved). BEFORE: none */
       onGhost: function (g) {
         draft.ghost_url = g.ghost_url; draft.ghost_from = g.ghost_from;
-        var savedPhoto = (saved && saved.photo_url) || (data.holder && data.holder.photo);
+        var savedPhoto = saved && saved.photo_url;   // PIFX 2026-12-21: the ID photo only. BEFORE: or the profile photo
         if (saved && savedPhoto === g.ghost_from) {
           saved.ghost_url = g.ghost_url; saved.ghost_from = g.ghost_from;
           window.BFId.api("/api/id/me/card", "PUT", { card: saved });

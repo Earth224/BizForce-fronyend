@@ -24,6 +24,14 @@
    the font version, or with the member's switch on the server's protected picture (GET /api/id/sigimg/:userId). Ink
    gradients (Silver, Gold, Card colour), an optional flourish underline, and the signature kept inside the card. Saving,
    dragging and selecting are off on every card. "Sun sign" is "Astrology". BEFORE: a grey square ghost, 31 Google fonts.
+
+   PIFX 2026-12-21 (the owner's spec-01): the layout is spec-01's grid (photo column 27%, body from 21% to 4% from the bottom);
+   no default photo (the owner sees a dashed ADD PHOTO tile, a visitor an empty framed slot, and the ghost only with an ID
+   photo); the signature sits on the line under the photo, fitted to its zone (at most 1.12 x its width and 62% of its height),
+   then Size (80 to 115%) and Angle (-8 to 6 degrees) in place: it is never dragged and never leaves the line; the ink filter's
+   region is wide enough for every swash; the code on the back is 37% of the card with SCAN ME above it and opens what the
+   member chose; the full-size viewer is sideways by default with Upright and Show my code. BEFORE: PID's 30% column, the
+   profile photo as a fallback, a draggable signature kept inside the card, a 124 px code at the right.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -139,15 +147,35 @@
       ".bfid-name{font:900 25px/1.05 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:290px}",
       ".bfid-handle{font:600 13px/1 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
       ".bfid-dv{font:600 11.5px/1.2 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}",
-      ".bfid-sig{position:absolute;white-space:nowrap;mix-blend-mode:screen;pointer-events:none;line-height:1;transform-origin:50% 50%;user-select:none}",
-      ".bfid-sig.is-editable{pointer-events:auto;cursor:grab;touch-action:none}",
+      /* PIFX 2026-12-21: the signature on its line (spec-01): typed text padded .4em so no swash is cut, a mark from the line's
+         left end. BEFORE: centred on a dragged point, grabbable on the owner's card */
+      ".bfid-sig{position:absolute;white-space:nowrap;mix-blend-mode:screen;pointer-events:none;line-height:1.15;user-select:none}",
+      ".bfid-sig[data-sig=type]{left:calc(25.2px - .4em);bottom:calc(40.8px - .62em);transform-origin:.4em 80%}",
+      ".bfid-sig.is-art{left:25.2px;bottom:37.4px;transform-origin:left bottom}",
+      ".bfid-addph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;border:0;padding:0;background:transparent;cursor:pointer;" +
+        "font:800 10px/1 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;letter-spacing:.18em;color:rgba(255,255,255,.62)}",
+      ".bfid-addph svg{width:30%;height:auto;fill:none;stroke-width:1.6}",
+      ".bfid-dv.is-add{color:rgba(230,234,245,.45);font-style:italic}",
+      /* PIFX 2026-12-21: the full-size viewer (spec-01): the card sideways by default, the Upright and Show my code bar. BEFORE: upright only */
+      ".bfid-ov.is-view{justify-content:flex-start;gap:0;padding:calc(10px + env(safe-area-inset-top,0px)) 0 0;overflow:hidden}",
+      ".bfid-vstage{position:relative;flex:1;width:100%;min-height:0}",
+      ".bfid-vcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s}",
+      ".bfid-vcard.is-side{transform:translate(-50%,-50%) rotate(90deg)}",
+      "@media (prefers-reduced-motion: reduce){.bfid-vcard{transition:none}}",
+      ".bfid-ov.is-view .bfid-hint{margin:10px 0 0;font:700 12px/1.3 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}",
+      ".bfid-vbar{flex:none;width:100%;display:flex;gap:8px;padding:10px 14px calc(18px + env(safe-area-inset-bottom,0px));justify-content:center}",
+      ".bfid-vbar button{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e6eaf5;font:800 13px/1 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;display:flex;align-items:center;gap:7px;cursor:pointer}",
+      ".bfid-vbar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
+      ".bfid-vbar button.is-pri{border:0;background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);color:#05070f}",
+      ".bfid-vacts{flex:none;width:100%;display:flex;justify-content:center;padding:0 14px}",
       /* PIDB 2026-12-20: the signature's parts, the ghost, and no saving, dragging or selecting on any card. BEFORE: none */
       ".bfid-box,.bfid-box *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}",
       ".bfid-box img{pointer-events:none}",
-      ".bfid-sigt{display:block;-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em}",
+      ".bfid-sigt{display:block;-webkit-background-clip:text;background-clip:text;color:transparent;padding:.4em}",   // PIFX 2026-12-21: padding .4em. BEFORE: 0 .08em, which cut swashes
       ".bfid-sigart{display:block;overflow:visible}",
       ".bfid-sigimg{display:block;background:center/100% 100% no-repeat}",
       ".bfid-flourish{position:absolute;left:-6%;width:112%;overflow:visible;pointer-events:none}",
+      ".bfid-sig[data-sig=type] .bfid-flourish{left:.2em;width:calc(100% - .4em)}",   // PIFX 2026-12-21: under the text, not the padding. BEFORE: none
       ".bfid-ghost{position:absolute;pointer-events:none;filter:grayscale(1) contrast(1.15);opacity:.3;mix-blend-mode:screen;background-repeat:no-repeat}",
       ".bfid-holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.34;",
       "background:radial-gradient(circle at var(--mx,30%) var(--my,30%),rgba(255,255,255,.55),rgba(255,255,255,0) 38%),",
@@ -261,16 +289,24 @@
   function front(d, id, o) {
     var card = d.card || {}, c = (COLOURS[card.colour] || COLOURS.bizforce).c, h = d.holder || {};
     var base = "linear-gradient(135deg,#0a0e22 0%,#0d1230 52%," + mix(c[1], "#0a0c1c", 0.3) + " 100%)";
-    var photo = safeUrl(card.photo_url) || safeUrl(h.photo);
+    // PIFX 2026-12-21: the ID photo only. BEFORE: the profile photo when the card had none
+    var photo = safeUrl(card.photo_url);
     var show = card.show || {};
     var details = [];
-    if (show.business !== false && card.business) details.push(["Business", card.business]);
-    if (show.title !== false && card.title) details.push(["Title", card.title]);
-    if (show.city !== false && card.city) details.push(["City", card.city]);
-    if (show.since !== false && h.member_since) details.push(["Member since", monthYear(h.member_since)]);
-    if (show.sun !== false && d.sun) details.push(["Astrology", d.sun]);   // PIDB 2026-12-20: the label. BEFORE: "Sun sign"
+    /* PIFX 2026-12-21: each of the five details has its own switch; an empty one is "Add your title" and so on on the owner's
+       editable card only, and visitors never see the row. BEFORE: empty rows were left out for everyone */
+    function detail(key, label, value, add) {
+      if (show[key] === false) return;
+      if (value) details.push([label, value, key]);
+      else if (o.editable) details.push([label, add, key, true]);
+    }
+    detail("business", "Business", card.business, "Add your business");
+    detail("title", "Title", card.title, "Add your title");
+    detail("city", "City", card.city, "Add your city");
+    detail("since", "Member since", h.member_since ? monthYear(h.member_since) : "", "Member since");
+    detail("sun", "Astrology", d.sun, "Add your birth date in the Oracle");   // PIDB 2026-12-20: the label. BEFORE: "Sun sign"
     var grid = details.map(function (x, i) {
-      return '<div class="bfid-abs" style="left:' + (210 + (i % 2) * 150) + 'px;top:' + (180 + Math.floor(i / 2) * 36) + 'px;width:140px"><div class="bfid-label">' + esc(x[0]) + '</div><div class="bfid-dv">' + esc(x[1]) + "</div></div>";
+      return '<div class="bfid-abs" style="left:' + (197 + (i % 2) * 160) + 'px;top:' + (180 + Math.floor(i / 2) * 34) + 'px;width:150px"><div class="bfid-label">' + esc(x[0]) + '</div><div class="bfid-dv' + (x[3] ? ' is-add" data-bfid="add-' + x[2] : "") + '">' + esc(x[1]) + "</div></div>";
     }).join("");
     var stops = inkStops(card.ink, c);
     var f = fontOf(card.font || DEFAULT_FONT);
@@ -284,20 +320,24 @@
         '<span class="bfid-brand" style="background-image:linear-gradient(90deg,' + c[0] + ',' + c[1] + ',' + c[2] + ')">BIZFORCE AI</span></div>' +
       '<div class="bfid-abs bfid-kicker" style="right:22px;top:17px">MEMBER<br>IDENTIFICATION</div>' +
       '<div class="bfid-abs" style="left:22px;right:22px;top:63px;height:1px;background:linear-gradient(90deg,' + rgba(c[0], 0.7) + ',' + rgba(c[2], 0.15) + ')"></div>' +
-      // the left column: 30% of the width
-      '<div class="bfid-abs" style="left:26px;top:84px;width:132px;height:176px;border-radius:7px;border:1.5px solid ' + c[0] + ';overflow:hidden;background:#121a36;display:flex;align-items:center;justify-content:center;font:800 36px/1 system-ui,sans-serif;color:' + c[0] + '">' +
-        (photo ? '<img src="' + esc(photo) + '" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(initials(h.name))) + "</div>" +
-      '<div class="bfid-abs" style="left:26px;top:318px;width:150px;height:1px;background:rgba(230,234,245,.45)"></div>' +
-      '<div class="bfid-abs bfid-label" style="left:26px;top:325px">Signature</div>' +
+      /* PIFX 2026-12-21: spec-01's body (left 4.2%, top 21%, bottom 4%): the photo column 27% (148.4 px, 3:4), the signature zone
+         under it with the line 30% up and SIGNATURE at the foot, the details column after a 4.2% gap (x 196.7).
+         BEFORE: a 132 x 176 photo at 26,84 (the initials without one), the line at 318, the details at x 210 */
+      '<div class="bfid-abs" data-bfid="photo" data-empty="' + (photo ? "0" : "1") + '" style="left:25.2px;top:79.4px;width:148.4px;height:197.9px;border-radius:7px;border:1.5px ' + (photo || !o.addPhoto ? "solid " : "dashed ") + rgba(c[0], 0.6) + ';overflow:hidden;background:' + (photo ? "#121a36" : "rgba(255,255,255,.04)") + '">' +
+        (photo ? '<img src="' + esc(photo) + '" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">' :
+          o.addPhoto ? '<button type="button" class="bfid-addph" data-bfid="addphoto" aria-label="Add your ID photo"><svg viewBox="0 0 24 24" style="stroke:' + c[0] + '" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>ADD PHOTO</button>' : "") + "</div>" +
+      '<div class="bfid-abs" data-bfid="sigline" style="left:25.2px;top:337.2px;width:160.3px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.15))"></div>' +
+      '<div class="bfid-abs bfid-label" style="left:25.2px;bottom:18.5px;font-size:6.5px;letter-spacing:.22em">Signature</div>' +
       // the right column
-      '<div class="bfid-abs" style="left:210px;top:84px"><div class="bfid-label" style="color:rgba(242,196,107,.75);font-family:ui-monospace,Consolas,monospace">ID NO</div><div class="bfid-idno" style="margin-top:4px">' + esc(d.id_number || "") + "</div></div>" +
-      '<div class="bfid-abs" style="left:210px;top:122px;display:flex;align-items:center"><span class="bfid-name">' + esc(h.name || "") + "</span>" + badge(c, id) + "</div>" +
-      (h.handle ? '<div class="bfid-abs bfid-handle" style="left:210px;top:152px;color:' + c[0] + '">@' + esc(h.handle) + "</div>" : "") +
+      '<div class="bfid-abs" style="left:197px;top:84px"><div class="bfid-label" style="color:rgba(242,196,107,.75);font-family:ui-monospace,Consolas,monospace">ID NO</div><div class="bfid-idno" style="margin-top:4px">' + esc(d.id_number || "") + "</div></div>" +
+      '<div class="bfid-abs" style="left:197px;top:122px;display:flex;align-items:center"><span class="bfid-name">' + esc(h.name || "") + "</span>" + badge(c, id) + "</div>" +
+      (h.handle ? '<div class="bfid-abs bfid-handle" style="left:197px;top:152px;color:' + c[0] + '">@' + esc(h.handle) + "</div>" : "") +
       grid +
       ghost(card, photo) +
       bc +
       signature(card, sigText, f, stops, id, o) +
-      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bfidink' + id + '"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/>' +
+      // PIFX 2026-12-21: the filter's region is wide enough for every swash. BEFORE: the default region, which cut them
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bfidink' + id + '" x="-30%" y="-60%" width="160%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/>' +
         '<feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>' +
       (card.finish === "matte" ? "" : '<div class="bfid-holo"></div>') +
       "</div>";
@@ -306,6 +346,7 @@
      square. Grayscale, contrast raised, 30%, screen blend, at the bottom right. BEFORE: the photo as a grey square. */
   function ghost(card, photo) {
     var cut = safeUrl(card.ghost_url);
+    if (!photo) return "";   // PIFX 2026-12-21: no ID photo, no ghost. BEFORE: a cut-out could show without one
     if (cut) return '<div class="bfid-ghost" data-bfid="ghost" data-ghost="cutout" style="right:10px;bottom:0;width:120px;height:160px;background-image:url(\'' + esc(cut) + '\');background-position:right bottom;background-size:contain"></div>';
     if (!photo) return "";
     var m = "radial-gradient(ellipse 50% 50% at 50% 50%,#000 42%,transparent 72%)";
@@ -315,22 +356,25 @@
   /* The signature: typed (the text in its font, filled with the ink gradient), drawn or uploaded (the owner's own vector,
      o.art.kind "svg", or their traced-upload fallback picture, "png", filled with the ink through a mask), or for a visitor
      the server's protected picture ("image"). Size: typed 30 px x Size; drawn or uploaded 1.25 x that tall. */
+  /* PIFX 2026-12-21: placed by CSS on the line under the photo and sized by fitSig (after it is in the page); Size and Angle
+     clamped to 80-115% and -8 to 6 degrees. BEFORE: at card.x / card.y, 30 px x Size (0.6 to 1.8), any angle */
+  function sizeOf(card) { var s = Number(card.size); return isFinite(s) && s > 0 ? Math.max(0.8, Math.min(1.15, s)) : 1; }
+  function angleOf(card) { var a = Number(card.angle); return card.angle == null || !isFinite(a) ? -6 : Math.max(-8, Math.min(6, a)); }
   function signature(card, text, f, stops, id, o) {
-    var mode = card.sig_mode || "type", art = o.art || null, size = card.size || 1, fs = Math.round(30 * size);
+    var mode = card.sig_mode || "type", art = o.art || null, fs = Math.round(30 * sizeOf(card));
     var g = "bfidsg" + id, grad = "linear-gradient(100deg," + stops[0] + " 0%," + stops[1] + " 45%," + stops[2] + " 100%)", inner = "", kind = "type";
     if ((mode === "draw" || mode === "upload" || mode === "image") && art && art.w > 0 && art.h > 0) {
       var hh = Math.round(fs * 1.25), ww = Math.round(hh * art.w / art.h);
-      if (ww > 540) { hh = Math.round(hh * 540 / ww); ww = 540; }
       kind = art.kind;
       if (art.kind === "svg") {
-        inner = '<svg class="bfid-sigart" width="' + ww + '" height="' + hh + '" viewBox="0 0 ' + art.w + " " + art.h + '" aria-hidden="true" focusable="false"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + art.w + '" y2="' + (art.h * 0.4).toFixed(1) + '">' +
+        inner = '<svg class="bfid-sigart" width="100%" height="100%" preserveAspectRatio="xMinYMax meet" viewBox="0 0 ' + art.w + " " + art.h + '" aria-hidden="true" focusable="false"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + art.w + '" y2="' + (art.h * 0.4).toFixed(1) + '">' +
           '<stop offset="0" stop-color="' + stops[0] + '"/><stop offset=".45" stop-color="' + stops[1] + '"/><stop offset="1" stop-color="' + stops[2] + '"/></linearGradient></defs>' +
           art.ds.map(function (d) { return '<path d="' + esc(d) + '" fill="url(#' + g + ')"/>'; }).join("") + "</svg>";
       } else if (art.kind === "png") {
         var mk = "url('" + esc(art.url) + "') center/100% 100% no-repeat";
-        inner = '<div class="bfid-sigimg" style="width:' + ww + "px;height:" + hh + "px;background:" + grad + ";-webkit-mask:" + mk + ";mask:" + mk + '"></div>';
+        inner = '<div class="bfid-sigimg" style="width:100%;height:100%;background:' + grad + ";-webkit-mask:" + mk + ";mask:" + mk + '"></div>';
       } else {
-        inner = '<div class="bfid-sigimg" style="width:' + ww + "px;height:" + hh + "px;background-image:url('" + esc(art.url) + "')\"></div>";
+        inner = '<div class="bfid-sigimg" style="width:100%;height:100%;background-image:url(\'' + esc(art.url) + "')\"></div>";
       }
     } else {
       if (!text) return "";
@@ -338,13 +382,35 @@
     }
     var fl = "";
     if (card.flourish === true) {
-      var top = kind === "type" ? "top:82%;height:.36em" : "top:calc(100% - 3px);height:" + Math.max(8, Math.round(fs * 0.3)) + "px";
+      /* PIFX 2026-12-21: the flourish keeps to an 8 px band just under the signature line (2 to 10 px below it), between the line and
+         the Signature label 18.5 px above the card's foot, at any Size; it turns with the signature. Found by checkSignatureUi I1.
+         BEFORE: 82% down the text's box and .36em tall (art: 3 px above its foot, 30% of the size), which grew with Size and crossed
+         the label, and at 115% and 6 degrees ran off the card's foot */
+      var top = kind === "type" ? "top:auto;bottom:calc(.62em - 10px);height:8px" : "top:calc(100% + 2px);height:8px";
       fl = '<svg class="bfid-flourish" data-bfid="flourish" style="' + top + '" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
         '<path d="M2 12 C22 3 46 4 60 10 S86 19 98 5" fill="none" stroke="' + stops[1] + '" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
         '<path d="M10 16 C32 10 62 19 92 11" fill="none" stroke="' + stops[1] + '" stroke-opacity=".55" stroke-width="1" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
     }
-    return '<div class="bfid-sig' + (o.editable ? " is-editable" : "") + '" data-bfid="sig" data-sig="' + kind + '" draggable="false" style="left:' + (card.x == null ? 50 : card.x) + "%;top:" + (card.y == null ? 86 : card.y) + "%;" +
-      "font-size:" + fs + "px;transform:translate(-50%,-50%) rotate(" + (card.angle == null ? -6 : card.angle) + "deg);filter:url(#bfidink" + id + ')">' + inner + fl + "</div>";
+    var artBox = kind === "type" ? "" : ' data-ar="' + (art.w / art.h).toFixed(3) + '"';
+    return '<div class="bfid-sig' + (kind === "type" ? "" : " is-art") + '" data-bfid="sig" data-sig="' + kind + '"' + artBox + ' draggable="false" style="' + (kind === "type" ? "" : "width:" + ww + "px;height:" + hh + "px;") +
+      "font-size:" + fs + "px;transform:rotate(" + angleOf(card) + "deg);filter:url(#bfidink" + id + ')">' + inner + fl + "</div>";
+  }
+  /* PIFX 2026-12-21: spec-01's fitSig, in the card's own 600 x 378 units: the zone under the photo is 148.4 x 85.6; the signature
+     fills at most 1.12 x its width and 62% of its height, then Size. BEFORE: none (keepInside moved and shrank it) */
+  var ZONE_W = 148.4 * 1.12, ZONE_H = 85.6 * 0.62;
+  function fitSig(root, card) {
+    var s = root && root.querySelector("[data-bfid=sig]"), k = sizeOf(card || {});
+    if (!s) return null;
+    if (s.getAttribute("data-sig") === "type") {
+      var t = s.querySelector(".bfid-sigt");
+      s.style.fontSize = "100px";
+      var w = Math.max(1, (t ? t.offsetWidth : 0) - 80);   // the text's own width at 100 px, without its .4em padding
+      s.style.fontSize = (Math.min(100 * ZONE_W / w, ZONE_H / 0.9) * k).toFixed(2) + "px";
+    } else {
+      var ar = Number(s.getAttribute("data-ar")) || 3, hh = Math.min(ZONE_H, ZONE_W / ar) * k;
+      s.style.height = hh.toFixed(2) + "px"; s.style.width = (hh * ar).toFixed(2) + "px"; s.style.fontSize = (hh / 1.1).toFixed(2) + "px";
+    }
+    return s;
   }
   function qrSvg(text, size) {
     if (!window.QRCode || !window.QRCode.create) return '<div style="width:' + size + 'px;height:' + size + 'px;background:#fff"></div>';
@@ -357,18 +423,31 @@
     bits.forEach(function (v) { for (var k = 0; k < 5; k++) { var w = (v >> k) & 1 ? 3 : 1.4; s += '<rect x="' + x.toFixed(1) + '" y="0" width="' + w + '" height="34" fill="#e6eaf5"/>'; x += w + 1.8; } });
     return '<svg width="' + Math.ceil(x) + '" height="34" viewBox="0 0 ' + Math.ceil(x) + ' 34" aria-hidden="true">' + s + "</svg>";
   }
+  /* PIFX 2026-12-21 (spec-01's back): the strip 9% down and 15% high; the code at left 5%, bottom 8%, 37% of the card's width,
+     with SCAN ME above it; the barcode and the ID number at the right, 32% down; then VERIFIED MEMBER, "Scan with any phone
+     camera to open <where it opens>.", the number and @handle, Issued, and the not-a-government-ID line, from the foot up.
+     BEFORE: a 124 px code at the top right, "Scan to verify <number> and open @handle on BizForce." */
+  var BACK_LABEL = { profile: "BizForce profile", card: "digital business card", creds: "credentials and resume", site: "website", item: "featured listing" };
+  function scanLabel(d) {
+    var what = BACK_LABEL[d.scan_dest] || BACK_LABEL.profile, h = d.holder || {};
+    if (d.self === true || d.own === true) return "your " + what;
+    var first = String(h.name || "").trim().split(/\s+/)[0];
+    return first ? first + "'s " + what : "this member's " + what;
+  }
   function back(d, id) {
     var card = d.card || {}, c = (COLOURS[card.colour] || COLOURS.bizforce).c, h = d.holder || {};
     var url = SITE + "/id/" + (d.id_number || "");
     return '<div class="bfid-draw" style="background:linear-gradient(135deg,#0a0e22 0%,#0d1230 52%,' + mix(c[1], "#0a0c1c", 0.3) + ' 100%)">' + security(c) +
-      '<div class="bfid-abs" style="left:0;right:0;top:26px;height:46px;background:linear-gradient(90deg,#05070f,#141a30,#05070f)"></div>' +
-      '<div class="bfid-abs" style="left:26px;top:96px">' + barcode(d.id_number) + '<div class="bfid-idno" style="margin-top:8px;font-size:14px">' + esc(d.id_number || "") + "</div></div>" +
-      '<div class="bfid-abs" style="right:26px;top:92px;padding:6px;border-radius:8px;background:#fff">' + qrSvg(url, 124) + "</div>" +
-      '<div class="bfid-abs" style="left:26px;top:170px;width:380px">' +
-        '<div style="display:flex;align-items:center;font:900 15px/1 system-ui,sans-serif;letter-spacing:.18em;color:' + c[0] + '">VERIFIED MEMBER' + badge(c, id + "b") + "</div>" +
-        '<p style="margin:10px 0 0;font:500 12.5px/1.45 system-ui,sans-serif;color:#cfd6e8">Scan to verify ' + esc(d.id_number || "") + (h.handle ? " and open @" + esc(h.handle) + " on BizForce." : " on BizForce.") + "</p>" +
-        '<p style="margin:12px 0 0;font:700 11px/1.5 ui-monospace,Consolas,monospace;color:#F2C46B">Issued ' + esc(monthYear(d.issued_at)) + '&nbsp;&nbsp;&middot;&nbsp;&nbsp;Renews monthly</p></div>' +
-      '<p class="bfid-abs" style="left:26px;right:26px;bottom:20px;margin:0;font:500 10px/1.4 system-ui,sans-serif;color:rgba(230,234,245,.55)">This card shows BizForce membership only. It is not a government ID.</p>' +
+      '<div class="bfid-abs" style="left:0;right:0;top:34px;height:56.7px;background:linear-gradient(90deg,#0b0d16,#1a1d2a,#0b0d16)"></div>' +
+      '<div class="bfid-abs" data-bfid="scanme" style="left:30px;width:222px;bottom:257.7px;text-align:center;font:900 13px/1 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;letter-spacing:.3em;color:#fff">SCAN ME</div>' +
+      '<div class="bfid-abs" data-bfid="qr" style="left:30px;bottom:30.2px;width:222px;height:222px;padding:3.6px;border-radius:8px;background:#fff">' + qrSvg(url, 214.8) + "</div>" +
+      '<div class="bfid-abs" style="left:282px;right:30px;top:121px;height:45px;overflow:hidden">' + barcode(d.id_number) + "</div>" +
+      '<div class="bfid-abs bfid-idno" style="left:282px;top:174px;font-size:14px">' + esc(d.id_number || "") + "</div>" +
+      '<div class="bfid-abs" style="left:282px;right:30px;bottom:30.2px;font:600 11px/1.4 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:rgba(255,255,255,.8)">' +
+        '<div style="display:flex;align-items:center;margin-bottom:9px;font:900 14px/1 system-ui,sans-serif;letter-spacing:.14em;color:' + c[0] + '">VERIFIED MEMBER' + badge(c, id + "b") + "</div>" +
+        '<span data-bfid="scanline">Scan with any phone camera to open ' + esc(scanLabel(d)) + ".</span><br>" + esc(d.id_number || "") + (h.handle ? " &middot; @" + esc(h.handle) : "") +
+        '<br><span style="font-family:ui-monospace,Consolas,monospace;color:#F2C46B">Issued ' + esc(monthYear(d.issued_at)) + " &middot; Renews monthly</span>" +
+        '<br><span style="opacity:.6;font-size:9.5px">This card shows BizForce membership only. It is not a government ID.</span></div>' +
       "</div>";
   }
 
@@ -408,8 +487,8 @@
     }
     return imgArt[k];
   }
-  /* The whole signature (its flourish too) inside the card, 6 px in from every edge: moved in, and drawn smaller when it is
-     wider or taller than the card itself (the saved size stays). */
+  /* PIFX 2026-12-21: kept for anything that still calls it, unused by the card: the signature is anchored to its line and fitted
+     to its zone (fitSig), so it cannot leave the card. BEFORE: the card moved and shrank a dragged signature back inside. */
   function keepInside(fr, sig, k) {
     if (!sig || !fr || !sig.getBoundingClientRect) return null;
     var R = fr.getBoundingClientRect();
@@ -438,6 +517,9 @@
       return api("/api/id/me/card", "PUT", { card: c });
     });
   }
+  /* card(host, data, opts): opts.editable (empty details show "Add your ..."), opts.addPhoto(), the ADD PHOTO tile on an
+     empty photo slot (the owner's own card), opts.businessCard, opts.onBusiness(url). PIFX 2026-12-21: + addPhoto; the
+     signature is never dragged. BEFORE: opts.editable made the signature drag and opts.onPlace(x, y) reported it. */
   function card(host, data, opts) {
     css();
     opts = opts || {};
@@ -455,21 +537,17 @@
     var own = function () { return opts.own === true || d.self === true; };
     function paint() {
       var cd = d.card || {}, mode = cd.sig_mode || "type";
-      fr.innerHTML = front(d, id, { editable: !!opts.editable, businessCard: opts.businessCard !== false && cd.business_button !== false, art: mode === "type" ? null : art });
-      bk.innerHTML = back(d, id);
+      fr.innerHTML = front(d, id, { editable: !!opts.editable, addPhoto: typeof opts.addPhoto === "function", businessCard: opts.businessCard !== false && cd.business_button !== false, art: mode === "type" ? null : art });
+      bk.innerHTML = back(Object.assign({ own: own() }, d), id);
       fit();
-      var sig = fr.querySelector("[data-bfid=sig]");
-      if (sig && opts.editable) dragSig(sig);
-      inside(false);
-      if (mode === "type") loadFont(cd.font || DEFAULT_FONT).then(function () { inside(false); });
+      refit();
+      // PIFX 2026-12-21: fitted again once its font is ready. BEFORE: moved back inside the card
+      if (mode === "type") loadFont(cd.font || DEFAULT_FONT).then(refit);
       else wantArt(mode);
       wantGhost();
     }
-    function inside(report) {
-      var sig = fr.querySelector("[data-bfid=sig]"), k = (box.clientWidth || W) / W, at = keepInside(fr, sig, k);
-      if (at && report && opts.onPlace) opts.onPlace(at[0], at[1], true);
-      return at;
-    }
+    function refit() { fitSig(fr, d.card || {}); }
+    function inside() { refit(); return null; }
     /* the handwritten signature: the owner's vector, or a visitor's protected picture; the font version until it comes */
     function wantArt(mode) {
       var key = own() ? "own:" + mode : mode === "image" ? "img:" + (opts.holderId || "") : "";
@@ -481,7 +559,7 @@
     /* the owner's ghost cut-out, made once for each ID photo (existing members get theirs the first time their card shows) */
     var ghostTried = {};
     function wantGhost() {
-      var cd = d.card || {}, photo = safeUrl(cd.photo_url) || safeUrl((d.holder || {}).photo);
+      var cd = d.card || {}, photo = safeUrl(cd.photo_url);   // PIFX 2026-12-21: the ID photo only. BEFORE: or the profile photo
       if (!own() || !photo || cd.ghost_from === photo || ghostTried[photo] || opts.ghost === false) return;
       ghostTried[photo] = true;
       var go = function () {
@@ -495,35 +573,14 @@
       (window.BFGhost ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/scripts/bf-ghost.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }))
         .then(go).catch(function () { /* the oval stands */ });
     }
-    var dragging = false;
-    function dragSig(sig) {
-      sig.addEventListener("pointerdown", function (e) {
-        e.stopPropagation(); e.preventDefault();
-        dragging = true; sig.setPointerCapture(e.pointerId); sig.style.cursor = "grabbing";
-        function move(ev) {
-          var r = fr.getBoundingClientRect();
-          var x = Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)), y = Math.max(0, Math.min(100, ((ev.clientY - r.top) / r.height) * 100));
-          sig.style.left = x + "%"; sig.style.top = y + "%";
-          if (opts.onPlace) opts.onPlace(Math.round(x * 10) / 10, Math.round(y * 10) / 10, false);
-        }
-        function up(ev) {
-          sig.removeEventListener("pointermove", move); sig.removeEventListener("pointerup", up); sig.removeEventListener("pointercancel", up);
-          sig.style.cursor = "";
-          var r = fr.getBoundingClientRect();
-          if (opts.onPlace) opts.onPlace(Math.round(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)) * 10) / 10,
-            Math.round(Math.max(0, Math.min(100, ((ev.clientY - r.top) / r.height) * 100)) * 10) / 10, true);
-          inside(true);   // PIDB 2026-12-20: never left hanging off the card. BEFORE: the pointer's place as it was
-          setTimeout(function () { dragging = false; }, 0);
-        }
-        sig.addEventListener("pointermove", move); sig.addEventListener("pointerup", up); sig.addEventListener("pointercancel", up);
-      });
-      sig.addEventListener("click", function (e) { e.stopPropagation(); });
-    }
-    function flip() { flipped = !flipped; box.classList.toggle("is-flipped", flipped); }
+    /* PIFX 2026-12-21: no dragging (the signature stays on its line). The ADD PHOTO tile chooses a photo instead of flipping.
+       BEFORE: the owner's signature dragged, and a drag never flipped the card */
+    function flip(to) { flipped = typeof to === "boolean" ? to : !flipped; box.classList.toggle("is-flipped", flipped); if (opts.onFlip) opts.onFlip(flipped); }
     inner.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("[data-bfid=business]") : null;
       if (b) { e.stopPropagation(); if (opts.onBusiness) opts.onBusiness(d.business_card); else openBusiness(d.business_card); return; }
-      if (dragging) return;
+      var ap = e.target.closest ? e.target.closest("[data-bfid=addphoto]") : null;
+      if (ap && opts.addPhoto && !flipped) { e.stopPropagation(); opts.addPhoto(); return; }
       flip();
     });
     inner.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
@@ -539,12 +596,16 @@
     });
     /* PIDB 2026-12-20: no right-click or long-press save, no dragging pictures out, no selecting, on every card. BEFORE: none */
     ["contextmenu", "dragstart", "selectstart"].forEach(function (t) { box.addEventListener(t, function (e) { e.preventDefault(); }); });
-    var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(); inside(false); }) : null;
-    if (ro) ro.observe(box); else window.addEventListener("resize", fit);
+    // PIFX 2026-12-21: refitted on resize and whenever fonts finish loading. BEFORE: moved back inside on resize only
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(); refit(); }) : null;
+    function onWinResize() { fit(); refit(); }
+    if (ro) ro.observe(box); else window.addEventListener("resize", onWinResize);
+    var fontsDone = function () { refit(); };
+    if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(fontsDone, function () {}); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fontsDone); }
     paint();
     return { el: box, flip: flip, flipped: function () { return flipped; }, update: function (nd) { d = nd; paint(); if (flipped) box.classList.add("is-flipped"); }, fit: fit,
-      setArt: function (a) { art = a; artKey = a ? "own:" + ((d.card || {}).sig_mode || "") : ""; paint(); }, inside: inside,
-      destroy: function () { if (ro) ro.disconnect(); } };
+      setArt: function (a) { art = a; artKey = a ? "own:" + ((d.card || {}).sig_mode || "") : ""; paint(); }, inside: inside, refit: function () { fit(); refit(); },
+      destroy: function () { if (ro) ro.disconnect(); else window.removeEventListener("resize", onWinResize); if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", fontsDone); } };
   }
 
   /* The member's own business card, opened with a way back to the ID (card-view.html shows "Back to ID" for from=id). */
@@ -595,25 +656,53 @@
     o.querySelector(".bfid-x").focus();
   }
 
+  /* PIFX 2026-12-21 (spec-01's viewer, also the profile's BIZFORCE ID button): the card sideways by default, as large as the
+     stage allows (sideways: width = min(stage height, stage width x 1.586)); Upright turns it; "Show my code" / "Show the front"
+     flips it, as a tap on the card does; X, Escape, Back and a tap outside close it. The size is set again when the window
+     changes and after the turn, and the signature is refitted. BEFORE: the card upright at min(560px, 92vw), tap to flip. */
+  var viewSide = true;
   function openViewer(data, vo) {
     vo = vo || {};
     var o = overlay("BizForce ID card");
-    var stage = document.createElement("div"); stage.className = "bfid-stage"; o.appendChild(stage);
-    var ctl = card(stage, data, { businessCard: true, holderId: vo.userId });
+    o.classList.add("is-view");
+    var stageWrap = document.createElement("div"); stageWrap.className = "bfid-vstage"; stageWrap.id = "bfidVStage"; o.appendChild(stageWrap);
+    var stage = document.createElement("div"); stage.className = "bfid-vcard"; stage.id = "bfidVCard"; stageWrap.appendChild(stage);
+    stageWrap.addEventListener("click", function (e) { if (e.target === stageWrap) closeOverlay(); });
+    var ctl = card(stage, data, { businessCard: true, holderId: vo.userId, onFlip: function (b) { qrT.textContent = b ? "Show the front" : "Show my code"; } });
     var hint = document.createElement("p"); hint.className = "bfid-hint"; hint.textContent = "Tap the card to flip it"; o.appendChild(hint);
+    var bar = document.createElement("div"); bar.className = "bfid-vbar";
+    bar.innerHTML = '<button type="button" id="bfidVTurn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg><span>Upright</span></button>' +
+      '<button type="button" class="is-pri" id="bfidVQR"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-7"/></svg><span>Show my code</span></button>';
+    o.appendChild(bar);
+    var turnT = bar.querySelector("#bfidVTurn span"), qrT = bar.querySelector("#bfidVQR span");
+    function vSize() {
+      var W2 = stageWrap.clientWidth - 20, H2 = stageWrap.clientHeight - 12;
+      if (W2 < 10 || H2 < 10) return;
+      var w = viewSide ? Math.min(H2, W2 * 1.586) : Math.min(W2, H2 * 1.586);
+      stage.style.width = Math.floor(w) + "px";
+      stage.classList.toggle("is-side", viewSide);
+      turnT.textContent = viewSide ? "Upright" : "Sideways";
+      ctl.refit();
+    }
+    bar.querySelector("#bfidVTurn").addEventListener("click", function () { viewSide = !viewSide; vSize(); });
+    bar.querySelector("#bfidVQR").addEventListener("click", function () { ctl.flip(); });
+    stage.addEventListener("transitionend", function () { ctl.refit(); });
+    window.addEventListener("resize", vSize);
+    requestAnimationFrame(vSize);
     var h = data.holder || {}, first = firstName(h.name, h.handle);
+    var acts = document.createElement("div"); acts.className = "bfid-vacts"; o.insertBefore(acts, bar);
     if (!data.self && vo.viewerIsMember !== false && data.holder_member) {
       if (data.compat_open) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "bfid-grad"; b.id = "bfidCompat";
         b.innerHTML = "Check our compatibility<small>See how you and " + esc(first) + " mesh before you do business</small>";
         b.addEventListener("click", function () { openCompat(vo.userId, data); });
-        o.appendChild(b);
+        acts.appendChild(b);
       } else {
-        var m = document.createElement("p"); m.className = "bfid-muted"; m.textContent = first + " has not opened compatibility readings"; o.appendChild(m);
+        var m = document.createElement("p"); m.className = "bfid-muted"; m.textContent = first + " has not opened compatibility readings"; acts.appendChild(m);
       }
     }
-    ovClose = function () { ctl.destroy(); };
+    ovClose = function () { window.removeEventListener("resize", vSize); ctl.destroy(); if (ov) ov.classList.remove("is-view"); };
     var inner = stage.querySelector(".bfid-inner"); if (inner) inner.focus();
     return ctl;
   }
@@ -651,7 +740,7 @@
   }
   function person(p, label) {
     var pic = safeUrl(p && p.photo) ? '<img src="' + esc(p.photo) + '" alt="">' : '<span class="bfc-ini">' + esc(initials(p && p.name)) + "</span>";
-    return '<div class="bfc-person">' + pic + "<b>" + esc(label) + "</b><span>" + esc(p && p.sun ? p.sun + " Sun" : "Sun sign unknown") + "</span></div>";
+    return '<div class="bfc-person">' + pic + "<b>" + esc(label) + "</b><span>" + esc(p && p.sun ? p.sun + " Sun" : "Astrology unknown")   /* PIFX 2026-12-21: the words. BEFORE: the words named the Sun sign */ + "</span></div>";
   }
   function list(a) { return "<ul>" + (a || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
   function who(p) {
@@ -710,5 +799,6 @@
   window.BFId = { card: card, openViewer: openViewer, openLocked: openLocked, mountChip: mountChip, openCompat: openCompat, closeOverlay: closeOverlay,
     parse: parse, api: api, loadFont: loadFont, fontOf: fontOf, openBusiness: openBusiness, COLOURS: COLOURS, IMAGERY: IMAGERY, FONTS: FONTS, FONT_GROUPS: FONT_GROUPS,
     LEGACY: LEGACY, DEFAULT_FONT: DEFAULT_FONT, INKS: INKS, INK_STOPS: INK_STOPS, inkStops: inkStops, STAR: STAR, ownArt: ownArt, readSvg: readSvg,
-    _html: { front: front, back: back, compat: compatHtml, qr: qrSvg, signature: signature, ghost: ghost }, mix: mix };
+    _html: { front: front, back: back, compat: compatHtml, qr: qrSvg, signature: signature, ghost: ghost }, mix: mix,
+    fitSig: fitSig, scanLabel: scanLabel };   // PIFX 2026-12-21. BEFORE: none
 })();

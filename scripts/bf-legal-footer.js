@@ -40,6 +40,13 @@
     style.id = "bf-legal-footer-style";
     style.textContent =
       ".bf-legal-footer{display:block;clear:both;max-width:860px;margin:32px auto 0;padding:18px 16px 28px;text-align:center;font:13px/1.6 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#8e98c2}" +
+      /* PIFX 2026-12-21: the footer sits at the bottom of a short page and right after the content of a long one, never fixed.
+         The page fills at least the screen (a min-height on the shared shell) and the footer is held no higher than the
+         screen's bottom edge (sticky, pushed DOWN only, so on a long page it is exactly where it was). A flex column was tried
+         first and refused: it shrinks centred blocks to their content and stops margins collapsing, so it moved other pages.
+         BEFORE: the footer right under the content, wherever that ended */
+      "body.bf-foot-shell{min-height:calc(100vh - var(--bf-foot-m,0px));min-height:calc(100dvh - var(--bf-foot-m,0px))}" +
+      "body.bf-foot-shell>.bf-legal-footer{position:sticky;top:calc(100vh - var(--bf-foot-h,90px));top:calc(100dvh - var(--bf-foot-h,90px))}" +
       ".bf-legal-footer a{color:#8e98c2;text-decoration:none;margin:0 2px}" +
       ".bf-legal-footer a:hover{color:var(--bf-accent-a, #22d3ee);text-decoration:underline}" +
       ".bf-legal-footer .sep{margin:0 6px;opacity:.6}" +
@@ -160,9 +167,47 @@
     return p;
   }
 
-  global.BFLegalFooter = { fillFooters: fillFooters, checkTerms: checkTerms, LINKS: LINKS, LINE2: LINE2 };
+  /* PIFX 2026-12-21: the shell, for a footer that is the body's own child (the usual page); a page whose body does not scroll
+     (a full-screen app view) is left as it is. BEFORE: none */
+  function shell(doc) {
+    doc = doc || global.document;
+    var b = doc.body, f = b && doc.querySelector("body > [data-bf-legal-footer]");
+    if (!f || !global.getComputedStyle) { return false; }
+    var cs = global.getComputedStyle(b), hs = global.getComputedStyle(doc.documentElement);
+    if (cs.overflowY === "hidden" || hs.overflowY === "hidden" || cs.position === "fixed" || cs.display === "grid" || cs.display === "flex") { return false; }
+    var px = function (v) { return parseFloat(v) || 0; };
+    b.style.setProperty("--bf-foot-m", (px(cs.marginTop) + px(cs.marginBottom) + px(cs.paddingTop) + px(cs.paddingBottom) + px(cs.borderTopWidth) + px(cs.borderBottomWidth)) + "px");
+    /* PIFX 2026-12-21: what follows the footer in the body (the Guide's spacer, the tab bar's spacer) stays below it, so the
+       footer never slides into the room kept for the Guide button and the tab bar. BEFORE: the footer's own height only, and
+       a short page's footer sat over that room, under the Guide button */
+    function after() {
+      var h = 0;
+      for (var n = f.nextElementSibling; n; n = n.nextElementSibling) {
+        var c = global.getComputedStyle(n);
+        if (c.display === "none" || c.position === "absolute" || c.position === "fixed") { continue; }
+        h += n.offsetHeight + px(c.marginTop) + px(c.marginBottom);
+      }
+      return h;
+    }
+    // and the body's own bottom margin and padding, as at the end of a long page
+    function below() { var c = global.getComputedStyle(b); return px(c.marginBottom) + px(c.paddingBottom) + px(c.borderBottomWidth); }
+    function measure() { f.style.setProperty("--bf-foot-h", Math.ceil(f.getBoundingClientRect().height + px(global.getComputedStyle(f).marginBottom) + after() + below()) + "px"); }
+    measure();
+    if (global.ResizeObserver) {
+      try {
+        var ro = new global.ResizeObserver(measure), watch = function () { ro.observe(f); for (var n = f.nextElementSibling; n; n = n.nextElementSibling) { ro.observe(n); } };
+        watch();
+        if (global.MutationObserver) { new global.MutationObserver(function () { watch(); measure(); }).observe(b, { childList: true }); }
+      } catch (e) { /* the first height stays */ }
+    }
+    else { global.addEventListener("resize", measure); }
+    b.classList.add("bf-foot-shell");
+    return true;
+  }
+  global.BFLegalFooter = { fillFooters: fillFooters, checkTerms: checkTerms, shell: shell, LINKS: LINKS, LINE2: LINE2 };
   if (global.document) {
     fillFooters(global.document);
+    shell(global.document);
     checkTerms(global.document);
   }
 })(typeof window !== "undefined" ? window : this);

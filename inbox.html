@@ -223,8 +223,10 @@ function when(iso) {
 function avatarHtml(p, cls) {
   var name = (p && (p.name || p.username)) || "?";
   var initial = String(name).replace(/^@/, "").charAt(0).toUpperCase();
-  return p && safeUrl(p.avatar_url) ? '<img class="' + (cls || "avatar") + '" src="' + escapeHtml(p.avatar_url) + '" alt="">'
-    : '<span class="' + (cls || "avatar") + '" aria-hidden="true">' + escapeHtml(initial) + '</span>';
+  /* PIFX 2026-12-21: the photo carries the member's id for scripts/bf-avatar.js (their shape and ring). BEFORE: no id */
+  var av = p && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(p.id || "")) ? ' data-bf-av="' + String(p.id).toLowerCase() + '"' : "";
+  return p && safeUrl(p.avatar_url) ? '<img class="' + (cls || "avatar") + '"' + av + ' src="' + escapeHtml(p.avatar_url) + '" alt="">'
+    : '<span class="' + (cls || "avatar") + '"' + av + ' aria-hidden="true">' + escapeHtml(initial) + '</span>';
 }
 function api(path, opts) {
   opts = opts || {};
@@ -693,5 +695,6 @@ function wirePush() {
 <script src="/scripts/termaximus-guide.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
+<script src="/scripts/bf-avatar.js" defer></script><!-- PIFX 2026-12-21: member photo shapes and rings. BEFORE: none -->
 </body>
 </html>

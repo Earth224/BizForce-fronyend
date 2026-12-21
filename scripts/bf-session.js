@@ -102,7 +102,10 @@
     "bf_theme",
     "bf_music",
     "bf_recent_searches",   // NAMED (Nov 25 2026, H1): the member's recent searches on Home (scripts/bf-home-tabs.js), cleared at sign-out
-    "bf_au_hint_seen"   // NAMED (Dec 11 2026, AU): "Tap a number to see who" was shown (scripts/bf-feed.js); the server keeps it too. BEFORE none
+    "bf_au_hint_seen",   // NAMED (Dec 11 2026, AU): "Tap a number to see who" was shown (scripts/bf-feed.js); the server keeps it too. BEFORE none
+    // PIFX 2026-12-21: which new posts' rings this member has seen (scripts/bf-avatar.js), and the device copy of their Gift sounds
+    // setting (scripts/bf-bag.js; the server keeps it, member_support.gift_sounds). Both are the member's, so sign-out clears them. BEFORE: not listed
+    "bf_av_seen", "bf_gift_sounds"
   ];
   var PER_USER_SESSION_PREFIXES = ["bf_tmx_insight:", "bf_tmx_trail", "bf_music_live", "bf_card_pick"];
   var OFFLINE_DB = "bf-offline";

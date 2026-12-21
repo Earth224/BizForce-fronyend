@@ -131,10 +131,17 @@
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms)); }); }
   function initials(name) { var w = String(name || "?").trim().split(/\s+/); return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
+  /* PIFX 2026-12-21: a member photo carries its member's id, so scripts/bf-avatar.js (loaded here once) gives it the member's
+     shape and ring (Live, a new post). BEFORE: none */
+  function avAttr(id) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ""))) return "";
+    if (!window.BFAvatar && !document.getElementById("bfAvJs")) { var s = document.createElement("script"); s.id = "bfAvJs"; s.src = "/scripts/bf-avatar.js"; document.head.appendChild(s); }
+    return ' data-bf-av="' + String(id).toLowerCase() + '"';
+  }
   function avatar(p, size) {
-    var s = size || 44;
-    return p && /^https:\/\//.test(p.avatar_url || "") ? '<img class="bflv-av" style="width:' + s + 'px;height:' + s + 'px" src="' + esc(p.avatar_url) + '" alt="">'
-      : '<span class="bflv-av" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true">' + esc(initials(p && p.name)) + '</span>';
+    var s = size || 44, av = avAttr(p && (p.id || p.user_id)) + (s < 30 ? ' data-bf-av-ring="off"' : "");
+    return p && /^https:\/\//.test(p.avatar_url || "") ? '<img class="bflv-av"' + av + ' style="width:' + s + 'px;height:' + s + 'px" src="' + esc(p.avatar_url) + '" alt="">'
+      : '<span class="bflv-av"' + av + ' style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true">' + esc(initials(p && p.name)) + '</span>';
   }
   function minutesAgo(ms) { var m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; }
   function clock(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (x < 10 ? "0" : "") + x; }
@@ -847,6 +854,45 @@
     "#bflv.bflv-cover{z-index:2147483200}",
     "html.bflv-open,html.bflv-open body{overflow:hidden}",
     ".bflv-top{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top, 0px)) 12px 4px}",
+    /* PIFX 2026-12-21 (spec-06): the top bar, the End sheet's stats, the On screen switch. BEFORE: none */
+    ".bflv-tbar{flex-direction:column;align-items:stretch!important;gap:6px!important}",
+    ".bflv-tbr1{display:flex;align-items:center;gap:6px;min-width:0}.bflv-tbr2{display:flex;padding-left:2px}",
+    ".bflv-tbh,.bflv-tbv,.bflv-tbi,.bflv-tbx{background:rgba(10,12,24,.42);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.14);color:#fff}",
+    ".bflv-tbh{display:flex;align-items:center;gap:8px;min-width:0;max-width:58%;height:44px;box-sizing:border-box;padding:0 12px 0 4px;border-radius:22px}",
+    ".bflv-tbav{flex:none;width:36px;height:36px;border-radius:50%;padding:2px;box-sizing:border-box;background:linear-gradient(135deg,var(--bf-accent-a, #22D3EE),var(--bf-btn-b, #7C5CFF))}",   // theme tokens (checkThemeSpectrums N1)
+    ".bflv-tbav .bflv-av{width:32px!important;height:32px!important;border-radius:50%;display:block;object-fit:cover}",
+    ".bflv-tbn{display:flex;flex-direction:column;min-width:0;line-height:1.15}.bflv-tbn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".bflv-tbl{display:flex;align-items:center;gap:5px;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.04em}",
+    ".bflv-tbl .bflv-ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF3B5C;animation:bflv-tbpulse 1.6s infinite}",
+    "@keyframes bflv-tbpulse{0%{box-shadow:0 0 0 0 rgba(255,59,92,.6)}70%{box-shadow:0 0 0 7px rgba(255,59,92,0)}100%{box-shadow:0 0 0 0 rgba(255,59,92,0)}}",
+    ".bflv-tbv{display:flex;align-items:center;gap:5px;height:40px;padding:0 10px 0 6px;border-radius:20px;font:700 12px system-ui,sans-serif;cursor:pointer}",
+    ".bflv-tbv svg{width:15px;height:15px}.bflv-tbf{display:flex}.bflv-tbf .bflv-av{width:22px!important;height:22px!important;border-radius:50%;margin-left:-6px;border:1.5px solid #0b0f22;font-size:9px}",
+    ".bflv-tbf .bflv-av:first-child{margin-left:0}",
+    ".bflv-tbi{position:relative;width:40px;height:40px;padding:0;border-radius:20px;display:grid;place-items:center;cursor:pointer}",
+    ".bflv-tbi .bflv-gnum{position:absolute;top:-4px;right:-4px}",
+    // PIFX 2026-12-21: the 40 px buttons of the top bar keep a 44 px tap (an invisible ::before, 2 px past each side; the 6 px gaps keep
+    // neighbours apart), the app's rule. BEFORE: 40 px taps
+    ".bflv-tbv,.bflv-tbx{position:relative}",
+    ".bflv-tbv::before,.bflv-tbi::before,.bflv-tbx::before{content:\"\";position:absolute;left:50%;top:50%;width:calc(100% + 4px);min-width:44px;height:44px;transform:translate(-50%,-50%)}",
+    // PIFX 2026-12-21: the Guests button keeps the Guests pill's class (gCount, the sheet and the checks find it by it), so the pill's
+    // own look, which comes later, is undone here for the top bar: the 40 px frosted circle of spec-06 and the one 44 px tap. BEFORE: none
+    "#bflv .bflv-tbr1 .bflv-gpill.bflv-tbi{flex:none;display:grid;place-items:center;gap:0;width:40px;height:40px;padding:0;border-radius:20px;background:rgba(10,12,24,.42);border:1px solid rgba(255,255,255,.14)}",
+    "#bflv .bflv-tbr1 .bflv-gpill.bflv-tbi::before{left:50%;right:auto;top:50%;bottom:auto;width:44px;height:44px;transform:translate(-50%,-50%)}",
+    ".bflv-tbx{width:40px;height:40px;padding:0;border-radius:20px;display:grid;place-items:center;cursor:pointer;background:rgba(255,59,92,.22)!important;border-color:rgba(255,59,92,.45)!important}",
+    ".bflv-tbx svg{width:16px;height:16px}",
+    ".bflv-bc{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:rgba(20,14,2,.5);border:1px solid rgba(242,196,107,.55);color:#F2C46B;font:800 11px system-ui,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}",
+    ".bflv-bc i{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE7A3,#E0A23C)}",
+    ".bflv-bc.is-pop{animation:bflv-bcpop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes bflv-bcpop{40%{transform:scale(1.22)}100%{transform:none}}",
+    ".bflv-shh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}",
+    ".bflv-est{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.bflv-est div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}",
+    ".bflv-est b{display:block;font:900 18px system-ui,sans-serif}.bflv-est span{font-size:12px;color:#8A93AD}",
+    ".bflv-ebtn{display:flex;gap:8px}.bflv-ebtn button{flex:1;height:48px;border-radius:14px;font:800 15px system-ui,sans-serif;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff}",
+    ".bflv-ebtn .bflv-end2{border:0;background:linear-gradient(90deg,#FF5C7A,#E0457B)}",
+    ".bflv-paid{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;border:1px solid rgba(242,196,107,.55);color:#F2C46B;font:800 10px/1.6 system-ui,sans-serif;letter-spacing:.1em;vertical-align:1px}",
+    ".bflv-sw{flex:none;width:46px;height:26px;border-radius:13px;border:0;position:relative;background:rgba(255,255,255,.14);cursor:pointer;padding:0}",
+    ".bflv-sw::after{content:\"\";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:transform .2s}",
+    ".bflv-sw[aria-checked=true]{background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-btn-b, #7C5CFF))}.bflv-sw[aria-checked=true]::after{transform:translateX(20px)}",   // theme tokens (checkThemeSpectrums N1)
+    "@media (prefers-reduced-motion: reduce){.bflv-tbl .bflv-ldot,.bflv-bc.is-pop{animation:none}.bflv-sw::after{transition:none}}",
     ".bflv-ib{width:44px;height:44px;border:0;background:transparent;color:#E6EAF5;display:flex;align-items:center;justify-content:center;flex:none;padding:0;cursor:pointer;font-family:inherit}",
     ".bflv-h{font:700 18px 'Space Grotesk',Inter,sans-serif;flex:1;margin:0}",
     ".bflv-go{height:36px;padding:0 16px;border-radius:18px;border:0;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #8B5CF6));color:#070B18;font:800 14px Inter,sans-serif;font-family:inherit;cursor:pointer}",
@@ -1455,13 +1501,12 @@
       // NAMED (Dec 14 2026, MGC): + gPill(), the Guests pill, after the bar's spacer and before End live (nothing of the bar moves).
       // BEFORE: '<span style="flex:1"></span><button type="button" class="bflv-end" data-lv="endlive">'
       // NAMED (Dec 16 2026, LDV): on desktop the board 3 screen (dkHostHtml); the phone's below, unchanged. BEFORE show('<div class="bflv-stage" ...
-      var root2 = show(S.dk ? dkHostHtml() : '<div class="bflv-stage" id="bflvStage"></div><div class="bflv-bar"><span class="bflv-lpill" id="bflvLpill" role="status" aria-label="' + TEXT.live + '">' +
-        '<span class="bflv-ldot" aria-hidden="true"></span><b class="bflv-lword">LIVE</b><span class="bflv-ltime" id="bflvClock">00:00</span><span class="bflv-ldiv" aria-hidden="true"></span>' +
-        '<span class="bflv-lview">' + ICON.eyeC + '<span id="bflvEye">0</span></span></span>' +
+      var root2 = show(S.dk ? dkHostHtml() : '<div class="bflv-stage" id="bflvStage"></div>' + tbHtml() +   // PIFX 2026-12-21 (spec-06): the new top bar. BEFORE: the bar opened with the LIVE pill (dot, LIVE, time, viewers)
         // NAMED (Dec 19 2026, LX, the Share your Live mock-up): + Share (lxShareBtn) in the bottom row left of Tools (the mock-up's bottom bar; in the top bar it squeezed
         // the Guests pill and End live at 390 px), and the zoom's readout and chip. BEFORE neither
         // (the Live camera zoom mock-up) after the bar. BEFORE gPill() + '<button type="button" class="bflv-end" ...></div>' + cmLayer(true)
-        '<span style="flex:1"></span>' + gPill() + '<button type="button" class="bflv-end" data-lv="endlive">' + TEXT.endLive + '</button></div>' + lxZoomHtml() + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools() + lxShareBtn(), "cover");
+        // PIFX 2026-12-21: the Guests pill and End live are in the new top bar (tbHtml). BEFORE: a spacer, gPill() and the End live button closed the bar
+        lxZoomHtml() + cmLayer(true) + '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' + hostTools() + lxShareBtn(), "cover");
       root2.querySelector("#bflvStage").appendChild(video); video.play().catch(function () {});
       // NAMED (Dec 6 2026, MG-B): the composite canvas over the camera; the photo's gestures; the slow note
       var comp = document.createElement("canvas"); comp.id = "bflvComp"; comp.setAttribute("aria-hidden", "true");
@@ -1626,7 +1671,26 @@
   }
   // NAMED (Dec 12 2026, LG): + the gifts stop and leave the page with the screen. BEFORE: the same without the BFGifts line
   // NAMED (Dec 14 2026, MGC): + gStop(): a guest leaves, the host's guest connections close. BEFORE: function cmStop() { if (S.cm) {
-  function cmStop() { gStop(); if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
+  /* PIFX 2026-12-21 (spec-08): on a viewer's Live screen the host photo's Fire Opal glow follows the host's voice. The sound is read
+     from a copy of the video's stream (captureStream), never re-routed, so the Live's own sound is untouched; when it cannot be read
+     (an older browser, the sound not started yet) the glow keeps its heartbeat. BEFORE: none */
+  function lvVoice(video, hostId) {
+    setTimeout(function () {
+      var el = S.root && hostId && S.root.querySelector('[data-bf-av="' + String(hostId).toLowerCase() + '"]');
+      if (!el || !window.BFAvatar || !el.__bfavRing || !video || S.voiceStop) return;
+      try {
+        var cs = video.captureStream ? video.captureStream() : video.mozCaptureStream ? video.mozCaptureStream() : null;
+        var A = window.AudioContext || window.webkitAudioContext;
+        if (!cs || !A || !cs.getAudioTracks().length) return;
+        var ac = new A(); if (ac.state !== "running") { ac.close(); return; }
+        var an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(cs).connect(an);
+        S.voiceAc = ac; S.voiceStop = window.BFAvatar.voice(el, an);
+      } catch (e) { /* the heartbeat stays */ }
+    }, 2500);
+  }
+  function voiceStop() { if (S.voiceStop) { S.voiceStop(); S.voiceStop = null; } if (S.voiceAc) { try { S.voiceAc.close(); } catch (e) { /* closed */ } S.voiceAc = null; } }
+  // PIFX 2026-12-21: cmStop also stops the voice glow and takes the bag away. BEFORE: it began with gStop()
+  function cmStop() { voiceStop(); if (window.BFLiveBag) window.BFLiveBag.unmount(); gStop(); if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
   /* NAMED (Dec 12 2026, LG): Live USD gifts. scripts/bf-gifts.js loads when a Live screen opens (as bf-checkout.js does, never in the shell's
      precache). A gift that arrives while watching plays for the host and every viewer (BFGifts.receive: its pin, its effect, its sound)
      and adds a gold line "<name> sent <gift>" to the comments, once per gift; the comments a stream sends back when it opens never play,
@@ -1669,6 +1733,12 @@
     // NAMED (Dec 10 2026, CT): a tip that arrives while watching plays the coin effect (fxTip); the comments the first poll sends back
     // (backlog) never do, nor a tip from someone this viewer hid. BEFORE: function cmOn(type, d, id), and a tip only went to cmAdd.
     if (type === "tip" && !backlog && d && !(!C.host && d.user && C.hidden[d.user.id] && d.user.id !== C.me)) fxTip(d, id);
+    // PIFX 2026-12-21: a tip counts on the host's BizCash chip and makes the bag celebrate; the chat's people fill the viewer faces;
+    // the donation bag shows and hides for everyone. BEFORE: none
+    if (type === "tip" && !backlog && d) { if (C.host) tbBc(Number(d.amount) || 0); if (window.BFLiveBag) window.BFLiveBag.gift("bc"); }
+    if ((type === "comment" || type === "tip") && d && d.user && C.host) tbFace(d.user);
+    if (type === "bag") { bagSet(d && d.bag); return; }
+    if (type === "hello" && d && d.bag !== undefined) bagSet(d.bag);
     if (type === "hello") {
       C.flags = d; C.ready = true; C.me = d.you || C.me; C.muted = !!d.muted;
       // NAMED (Dec 6 2026, MG-B): the pinned product for late joiners; a host whose pin the server no longer holds (it restarted) pins it again
@@ -2300,7 +2370,11 @@
   function pinSheet() {
     var h = S.host; if (!h || !h.live) return;
     layClose(); S.pins = null;
-    sheet('<h2 class="bflv-h" style="margin:0 0 4px">' + TEXT.pinTitle + '</h2><p class="bflv-tsub">' + TEXT.pinSub + '</p><div id="bflvPins"></div>' +
+    /* PIFX 2026-12-21: the sheet opens with "On screen": Show my donation bag (a paid member's; the server says so to anyone else).
+       BEFORE: the sheet opened with the pin title */
+    sheet('<h2 class="bflv-h" style="margin:0 0 8px">On screen</h2><div class="bflv-lrow bflv-onrow"><span style="flex:1;min-width:0"><b>Show my donation bag <span class="bflv-paid">PAID</span></b>' +
+      '<span class="bflv-muted">Viewers tap it to send you BizCash or money.</span></span><button type="button" class="bflv-sw" role="switch" data-lv="bagtoggle" aria-checked="' + String(!!S.bagOn) + '" aria-label="Show my donation bag"></button></div>' +
+      '<h2 class="bflv-h" style="margin:14px 0 4px">' + TEXT.pinTitle + '</h2><p class="bflv-tsub">' + TEXT.pinSub + '</p><div id="bflvPins"></div>' +
       '<p class="bflv-msg" id="bflvPinMsg" role="status" style="margin:10px 0 0"></p>');
     call("GET", "/api/marketplace/my-listings").then(function (r) {
       var msg = document.getElementById("bflvPinMsg");
@@ -2972,6 +3046,81 @@
     if (S.host) gMix();
   }
 
+  /* ── PIFX 2026-12-21 (spec-06, Option A): the host's top bar, in dark frosted glass. Left: the host's photo in a cyan-to-violet
+     ring, their name, a pulsing red dot with LIVE and the running time, and under it a gold chip with the BizCash received this
+     Live, which pops when a gift lands. Right: the latest viewers' faces with the count (a tap shows who is here), Guests (the
+     guest requests, with the waiting count) and End (a soft red X) which asks first, with the Live's stats. Red only for the dot
+     and End. BEFORE: the LIVE pill, the Guests pill and an End live button that ended at once ── */
+  function tbHtml() {
+    var me = lxMe();
+    S.faces = []; S.bcIn = 0; S.usdIn = 0; S.bagOn = false; S.bagAngle = null;
+    return '<div class="bflv-bar bflv-tbar"><div class="bflv-tbr1">' +
+      '<div class="bflv-tbh" id="bflvLpill" role="status" aria-label="' + TEXT.live + '"><span class="bflv-tbav">' + avatar(me, 34).replace(" data-bf-av=", ' data-bf-av-ring="off" data-bf-av=') + '</span>' +
+      '<span class="bflv-tbn"><b>' + esc(me.name) + '</b><span class="bflv-tbl"><i class="bflv-ldot" aria-hidden="true"></i>LIVE <span class="bflv-ltime" id="bflvClock">00:00</span></span></span></div>' +
+      '<span style="flex:1"></span>' +
+      '<button type="button" class="bflv-tbv" data-lv="viewers" aria-label="Viewers"><span class="bflv-tbf" id="bflvFaces" aria-hidden="true"></span>' + ICON.eyeC + '<span id="bflvEye">0</span></button>' +
+      '<button type="button" class="bflv-gpill bflv-tbi" id="bflvGpill" data-lv="g-sheet" aria-label="' + TEXT.gGuests + '">' + ICON.guests + '<span class="bflv-gnum" id="bflvGnum" hidden>0</span></button>' +
+      '<button type="button" class="bflv-tbx" data-lv="endask" aria-label="' + TEXT.endLive + '">' + ICON.x + '</button></div>' +
+      '<div class="bflv-tbr2"><span class="bflv-bc" id="bflvBc" role="status" aria-label="BizCash received this Live: 0"><i aria-hidden="true"></i><span id="bflvBcN">0</span> BizCash</span></div></div>';
+  }
+  function tbFace(u) {
+    if (!u || !u.id || u.id === (S.cm && S.cm.me)) return;
+    S.faces = [u].concat((S.faces || []).filter(function (x) { return x.id !== u.id; })).slice(0, 30);
+    var f = document.getElementById("bflvFaces");
+    if (f) f.innerHTML = S.faces.slice(0, 3).map(function (p) { return avatar(p, 22); }).join("");
+  }
+  function tbBc(n) {
+    S.bcIn = (S.bcIn || 0) + n;
+    var c = document.getElementById("bflvBc"), v = document.getElementById("bflvBcN"); if (!c || !v) return;
+    v.textContent = S.bcIn.toLocaleString("en-US"); c.setAttribute("aria-label", "BizCash received this Live: " + S.bcIn);
+    c.classList.remove("is-pop"); void c.offsetWidth; c.classList.add("is-pop");
+  }
+  function endAsk() {
+    var h = S.host; if (!h || !h.live) return;
+    var t = (document.getElementById("bflvClock") || {}).textContent || "00:00", v = (document.getElementById("bflvEye") || {}).textContent || "0";
+    sheet('<div class="bflv-shh"><h2 class="bflv-h" style="margin:0">End your Live?</h2><button type="button" class="bflv-ib" data-lv="sheetclose" aria-label="' + TEXT.close2 + '">' + ICON.x + '</button></div>' +
+      '<div class="bflv-est"><div><b>' + esc(t) + '</b><span>Live time</span></div><div><b>' + esc(v) + '</b><span>Watching now</span></div>' +
+      '<div><b>' + esc((S.bcIn || 0).toLocaleString("en-US")) + '</b><span>BizCash received</span></div><div><b>$' + esc(String(S.usdIn || 0)) + '</b><span>USD reported</span></div></div>' +
+      '<div class="bflv-ebtn"><button type="button" class="bflv-keep2" data-lv="sheetclose">Keep going</button><button type="button" class="bflv-end2" data-lv="endlive">End Live</button></div>');
+  }
+  function viewersSheet() {
+    var n = (document.getElementById("bflvEye") || {}).textContent || "0", list = S.faces || [];
+    sheet('<div class="bflv-shh"><h2 class="bflv-h" style="margin:0">Watching now: ' + esc(n) + '</h2><button type="button" class="bflv-ib" data-lv="sheetclose" aria-label="' + TEXT.close2 + '">' + ICON.x + '</button></div>' +
+      '<p class="bflv-tsub">People who have joined the chat in this Live, newest first.</p>' +
+      (list.length ? list.map(function (p) { return '<div class="bflv-lrow">' + avatar(p, 36) + '<span style="flex:1;min-width:0"><b>' + esc(p.name || "A member") + '</b></span></div>'; }).join("") : '<p class="bflv-muted">No one has chatted yet.</p>'));
+  }
+  /* ── PIFX 2026-12-21: the donation bag on the Live (scripts/bf-live-bag.js) ── */
+  function bagJs() {
+    if (window.BFLiveBag) return Promise.resolve(window.BFLiveBag);
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-live-bag.js"; s.onload = function () { ok(window.BFLiveBag); }; s.onerror = no; document.head.appendChild(s); });
+  }
+  function bagSet(b) {
+    S.bagOn = !!(b && b.on); S.bagAngle = (b && b.angle) || S.bagAngle;
+    var sw = document.querySelector('[data-lv="bagtoggle"]'); if (sw) sw.setAttribute("aria-checked", String(S.bagOn));
+    var C = S.cm;
+    if (!S.bagOn || !S.root || !C) { if (window.BFLiveBag) window.BFLiveBag.unmount(); return; }
+    var st = S.watching, host = C.host ? lxMe() : (st && st.host) || {};
+    bagJs().then(function (L) {
+      if (!S.bagOn || !S.cm) return;
+      L.mount({ root: S.root, role: C.host ? "host" : "viewer", streamId: C.id, angle: S.bagAngle, host: { id: host.id, name: host.name },
+        tip: function (amount) { return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/tip", { amount: amount }); },
+        onHostTap: pinSheet });
+    }).catch(function () { /* the Live goes on without it */ });
+  }
+  function bagToggle(sw) {
+    var h = S.host; if (!h || !h.id || sw.disabled) return;
+    var msg = document.getElementById("bflvPinMsg"); sw.disabled = true;
+    call("POST", "/api/live/" + encodeURIComponent(h.id) + "/bag", { on: !S.bagOn }).then(function (r) {
+      sw.disabled = false;
+      if (!r.ok) { if (msg) msg.textContent = (r.body && r.body.error) || TEXT.loadErr; return; }
+      bagSet(r.body.bag);
+    }).catch(function () { sw.disabled = false; if (msg) msg.textContent = TEXT.loadErr; });
+  }
+  document.addEventListener("bf-gift", function (e) {
+    var g = e.detail || {}; if (!S.host || !S.host.live) return;
+    if (g.kind === "usd") { S.usdIn = Math.round(((S.usdIn || 0) + (Number(String(g.amount || "").replace(/[^\d.]/g, "")) || 0)) * 100) / 100; if (window.BFLiveBag) window.BFLiveBag.gift("usd"); }
+  });
+
   /* ── the host's Guests pill, sheet, tap menu and box dragging ── */
   function gPill() {
     return '<button type="button" class="bflv-gpill" id="bflvGpill" data-lv="g-sheet" aria-label="' + TEXT.gGuests + '">' + ICON.guests +
@@ -3386,6 +3535,7 @@
       S.watching = st;
       cmStart(st.id, false);
       var video = r2.querySelector("#bflvVideo"), pill = r2.querySelector("#bflvPill"), muted = true;
+      lvVoice(video, host.id);   // PIFX 2026-12-21: the host's Live ring glows with their voice. BEFORE: none
       video.muted = true;   // NAMED (Dec 10 2026, CT): the live starts muted, as its attribute says, set here too: the coin effect's sound reads this mute. BEFORE: the attribute only
       var v = new Viewer({
         onWaiting: function (on) {
@@ -3438,7 +3588,10 @@
       else if (k === "sheetclose") closeSheet();
       else if (k === "switch" && S.host) S.host.camera(S.host.facing === "user" ? "environment" : "user").catch(function () {});
       else if (k === "start") startLive();
-      else if (k === "endlive") endHost();
+      else if (k === "endlive") { closeSheet(); endHost(); }   // PIFX 2026-12-21: from the End your Live? sheet. BEFORE: endHost() alone
+      else if (k === "endask") endAsk();   // PIFX 2026-12-21: End asks first. BEFORE: none
+      else if (k === "viewers") viewersSheet();   // PIFX 2026-12-21. BEFORE: none
+      else if (k === "bagtoggle") bagToggle(a);   // PIFX 2026-12-21. BEFORE: none
       else if (k === "save") saveReplay();
       else if (k === "done") done();
       else if (k === "tonow") open(S.from);
@@ -3789,7 +3942,7 @@
       '<button type="button" class="bfdk-hb" data-lv="product" aria-pressed="false">' + DKT.pin + '</button>' +
       '<span class="bfdk-cw"><button type="button" class="bfdk-hb" id="bfdkCamBtn" data-lv="dk-cam" aria-expanded="false" aria-controls="bfdkCamPop">' + DKT.camLayout + '</button>' +
       '<span class="bfdk-pop" id="bfdkCamPop" hidden><button type="button" class="bflv-mi" data-lv="dk-adjust">' + DKT.adjust + '</button><button type="button" class="bflv-mi" data-lv="photo">' + TEXT.photo + '</button></span></span>' +
-      '<button type="button" class="bfdk-hb is-red" data-lv="endlive">' + TEXT.endLive + '</button></div>' +
+      '<button type="button" class="bfdk-hb is-red" data-lv="endask">' + TEXT.endLive + '</button></div>' +   // PIFX 2026-12-21: End asks first on desktop too. BEFORE: data-lv endlive
       '<div class="bflv-keep">' + TEXT.keepOpen + '</div>' +
       '<input type="file" id="bflvPick" accept="image/*" hidden></div>' + dkChat(true, { watching: 0 });
   }

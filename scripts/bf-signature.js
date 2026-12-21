@@ -326,19 +326,22 @@
   }
   function upload(host, o) {
     css();
-    host.innerHTML = '<label class="bfs-drop" id="bfsDrop" aria-disabled="true"><span>Upload a photo of your signature on white paper</span><input type="file" id="bfsFile" accept="image/*" hidden disabled></label>' +
-      '<label class="bfs-tick"><input type="checkbox" id="bfsTick"><span>This is my own signature. Using someone else\'s signature breaks the BizForce terms.</span></label>' +
+    /* PIFX 2026-12-21: spec-01's "Upload a mark" wording; the tracing (imagetracer) and its protected PNG fallback are unchanged.
+       BEFORE: a photo of a signature on white paper, and a tick for one's own signature */
+    host.innerHTML = '<p class="bfs-note" style="margin:0 0 10px">Your initials, a symbol, a nickname or any design. It is turned into a clean vector with no background, never a photo block.</p>' +
+      '<label class="bfs-tick"><input type="checkbox" id="bfsTick"><span>I made this mark or have the right to use it. It is not someone else\'s mark.</span></label>' +
+      '<label class="bfs-drop" id="bfsDrop" aria-disabled="true"><span>Upload your mark (dark on a light background)</span><input type="file" id="bfsFile" accept="image/*" hidden disabled></label>' +
       '<p class="bfs-msg" id="bfsUpMsg" role="status"></p>' +
-      '<p class="bfs-note">The paper is removed automatically, leaving only your ink.</p>';
+      '<p class="bfs-note">The background is removed automatically and the mark is traced into sharp vector lines.</p>';
     var drop = host.querySelector("#bfsDrop"), file = host.querySelector("#bfsFile"), tick = host.querySelector("#bfsTick"), msg = host.querySelector("#bfsUpMsg");
     function say(t, err) { msg.textContent = t || ""; msg.className = "bfs-msg" + (err ? " err" : ""); }
     function sync() { drop.setAttribute("aria-disabled", String(!tick.checked)); file.disabled = !tick.checked; }
     tick.addEventListener("change", function () { sync(); if (tick.checked) say(""); });
-    drop.addEventListener("click", function (e) { if (!tick.checked) { e.preventDefault(); say("Tick the box first to confirm this is your own signature.", true); } });
+    drop.addEventListener("click", function (e) { if (!tick.checked) { e.preventDefault(); say("Tick the box first to confirm you made this mark or have the right to use it.", true); } });
     function take(f) {
-      if (!tick.checked) { say("Tick the box first to confirm this is your own signature.", true); return; }
-      if (!f || !/^image\//.test(f.type || "")) { say("Choose a photo (JPEG or PNG) of your signature.", true); return; }
-      say("Removing the paper and tracing your ink...");
+      if (!tick.checked) { say("Tick the box first to confirm you made this mark or have the right to use it.", true); return; }
+      if (!f || !/^image\//.test(f.type || "")) { say("Choose a picture (JPEG or PNG) of your mark.", true); return; }
+      say("Removing the background and tracing your mark...");
       process(f).then(function (out) { out.attest = true; if (o.onUse) o.onUse(out, say); }, function (e) { say(e.message || "That picture could not be read. Try another photo.", true); });
     }
     file.addEventListener("change", function () { var f = file.files && file.files[0]; file.value = ""; take(f); });

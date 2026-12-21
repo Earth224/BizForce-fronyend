@@ -623,9 +623,16 @@
 
   /* ── one post ── */
   var posts = {};   // id -> the post as last answered
+  /* PIFX 2026-12-21: a member photo carries its member's id, so scripts/bf-avatar.js (loaded here once) gives it the member's
+     shape and ring (Live, a new post). BEFORE: none */
+  function avAttr(id) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ""))) return "";
+    if (!window.BFAvatar && !document.getElementById("bfAvJs")) { var s = document.createElement("script"); s.id = "bfAvJs"; s.src = "/scripts/bf-avatar.js"; document.head.appendChild(s); }
+    return ' data-bf-av="' + String(id).toLowerCase() + '"';
+  }
   function avatarHtml(a, cls) {
-    var initial = esc(String((a && a.name) || "?").replace(/^@/, "").charAt(0).toUpperCase());
-    return safeUrl(a && a.avatar_url) ? '<img class="' + cls + '" src="' + esc(a.avatar_url) + '" alt="">' : '<span class="' + cls + '" aria-hidden="true">' + initial + '</span>';
+    var initial = esc(String((a && a.name) || "?").replace(/^@/, "").charAt(0).toUpperCase()), av = avAttr(a && a.id);
+    return safeUrl(a && a.avatar_url) ? '<img class="' + cls + '"' + av + ' src="' + esc(a.avatar_url) + '" alt="">' : '<span class="' + cls + '"' + av + ' aria-hidden="true">' + initial + '</span>';
   }
   /* NAMED (Nov 20 2026, FX1): the rail (a phone's full-screen feed, the approved design) also carries the author's picture with
      the follow "+", the Tip BFC slot (kept, unseen: tipping arrives in P2-5, for paid members), a word under a count of 0, and
@@ -636,11 +643,47 @@
   }
   function railAvatar(p) {
     var a = p.author || {}, me = myId();
-    var pic = safeUrl(a.avatar_url) ? '<img src="' + esc(a.avatar_url) + '" alt="">' : '<span aria-hidden="true">' + esc(initials(a.name)) + '</span>';
+    var pic = safeUrl(a.avatar_url) ? '<img' + avAttr(a.id) + ' src="' + esc(a.avatar_url) + '" alt="">' : '<span' + avAttr(a.id) + ' aria-hidden="true">' + esc(initials(a.name)) + '</span>';
     var canFollow = !!me && !p.mine && !p.following && a.id !== me;
-    return '<span class="bfp-rail-av"><a class="bfp-rail-pic" href="' + esc(safeUrl(a.link) || "#") + '" aria-label="' + esc(a.name || "A member") + '\'s profile">' + pic + '</a>' +
+    // PIFX 2026-12-21 (spec-09): a slot above the photo for the member's donation bag (bagSlots fills it when their support is on;
+    // it sits outside the rail's flow, so nothing in the rail moves). BEFORE: none
+    var slot = /^[0-9a-f-]{36}$/i.test(String(a.id || "")) && a.id !== me ? '<span class="bfp-bagslot" data-bag-for="' + esc(a.id) + '" data-bag-post="' + esc(p.id) + '" data-bag-name="' + esc(a.name || "this member") + '"></span>' : "";
+    if (slot) setTimeout(bagSlots, 0);
+    return '<span class="bfp-rail-av">' + slot + '<a class="bfp-rail-pic" href="' + esc(safeUrl(a.link) || "#") + '" aria-label="' + esc(a.name || "A member") + '\'s profile">' + pic + '</a>' +
       (canFollow ? '<button type="button" class="bfp-badge" data-follow="' + esc(a.id) + '" aria-label="Follow ' + esc(a.name || "this member") + '"><span class="bfp-badge-dot">' + svg(ICON.plus, 14) + '</span></button>' : "") +
       '</span>';
+  }
+  /* PIFX 2026-12-21 (spec-09): the post screen's bag. When the post's member has their support page on, their bag sits above their
+     photo at the top of the right column; its sheet is USD only ("Support <name>", the USD tag, and the line that the coin is for
+     BizCash). The coin is unchanged. BEFORE: none */
+  var bagSupport = {};
+  function bagSlots() {
+    var slots = document.querySelectorAll(".bfp-bagslot:not([data-done])");
+    if (!slots.length) return;
+    if (!document.getElementById("bfp-bag-css")) {
+      var st = document.createElement("style"); st.id = "bfp-bag-css";
+      st.textContent = ".bfp-rail-av{position:relative}.bfp-bagslot{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);z-index:2}.bfp-bagslot:empty{display:none}";
+      document.head.appendChild(st);
+    }
+    Array.prototype.forEach.call(slots, function (slot) {
+      slot.setAttribute("data-done", "1");
+      var id = slot.getAttribute("data-bag-for");
+      if (!bagSupport[id]) bagSupport[id] = fetch(api() + "/api/support/of/" + encodeURIComponent(id)).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+      bagSupport[id].then(function (d) {
+        if (!d || !d.on || !(d.links || []).length || !slot.isConnected) return;
+        bagJs().then(function (B) {
+          var name = slot.getAttribute("data-bag-name"), b = B.bag({ size: 46, label: "Support " + name + " with real money" });
+          b.addEventListener("click", function () {
+            B.openSheet({ usdOnly: true, name: name, links: d.links, recipientId: id, context: "post", refId: slot.getAttribute("data-bag-post"), bagEl: b });
+          });
+          slot.appendChild(b);
+        }).catch(function () { /* the rail stays as it was */ });
+      });
+    });
+  }
+  function bagJs() {
+    if (window.BFBag) return Promise.resolve(window.BFBag);
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-bag.js"; s.onload = function () { ok(window.BFBag); }; s.onerror = no; document.head.appendChild(s); });
   }
   function act(kind, count, word, label, pressed, icon) {
     var zero = !(Number(count) > 0);
@@ -1839,7 +1882,7 @@
   var COS_AV = ["#c98b6b", "#7DA3C9", "#e0b48f", "#8a5a3a", "#6b4a33"];   // the boards' avatar colours, solid (no gradients)
   function cosAvatar(person) {
     var name = (person && person.name) || "A member", url = safeUrl(person && person.avatar_url);
-    if (url) return '<span class="bfcs-av"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async"></span>';
+    if (url) return '<span class="bfcs-av"><img' + avAttr(person && person.id) + ' data-bf-av-ring="off" src="' + esc(url) + '" alt="" loading="lazy" decoding="async"></span>';
     var parts = name.trim().split(/\s+/), ini = ((parts[0] || "")[0] || "") + (parts.length > 1 ? (parts[parts.length - 1][0] || "") : "");
     var h = 0, k = String((person && person.id) || name);
     for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;

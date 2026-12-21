@@ -93,6 +93,12 @@
       ".pfsh-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
       ".pfsh-pill{height:38px;padding:0 14px;border-radius:19px;border:1.5px solid rgba(255,255,255,.12);background:transparent;color:#cfd6e8;font-weight:600;font-size:14px}",
       ".pfsh-pill[aria-pressed=\"true\"]{border-color:#22D3EE;background:rgba(34,211,238,.1);color:#e6eaf5}",
+      /* PIFX 2026-12-21: the shape chips, one row that scrolls sideways. BEFORE: none */
+      ".pfsh-shapes{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px}",   // its scrollbar is the app's one rule (checkScrollbars S4)
+      ".pfsh-shape{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);display:grid;place-items:center;cursor:pointer;padding:0}",
+      ".pfsh-shape i{display:block;width:26px;height:26px;background:linear-gradient(135deg,#22D3EE,#7C5CFF)}",
+      ".pfsh-shape[aria-checked=\"true\"]{border-color:#22D3EE;background:rgba(34,211,238,.1)}",
+      ".pfsh-shape:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}",
       ".pfsh-field{display:block;margin-bottom:12px}",
       ".pfsh-field>span{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:#a9b3cc}",
       ".pfsh-field input,.pfsh-field textarea{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0d1230;color:#e6eaf5;font:500 16px/1.35 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
@@ -154,7 +160,10 @@
       banner_url: p.banner_url || null, banner_original_url: p.banner_original_url || null,
       sections: clone(c.sections || { products: true, portfolio: true, videos: true, music: true, card: true }),
       layout: dd.layout || "standard", blank: !!(dd.banner && dd.banner.blank), size: dd.photo && (dd.photo.size === "l" || dd.photo.size === "xl") ? dd.photo.size : (dd.photo && dd.photo.size) || "m",
-      shape: (dd.photo && dd.photo.shape) || "circle", theme: dd.theme || null
+      shape: (dd.photo && dd.photo.shape) || "circle", theme: dd.theme || null,
+      /* PIFX 2026-12-21: the member's photo shape, one of the twelve (scripts/bf-avatar.js draws it everywhere); offered only
+         when the profile answer carries it (migration 232 has run). BEFORE: none */
+      pshape: typeof p.photo_shape === "string" ? p.photo_shape : null
     };
   }
   function profileChanges() {
@@ -166,7 +175,47 @@
     return out;
   }
   function designChanged() { return draft.layout !== start.layout || draft.blank !== start.blank || draft.size !== start.size || draft.shape !== start.shape || !same(draft.theme, start.theme); }
-  function dirty() { return Object.keys(profileChanges()).length > 0 || designChanged(); }
+  var SHAPE_LIST = null;
+  /* PIFX 2026-12-21: draws the shape chips once (when the profile carries a shape) and marks the chosen one; the photo thumb
+     wears it. Arrow keys move between the chips. BEFORE: none */
+  function paintShapes() {
+    var box = $("#pfshShapes");
+    if (!box) return;
+    if (draft.pshape === null) { box.hidden = true; return; }
+    if (!SHAPE_LIST) {
+      SHAPE_LIST = [];
+      fetch("/assets/bf/bf-shapes.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+        SHAPE_LIST = Object.keys(j || {}).filter(function (k) { return Array.isArray(j[k]) && /^url\(/.test(String(j[k][1])); }).map(function (k) { return [k, String(j[k][0]), j[k][1]]; });
+        box.textContent = "";
+        SHAPE_LIST.forEach(function (s) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "pfsh-shape"; b.setAttribute("role", "radio"); b.setAttribute("data-pshape", s[0]); b.setAttribute("aria-label", s[1]); b.title = s[1];
+          var i = document.createElement("i"); i.style.webkitMask = s[2] + " center/100% 100% no-repeat"; i.style.mask = s[2] + " center/100% 100% no-repeat";
+          b.appendChild(i); box.appendChild(b);
+        });
+        box.addEventListener("keydown", function (e) {
+          if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key) === -1) return;
+          e.preventDefault();
+          var all = Array.prototype.slice.call(box.querySelectorAll("[data-pshape]")), i = all.indexOf(document.activeElement), n = all.length;
+          var j = (Math.max(0, i) + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? n - 1 : 1)) % n;
+          all[j].focus(); all[j].click();
+        });
+        paintShapes();
+      }, function () { SHAPE_LIST = null; });
+      return;
+    }
+    box.hidden = SHAPE_LIST.length === 0;
+    var cur = null;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-pshape]"), function (b) {
+      var on = b.getAttribute("data-pshape") === draft.pshape;
+      b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
+      if (on) cur = SHAPE_LIST.filter(function (s) { return s[0] === draft.pshape; })[0];
+    });
+    var at = $("#pfshPhotoThumb");
+    if (at) { var m = cur && cur[0] !== "circle" ? cur[2] + " center/100% 100% no-repeat" : ""; at.style.webkitMask = m; at.style.mask = m; }
+  }
+  function shapeChanged() { return draft.pshape !== start.pshape; }   // PIFX 2026-12-21. BEFORE: none
+  function dirty() { return Object.keys(profileChanges()).length > 0 || designChanged() || shapeChanged(); }   // PIFX 2026-12-21: + the photo shape. BEFORE: profile and design only
   function problems() {
     var out = [];
     if (draft.username.trim() && draft.username.trim() !== start.username && !HANDLE_RE.test(draft.username.trim())) out.push("handle");
@@ -207,6 +256,7 @@
       b.setAttribute("aria-pressed", String(i === -1 ? !draft.theme : !!p && same(p.theme, draft.theme)));
     });
     Array.prototype.forEach.call(root.querySelectorAll("[data-sec]"), function (b) { b.setAttribute("aria-checked", String(draft.sections[b.getAttribute("data-sec")] !== false)); });
+    paintShapes();   // PIFX 2026-12-21. BEFORE: none
     var bt = $("#pfshBannerThumb"), at = $("#pfshPhotoThumb");
     if (bt) bt.style.backgroundImage = safeUrl(draft.banner_url) ? "url('" + draft.banner_url.replace(/'/g, "%27") + "')" : "";
     if (at) at.style.backgroundImage = safeUrl(draft.avatar_url) ? "url('" + draft.avatar_url.replace(/'/g, "%27") + "')" : "";
@@ -253,7 +303,9 @@
         '<h3 class="pfsh-h">Profile photo</h3><div class="pfsh-box"><div class="pfsh-media"><span class="pfsh-thumb is-photo" id="pfshPhotoThumb"></span>' +
           '<button type="button" class="pfsh-btn" data-adjust="avatar">Adjust</button><button type="button" class="pfsh-btn" data-change="avatar">Change</button></div>' +
           '<div class="pfsh-pills"><button type="button" class="pfsh-pill" data-pill="size" data-v="m">Standard size</button><button type="button" class="pfsh-pill" data-pill="size" data-v="l">Large</button></div>' +
-          '<div class="pfsh-pills"><button type="button" class="pfsh-pill" data-pill="shape" data-v="circle">Circle</button><button type="button" class="pfsh-pill" data-pill="shape" data-v="rounded">Rounded square</button></div></div>' +
+          '<div class="pfsh-pills"><button type="button" class="pfsh-pill" data-pill="shape" data-v="circle">Circle</button><button type="button" class="pfsh-pill" data-pill="shape" data-v="rounded">Rounded square</button></div>' +
+          /* PIFX 2026-12-21: the twelve photo shapes beside the photo (filled from assets/bf/bf-shapes.json). BEFORE: none */
+          '<div class="pfsh-shapes" id="pfshShapes" role="radiogroup" aria-label="Photo shape" hidden></div></div>' +
         '<h3 class="pfsh-h">About you</h3><div class="pfsh-box">' +
           '<label class="pfsh-field"><span>Name</span><input id="pfshName" data-k="display_name" maxlength="80" autocomplete="name"></label>' +
           '<label class="pfsh-field"><span>Handle</span><input id="pfshHandle" data-k="username" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false">' +
@@ -287,6 +339,7 @@
     root.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target : null; if (!t) return;
       var l = t.closest("[data-layout]"); if (l) { draft.layout = l.getAttribute("data-layout"); paint(); return; }
+      var ps = t.closest("[data-pshape]"); if (ps) { draft.pshape = ps.getAttribute("data-pshape"); paint(); return; }   // PIFX 2026-12-21. BEFORE: none
       var p = t.closest("[data-pill]");
       if (p) {
         var k = p.getAttribute("data-pill"), v = p.getAttribute("data-v");
@@ -384,8 +437,18 @@
         return { profile: profile, design: d.body.profile_design, photo_url: d.body.design_photo_url };
       });
     }).then(function (res) {
+      /* PIFX 2026-12-21: the photo shape is stored on its own; if that is not possible just now, the rest is still saved and the
+         sheet says so. BEFORE: none */
+      if (!shapeChanged()) return res;
+      return send("/api/bfp/profile/shape", "PUT", { shape: draft.pshape }).then(function (r) {
+        if (!r.ok) throw new Error("Your profile was saved, but the photo shape could not be saved just now. Try again.");
+        if (window.BFAvatar && ctx && ctx.profile) window.BFAvatar.forget(String(ctx.profile.user_id || ctx.profile.id || ""));
+        res.shape = draft.pshape; return res;
+      });
+    }).then(function (res) {
       busy = false; msg("");
       var c = ctx; start = clone(draft);
+      if (c && c.profile && res && res.shape) c.profile.photo_shape = res.shape;
       close(true);
       if (c && typeof c.onSaved === "function") c.onSaved(res, clone(draft));
     }, function (e) { busy = false; msg(e.message || "Your profile could not be saved. Try again.", true); paint(); });

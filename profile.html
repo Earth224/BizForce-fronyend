@@ -1344,41 +1344,8 @@
     </div>
   </div>
 
-  <!-- ══ SHAREABLE CARD ══ -->
-  <div class="pf-section" id="sec-card">
-    <div class="pf-section-head">
-      <div class="pf-section-left">
-        <div class="pf-section-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        </div>
-        <span class="pf-section-title">Shareable Card</span>
-      </div>
-    </div>
-    <div class="pf-glass-card" style="padding:24px;position:relative;overflow:hidden">
-      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pa),var(--pa2),transparent)"></div>
-      <div class="pf-share-wrap" id="shareWrap">
-        <div class="pf-share-card" id="shareCard">
-          <div class="pf-share-card-accent-bar"></div>
-          <div class="pf-share-card-body">
-            <div class="pf-share-card-name" id="scName">—</div>
-            <div class="pf-share-card-sub"  id="scSub">—</div>
-            <div class="pf-share-card-div"></div>
-            <div class="pf-share-card-rows" id="scRows"></div>
-          </div>
-        </div>
-        <div class="pf-share-actions">
-          <button class="pf-share-copy-btn" onclick="copyProfileLink()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            Copy Profile Link
-          </button>
-          <div>
-            <div class="pf-embed-label" style="margin-bottom:6px">Embed Code</div>
-            <div class="pf-embed-code" id="embedCode"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- PIFX 2026-12-21: the Shareable Card box is removed from the bottom of the profile (Share is at the top). BEFORE: a
+       "Shareable Card" section with a mini card, Copy Profile Link and an embed code. -->
 
 </div><!-- /.pf-sections -->
 
@@ -1748,17 +1715,26 @@ window.bfProfileDesignChanged = function () {
    settings instead (scripts/bf-support.js). */
 function renderSupport() {
   if (!window.BFSupport || bfProfileLoadState !== "ready") return;
+  /* PIFX 2026-12-21 (spec-02): the owner's box carries the link pill itself, so the separate "Your support link" is not drawn here;
+     a visitor sees the donation bag (BFSupport.mountBag), or nothing when the support page is off.
+     BEFORE: the owner's "Your support link" above the settings; for a visitor the links and a BizCash form (mountPublic) */
   if (isOwner) {
     document.getElementById("supportOwn").hidden = false;
-    window.BFSupport.mountOwnLink(document.getElementById("supportOwnLink"));
+    document.getElementById("supportOwnLink").hidden = true;
     window.BFSupport.mountSettings(document.getElementById("supportSettings"));
     return;
   }
-  window.BFSupport.mountPublic(document.getElementById("supportPublic"), {
+  var pub = document.getElementById("supportPublic");
+  if (window.BFSupport.mountBag) {
+    window.BFSupport.mountBag(pub, { userId: viewUserId, username: profileData.username, displayName: profileData.display_name || profileData.username })
+      .then(function (shown) { document.getElementById("sec-support").hidden = !shown; });
+    return;
+  }
+  window.BFSupport.mountPublic(pub, {
     username: profileData.username, displayName: profileData.display_name || profileData.username,
     links: supportLinksData, bizcash: true
   });
-  if (document.getElementById("supportPublic").hidden) document.getElementById("sec-support").hidden = true;
+  if (pub.hidden) document.getElementById("sec-support").hidden = true;
 }
 
 /* Said in the header, in the page's own error card, and for the owner it also
@@ -1830,6 +1806,8 @@ function applyProfile(p) {
   document.getElementById("socialRow").innerHTML = socHtml;
   // Avatar / banner images
   if (p.avatar_url) { var ai=document.getElementById("avatarImg"); ai.src=p.avatar_url; ai.style.display="block"; document.getElementById("avatarInitials").style.display="none"; }
+  /* PIFX 2026-12-21: the photo wears the member's shape and ring (scripts/bf-avatar.js). BEFORE: none */
+  if (/^[0-9a-f-]{36}$/i.test(String(viewUserId || ""))) { document.getElementById("avatarImg").setAttribute("data-bf-av", String(viewUserId).toLowerCase()); document.getElementById("avatarInitials").setAttribute("data-bf-av", String(viewUserId).toLowerCase()); }
   if (p.banner_url) { var bi=document.getElementById("bannerImg"); bi.src=p.banner_url; bi.style.display="block"; }
   // About section
   skills = Array.isArray(p.skills) ? p.skills.slice() : [];
@@ -3033,6 +3011,7 @@ document.getElementById("fi-mus-audio").addEventListener("change", async functio
 
 // ── Share Card ────────────────────────────────────────────────────────────────
 function renderShareCard() {
+  if (!document.getElementById("scName")) return;   // PIFX 2026-12-21: the box is gone. BEFORE: always drawn
   var p=profileData||{};
   var accent=getComputedStyle(document.documentElement).getPropertyValue("--pa").trim()||"#22d3ee";
   document.getElementById("scName").textContent=p.display_name||"Your Name";
@@ -3048,6 +3027,7 @@ function renderShareCard() {
 }
 </script>
 <script src="/scripts/bf-support.js"></script>
+<script src="/scripts/bf-avatar.js"></script><!-- PIFX 2026-12-21: member photo shapes and rings. BEFORE: none -->
 <script src="/scripts/bf-safety.js"></script>
 <script src="/scripts/bf-profile-design.js"></script>
 <script src="/scripts/bf-profile-editor.js"></script>

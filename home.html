@@ -272,7 +272,8 @@ function renderPeople(list) {
   if (!list.length) { el.innerHTML = '<p class="empty">No public member pages yet.</p>'; return; }
   el.innerHTML = '<ul class="people">' + list.map(function (p) {
     var initial = String(p.name || p.username || "?").replace(/^@/, "").charAt(0).toUpperCase();
-    var avatar = safeUrl(p.avatar_url) ? '<img class="person-avatar" src="' + escapeHtml(p.avatar_url) + '" alt="">' : '<span class="person-avatar" aria-hidden="true">' + escapeHtml(initial) + '</span>';
+    var avId = String(p.user_id || p.id || ""), av = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(avId) ? ' data-bf-av="' + avId.toLowerCase() + '"' : "";   // PIFX 2026-12-21: shape and ring (scripts/bf-avatar.js). BEFORE: no id
+    var avatar = safeUrl(p.avatar_url) ? '<img class="person-avatar"' + av + ' src="' + escapeHtml(p.avatar_url) + '" alt="">' : '<span class="person-avatar"' + av + ' aria-hidden="true">' + escapeHtml(initial) + '</span>';
     return '<li class="person">' + avatar + '<span class="person-info"><span class="person-name">' + escapeHtml(p.name) + '</span>' +
       '<span class="person-handle">@' + escapeHtml(p.username) + '</span></span>' +
       '<a class="btn-visit" href="' + escapeHtml(safeUrl(p.link)) + '" aria-label="Visit ' + escapeHtml(p.name) + '">Visit</a></li>';
@@ -336,7 +337,8 @@ function renderSuggestions(list) {
   if (!list || !list.length) { box.hidden = true; return; }
   document.getElementById("findPeopleList").innerHTML = '<ul class="people">' + list.map(function (p) {
     var initial = String(p.name || p.username || "?").replace(/^@/, "").charAt(0).toUpperCase();
-    var avatar = safeUrl(p.avatar_url) ? '<img class="person-avatar" src="' + escapeHtml(p.avatar_url) + '" alt="">' : '<span class="person-avatar" aria-hidden="true">' + escapeHtml(initial) + '</span>';
+    var avId = String(p.user_id || p.id || ""), av = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(avId) ? ' data-bf-av="' + avId.toLowerCase() + '"' : "";   // PIFX 2026-12-21: shape and ring (scripts/bf-avatar.js). BEFORE: no id
+    var avatar = safeUrl(p.avatar_url) ? '<img class="person-avatar"' + av + ' src="' + escapeHtml(p.avatar_url) + '" alt="">' : '<span class="person-avatar"' + av + ' aria-hidden="true">' + escapeHtml(initial) + '</span>';
     return '<li class="person">' + avatar + '<a class="person-info" href="' + escapeHtml(safeUrl(p.link)) + '" style="text-decoration:none"><span class="person-name">' + escapeHtml(p.name) + (window.bfVerified ? window.bfVerified.html(p.verified) : "") + '</span>' +
       '<span class="person-handle">@' + escapeHtml(p.username) + (p.recent_posts ? " &middot; " + p.recent_posts + " recent post" + (p.recent_posts === 1 ? "" : "s") : "") + '</span></a>' +
       '<button type="button" class="btn-visit" data-follow="' + escapeHtml(p.user_id) + '" aria-label="Follow ' + escapeHtml(p.name) + '">Follow</button></li>';
@@ -377,5 +379,6 @@ window.BFHome = { added: function (post, d) { if (!post) return; feedHandle.prep
 <script src="/scripts/termaximus-presence.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
+<script src="/scripts/bf-avatar.js" defer></script><!-- PIFX 2026-12-21: member photo shapes and rings. BEFORE: none -->
 </body>
 </html>

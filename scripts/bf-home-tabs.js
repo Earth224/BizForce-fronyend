@@ -129,8 +129,16 @@
     var w = String(name || "?").replace(/^@/, "").trim().split(/\s+/).filter(Boolean);
     return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[1].charAt(0) : "")).toUpperCase();
   }
+  /* PIFX 2026-12-21: a member photo carries its member's id, so scripts/bf-avatar.js (loaded here once) gives it the member's
+     shape and ring (Live, a new post). BEFORE: none */
+  function avAttr(id) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ""))) return "";
+    if (!window.BFAvatar && !document.getElementById("bfAvJs")) { var s = document.createElement("script"); s.id = "bfAvJs"; s.src = "/scripts/bf-avatar.js"; document.head.appendChild(s); }
+    return ' data-bf-av="' + String(id).toLowerCase() + '"';
+  }
   function avatar(p, cls) {
-    return safeUrl(p && p.avatar_url) ? '<img class="' + cls + '" src="' + esc(p.avatar_url) + '" alt="">' : '<span class="' + cls + '" aria-hidden="true">' + esc(initials(p && p.name)) + '</span>';
+    var av = avAttr(p && (p.id || p.user_id));
+    return safeUrl(p && p.avatar_url) ? '<img class="' + cls + '"' + av + ' src="' + esc(p.avatar_url) + '" alt="">' : '<span class="' + cls + '"' + av + ' aria-hidden="true">' + esc(initials(p && p.name)) + '</span>';
   }
   function vb(reason) { return window.bfVerified ? window.bfVerified.html(reason) : ""; }
   function line(parts) { return parts.filter(function (x) { return typeof x === "string" && x; }).join(" · "); }
@@ -613,7 +621,7 @@
     el.className = "bfm-card";
     el.setAttribute("data-listing", l.id);
     var href = safeUrl(l.link) || "/listing/" + encodeURIComponent(l.id);
-    var pic = safeUrl(s.avatar_url) ? '<img src="' + esc(s.avatar_url) + '" alt="">' : '<span aria-hidden="true">' + esc(initials(s.name)) + '</span>';
+    var pic = safeUrl(s.avatar_url) ? '<img' + avAttr(s.id || s.user_id) + ' src="' + esc(s.avatar_url) + '" alt="">' : '<span' + avAttr(s.id || s.user_id) + ' aria-hidden="true">' + esc(initials(s.name)) + '</span>';
     el.innerHTML = '<div class="bfm-stage">' + (safeUrl(l.photo) ? '<img src="' + esc(l.photo) + '" alt="' + esc(l.title) + '" loading="lazy">' : svg(ICON.photo, 44)) + '</div>' +
       '<span class="bfm-shade" aria-hidden="true"></span>' +
       '<div class="bfm-meta"><div class="bfm-line">' + esc(line([l.category && l.category.name, l.place, l.distance_label])) + '</div>' +

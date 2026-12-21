@@ -60,6 +60,14 @@
   /* NAMED (Nov 21 2026, P3-2): the Verified badge (scripts/bf-verified.js), inside a name after its text; "" for null */
   function vb(reason) { return window.bfVerified ? window.bfVerified.html(reason) : ""; }
   function safeUrl(u) { return typeof u === "string" && /^(https:\/\/|\/)/.test(u) && !/^\/\//.test(u) ? u : ""; }
+  /* PIFX 2026-12-21: a member photo carries its member's id, so scripts/bf-avatar.js (loaded here once) gives it the member's
+     shape and ring (Live, a new post). BEFORE: none */
+  function avAttr(id) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ""))) return "";
+    if (!window.BFAvatar && !document.getElementById("bfAvJs")) { var s = document.createElement("script"); s.id = "bfAvJs"; s.src = "/scripts/bf-avatar.js"; document.head.appendChild(s); }
+    return ' data-bf-av="' + String(id).toLowerCase() + '"';
+  }
+
   function get(path, auth) {
     var h = {};
     if (auth && token) h.Authorization = "Bearer " + token;
@@ -320,7 +328,7 @@
     // accounts have public pages too: the profile answer's own member flag (ownerIsMember), shown only when true.
     var paid = owner ? state.member === true : state.visitorMember === true;
     var name = String(p.display_name || (handle ? "@" + handle : "")).trim();
-    var pic = safeUrl(p.avatar_url) ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span aria-hidden="true">' + esc(initialsOf(name || handle)) + '</span>';
+    var pic = safeUrl(p.avatar_url) ? '<img' + avAttr(viewId) + ' src="' + esc(p.avatar_url) + '" alt="">' : '<span' + avAttr(viewId) + ' aria-hidden="true">' + esc(initialsOf(name || handle)) + '</span>';
     var msgBtn = !owner && me && viewId && viewId !== me ? '<a class="pfs-btn pfs-msg" id="pfsMessage" href="/inbox.html?with=' + encodeURIComponent(viewId) + '">Message</a>' : "";
     /* NAMED (Nov 21 2026, FX2): the optional banner (bf_profiles.banner_url), and on a phone in Edit profile the owner's banner row:
        Add banner (or Change banner) opens the page's own banner upload (#fi-banner: storage per account counts it), and
@@ -519,7 +527,7 @@
     get("/api/follows/" + encodeURIComponent(viewId) + "/" + which, true).then(function (d) {
       var list = d.people || [];
       sheet.querySelector(".pfs-people").innerHTML = list.length ? list.map(function (p) {
-        var pic = safeUrl(p.avatar_url) ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span class="av" aria-hidden="true">' + esc(String(p.name || "?").replace(/^@/, "").charAt(0).toUpperCase()) + '</span>';
+        var pic = safeUrl(p.avatar_url) ? '<img' + avAttr(p.user_id || p.id) + ' src="' + esc(p.avatar_url) + '" alt="">' : '<span class="av"' + avAttr(p.user_id || p.id) + ' aria-hidden="true">' + esc(String(p.name || "?").replace(/^@/, "").charAt(0).toUpperCase()) + '</span>';
         return '<li><a class="pfs-person" href="' + esc(safeUrl(p.link) || "#") + '">' + pic + '<span><strong>' + esc(p.name || "A member") + vb(p.verified) + '</strong>' + (p.username ? '<small>@' + esc(p.username) + '</small>' : "") + '</span></a></li>';
       }).join("") : '<li class="pfs-empty">No one yet.</li>';
     }).catch(function () { sheet.querySelector(".pfs-people").innerHTML = '<li class="pfs-empty">This list could not be loaded just now.</li>'; });
