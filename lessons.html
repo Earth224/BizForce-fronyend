@@ -26,8 +26,10 @@
     .hero{margin-bottom:14px}
     .hero-title{margin:0;font-size:22px;font-weight:800;color:#F2F4FA}
     .lx{max-width:560px}
-    .seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin:0 0 12px}
-    .seg2 button{height:34px;border-radius:10px;border:0;background:transparent;font-family:inherit;font-weight:800;font-size:13px;color:#8A93AD;cursor:pointer}
+    /* ACT 2026-12-22: one row of four (Lessons, Settings, Freedom, Connections), each column its words plus an equal share, so
+       "Connections" fits at 360 px. BEFORE: two equal columns (Lessons, Settings), with Freedom/Connections/Activate in a second row. */
+    .seg2{display:grid;grid-template-columns:repeat(4,auto);gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin:0 0 12px}
+    .seg2 button{height:34px;padding:0 6px;border-radius:10px;border:0;background:transparent;font-family:inherit;font-weight:800;font-size:13px;color:#8A93AD;cursor:pointer;white-space:nowrap}
     .seg2 button[aria-pressed="true"]{background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F}
     .sh2{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:6px 0 12px;color:#F2F4FA}
     .sh2 i{width:4px;height:24px;border-radius:2px;background:var(--bf-accent-a, #22D3EE)}
@@ -71,9 +73,7 @@
        freedom number card, What the gap means, the goal ledger and Add a goal, the connection rows, the readiness list,
        ACTIVATE BIZFORCE and its active state, How Termaximus reaches you, and the bottom sheet for a goal or the freedom
        number. The mock-up's colours, sizes, radii and words; the page's own font. BEFORE: none of these. */
-    .seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin:0 0 8px}
-    .seg3 button{height:34px;border-radius:10px;border:0;background:transparent;font-family:inherit;font-weight:800;font-size:12.5px;color:#8A93AD;cursor:pointer;min-width:0}
-    .seg3 button[aria-pressed="true"]{background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F}
+    /* ACT 2026-12-22: .seg3 removed with SB's second segment row (Freedom, Connections, Activate). BEFORE: .seg3 and its buttons. */
     .fz{border-radius:18px;border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.25);background:rgba(13,17,36,.8);padding:14px;margin-bottom:10px;color:#F2F4FA}
     .fz .lb{font-weight:800;font-size:10.5px;letter-spacing:.14em;color:var(--bf-accent-a, #22D3EE)}
     .fz .big{font-weight:800;font-size:30px;margin:4px 0 2px;overflow-wrap:anywhere}
@@ -115,24 +115,11 @@
     .cn .dt button{margin-top:8px;height:32px;padding:0 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer}
     .runc{width:100%;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#F2F4FA;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;margin-bottom:10px}
     .runc:disabled{opacity:.6;cursor:default}
-    .ready div{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13.5px}
-    .ready div:first-child{border-top:0}
-    .ready i{flex:none;width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:11px;background:rgba(52,229,161,.15);color:#6CF0BC}
-    .ready i.a{background:rgba(245,181,74,.15);color:#F5B54A}
-    .ready span{min-width:0}
-    .ready small{display:block;color:#8A93AD;font-size:11.5px}
-    .actb{width:100%;height:54px;border-radius:27px;border:0;margin-top:12px;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F;font-family:inherit;font-weight:900;font-size:15px;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 28px rgba(var(--bf-accent-a-rgb, 34,211,238),.35)}
-    .actb:disabled,.pz:disabled{opacity:.6;cursor:default}
-    .active{display:none;text-align:center;padding:10px 0 4px;color:#F2F4FA}
-    .isact .active{display:block}
-    .isact .pre{display:none}
-    .orb{width:110px;height:110px;margin:6px auto 10px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9AF3FF,var(--bf-accent-a, #22D3EE) 40%,var(--bf-accent-b, #7C5CFF) 85%);box-shadow:0 0 0 0 rgba(var(--bf-accent-a-rgb, 34,211,238),.5);animation:sbpl 2.4s infinite}
-    @keyframes sbpl{0%{box-shadow:0 0 0 0 rgba(var(--bf-accent-a-rgb, 34,211,238),.55)}70%{box-shadow:0 0 0 26px rgba(var(--bf-accent-a-rgb, 34,211,238),0)}100%{box-shadow:0 0 0 0 rgba(var(--bf-accent-a-rgb, 34,211,238),0)}}
-    .active h3{margin:0;font-weight:900;font-size:18px;letter-spacing:.18em}
-    .active p{margin:6px 0 12px;color:#C9D1E6;font-size:13px}
-    .pz{height:38px;padding:0 18px;border-radius:19px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#F2F4FA;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
-    .tm{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);margin-bottom:8px;font-weight:700;font-size:13.5px;color:#F2F4FA}
-    .tm select{background:#0d1124;color:#F2F4FA;border:1px solid rgba(255,255,255,.15);border-radius:8px;height:30px;font-family:inherit;font-weight:700;font-size:12px}
+    /* ACT 2026-12-22: the Activate screen is gone (not approved), so its readiness list, ACTIVATE BIZFORCE, BIZFORCE ACTIVE, Pause and
+       brief-row styles are removed; the Morning brief time is now a Settings row (.tgl), its select styled as before.
+       BEFORE: .ready, .actb, .active, .isact, .orb and @keyframes sbpl, .pz, .tm and .tm select. */
+    .tgl select{flex:none;background:#0d1124;color:#F2F4FA;border:1px solid rgba(255,255,255,.15);border-radius:8px;height:30px;font-family:inherit;font-weight:700;font-size:12px}
+    .tgl select:disabled{opacity:.5}
     .gs{position:fixed;inset:0;z-index:9000}
     .gs[hidden]{display:none}
     .gs .bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
@@ -146,7 +133,6 @@
     .gs .sv{width:100%;height:44px;margin-top:14px;border-radius:22px;border:0;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
     .gs .sv:disabled{opacity:.6;cursor:default}
     .gs .state{margin:10px 0 0}
-    @media (prefers-reduced-motion:reduce){.orb{animation:none}}
     @media (prefers-reduced-motion:reduce){.tg2::after,.tst{transition:none}}
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
@@ -164,17 +150,13 @@
   <div class="lx">
     <header class="hero"><h1 class="hero-title">HQ</h1></header>
 
-    <!-- SB 2026-12-21: the Freedom, Connections and Activate segments above Lessons and Settings (spec-15). One view shows
-         at a time; ?view=freedom|connections|activate|lessons|settings opens that one. BEFORE: only Lessons and Settings. -->
-    <div class="seg3" id="bseg" role="group" aria-label="Freedom, Connections or Activate">
-      <button type="button" aria-pressed="false" data-v="freedom">Freedom</button>
-      <button type="button" aria-pressed="false" data-v="connections">Connections</button>
-      <button type="button" aria-pressed="false" data-v="activate">Activate</button>
-    </div>
-
-    <div class="seg2" id="aseg" role="group" aria-label="Lessons or Settings">
+    <!-- ACT 2026-12-22: one segment row, Lessons, Settings, Freedom, Connections; ?view= opens that one and ?view=activate opens
+         Settings. BEFORE: SB's second row (Freedom, Connections, Activate) above this Lessons / Settings row. -->
+    <div class="seg2" id="aseg" role="group" aria-label="Lessons, Settings, Freedom or Connections">
       <button type="button" aria-pressed="true" data-a="lessons">Lessons</button>
       <button type="button" aria-pressed="false" data-a="settings">Settings</button>
+      <button type="button" aria-pressed="false" data-a="freedom">Freedom</button>
+      <button type="button" aria-pressed="false" data-a="connections">Connections</button>
     </div>
 
     <section id="lessons">
@@ -187,6 +169,12 @@
 
     <section id="settings" hidden>
       <div class="sh2"><i></i>Termaximus and your council</div>
+      <!-- ACT 2026-12-22: Council active, Morning brief, Alerts and Phone notifications, in the style of the two switches here.
+           BEFORE: they were on SB's Activate screen (Pause, the brief row, Alerts, Phone notifications). -->
+      <div class="tgl"><span class="cp"><b id="swActiveLabel">Council active</b><small>Your council works every day: Termaximus briefs you each morning and alerts you when something needs you. Off pauses all of it. You approve every action.</small></span><span id="swActive"></span></div>
+      <div class="tgl"><span class="cp"><b id="briefLabel">Morning brief</b><small>A short note from Termaximus on what happened overnight, at this time where you are.</small></span><select id="briefTime" aria-labelledby="briefLabel"><option value="06:00">6:00 AM</option><option value="07:00">7:00 AM</option><option value="08:00">8:00 AM</option><option value="off">Off</option></select></div>
+      <div class="tgl"><span class="cp"><b id="swAlertsLabel">Alerts</b><small>When something needs you: a broken connection, a hot lead, a stalled goal.</small></span><span id="swAlerts"></span></div>
+      <div class="tgl"><span class="cp"><b id="swPushLabel">Phone notifications</b><small id="pushSmall">Brief and alerts on your phone's lock screen.</small></span><span id="swPush"></span></div>
       <div class="tgl"><span class="cp"><b id="swReviewsLabel">Self-reviews</b><small>Each week and each month, your council reviews its own results and writes you a short report. Reports only: nothing changes without you.</small></span><span id="swReviews"></span></div>
       <div class="tgl"><span class="cp"><b id="swAutonomyLabel">Analytics autonomy</b><small>Agents may apply small, proven improvements from your analytics on their own (like the lessons above), each one with Undo.</small></span><span id="swAutonomy"></span></div>
       <p class="state" id="settingsNote" role="status"></p>
@@ -203,22 +191,7 @@
       <div id="connList" aria-live="polite"><p class="state">Loading your connections...</p></div>
     </section>
 
-    <section id="activate" hidden>
-      <div id="actBody">
-        <div class="pre">
-          <div class="sh2"><i></i>Activate BizForce</div>
-          <div class="fz ready" id="readyList"><p class="state">Loading...</p></div>
-          <button type="button" class="actb" id="actBtn">ACTIVATE BIZFORCE</button>
-          <p class="small" style="margin-top:10px">Once active, your council works every day, Termaximus briefs you each morning and alerts you when something needs you.</p>
-        </div>
-        <div class="active"><div class="orb" aria-hidden="true"></div><h3>BIZFORCE ACTIVE</h3><p>Your council is working. You approve every action.</p><button type="button" class="pz" id="pauseBtn">Pause</button></div>
-      </div>
-      <div class="sh2" style="margin-top:16px"><i></i>How Termaximus reaches you</div>
-      <div class="tm"><span id="briefLabel">Morning brief</span><select id="briefTime" aria-labelledby="briefLabel"><option value="06:00">6:00 AM</option><option value="07:00">7:00 AM</option><option value="08:00">8:00 AM</option><option value="off">Off</option></select></div>
-      <div class="tgl"><span class="cp"><b id="swAlertsLabel">Alerts</b><small>When something needs you: a broken connection, a hot lead, a stalled goal.</small></span><span id="swAlerts"></span></div>
-      <div class="tgl"><span class="cp"><b id="swPushLabel">Phone notifications</b><small>Brief and alerts on your phone's lock screen.</small></span><span id="swPush"></span></div>
-      <p class="state" id="actNote" role="status"></p>
-    </section>
+    <!-- ACT 2026-12-22: the Activate screen removed (not approved); its settings are rows in Settings. BEFORE: <section id="activate">. -->
   </div>
 </div>
 <div class="tst" id="tst" role="status" aria-live="polite"></div>
@@ -230,6 +203,8 @@
     <h4><span id="gsT">Add a goal</span><button type="button" data-gx id="gsX" aria-label="Close">&times;</button></h4>
     <div id="gsGoal"><label for="gName">Goal</label><input id="gName" maxlength="120" placeholder="e.g. Book to 50 copies a month"><div class="row2"><div><label for="gTarget">Target</label><input id="gTarget" inputmode="decimal" placeholder="$ or number"></div><div><label for="gBy">By</label><input id="gBy" type="date"></div></div></div>
     <div id="gsFree" hidden><label for="fIn">Your freedom number (each month)</label><input id="fIn" inputmode="decimal" placeholder="6200"></div>
+    <!-- ACT 2026-12-22: Update progress, for a goal you track yourself (a manual goal). BEFORE: none. -->
+    <div id="gsProg" hidden><label for="pIn">Progress so far</label><input id="pIn" inputmode="decimal"></div>
     <p class="state" id="gsNote" role="status"></p>
     <button type="button" class="sv" id="gSave">Save</button>
   </div>
@@ -259,9 +234,9 @@ function toast(m) {
   e._t = setTimeout(function () { e.classList.remove("on"); }, 1600);
 }
 
-/* ── the Lessons / Settings segment ──
+/* ── the segment row ──
    SB 2026-12-21: one view at a time across both segment rows (sbShowView, below). BEFORE: this click pressed its own
-   button and showed Lessons or Settings only. */
+   button and showed Lessons or Settings only. ACT 2026-12-22: one row of four. BEFORE: two rows. */
 Array.prototype.forEach.call(document.querySelectorAll("#aseg button"), function (b) {
   b.addEventListener("click", function () { sbShowView(b.getAttribute("data-a")); });
 });
@@ -501,6 +476,7 @@ function renderSwitch(key, saving) {
   host.appendChild(b);
 }
 function loadSettings() {
+  sbLoadActivation();   // ACT 2026-12-22: Council active, Morning brief, Alerts, Phone notifications. BEFORE: on Activate.
   Object.keys(SWITCHES).forEach(function (key) {
     var s = SWITCHES[key];
     renderSwitch(key, false);
@@ -518,24 +494,21 @@ function loadSettings() {
 
 /* ══ SB 2026-12-21: Freedom, Connections and Activate (spec-15). Each view loads when it is first shown. Every text from the
    server is set with textContent. A failed save puts the control back the way it was. BEFORE: none of these. ══ */
-var SB_VIEWS = ["freedom", "connections", "activate", "lessons", "settings"];
+var SB_VIEWS = ["freedom", "connections", "lessons", "settings"];   // ACT 2026-12-22: BEFORE also "activate"
 var sbLoaded = {};
 function sbShowView(view) {
+  if (view === "activate") view = "settings";   // ACT 2026-12-22: the Activate screen's settings are in Settings. BEFORE: its own view.
   if (SB_VIEWS.indexOf(view) === -1) view = "lessons";
-  Array.prototype.forEach.call(document.querySelectorAll("#bseg button, #aseg button"), function (x) {
-    x.setAttribute("aria-pressed", (x.getAttribute("data-v") || x.getAttribute("data-a")) === view ? "true" : "false");
+  Array.prototype.forEach.call(document.querySelectorAll("#aseg button"), function (x) {
+    x.setAttribute("aria-pressed", x.getAttribute("data-a") === view ? "true" : "false");
   });
   SB_VIEWS.forEach(function (v) { document.getElementById(v).hidden = v !== view; });
   if (!sbLoaded[view]) {
     sbLoaded[view] = true;
     if (view === "freedom") sbLoadFreedom();
     if (view === "connections") sbLoadConnections();
-    if (view === "activate") sbLoadActivate();
   }
 }
-Array.prototype.forEach.call(document.querySelectorAll("#bseg button"), function (b) {
-  b.addEventListener("click", function () { sbShowView(b.getAttribute("data-v")); });
-});
 function sbMoney(cents) { return "$" + Math.round(Number(cents) / 100).toLocaleString("en-US"); }
 function sbDay(iso) {
   var d = new Date(String(iso).slice(0, 10) + "T12:00:00Z");
@@ -570,6 +543,15 @@ function sbGoalCard(g) {
   fill.style.width = (g.percent !== null && isFinite(Number(g.percent)) ? Math.max(0, Math.min(100, Number(g.percent))) : 0) + "%";
   bar.appendChild(fill);
   card.appendChild(bar);
+  /* ACT 2026-12-22: a goal you track yourself opens Update progress on a tap (or Enter / Space). BEFORE: no goal opened anything. */
+  if (g.source === "manual" && g.id) {
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+    card.style.cursor = "pointer";
+    card.setAttribute("aria-label", String(g.title || "") + ": update progress");
+    card.addEventListener("click", function () { sbOpenSheet("prog", card, g); });
+    card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sbOpenSheet("prog", card, g); } });
+  }
   return card;
 }
 function sbRenderFreedom(f) {
@@ -580,7 +562,7 @@ function sbRenderFreedom(f) {
   var edit = el("button", "ed", "Edit");
   edit.type = "button";
   edit.id = "edF";
-  edit.addEventListener("click", function () { sbOpenSheet(true, edit); });
+  edit.addEventListener("click", function () { sbOpenSheet("free", edit); });
   fz.appendChild(edit);
   fz.appendChild(el("div", "lb", "YOUR FREEDOM NUMBER"));
   fz.appendChild(el("div", "big", f.freedom_cents !== null ? sbMoney(f.freedom_cents) + " a month" : "Not set yet"));
@@ -627,7 +609,7 @@ function sbRenderFreedom(f) {
   var add = el("button", "addg", "Add a goal");
   add.type = "button";
   add.id = "addG";
-  add.addEventListener("click", function () { sbOpenSheet(false, add); });
+  add.addEventListener("click", function () { sbOpenSheet("goal", add); });
   host.appendChild(add);
 }
 function sbLoadFreedom() {
@@ -644,21 +626,28 @@ function sbLoadFreedom() {
     });
 }
 
-/* ── the sheet: Add a goal, or the freedom number ── */
+/* ── the sheet: Add a goal, the freedom number, or Update progress ──
+   ACT 2026-12-22: a third mode, "prog" (Update progress, one field). BEFORE: sbOpenSheet(free, from), two modes. */
 var sbSheetFrom = null;
 var sbSheetFree = false;
-function sbOpenSheet(free, from) {
-  sbSheetFree = !!free;
+var sbSheetMode = "goal";
+var sbSheetGoal = null;
+function sbOpenSheet(mode, from, goal) {
+  sbSheetMode = mode === "free" || mode === "prog" ? mode : "goal";
+  sbSheetFree = sbSheetMode === "free";
+  sbSheetGoal = sbSheetMode === "prog" ? goal : null;
   sbSheetFrom = from || null;
-  document.getElementById("gsGoal").hidden = sbSheetFree;
-  document.getElementById("gsFree").hidden = !sbSheetFree;
-  document.getElementById("gsT").textContent = sbSheetFree ? "Your freedom number" : "Add a goal";
+  document.getElementById("gsGoal").hidden = sbSheetMode !== "goal";
+  document.getElementById("gsFree").hidden = sbSheetMode !== "free";
+  document.getElementById("gsProg").hidden = sbSheetMode !== "prog";
+  document.getElementById("gsT").textContent = sbSheetMode === "free" ? "Your freedom number" : sbSheetMode === "prog" ? "Update progress" : "Add a goal";
   var note = document.getElementById("gsNote");
   note.textContent = ""; note.className = "state";
-  if (sbSheetFree) document.getElementById("fIn").value = sbFreedom && sbFreedom.freedom_cents !== null ? String(Math.round(sbFreedom.freedom_cents / 100)) : "";
+  if (sbSheetMode === "free") document.getElementById("fIn").value = sbFreedom && sbFreedom.freedom_cents !== null ? String(Math.round(sbFreedom.freedom_cents / 100)) : "";
+  else if (sbSheetMode === "prog") document.getElementById("pIn").value = goal && goal.progress !== null && goal.progress !== undefined && isFinite(Number(goal.progress)) ? String(goal.progress) : "";
   else { document.getElementById("gName").value = ""; document.getElementById("gTarget").value = ""; document.getElementById("gBy").value = ""; }
   document.getElementById("gs").hidden = false;
-  setTimeout(function () { var f = document.getElementById(sbSheetFree ? "fIn" : "gName"); if (f && !document.getElementById("gs").hidden) f.focus(); }, 30);
+  setTimeout(function () { var f = document.getElementById(sbSheetMode === "free" ? "fIn" : sbSheetMode === "prog" ? "pIn" : "gName"); if (f && !document.getElementById("gs").hidden) f.focus(); }, 30);
 }
 function sbCloseSheet() {
   var gs = document.getElementById("gs");
@@ -682,7 +671,14 @@ function sbNumber(text) {
 document.getElementById("gSave").addEventListener("click", function () {
   var save = document.getElementById("gSave");
   var req;
-  if (sbSheetFree) {
+  if (sbSheetMode === "prog") {
+    // ACT 2026-12-22: Update progress saves manual_progress, 0 or more. BEFORE: no such save.
+    var rawProg = document.getElementById("pIn").value.replace(/[$,\s]/g, "");
+    var prog = rawProg === "" ? NaN : Number(rawProg);
+    if (!isFinite(prog) || prog < 0) return sbSheetError("Type a number of 0 or more.");
+    if (!sbSheetGoal || !sbSheetGoal.id) return sbSheetError("That goal was not found.");
+    req = api("/api/goals/" + encodeURIComponent(sbSheetGoal.id), { method: "PUT", body: { manual_progress: Math.round(prog * 100) / 100 } });
+  } else if (sbSheetFree) {
     var dollars = sbNumber(document.getElementById("fIn").value);
     if (dollars === null) return sbSheetError("Type a number of dollars above 0.");
     req = api("/api/freedom", { method: "PUT", body: { freedom_cents: Math.round(dollars * 100) } });
@@ -793,44 +789,60 @@ function sbRunCheck() {
 }
 document.getElementById("runC").addEventListener("click", sbRunCheck);
 
-/* ── Activate ── */
+/* ── Council active, Morning brief, Alerts, Phone notifications (Settings) ──
+   ACT 2026-12-22: these four are Settings rows, in the switches' style; Council active is PUT /api/activation { active }, and
+   Off pauses every proactive job (as SB built it). BEFORE: SB's Activate screen, with its readiness list, ACTIVATE BIZFORCE and
+   Pause (sbReadyItem, sbRenderReadiness, sbLoadActivate, sbSetActive), removed with it. */
 var sbAct = null;
-function sbReadyItem(ok, title, small) {
-  var d = el("div");
-  var mark = el("i", ok ? null : "a", ok ? "✓" : "!");
-  mark.setAttribute("aria-hidden", "true");
-  d.appendChild(mark);
-  var s = el("span", null, title);
-  s.appendChild(el("small", null, small));
-  d.appendChild(s);
-  return d;
-}
-function sbRenderReadiness(r) {
-  var host = document.getElementById("readyList");
-  host.textContent = "";
-  if (r.freedom_set === true) host.appendChild(sbReadyItem(true, "Freedom number set", sbMoney(r.freedom_cents) + " a month"));
-  else host.appendChild(sbReadyItem(false, r.freedom_set === false ? "Freedom number not set" : "Freedom number", r.freedom_set === false ? "Set it on Freedom." : "Could not be read just now."));
-  if (r.council && r.council.enabled > 0) {
-    var names = r.council.agents.map(agentName);
-    var shown = names.slice(0, 4).join(", ") + (names.length > 4 ? " and " + (names.length - 4) + " more" : "");
-    host.appendChild(sbReadyItem(true, "Council chosen", shown));
-  } else host.appendChild(sbReadyItem(false, r.council ? "No council agents on yet" : "Council", r.council ? "Turn agents on in HQ." : "Could not be read just now."));
-  var c = r.connections;
-  if (c && c.total > 0) host.appendChild(sbReadyItem(c.healthy === c.total, c.healthy + " of " + c.total + " connections healthy", c.healthy === c.total ? "Everything is answering." : "Fix the others on Connections for full power. You can activate now."));
-  else host.appendChild(sbReadyItem(false, c ? "No connections checked yet" : "Connections", c ? "Run the check on Connections. You can activate now." : "Could not be read just now."));
-  host.appendChild(sbReadyItem(true, "You approve every action", "Nothing goes out without you"));
-}
 function sbActNote(text, error) {
-  var n = document.getElementById("actNote");
+  var n = document.getElementById("settingsNote");   // ACT 2026-12-22: BEFORE actNote, on the Activate screen
   n.textContent = text || ""; n.className = "state" + (error ? " error" : "");
 }
 function sbPaintActivation() {
-  document.getElementById("actBody").classList.toggle("isact", sbAct.active === true);
-  document.getElementById("briefTime").value = sbAct.brief_time;
+  var brief = document.getElementById("briefTime");
+  brief.disabled = false;
+  brief.value = sbAct.brief_time;
+  sbSwitch("swActive", "swActiveLabel", sbAct.active === true, function (next) {
+    var body = { active: next };
+    if (next) { try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) body.timezone = String(tz).slice(0, 64); } catch (e) { /* the saved zone stays */ } }
+    return sbPutActivation(body).then(function () { toast(next ? "BizForce is active" : "Paused. Your council is resting."); });
+  });
   sbSwitch("swAlerts", "swAlertsLabel", sbAct.alerts === true, function (next) { return sbPutActivation({ alerts: next }); });
+  /* ACT 2026-12-22: an iPhone that has not added BizForce to the Home Screen cannot get notifications: one line, no switch. */
+  if (sbIphoneNotInstalled()) {
+    document.getElementById("pushSmall").textContent = "On iPhone, add BizForce to your Home Screen first: Share, then Add to Home Screen.";
+    document.getElementById("swPush").textContent = "";
+    return;
+  }
   sbSwitch("swPush", "swPushLabel", sbAct.push === true, function (next) {
     return (next ? sbSubscribePush() : Promise.resolve()).then(function () { return sbPutActivation({ push: next }); });
   });
+}
+function sbIphoneNotInstalled() {
+  var ua = String(navigator.userAgent || "");
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var installed = navigator.standalone === true || (!!window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  return ios && !installed;
+}
+function sbUnknownSetting(hostId) {
+  var host = document.getElementById(hostId);
+  host.textContent = "";
+  var dash = el("span", "tg-unknown", "-");
+  dash.setAttribute("aria-label", "Unknown");
+  host.appendChild(dash);
+}
+function sbLoadActivation() {
+  ["swActive", "swAlerts", "swPush"].forEach(sbUnknownSetting);
+  document.getElementById("briefTime").disabled = true;
+  api("/api/activation").then(sbJson)
+    .then(function (res) {
+      if (!res.ok || !res.d || !res.d.activation) throw new Error(res.d && res.d.error ? res.d.error : "HTTP " + res.status);
+      sbAct = res.d.activation;
+      sbPaintActivation();
+    })
+    .catch(function () {
+      sbActNote("A setting could not be read just now, so it shows a dash. Reload the page to try again.", true);
+    });
 }
 function sbPutActivation(body) {
   return api("/api/activation", { method: "PUT", body: body }).then(sbJson).then(function (res) {
@@ -897,39 +909,6 @@ function sbSubscribePush() {
     })
     .then(function (r) { if (!r.ok) throw new Error("Phone notifications could not be turned on just now."); });
 }
-function sbLoadActivate() {
-  api("/api/activation").then(sbJson)
-    .then(function (res) {
-      if (!res.ok || !res.d || !res.d.activation) throw new Error(res.d && res.d.error ? res.d.error : "HTTP " + res.status);
-      sbAct = res.d.activation;
-      sbRenderReadiness(res.d.readiness || {});
-      sbPaintActivation();
-    })
-    .catch(function (e) {
-      var host = document.getElementById("readyList");
-      host.textContent = "";
-      host.appendChild(sbStateEl(e && /not available/.test(String(e.message)) ? String(e.message) : "Activate could not be loaded just now. Reload the page to try again.", true));
-      document.getElementById("actBtn").disabled = true;
-      sbLoaded.activate = false;
-    });
-}
-function sbSetActive(on) {
-  var btn = document.getElementById(on ? "actBtn" : "pauseBtn");
-  btn.disabled = true;
-  var body = { active: on };
-  if (on) { try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) body.timezone = String(tz).slice(0, 64); } catch (e) { /* the saved zone stays */ } }
-  sbPutActivation(body)
-    .then(function () {
-      btn.disabled = false;
-      sbPaintActivation();
-      toast(on ? "BizForce is active" : "Paused. Your council is resting.");
-      var focusTo = document.getElementById(on ? "pauseBtn" : "actBtn");
-      if (focusTo) focusTo.focus({ preventScroll: true });
-    })
-    .catch(function (e) { btn.disabled = false; toast(e && e.message ? String(e.message) : "That did not save. Try again."); });
-}
-document.getElementById("actBtn").addEventListener("click", function () { sbSetActive(true); });
-document.getElementById("pauseBtn").addEventListener("click", function () { sbSetActive(false); });
 document.getElementById("briefTime").addEventListener("change", function () {
   var sel = document.getElementById("briefTime");
   var before = sbAct ? sbAct.brief_time : "07:00";

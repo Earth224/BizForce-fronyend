@@ -628,13 +628,8 @@
   <p>What your council learned from your real results, with Undo.</p>
   <a href="/lessons.html" class="bf-btn" onclick="event.stopPropagation()">Open Lessons</a>
 </div>
-<!-- SB 2026-12-21: the Freedom card (lessons.html?view=freedom), directly after Lessons, the same shape as its neighbours. BEFORE: Lessons was followed by Integrations. -->
-<div class="bf-feature-card card bf-card" data-card="freedom" onclick="window.location.href='/lessons.html?view=freedom'" style="cursor:pointer">
-  <div class="bf-neon-icon bf-hq-icon bf-card-icon" style="--bf-icon-stroke:var(--bf-accent-b, #a855f7);border-color:rgba(var(--bf-accent-b-rgb, 168,85,247),.45);box-shadow:0 0 24px rgba(var(--bf-accent-b-rgb, 168,85,247),.15);" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
-  <h3>Freedom</h3>
-  <p>Your freedom number, what you make now and your goals.</p>
-  <a href="/lessons.html?view=freedom" class="bf-btn" onclick="event.stopPropagation()">Open Freedom</a>
-</div>
+<!-- ACT 2026-12-22: the Freedom card removed (not in any approved design); the Activate card's step 8 opens lessons.html?view=freedom.
+     BEFORE: SB's Freedom card and its Open Freedom link sat here, after Lessons. -->
 <div class="bf-feature-card card bf-card" data-card="integrations" onclick="window.location.href='/integrations.html'" style="cursor:pointer">
   <div class="bf-neon-icon bf-hq-icon bf-card-icon integrations" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
   <h3>Integrations</h3>
@@ -1249,6 +1244,274 @@ if (bizNameEl && bizNameEl.textContent === "Loading...") {
       });
   }
 }
+</script>
+<!-- ACT 2026-12-22: the ACTIVATE BIZFORCE card, directly above Business Profile on phone and desktop, from the owner's approved
+     spec-16a (style A, the ring) and, at 100 percent, spec-16b (the ring fills, the light-ring burst, BIZFORCE ACTIVE). The
+     mock-ups' classes, colours, sizes, motion and words, scoped to this section; the page's own font; the card at the section's
+     width (the mock-up's phone-frame margins left out). Every number comes from GET /api/activation/progress, measured; a
+     dash when unknown. Ask Termaximus, Do it, Why? and Fix it open the Oracle with the question in its box (oracle.html?ask=):
+     the Termaximus Guide has no way to be opened with a message. Two names differ from the mock-ups: the keyframes are
+     actBlink, actSpin, actFi and actPu (global names), and an unknown chip is grey (.ck.unk), never green. BEFORE: none. -->
+<style>
+  #activateSection{--cy:#22D3EE;--bl:#4F7BFF;--vi:#7C5CFF;--gr:#4ADEB0;--ink:#F2F4FA;--txt:#A3ACCB;--mut:#7D86A6;--bd:rgba(34,211,238,.22);padding-bottom:0}
+  #activateSection[hidden]{display:none}
+  #activateSection *{box-sizing:border-box;min-width:0}
+  #activateSection button{font:inherit;color:inherit;cursor:pointer}
+  #activateSection .card{margin:0;border-radius:24px;border:1px solid var(--bd);background:linear-gradient(180deg,rgba(14,20,48,.92),rgba(9,12,32,.95));padding:16px;color:var(--ink);line-height:1.5}
+  #activateSection .row{display:flex;gap:14px;align-items:center}
+  #activateSection .t{font-weight:800;font-size:14px;line-height:normal;letter-spacing:.12em}
+  #activateSection .sub{font-size:13px;color:var(--txt);line-height:1.4}
+  #activateSection .act{position:relative;overflow:hidden}
+  #activateSection .act::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 100% 0,rgba(124,92,255,.14),transparent 60%);pointer-events:none}
+  #activateSection .ah{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  #activateSection .ah .t{background:linear-gradient(90deg,#22D3EE,#7B6CF6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #activateSection .cnt{font-weight:700;font-size:12px;line-height:normal;color:var(--txt)}
+  #activateSection .next{margin-top:12px;padding:12px;border-radius:16px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.05)}
+  #activateSection .next .k{font-weight:800;font-size:10px;line-height:normal;letter-spacing:.14em;color:var(--cy)}
+  #activateSection .next b{display:block;font-size:15px;margin:2px 0}
+  #activateSection .btns{display:flex;gap:8px;margin-top:10px}
+  #activateSection .gbtn{flex:1;height:40px;border-radius:20px;border:0;background:linear-gradient(90deg,var(--cy),var(--bl),var(--vi));color:#05070F;font-weight:800;font-size:13px;line-height:normal}
+  #activateSection .gbtn:disabled{opacity:.6;cursor:default}
+  #activateSection .obtn{flex:1;height:40px;border-radius:20px;border:1px solid rgba(124,108,246,.5);background:#05060f;font-weight:700;font-size:12.5px;line-height:normal;color:#B9AEFF}
+  #activateSection .toggle{width:100%;margin-top:10px;height:34px;border:0;background:none;font-weight:700;font-size:12.5px;line-height:normal;color:var(--cy)}
+  #activateSection .steps{display:none;margin-top:6px}
+  #activateSection .steps.on{display:block}
+  #activateSection .st{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:13.5px}
+  #activateSection .st:first-child{border-top:0}
+  #activateSection .dot{width:22px;height:22px;border-radius:11px;flex:none;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.22)}
+  #activateSection .done .dot{border:0;background:linear-gradient(135deg,var(--gr),var(--cy))}
+  #activateSection .done .dot::after{content:"";width:8px;height:4px;border:2px solid #05070F;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+  #activateSection .cur .dot{border-color:var(--cy);box-shadow:0 0 10px rgba(34,211,238,.6)}
+  #activateSection .done .lbl{color:var(--mut)}
+  #activateSection .st .lbl{flex:1}
+  #activateSection .st .go{height:28px;padding:0 12px;border-radius:14px;border:1px solid rgba(34,211,238,.4);background:none;font-weight:700;font-size:11.5px;line-height:normal;color:var(--cy)}
+  #activateSection .done .go{display:none}
+  #activateSection .ring{position:relative;width:86px;height:86px;flex:none}
+  #activateSection .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  #activateSection .ring b{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:20px;line-height:normal}
+  #activateSection .live{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;border:1px solid rgba(74,222,176,.45);font-weight:800;font-size:10px;line-height:normal;letter-spacing:.12em;color:var(--gr)}
+  #activateSection .live i{width:7px;height:7px;border-radius:4px;background:var(--gr);box-shadow:0 0 8px var(--gr);animation:actBlink 1.6s ease-in-out infinite}
+  @keyframes actBlink{50%{opacity:.35}}
+  #activateSection .sphere{position:relative;width:150px;height:150px;margin:8px auto 4px}
+  #activateSection .sphere svg{position:absolute;inset:0;width:100%;height:100%}
+  #activateSection .orbit{animation:actSpin 24s linear infinite;transform-origin:75px 75px}
+  @keyframes actSpin{to{transform:rotate(360deg)}}
+  #activateSection .core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #activateSection .core b{font-weight:900;font-size:34px;line-height:1;background:linear-gradient(90deg,#22D3EE,#7B6CF6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #activateSection .core span{font-weight:700;font-size:8px;line-height:normal;letter-spacing:.1em;color:var(--txt);margin-top:4px}
+  #activateSection .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  #activateSection .stats div{padding:9px 4px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);text-align:center;font-size:10.5px;color:var(--mut)}
+  #activateSection .stats b{display:block;font-size:17px;color:var(--ink)}
+  #activateSection .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  #activateSection .ck{height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(74,222,176,.4);background:none;font-weight:700;font-size:11px;line-height:normal;color:#BFF3E2;display:inline-flex;align-items:center;gap:6px}
+  #activateSection .ck i{width:6px;height:6px;border-radius:3px;background:var(--gr)}
+  #activateSection .ck.bad{border-color:rgba(255,107,129,.6);color:#ffc2cc}
+  #activateSection .ck.bad i{background:#ff6b81;box-shadow:0 0 6px #ff6b81}
+  #activateSection .ck.unk{border-color:rgba(255,255,255,.18);color:var(--mut)}
+  #activateSection .ck.unk i{background:var(--mut)}
+  #activateSection .alert{display:none;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,107,129,.5);background:rgba(255,107,129,.07);font-size:13px;color:#ffd6dc}
+  #activateSection .alert.on{display:block}
+  #activateSection .alert button{margin-top:8px;height:32px;padding:0 14px;border-radius:16px;border:0;background:linear-gradient(90deg,var(--cy),var(--bl),var(--vi));color:#05070F;font-weight:800;font-size:12px;line-height:normal}
+  #activateSection .burst{position:absolute;inset:0;pointer-events:none;z-index:3}
+  #activateSection .fadein{animation:actFi .7s ease-out both}
+  @keyframes actFi{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#activateSection *,#activateSection *::before,#activateSection *::after{animation:none!important;transition:none!important}}
+</style>
+<section id="activateSection" class="bf-section" aria-label="Activate BizForce" hidden>
+  <div class="card act" id="bfAct" aria-live="polite"></div>
+</section>
+<script>
+(function () {
+  var section = document.getElementById("activateSection");
+  var card = document.getElementById("bfAct");
+  var token = localStorage.getItem("bf_token");
+  if (!section || !card || !token) return;
+  var ACT_SUBS = {
+    profile: "Tell Termaximus what you sell and who you serve.",
+    store: "Shopify, Etsy, Amazon or your own site, so agents can see products and orders.",
+    socials: "Instagram, TikTok, YouTube, Facebook, Bluesky, Mastodon.",
+    payments: "Stripe and BizCash, so you can get paid inside BizForce.",
+    product: "Something people can buy today.",
+    post: "Your first video or photo on BizForce.",
+    email: "So the AI Mailbox can answer and follow up for you.",
+    goal: "Termaximus tracks your progress against it every week.",
+    agents: "Sales, SEO, Content, Leads and the rest start working."
+  };
+  var CHIP_NAMES = [["store", "Store"], ["socials", "Socials"], ["payments", "Payments"], ["email", "Email"], ["agents", null]];
+  var RING_C = 2 * Math.PI * 36;
+  var state = { data: null, open: false, busy: false, shown: null, note: "" };
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function memberKey() {
+    try { var u = JSON.parse(localStorage.getItem("bf_user") || "null"); return String((u && (u.id || u.user_id)) || "me"); } catch (e) { return "me"; }
+  }
+  /* The burst plays once per member on this device: bf_act_burst holds the ids that have seen it. */
+  function burstSeen() {
+    try { var seen = JSON.parse(localStorage.getItem("bf_act_burst") || "[]"); return Array.isArray(seen) && seen.indexOf(memberKey()) !== -1; } catch (e) { return false; }
+  }
+  function markBurstSeen() {
+    try {
+      var seen = JSON.parse(localStorage.getItem("bf_act_burst") || "[]");
+      if (!Array.isArray(seen)) seen = [];
+      if (seen.indexOf(memberKey()) === -1) seen.push(memberKey());
+      localStorage.setItem("bf_act_burst", JSON.stringify(seen.slice(-20)));
+    } catch (e) { /* private mode: it may play again, nothing breaks */ }
+  }
+  function askTermaximus(text) { window.location.href = "/oracle.html?ask=" + encodeURIComponent(text); }
+  function lowerFirst(s) { s = String(s || ""); return s.charAt(0).toLowerCase() + s.slice(1); }
+  function money(cents) { return "$" + Math.round(Number(cents) / 100).toLocaleString("en-US"); }
+  function current(d) { for (var i = 0; i < d.steps.length; i++) if (!d.steps[i].done) return i; return -1; }
+
+  function ringHtml(p, slow) {
+    return '<div class="ring"><svg viewBox="0 0 86 86"><defs><linearGradient id="rgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ADEB0"/><stop offset=".5" stop-color="#22D3EE"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient></defs>' +
+      '<circle cx="43" cy="43" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle id="actArc" cx="43" cy="43" r="36" fill="none" stroke="url(#rgA)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + RING_C +
+      '" stroke-dashoffset="' + (RING_C * (1 - p / 100)) + '" style="transition:stroke-dashoffset ' + (slow ? "1s ease-out" : ".6s") + '"/></svg><b id="actPct">' + p + '%</b></div>';
+  }
+  function setupHtml(d, p) {
+    var n = d.done_count, cur = current(d), left = d.steps.length - n;
+    var sub = left === 1 && cur !== -1 ? "One step left: " + lowerFirst(d.steps[cur].label) + "." : "Finish setup so Termaximus and all 18 agents can work your business and start making money.";
+    var h = '<div class="ah"><span class="t">ACTIVATE BIZFORCE</span><span class="cnt">' + n + ' of ' + d.steps.length + ' steps</span></div>' +
+      '<div class="row" style="margin-top:6px">' + ringHtml(p, p === 100) + '<div><div style="font-weight:700;font-size:15px;line-height:normal">Your business is <span id="actPctLine">' + p + '</span>% connected</div><div class="sub">' + esc(sub) + '</div></div></div>';
+    if (cur !== -1) {
+      var s = d.steps[cur];
+      h += '<div class="next"><span class="k">NEXT STEP</span><b>' + esc(s.label) + '</b><span class="sub">' + esc(ACT_SUBS[s.key] || "") + '</span>' +
+        '<div class="btns"><button type="button" class="gbtn" data-act="go" data-key="' + esc(s.key) + '"' + (state.busy ? " disabled" : "") + '>Do it now</button><button type="button" class="obtn" data-act="ask" data-key="' + esc(s.key) + '">Ask Termaximus</button></div>' +
+        (state.note ? '<div class="sub" role="status" style="margin-top:8px;color:#ffc2cc">' + esc(state.note) + '</div>' : '') + '</div>';
+    }
+    h += '<div class="steps' + (state.open ? " on" : "") + '" id="actSteps">' + d.steps.map(function (st, i) {
+      return '<div class="st ' + (st.done ? "done" : i === cur ? "cur" : "") + '"><span class="dot"></span><span class="lbl">' + esc(st.label) + '</span><button type="button" class="go" data-act="go" data-key="' + esc(st.key) + '">Do it now</button></div>';
+    }).join("") + '</div><button type="button" class="toggle" data-act="toggle" aria-expanded="' + (state.open ? "true" : "false") + '" aria-controls="actSteps">' + (state.open ? "Hide steps" : "All steps") + '</button>';
+    return h;
+  }
+  function activeHtml(d) {
+    var on = Number(d.agents_on) || 0, dots = "";
+    for (var i = 0; i < 18; i++) {
+      var a = i / 18 * Math.PI * 2, x = 75 + Math.cos(a) * 66, y = 75 + Math.sin(a) * 66;
+      dots += i < on
+        ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.2" fill="' + (i % 3 ? "#22D3EE" : "#7C5CFF") + '"><animate attributeName="opacity" values="1;.4;1" dur="' + (1.6 + i % 5 * .3).toFixed(1) + 's" repeatCount="indefinite"/></circle>'
+        : '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.2" fill="rgba(255,255,255,.14)"/>';
+    }
+    var st = d.stats || {}, dash = "-";
+    var h = '<div class="fadein"><div class="ah"><span class="t">BIZFORCE ACTIVE</span>' + (d.active ? '<span class="live"><i></i>LIVE</span>' : '') + '</div>' +
+      '<div class="sphere"><svg viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="rgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ADEB0"/><stop offset=".5" stop-color="#22D3EE"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient><radialGradient id="cg"><stop offset="0" stop-color="rgba(34,211,238,.25)"/><stop offset="1" stop-color="rgba(34,211,238,0)"/></radialGradient></defs>' +
+      '<circle cx="75" cy="75" r="56" fill="url(#cg)"/><circle cx="75" cy="75" r="50" fill="none" stroke="url(#rgF)" stroke-width="6"/><circle cx="75" cy="75" r="66" fill="none" stroke="rgba(255,255,255,.07)"/><g class="orbit">' + dots + '</g></svg>' +
+      '<div class="core"><b>' + on + '</b><span>AGENTS WORKING</span></div></div>' +
+      '<div class="stats"><div><b>' + (st.actions_today == null ? dash : Number(st.actions_today).toLocaleString("en-US")) + '</b>Actions today</div><div><b>' + (st.leads_week == null ? dash : Number(st.leads_week).toLocaleString("en-US")) + '</b>Leads found</div><div><b>' + (st.revenue_week_cents == null ? dash : money(st.revenue_week_cents)) + '</b>Revenue this week</div></div>';
+    if (d.next_best_move) {
+      h += '<div class="next"><span class="k">TERMAXIMUS: NEXT BEST MOVE</span><b>' + esc(d.next_best_move.text) + '</b>' + (d.next_best_move.why ? '<span class="sub">' + esc(d.next_best_move.why) + '</span>' : '') +
+        '<div class="btns"><button type="button" class="gbtn" data-act="doit">Do it</button><button type="button" class="obtn" data-act="why">Why?</button></div></div>';
+    }
+    var chips = d.chips || {};
+    h += '<div class="chips">' + CHIP_NAMES.map(function (c) {
+      var v = chips[c[0]], cls = v === "ok" ? "ck" : v === "bad" ? "ck bad" : "ck unk";
+      return '<button type="button" class="' + cls + '" data-act="chip"><i></i>' + esc(c[1] || (on + " agents")) + '</button>';
+    }).join("") + '</div>';
+    var broken = Array.isArray(d.broken) ? d.broken : [];
+    if (broken.length) {
+      var b0 = broken[0];
+      h += '<div class="alert on" role="alert"><b>' + esc(b0.service) + (b0.status === "off" ? " disconnected." : " needs reconnecting.") + '</b> ' + esc(b0.detail || "") +
+        (broken.length > 1 ? " " + (broken.length - 1) + " more need" + (broken.length === 2 ? "s" : "") + " a fix." : "") + ' <br><button type="button" data-act="fix">Fix it with Termaximus</button></div>';
+    }
+    return h + '<button type="button" class="toggle" data-act="activity">View agent activity</button></div>';
+  }
+  function paint(d, p) {
+    state.shown = d.percent === 100 && p === undefined ? "active" : "setup";
+    card.innerHTML = state.shown === "active" ? activeHtml(d) : setupHtml(d, p === undefined ? d.percent : p);
+    section.hidden = false;
+  }
+  function burst() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.createElement("canvas"), r = card.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var ring = card.querySelector(".ring");
+    if (!ring || !c.getContext) return;
+    c.className = "burst"; c.width = r.width * dpr; c.height = r.height * dpr; c.style.width = r.width + "px"; c.style.height = r.height + "px";
+    card.appendChild(c);
+    var x = c.getContext("2d"), rr = ring.getBoundingClientRect(), cx = rr.left - r.left + 43, cy = rr.top - r.top + 43, t0 = performance.now();
+    x.scale(dpr, dpr);
+    var col = function (u) { var S = [[34, 211, 238], [79, 123, 255], [124, 92, 255]], v = Math.min(1, u) * 2, j = Math.min(1, Math.floor(v)), f = v - j; return S[j].map(function (q, n) { return Math.round(q + (S[j + 1][n] - q) * f); }); };
+    (function frame(n) {
+      var p = Math.max(0, Math.min(1, (n - t0) / 900));
+      x.clearRect(0, 0, r.width, r.height); x.globalCompositeOperation = "lighter";
+      for (var i = 0; i < 40; i++) { var a0 = i / 40 * Math.PI * 2, a1 = (i + 1) / 40 * Math.PI * 2, rad = 40 + p * 170; x.strokeStyle = "rgba(" + col(i / 39) + "," + (1 - p) * .9 + ")"; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, rad, a0, a1); x.stroke(); }
+      if (p < 1) requestAnimationFrame(frame); else if (c.parentNode) c.parentNode.removeChild(c);
+    })(t0);
+  }
+  /* The ring moves from one percent to the next, as in the mock-ups: the arc slides, the number counts. At 100 the first
+     time for this member: the light-ring burst, then BIZFORCE ACTIVE. */
+  function animate(d, from) {
+    paint(d, from);
+    var arc = document.getElementById("actArc");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (arc) arc.style.strokeDashoffset = RING_C * (1 - d.percent / 100); }); });
+    var v = from, stepBy = Math.max(1, Math.ceil(Math.abs(d.percent - from) / 15)), dir = d.percent >= from ? 1 : -1;
+    var iv = setInterval(function () {
+      v = dir > 0 ? Math.min(d.percent, v + stepBy) : Math.max(d.percent, v - stepBy);
+      var pct = document.getElementById("actPct"), line = document.getElementById("actPctLine");
+      if (pct) pct.textContent = v + "%";
+      if (line) line.textContent = v;
+      if (v !== d.percent) return;
+      clearInterval(iv);
+      if (d.percent === 100) setTimeout(function () { burst(); markBurstSeen(); setTimeout(function () { paint(d); }, 350); }, 250);
+    }, 70);
+  }
+  function show(d) {
+    var before = state.data;
+    state.data = d;
+    if (d.percent === 100 && !burstSeen()) return animate(d, before && before.percent < 100 ? before.percent : Math.round((d.steps.length - 1) / d.steps.length * 100));
+    if (before && before.percent !== d.percent && d.percent < 100) return animate(d, before.percent);
+    paint(d);
+  }
+  function load() {
+    return fetch(API_URL + "/api/activation/progress", { headers: { "Authorization": "Bearer " + token } })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (b) { return { ok: r.ok, b: b }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.b || !Array.isArray(res.b.steps)) throw new Error(res.b && res.b.error ? String(res.b.error) : "");
+        show(res.b);
+      })
+      .catch(function (e) {
+        if (state.data) return;
+        card.innerHTML = '<div class="ah"><span class="t">ACTIVATE BIZFORCE</span></div><div class="sub" style="margin-top:8px">' +
+          esc(e && /not available/.test(e.message) ? e.message : "Your setup progress could not be loaded just now. Reload the page to try again.") + '</div>';
+        section.hidden = false;
+      });
+  }
+  function agentsOn(btn) {
+    if (state.busy) return;
+    state.busy = true; state.note = "";
+    if (btn) btn.disabled = true;
+    fetch(API_URL + "/api/activation/agents-on", { method: "POST", headers: { "Authorization": "Bearer " + token } })
+      .then(function (r) {
+        state.busy = false;
+        if (r.status === 402) state.note = "Switching on the agents needs the All Access subscription. Start it on Billing.";
+        else if (!r.ok) state.note = "The agents could not be switched on just now. Try again.";
+        return load();
+      })
+      .catch(function () { state.busy = false; state.note = "The agents could not be switched on just now. Try again."; if (state.data) paint(state.data); });
+  }
+  card.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-act]") : null;
+    var d = state.data;
+    if (!t || !d) return;
+    var act = t.getAttribute("data-act"), key = t.getAttribute("data-key");
+    var step = d.steps.filter(function (s) { return s.key === key; })[0];
+    if (act === "toggle") { state.open = !state.open; paint(d); var tg = card.querySelector("[data-act=toggle]"); if (tg) tg.focus({ preventScroll: true }); return; }
+    if (act === "go" && step) { if (step.key === "agents") agentsOn(t); else if (step.href) window.location.href = step.href; return; }
+    if (act === "ask" && step) return askTermaximus("Walk me through: " + step.label);
+    if (act === "doit" && d.next_best_move) return askTermaximus("Take me through your next best move: " + d.next_best_move.text);
+    if (act === "why" && d.next_best_move) return askTermaximus("Why is this my next best move: " + d.next_best_move.text + "?");
+    if (act === "fix" && d.broken && d.broken[0]) return askTermaximus("Walk me through fixing my " + d.broken[0].service + " connection.");
+    if (act === "chip") { window.location.href = "/lessons.html?view=connections"; return; }
+    if (act === "activity") window.location.href = "/analytics-dashboard.html";
+  });
+  /* Steps tick off by themselves: read again on return to the page. */
+  var lastRead = 0;
+  function again() { if (Date.now() - lastRead < 5000) return; lastRead = Date.now(); load(); }
+  window.addEventListener("pageshow", function (e) { if (e.persisted) again(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") again(); });
+  lastRead = Date.now();
+  load();
+})();
 </script>
 <section id="businessProfileSection" class="bf-section">
   <div class="bf-collapsible bf-profile-panel bf-summary-card bf-glass-panel bf-card">
