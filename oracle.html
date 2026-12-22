@@ -1868,6 +1868,57 @@
     .sa-tst { position: fixed; left: 50%; top: 70px; transform: translate(-50%, -8px); opacity: 0; z-index: 60; background: #120f24; border: 1px solid rgba(232,196,106,.45); padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 12px; transition: all .25s; pointer-events: none; white-space: nowrap; color: #EBDDB6; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
     .sa-tst.on { opacity: 1; transform: translate(-50%, 0); }
     @media (prefers-reduced-motion: reduce) { .sa-cf { animation: none; } .sa-tst { transition: none; } }
+    /* SB 2026-12-21: STAGE B ON THE ORACLE, from spec-15 (the approved mock-up): the READ chips above an answer (the web
+       chip opens the sources sheet), the NEXT BEST MOVE line, the TERMAXIMUS PROPOSES card (Approve, Change and Send
+       change, Not now), the MORNING BRIEF card and the ALERT cards. The mock-up's colours, sizes, radii and words; the
+       page's own font. BEFORE: none of these. */
+    .sb-reads { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 2px; }
+    .sb-reads span, .sb-reads button { font-family:inherit; font-weight: 700; font-size: 10.5px; letter-spacing: .06em; padding: 4px 9px; border-radius: 9px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #AEB6CC; line-height: 1.4; }
+    .sb-reads button { cursor: pointer; border-color: rgba(232,196,106,.35); color: #EBDDB6; }
+    .sb-nbm { margin: 8px 0 0; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,196,106,.45); background: rgba(232,196,106,.07); display: flex; gap: 10px; align-items: center; }
+    .sb-nbm span { flex: 1; min-width: 0; font-size: 13.5px; color: #F1E6C8; overflow-wrap: anywhere; }
+    .sb-nbm b { font-weight: 800; font-size: 10.5px; letter-spacing: .16em; color: #E8C46A; display: block; }
+    .sb-prop { margin: 10px 0 0; border-radius: 18px; border: 1px solid rgba(232,196,106,.45); background: linear-gradient(160deg, rgba(232,196,106,.10), rgba(255,255,255,.02) 60%); padding: 14px; text-align: left; }
+    .sb-prop .sb-hd { font-weight: 800; font-size: 11px; letter-spacing: .16em; color: #E8C46A; }
+    .sb-prop p { margin: 6px 0 4px; font-size: 14px; color: #ECE4CC; overflow-wrap: anywhere; }
+    .sb-prop small { display: block; font-size: 12px; color: #8A93AD; }
+    .sb-prop .sb-r { display: flex; gap: 8px; margin-top: 12px; }
+    .sb-prop .sb-r button { flex: 1; min-width: 0; height: 38px; border-radius: 19px; border: 1px solid rgba(232,196,106,.3); background: rgba(0,0,0,.3); font-family:inherit; font-weight: 800; font-size: 12.5px; color: #EBDDB6; cursor: pointer; }
+    .sb-prop .sb-r .sb-ap { border: 0; background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); }
+    .sb-prop .sb-r button:disabled { opacity: .6; cursor: default; }
+    .sb-prop .sb-chg { display: none; margin-top: 10px; }
+    .sb-prop.edit .sb-chg { display: block; }
+    .sb-prop .sb-chg input { width: 100%; box-sizing: border-box; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #F2F4FA; padding: 0 10px; font-family:inherit; font-size: 13px; }
+    .sb-prop .sb-st { display: none; margin-top: 10px; font-size: 13px; color: #6CF0BC; }
+    .sb-prop.done .sb-st { display: block; }
+    .sb-prop.done .sb-r, .sb-prop.done .sb-chg { display: none; }
+    .sb-prop.later { opacity: .5; }
+    .sb-prop.later .sb-r, .sb-prop.later .sb-chg { display: none; }
+    .sb-prop.later .sb-st { display: block; color: #8A93AD; }
+    .sb-mb { align-self: stretch; border-radius: 18px; border: 1px solid rgba(232,196,106,.32); background: rgba(10,8,24,.6); padding: 13px 14px; text-align: left; }
+    .sb-mb .sb-hd { display: flex; justify-content: space-between; gap: 8px; }
+    .sb-mb .sb-hd b { font-weight: 800; font-size: 11px; letter-spacing: .16em; color: #E8C46A; }
+    .sb-mb .sb-hd span { font-size: 11px; color: #8A93AD; }
+    .sb-mb ul { margin: 8px 0 0; padding: 0; list-style: none; }
+    .sb-mb li { display: flex; gap: 9px; font-size: 13.5px; color: #E3E6F0; padding: 5px 0; border-top: 1px solid rgba(255,255,255,.06); }
+    .sb-mb li:first-child { border-top: 0; }
+    .sb-mb li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .sb-mb li i { flex: none; width: 7px; height: 7px; border-radius: 4px; margin-top: 6px; background: #6CF0BC; }
+    .sb-mb li i.a { background: #F5B54A; }
+    .sb-mb li i.r { background: #FF6B83; }
+    .sb-alert { align-self: stretch; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(245,181,74,.45); background: rgba(245,181,74,.07); font-size: 14px; color: #F1E6C8; text-align: left; overflow-wrap: anywhere; }
+    .sb-alert b { display: block; font-weight: 800; font-size: 10.5px; letter-spacing: .16em; color: #F5B54A; margin-bottom: 4px; }
+    .sb-alert button { margin-top: 10px; height: 34px; padding: 0 16px; border-radius: 17px; border: 0; background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); font-family:inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .sb-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9000; }
+    .sb-scrim[hidden], .sb-sheet[hidden] { display: none; }
+    .sb-sheet { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; max-height: 80vh; z-index: 9001; border-radius: 22px 22px 0 0; background: #0d0b1c; border-top: 1px solid rgba(232,196,106,.35); box-shadow: 0 -20px 50px rgba(0,0,0,.6); display: flex; flex-direction: column; text-align: left; animation: sa-cf-up .25s ease; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .sb-sheet .sb-sh { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 8px; }
+    .sb-sheet h3 { margin: 8px 0 0; font-weight: 800; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: #E8C46A; }
+    .sb-sheet .sb-x { width: 36px; height: 36px; margin-top: 6px; border-radius: 18px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.04); color: #F2F4FA; cursor: pointer; font-family:inherit; font-size: 18px; line-height: 1; }
+    .sb-sheet .sb-sb { overflow-y: auto; padding: 4px 16px 22px; }
+    .sb-src { display: block; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); margin-bottom: 6px; color: #E3E6F0; text-decoration: none; font-size: 13px; overflow-wrap: anywhere; }
+    .sb-src small { display: block; color: #8A93AD; font-size: 11px; margin-top: 2px; }
+    @media (prefers-reduced-motion: reduce) { .sb-sheet { animation: none; } }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -2531,7 +2582,9 @@
         var reply = (data && data.reply) ? data.reply : "The channel fell silent. Ask again.";
         chatHistory.push({ role: "assistant", content: reply });
         // SA 2026-12-21: a saved answer carries its message_id, so it gets the rating row. BEFORE: the reply text only.
-        appendMsg("oracle", reply, (data && data.reply && data.message_id) ? data.message_id : null);
+        // SB 2026-12-21: the answer keeps its message, and window.sbAnswer adds the READ chips, NEXT BEST MOVE and TERMAXIMUS PROPOSES. BEFORE: appendMsg only.
+        var sbWrap = appendMsg("oracle", reply, (data && data.reply && data.message_id) ? data.message_id : null);
+        if (data && data.reply && typeof window.sbAnswer === "function") window.sbAnswer(sbWrap, data);
       })
       .catch(function (errMsg) {
         setLoading(false);
@@ -2575,6 +2628,7 @@
       if (who === "oracle" && messageId && typeof window.saRatingRow === "function") window.saRatingRow(wrap, messageId, null);
       messageArea.appendChild(wrap);
       messageArea.scrollTop = messageArea.scrollHeight;
+      return wrap;   // SB 2026-12-21: returned for window.sbAnswer. BEFORE: returned nothing.
     }
   </script>
 
@@ -6676,6 +6730,255 @@
   })();
   </script>
 
+  <!-- SB 2026-12-21: STAGE B ON THE ORACLE (spec-15). window.sbAnswer (called by sendMessage after an answer) adds the READ
+       chips above the answer (the web chip opens the Sources sheet), the NEXT BEST MOVE line and the TERMAXIMUS PROPOSES card
+       (Approve, Change then Send change, Not now; POST /api/termaximus/proposals/:id/approve|change|later). The MORNING BRIEF
+       card and the ALERT cards come from GET /api/council/today, after the greeting and MONEY NOW. Every text from the server
+       is set with textContent; links are this site's own paths or http(s) sources opened in a new tab. BEFORE: none of these. -->
+  <div class="sb-scrim" id="sbScrim" hidden></div>
+  <div class="sb-sheet" id="sbSources" role="dialog" aria-modal="true" aria-labelledby="sbSourcesTitle" hidden>
+    <div class="sb-sh"><h3 id="sbSourcesTitle">Sources</h3><button type="button" class="sb-x" id="sbSourcesX" aria-label="Close">&times;</button></div>
+    <div class="sb-sb" id="sbSourcesList"></div>
+  </div>
+  <script>
+  (function () {
+    var SB_API = API_URL;
+    function sbToken() { return localStorage.getItem("bf_token") || ""; }
+    function sbFetch(path, opts) {
+      var o = opts || {};
+      var headers = { "Authorization": "Bearer " + sbToken() };
+      if (o.body) headers["Content-Type"] = "application/json";
+      return fetch(SB_API + path, { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined, keepalive: !!o.keepalive });
+    }
+    function sbEl(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    var sbToastEl = document.getElementById("saToast");
+    function sbToast(msg) {
+      if (!sbToastEl) return;
+      sbToastEl.textContent = msg;
+      sbToastEl.classList.add("on");
+      clearTimeout(sbToastEl._t);
+      sbToastEl._t = setTimeout(function () { sbToastEl.classList.remove("on"); }, 1800);
+    }
+    var SB_AGENT_NAMES = { seo: "SEO", rd: "R&D" };
+    function sbAgentName(type) {
+      var t = String(type || "");
+      return SB_AGENT_NAMES[t] || (t.charAt(0).toUpperCase() + t.slice(1).split("_").join(" "));
+    }
+    /* Only this site's own paths ("/x", never "//x"). */
+    function sbOwnPath(link) {
+      return typeof link === "string" && /^\/(?!\/)[A-Za-z0-9._~\-\/?=&%]*$/.test(link) ? link : null;
+    }
+    function sbWebUrl(url) {
+      try { var u = new URL(String(url)); return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null; } catch (e) { return null; }
+    }
+
+    /* ── the Sources sheet: X, a tap outside and Escape close it; focus goes back to the chip ── */
+    var scrim = document.getElementById("sbScrim");
+    var sheet = document.getElementById("sbSources");
+    var sheetList = document.getElementById("sbSourcesList");
+    var sheetFrom = null;
+    function openSources(sources, from) {
+      sheetList.textContent = "";
+      sources.forEach(function (s) {
+        var href = sbWebUrl(s && s.url);
+        if (!href) return;
+        var a = sbEl("a", "sb-src", String(s.title || href));
+        a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+        var host = "";
+        try { host = new URL(href).hostname; } catch (e) { host = ""; }
+        a.appendChild(sbEl("small", null, host));
+        sheetList.appendChild(a);
+      });
+      sheetFrom = from || null;
+      scrim.hidden = false; sheet.hidden = false;
+      setTimeout(function () { var x = document.getElementById("sbSourcesX"); if (x && !sheet.hidden) x.focus(); }, 30);
+    }
+    function closeSources() {
+      if (sheet.hidden) return;
+      sheet.hidden = true; scrim.hidden = true;
+      if (sheetFrom && sheetFrom.focus) sheetFrom.focus({ preventScroll: true });
+      sheetFrom = null;
+    }
+    scrim.addEventListener("click", closeSources);
+    document.getElementById("sbSourcesX").addEventListener("click", closeSources);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !sheet.hidden) { e.stopPropagation(); closeSources(); }
+    }, true);
+
+    /* ── the answer: READ chips, NEXT BEST MOVE, TERMAXIMUS PROPOSES ── */
+    var SB_READ_LABELS = { read_orders: "ORDERS", read_listings: "LISTINGS", read_goals: "YOUR GOALS", read_freedom: "YOUR FREEDOM NUMBER",
+      read_leads: "LEADS", read_wallet: "WALLET", read_proposals: "PROPOSALS", read_connections: "CONNECTIONS" };
+    function proposalCard(p) {
+      var agent = sbAgentName(p.agent_type);
+      var card = sbEl("div", "sb-prop");
+      card.setAttribute("role", "region");
+      card.setAttribute("aria-label", "TERMAXIMUS PROPOSES");
+      card.appendChild(sbEl("div", "sb-hd", "TERMAXIMUS PROPOSES"));
+      card.appendChild(sbEl("p", null, String(p.action || "")));
+      card.appendChild(sbEl("small", null, "Nothing goes live until you approve the draft."));
+      var chg = sbEl("div", "sb-chg");
+      var input = sbEl("input");
+      input.type = "text"; input.maxLength = 200; input.placeholder = "What should change? e.g. price $95"; input.setAttribute("aria-label", "What should change?");
+      chg.appendChild(input);
+      card.appendChild(chg);
+      var row = sbEl("div", "sb-r");
+      var ap = sbEl("button", "sb-ap", "Approve"); ap.type = "button";
+      var ch = sbEl("button", null, "Change"); ch.type = "button";
+      var no = sbEl("button", null, "Not now"); no.type = "button";
+      row.appendChild(ap); row.appendChild(ch); row.appendChild(no);
+      card.appendChild(row);
+      var st = sbEl("div", "sb-st");
+      st.setAttribute("role", "status");
+      card.appendChild(st);
+      function busy(on) { ap.disabled = on; ch.disabled = on; no.disabled = on; }
+      function shown(status) {
+        if (status === "later") { card.classList.add("later"); st.textContent = "Saved for later. I will bring it back next week."; return true; }
+        if (status === "dispatched") { card.classList.add("done"); st.textContent = "Sent to your " + agent + " agent. You will approve the draft before it goes live."; return true; }
+        return false;
+      }
+      function decide(kind, body, doneText) {
+        busy(true);
+        sbFetch("/api/termaximus/proposals/" + encodeURIComponent(p.id) + "/" + kind, { method: "POST", body: body || {} })
+          .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, d: d }; }); })
+          .then(function (res) {
+            busy(false);
+            if (res.status === 200) {
+              card.classList.remove("edit");
+              if (kind === "later") shown("later");
+              else { card.classList.add("done"); st.textContent = doneText; }
+              return;
+            }
+            if (res.status === 409 && res.d && res.d.proposal && shown(res.d.proposal.status)) return;
+            sbToast((res.d && res.d.error) ? String(res.d.error) : "That did not save. Try again.");
+          })
+          .catch(function () { busy(false); sbToast("That did not save. Try again."); });
+      }
+      ap.addEventListener("click", function () {
+        decide("approve", {}, "Sent to your " + agent + " agent. You will approve the draft before it goes live.");
+      });
+      ch.addEventListener("click", function () {
+        if (!card.classList.contains("edit")) {
+          card.classList.add("edit"); ch.textContent = "Send change";
+          input.focus();
+          return;
+        }
+        var note = input.value.trim();
+        if (!note) { sbToast("Type what should change."); input.focus(); return; }
+        decide("change", { note: note }, "Changed and sent to your " + agent + " agent. You will approve the draft.");
+      });
+      no.addEventListener("click", function () { decide("later", {}, ""); });
+      return card;
+    }
+    window.sbAnswer = function (wrap, data) {
+      if (!wrap || !data) return;
+      var reads = Array.isArray(data.reads) ? data.reads.filter(function (r) { return SB_READ_LABELS[r]; }) : [];
+      var sources = Array.isArray(data.web_sources) ? data.web_sources.filter(function (s) { return s && sbWebUrl(s.url); }) : [];
+      if (reads.length || sources.length) {
+        var row = sbEl("div", "sb-reads");
+        reads.forEach(function (r) { row.appendChild(sbEl("span", null, "READ: " + SB_READ_LABELS[r])); });
+        if (sources.length) {
+          var web = sbEl("button", null, "READ: THE WEB");
+          web.type = "button";
+          web.setAttribute("aria-haspopup", "dialog");
+          web.addEventListener("click", function () { openSources(sources, web); });
+          row.appendChild(web);
+        }
+        var bubble = wrap.querySelector(".msg-bubble");
+        wrap.insertBefore(row, bubble || null);
+      }
+      if (typeof data.next_best_move === "string" && data.next_best_move.trim()) {
+        var nbm = sbEl("div", "sb-nbm");
+        var line = sbEl("span");
+        line.appendChild(sbEl("b", null, "NEXT BEST MOVE"));
+        line.appendChild(document.createTextNode(data.next_best_move.trim()));
+        nbm.appendChild(line);
+        wrap.appendChild(nbm);
+      }
+      if (data.proposal && data.proposal.id && data.proposal.status === "pending") wrap.appendChild(proposalCard(data.proposal));
+      if (wrap.parentNode) wrap.parentNode.scrollTop = wrap.parentNode.scrollHeight;
+    };
+
+    /* ── the MORNING BRIEF and the ALERT cards ── */
+    var SB_LEVEL = { ok: "", attention: "a", problem: "r" };
+    var SB_ALERT_BUTTON = { connection: "Fix it", hot_lead: "See the lead", proposal_waiting: "Review it", goal_stalled: "Open Freedom" };
+    function sbWhen(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("en-US", { weekday: "short" }) + " " + d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) +
+        ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    }
+    function sbAfter(node, anchor) {
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor.nextSibling);
+    }
+    function sbRenderToday(data) {
+      var greeting = document.getElementById("greetingMsg");
+      var greetingWrap = greeting && greeting.parentNode;
+      if (!greetingWrap || !greetingWrap.parentNode || document.getElementById("sbBrief") || document.getElementById("sbAlerts")) return;
+      var anchor = document.getElementById("saMoneyNow") || greetingWrap;
+      var brief = data.brief;
+      if (brief && Array.isArray(brief.lines) && brief.lines.length) {
+        var card = sbEl("div", "sb-mb");
+        card.id = "sbBrief";
+        card.setAttribute("role", "region");
+        card.setAttribute("aria-label", "MORNING BRIEF");
+        var hd = sbEl("div", "sb-hd");
+        hd.appendChild(sbEl("b", null, "MORNING BRIEF"));
+        hd.appendChild(sbEl("span", null, sbWhen(brief.created_at)));
+        card.appendChild(hd);
+        var ul = sbEl("ul");
+        brief.lines.slice(0, 3).forEach(function (l) {
+          var li = sbEl("li");
+          var dot = sbEl("i", SB_LEVEL[l && l.level] || null);
+          dot.setAttribute("aria-hidden", "true");
+          li.appendChild(dot);
+          li.appendChild(sbEl("span", null, String((l && l.text) || "")));
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+        sbAfter(card, anchor);
+        anchor = card;
+      }
+      var alerts = Array.isArray(data.alerts) ? data.alerts.slice(0, 3) : [];
+      if (!alerts.length) return;
+      var box = sbEl("div");
+      box.id = "sbAlerts";
+      box.style.cssText = "display:contents";
+      alerts.forEach(function (a) {
+        var al = sbEl("div", "sb-alert");
+        al.setAttribute("role", "region");
+        al.setAttribute("aria-label", "ALERT");
+        al.appendChild(sbEl("b", null, "ALERT"));
+        al.appendChild(document.createTextNode(String(a.body || "")));
+        var link = sbOwnPath(a.link);
+        if (link) {
+          al.appendChild(sbEl("br"));
+          var go = sbEl("button", null, SB_ALERT_BUTTON[a.kind] || "Open it");
+          go.type = "button";
+          go.addEventListener("click", function () {
+            sbFetch("/api/council/alerts/" + encodeURIComponent(a.id) + "/seen", { method: "POST", keepalive: true }).catch(function () {});
+            window.location.href = link;
+          });
+          al.appendChild(go);
+        }
+        box.appendChild(al);
+      });
+      sbAfter(box, anchor);
+    }
+    function sbLoadToday() {
+      if (!sbToken()) return;
+      sbFetch("/api/council/today")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data && data.available !== false) sbRenderToday(data); })
+        .catch(function () { /* no brief, no alerts */ });
+    }
+    sbLoadToday();
+  })();
+  </script>
   <script src="/scripts/termaximus-presence.js"></script>
   <script src="/scripts/termaximus-guide.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
