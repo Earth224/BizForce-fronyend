@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BizForce AI — Lessons</title>
+  <script src="/scripts/bf-session.js"></script>
+<script src="/scripts/bf-offline.js"></script>
+  <link rel="stylesheet" href="/css/bizforce-ui.css"/>
+  <!-- SA 2026-12-21: the HQ Lessons page (spec-14): what the council learned from the member's real results, each agent's
+       scores over 8 weeks, and the two separate switches (Self-reviews, Analytics autonomy). The page shell, navigation and
+       scripts are self-reviews.html's. BEFORE: no such page. -->
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e6edf3;background:#070b18}
+    body{min-height:100vh;position:relative;overflow-x:hidden}
+    /* The backdrop is the token rule in scripts/bf-theme.js. */
+    .page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:32px 24px 40px}
+    .top-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+    .back-link{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid rgba(var(--bf-accent-a3-rgb, 0,229,255),.25);background:rgba(12,18,38,.6);color:var(--bf-accent-a, #22d3ee);text-decoration:none;font-size:.875rem;font-weight:600;transition:all .25s;backdrop-filter:blur(12px)}
+    .back-link:hover{border-color:rgba(var(--bf-accent-a3-rgb, 0,229,255),.55);box-shadow:0 0 20px rgba(var(--bf-accent-a3-rgb, 0,229,255),.18)}
+    .back-link svg{width:16px;height:16px;flex-shrink:0}
+    .brand-badge{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,var(--bf-mark-a, #22d3ee)var(--bf-mark-mid, ),var(--bf-mark-b, #a855f7));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero{margin-bottom:14px}
+    .hero-title{margin:0;font-size:22px;font-weight:800;color:#F2F4FA}
+    .lx{max-width:560px}
+    .seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin:0 0 12px}
+    .seg2 button{height:34px;border-radius:10px;border:0;background:transparent;font-family:inherit;font-weight:800;font-size:13px;color:#8A93AD;cursor:pointer}
+    .seg2 button[aria-pressed="true"]{background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F}
+    .sh2{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:6px 0 12px;color:#F2F4FA}
+    .sh2 i{width:4px;height:24px;border-radius:2px;background:var(--bf-accent-a, #22D3EE)}
+    .ls{border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(13,17,36,.75);padding:12px;margin-bottom:10px}
+    .ls .tg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+    .ls .tg i{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:8px;background:rgba(var(--bf-accent-a-rgb, 34,211,238),.1);color:var(--bf-accent-a, #22D3EE)}
+    .ls .tg i.g{background:rgba(52,229,161,.12);color:#6CF0BC}
+    .ls .tg i.u{background:rgba(255,255,255,.08);color:#C9D1E6}
+    .ls b{display:block;font-weight:800;font-size:14.5px;margin-bottom:4px;color:#F2F4FA}
+    .ls p{margin:0;font-size:13px;color:#C9D1E6;overflow-wrap:anywhere}
+    .ls .evd{font-size:12px;color:#8A93AD;margin-top:6px}
+    .ls .num{font-size:12px;color:#C9D1E6;margin-top:6px;overflow-wrap:anywhere}
+    .ls .num[hidden]{display:none}
+    .ls .ac{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .ls .ac button{height:34px;padding:0 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;color:#F2F4FA}
+    .ls .ac button:disabled{opacity:.6;cursor:default}
+    .ls.undone{opacity:.55}
+    .ls.undone .tg i:first-child{background:rgba(255,255,255,.08);color:#8A93AD}
+    .sc{border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(13,17,36,.75);padding:12px;margin-bottom:10px}
+    .sc .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+    .sc b{font-weight:800;font-size:14px;color:#F2F4FA}
+    .sc em{font-style:normal;font-weight:800;font-size:13px;color:#6CF0BC;white-space:nowrap}
+    .sc em.flat{color:#8A93AD}
+    .sc svg{display:block;width:100%;height:54px;margin-top:6px}
+    .tgl{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);margin-bottom:10px}
+    .tgl span.cp{flex:1;min-width:0}
+    .tgl b{display:block;font-weight:800;font-size:14.5px;color:#F2F4FA}
+    .tgl small{display:block;font-size:12.5px;color:#8A93AD;margin-top:3px;line-height:1.4}
+    .tg2{width:46px;height:26px;border-radius:13px;border:0;position:relative;background:rgba(255,255,255,.14);flex:none;cursor:pointer;margin-top:2px;padding:0}
+    .tg2::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:transform .2s}
+    .tg2[aria-checked="true"]{background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF))}
+    .tg2[aria-checked="true"]::after{transform:translateX(20px)}
+    .tg2:disabled{opacity:.5;cursor:default}
+    .tg-unknown{flex:none;width:46px;text-align:center;font-size:1rem;font-weight:800;color:#8A93AD;margin-top:2px}
+    .small{font-size:13px;color:#8A93AD}
+    .state{font-size:13px;color:#8A93AD;margin:0 0 10px}
+    .state.error{color:#f87171}
+    .tst{position:fixed;left:50%;top:70px;transform:translate(-50%,-8px);opacity:0;z-index:60;background:#120f24;border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.45);padding:8px 14px;border-radius:12px;font-weight:700;font-size:12px;transition:all .25s;pointer-events:none;white-space:nowrap;color:#F2F4FA;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+    .tst.on{opacity:1;transform:translate(-50%,0)}
+    @media (prefers-reduced-motion:reduce){.tg2::after,.tst{transition:none}}
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
+</head>
+<body>
+<div class="page">
+  <nav class="top-nav">
+    <a href="dashboard.html" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Executive HQ
+    </a>
+    <span class="brand-badge" data-bf-boombox-anchor>BizForce AI</span>
+  </nav>
+
+  <div class="lx">
+    <header class="hero"><h1 class="hero-title">HQ</h1></header>
+
+    <div class="seg2" id="aseg" role="group" aria-label="Lessons or Settings">
+      <button type="button" aria-pressed="true" data-a="lessons">Lessons</button>
+      <button type="button" aria-pressed="false" data-a="settings">Settings</button>
+    </div>
+
+    <section id="lessons">
+      <div class="sh2"><i></i>What your council learned</div>
+      <div id="lessonList" aria-live="polite"><p class="state">Loading your lessons...</p></div>
+      <div class="sh2" style="margin-top:16px"><i></i>Scores over time</div>
+      <div id="scoreList"><p class="state">Loading your scores...</p></div>
+      <p class="small">Every lesson comes from your real results. Undo puts the agent back the way it was, at once.</p>
+    </section>
+
+    <section id="settings" hidden>
+      <div class="sh2"><i></i>Termaximus and your council</div>
+      <div class="tgl"><span class="cp"><b id="swReviewsLabel">Self-reviews</b><small>Each week and each month, your council reviews its own results and writes you a short report. Reports only: nothing changes without you.</small></span><span id="swReviews"></span></div>
+      <div class="tgl"><span class="cp"><b id="swAutonomyLabel">Analytics autonomy</b><small>Agents may apply small, proven improvements from your analytics on their own (like the lessons above), each one with Undo.</small></span><span id="swAutonomy"></span></div>
+      <p class="state" id="settingsNote" role="status"></p>
+      <p class="small">These used to be one switch. Now you can have the reports without letting agents change anything, or both.</p>
+    </section>
+  </div>
+</div>
+<div class="tst" id="tst" role="status" aria-live="polite"></div>
+
+<script>
+var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
+var token = localStorage.getItem("bf_token");
+
+function api(path, opts) {
+  var o = opts || {};
+  var headers = { "Authorization": "Bearer " + token };
+  if (o.body) headers["Content-Type"] = "application/json";
+  return fetch(API_URL + path, { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined });
+}
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function toast(m) {
+  var e = document.getElementById("tst");
+  e.textContent = m;
+  e.classList.add("on");
+  clearTimeout(e._t);
+  e._t = setTimeout(function () { e.classList.remove("on"); }, 1600);
+}
+
+/* ── the Lessons / Settings segment ── */
+Array.prototype.forEach.call(document.querySelectorAll("#aseg button"), function (b) {
+  b.addEventListener("click", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("#aseg button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    document.getElementById("lessons").hidden = b.getAttribute("data-a") !== "lessons";
+    document.getElementById("settings").hidden = b.getAttribute("data-a") !== "settings";
+  });
+});
+
+/* ── names ── */
+var AGENT_NAMES = { seo: "SEO", rd: "R&D" };
+function agentName(type) {
+  var t = String(type || "");
+  if (AGENT_NAMES[t]) return AGENT_NAMES[t];
+  var words = t.split("_").join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+function listNames(types) {
+  var n = types.map(function (t) { return agentName(t).toUpperCase(); });
+  if (n.length <= 1) return n.join("");
+  return n.slice(0, -1).join(", ") + " AND " + n[n.length - 1];
+}
+var MIN_APPLY_SAMPLE = 20;
+var STATUS_TAG = { applied: "APPLIED", suggested: "SUGGESTED", waiting: "WAITING FOR MORE RESULTS", undone: "UNDONE" };
+
+/* ── lesson cards ── */
+function lessonCard(lesson) {
+  var card = el("div", "ls");
+  var status = lesson.status;
+  var tg = el("div", "tg");
+  var stTag = el("i", status === "applied" ? "g" : null, STATUS_TAG[status] || "");
+  tg.appendChild(stTag);
+  tg.appendChild(el("i", "u", agentName(lesson.agent_type).toUpperCase()));
+  var shared = Array.isArray(lesson.shared_with) ? lesson.shared_with.filter(function (s) { return s && s !== lesson.agent_type; }) : [];
+  if (shared.length) tg.appendChild(el("i", "u", "SHARED WITH " + listNames(shared)));
+  card.appendChild(tg);
+  card.appendChild(el("b", null, String(lesson.title || "")));
+  card.appendChild(el("p", null, String(lesson.body || "")));
+  var ev = lesson.evidence && typeof lesson.evidence === "object" ? lesson.evidence : {};
+  var sample = Number(lesson.sample_size != null ? lesson.sample_size : ev.sample_size);
+  if (status === "waiting") {
+    var more = isFinite(sample) ? Math.max(1, MIN_APPLY_SAMPLE - sample) : MIN_APPLY_SAMPLE;
+    card.appendChild(el("div", "evd", "Needs about " + more + " more results to be sure"));
+    return card;
+  }
+  var evd = "From " + (isFinite(sample) ? sample + " results" : "your results") + (ev.period ? ", " + String(ev.period) : "");
+  card.appendChild(el("div", "evd", evd));
+  var nums = el("div", "num");
+  nums.hidden = true;
+  nums.textContent = String(ev.metric || "Result") + ": " + String(ev.value != null ? ev.value : "-") +
+    (isFinite(sample) ? ". Sample size: " + sample : "") + (ev.period ? ". Period: " + String(ev.period) : "") + ".";
+  var ac = el("div", "ac");
+  var move = el("button");
+  move.type = "button";
+  var see = el("button", null, "See the numbers");
+  see.type = "button";
+  see.setAttribute("aria-expanded", "false");
+  see.addEventListener("click", function () {
+    nums.hidden = !nums.hidden;
+    see.setAttribute("aria-expanded", nums.hidden ? "false" : "true");
+  });
+  function paint(st) {
+    status = st;
+    card.classList.toggle("undone", st === "undone");
+    stTag.textContent = STATUS_TAG[st] || "";
+    stTag.className = st === "applied" ? "g" : "";
+    move.textContent = st === "applied" ? "Undo" : st === "undone" ? "Apply again" : "Apply";
+  }
+  paint(status);
+  move.addEventListener("click", function () {
+    var before = status;
+    var to = before === "applied" ? "undo" : "apply";
+    move.disabled = true;
+    api("/api/lessons/" + encodeURIComponent(lesson.id) + "/" + to, { method: "POST" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        var st = d && d.lesson && d.lesson.status ? d.lesson.status : (to === "undo" ? "undone" : "applied");
+        paint(st);
+        toast(st === "undone" ? "Undone. The agent is back the way it was." : before === "undone" ? "Applied again" : "Applied");
+      })
+      .catch(function () { paint(before); toast("That did not save. Nothing changed."); })
+      .then(function () { move.disabled = false; });
+  });
+  ac.appendChild(move);
+  ac.appendChild(see);
+  card.appendChild(nums);
+  card.appendChild(ac);
+  return card;
+}
+
+/* ── scores over time: one line per agent over the 8 weeks; a week with no score is a gap ── */
+var LINE_COLORS = ["var(--bf-accent-a, #22D3EE)", "var(--bf-accent-b, #7C5CFF)"];
+function scoreCard(agent, points, colorIndex) {
+  var card = el("div", "sc");
+  var r = el("div", "r");
+  r.appendChild(el("b", null, agentName(agent) + " agent"));
+  var first = -1, last = -1;
+  points.forEach(function (p, i) { if (p != null) { if (first < 0) first = i; last = i; } });
+  var label = el("em");
+  if (first >= 0 && last > first) {
+    var diff = Math.round(points[last] - points[first]);
+    label.textContent = (diff > 0 ? "+" : "") + diff + "% in " + (last - first + 1) + " weeks";
+    if (diff <= 0) label.className = "flat";
+  } else {
+    label.textContent = "Not enough results yet";
+    label.className = "flat";
+  }
+  r.appendChild(label);
+  card.appendChild(r);
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 300 54");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  var color = LINE_COLORS[colorIndex % LINE_COLORS.length];
+  var step = points.length > 1 ? 300 / (points.length - 1) : 0;
+  function xy(i) { return [Math.round(i * step * 10) / 10, Math.round((50 - Math.max(0, Math.min(100, points[i])) * 0.46) * 10) / 10]; }
+  var run = [];
+  function flush() {
+    if (run.length === 1) {
+      var c = document.createElementNS(NS, "circle");
+      var p = xy(run[0]);
+      c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]); c.setAttribute("r", "2.5");
+      c.setAttribute("style", "fill:" + color);
+      svg.appendChild(c);
+    } else if (run.length > 1) {
+      var line = document.createElementNS(NS, "polyline");
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke-width", "2.5");
+      line.setAttribute("style", "stroke:" + color);
+      line.setAttribute("points", run.map(function (i) { return xy(i).join(","); }).join(" "));
+      svg.appendChild(line);
+    }
+    run = [];
+  }
+  points.forEach(function (p, i) { if (p == null) flush(); else run.push(i); });
+  flush();
+  card.appendChild(svg);
+  return card;
+}
+
+function loadLessons() {
+  var list = document.getElementById("lessonList");
+  var scores = document.getElementById("scoreList");
+  api("/api/lessons")
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (d) {
+      var lessons = Array.isArray(d.lessons) ? d.lessons : [];
+      list.textContent = "";
+      if (!lessons.length) list.appendChild(el("p", "state", "No lessons yet. Lessons come from your real results, once your agents have enough of them."));
+      lessons.forEach(function (l) { list.appendChild(lessonCard(l)); });
+      var weeks = Array.isArray(d.weeks) ? d.weeks : [];
+      var byAgent = {};
+      var order = [];
+      (Array.isArray(d.scores) ? d.scores : []).forEach(function (s) {
+        var at = weeks.indexOf(String(s.week_start).slice(0, 10));
+        if (at < 0) return;
+        if (!byAgent[s.agent_type]) { byAgent[s.agent_type] = weeks.map(function () { return null; }); order.push(s.agent_type); }
+        byAgent[s.agent_type][at] = (s.score == null || !isFinite(Number(s.score))) ? null : Number(s.score);
+      });
+      scores.textContent = "";
+      if (!order.length) scores.appendChild(el("p", "state", "No scores yet. Each agent's score shows here once it has results."));
+      order.forEach(function (agent, i) { scores.appendChild(scoreCard(agent, byAgent[agent], i)); });
+    })
+    .catch(function () {
+      list.textContent = "";
+      list.appendChild(el("p", "state error", "Your lessons could not be loaded just now. Reload the page to try again."));
+      scores.textContent = "";
+      scores.appendChild(el("p", "state error", "Your scores could not be loaded just now."));
+    });
+}
+
+/* ── Settings: two separate switches. Self-reviews is the agent_autonomy "analytics" row (as on self-reviews.html);
+   Analytics autonomy is learning_settings.analytics_autonomy. A setting that could not be read shows a dash, never a
+   switch; a failed write puts the switch back where it was. ── */
+var SWITCHES = {
+  reviews: {
+    host: "swReviews", label: "swReviewsLabel", value: null,
+    read: function () {
+      return api("/api/agent-autonomy").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) {
+          var rows = Array.isArray(d.autonomy) ? d.autonomy : [];
+          var row = rows.filter(function (x) { return x && x.agent_type === "analytics"; })[0];
+          return row ? row.enabled === true : false;
+        });
+    },
+    write: function (next) {
+      return api("/api/agent-autonomy", { method: "PUT", body: { agent_type: "analytics", enabled: next === true } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) { return d && d.autonomy && typeof d.autonomy.enabled === "boolean" ? d.autonomy.enabled : next === true; });
+    }
+  },
+  autonomy: {
+    host: "swAutonomy", label: "swAutonomyLabel", value: null,
+    read: function () {
+      return api("/api/learning-settings").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) {
+          if (!d || typeof d.analytics_autonomy !== "boolean") throw new Error("unknown");
+          return d.analytics_autonomy;
+        });
+    },
+    write: function (next) {
+      return api("/api/learning-settings", { method: "PUT", body: { analytics_autonomy: next === true } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) { return d && typeof d.analytics_autonomy === "boolean" ? d.analytics_autonomy : next === true; });
+    }
+  }
+};
+function renderSwitch(key, saving) {
+  var s = SWITCHES[key];
+  var host = document.getElementById(s.host);
+  host.textContent = "";
+  if (s.value === null) {
+    var dash = el("span", "tg-unknown", "-");
+    dash.setAttribute("aria-label", "Unknown");
+    host.appendChild(dash);
+    return;
+  }
+  var b = el("button", "tg2");
+  b.type = "button";
+  b.setAttribute("role", "switch");
+  b.setAttribute("aria-checked", s.value ? "true" : "false");
+  b.setAttribute("aria-labelledby", s.label);
+  b.disabled = !!saving;
+  b.addEventListener("click", function () {
+    var before = s.value;
+    var next = !before;
+    var note = document.getElementById("settingsNote");
+    note.textContent = "";
+    note.className = "state";
+    s.value = next;
+    renderSwitch(key, true);
+    s.write(next)
+      .then(function (stored) { s.value = stored; renderSwitch(key, false); })
+      .catch(function () {
+        s.value = before;
+        renderSwitch(key, false);
+        note.textContent = "That setting did not save. It is back the way it was.";
+        note.className = "state error";
+      });
+  });
+  host.appendChild(b);
+}
+function loadSettings() {
+  Object.keys(SWITCHES).forEach(function (key) {
+    var s = SWITCHES[key];
+    renderSwitch(key, false);
+    s.read()
+      .then(function (v) { s.value = v; renderSwitch(key, false); })
+      .catch(function () {
+        s.value = null;
+        renderSwitch(key, false);
+        var note = document.getElementById("settingsNote");
+        note.textContent = "A setting could not be read just now, so it shows a dash. Reload the page to try again.";
+        note.className = "state error";
+      });
+  });
+}
+
+loadLessons();
+loadSettings();
+</script>
+<script src="/scripts/termaximus-presence.js"></script>
+<script src="/scripts/termaximus-guide.js"></script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>

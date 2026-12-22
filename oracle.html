@@ -1812,6 +1812,62 @@
         top: 8% !important;
       }
     }
+    /* SA 2026-12-21: STAGE A ON THE ORACLE, from spec-14 (the approved mock-up): the rating row under each answer and its
+       reasons panel, the MONEY NOW card after the greeting, the Profile / What I know tabs of the star's sheet, the What I
+       know list, the forget confirm and the toast. The mock-up's colours, sizes, radii and words; the page's own font (the
+       mock-up's font is not used: no font changes). BEFORE: none of these. */
+    .sa-rate { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; align-items: center; }
+    .sa-rate button { height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid rgba(232,196,106,.28); background: rgba(0,0,0,.25); font-family:inherit; font-weight: 700; font-size: 12px; color: #EBDDB6; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .sa-rate button svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .sa-rate button[aria-pressed="true"] { background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); border-color: transparent; }
+    .sa-rate .sa-thx { font-size: 12px; color: #8A93AD; }
+    .sa-why { margin: 8px 0 0; padding: 10px; border-radius: 14px; border: 1px solid rgba(232,196,106,.22); background: rgba(255,255,255,.03); }
+    .sa-why[hidden] { display: none; }
+    .sa-why .sa-ch { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sa-why .sa-ch button { height: 30px; padding: 0 10px; border-radius: 15px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); font-family:inherit; font-weight: 600; font-size: 12px; color: #E3E6F0; cursor: pointer; }
+    .sa-why .sa-ch button[aria-pressed="true"] { border-color: #E8C46A; color: #E8C46A; }
+    .sa-why input { box-sizing: border-box; width: 100%; height: 36px; margin-top: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #F2F4FA; padding: 0 10px; font-family:inherit; font-size: 13px; }
+    .sa-why .sa-sv { margin-top: 8px; height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); font-family:inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .sa-mn { align-self: stretch; border-radius: 18px; border: 1px solid rgba(232,196,106,.45); background: linear-gradient(160deg, rgba(232,196,106,.10), rgba(255,255,255,.02) 60%); padding: 14px 14px 12px; }
+    .sa-mn .sa-hd { display: flex; justify-content: space-between; align-items: center; }
+    .sa-mn .sa-hd b { font-weight: 800; font-size: 12px; letter-spacing: .18em; color: #E8C46A; }
+    .sa-mn .sa-hd span { font-size: 11px; color: #8A93AD; }
+    .sa-mn .sa-gap { margin: 8px 0 10px; font-size: 13px; color: #E3E6F0; }
+    .sa-mn .sa-gap b { color: #E8C46A; }
+    .sa-mn .sa-mv { box-sizing: border-box; display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.25); margin-bottom: 6px; cursor: pointer; color: #F2F4FA; font-family:inherit; }
+    .sa-mn .sa-mv:first-of-type { margin-top: 10px; }
+    .sa-mn .sa-gap + .sa-mv { margin-top: 0; }
+    .sa-mv .sa-t { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 13.5px; }
+    .sa-mv .sa-t em { flex: none; font-style: normal; color: #E8C46A; white-space: nowrap; }
+    .sa-mv .sa-s { font-size: 12px; color: #8A93AD; margin-top: 2px; }
+    .sa-mv .sa-d { display: none; font-size: 12.5px; color: #C9D1E6; margin-top: 6px; line-height: 1.45; }
+    .sa-mv.open .sa-d { display: block; }
+    .sa-mn .sa-go { width: 100%; height: 40px; margin-top: 4px; border: 0; border-radius: 20px; background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); font-family:inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .sa-mn .sa-go:disabled { opacity: .6; cursor: default; }
+    .sa-tabs { display: flex; gap: 6px; padding: 8px 0 10px; }
+    .sa-tabs button { flex: 1; height: 34px; border-radius: 17px; border: 1px solid rgba(232,196,106,.3); background: rgba(0,0,0,.3); font-family:inherit; font-weight: 700; font-size: 12px; color: #EBDDB6; cursor: pointer; }
+    .sa-tabs button[aria-pressed="true"] { background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); border-color: transparent; }
+    .sa-kn { text-align: left; }
+    .sa-kn .sa-lead { font-size: 13px; color: #8A93AD; margin: 0 0 4px; }
+    .sa-kn h4 { margin: 12px 0 6px; font-weight: 800; font-size: 11px; letter-spacing: .16em; color: #E8C46A; }
+    .sa-kn .sa-none { font-size: 12px; color: #8A93AD; margin: 0 0 6px; }
+    .sa-ki { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); margin-bottom: 6px; font-size: 13px; color: #E3E6F0; }
+    .sa-ki span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .sa-ki small { display: block; color: #8A93AD; font-size: 11px; margin-top: 2px; }
+    .sa-ki button { flex: none; height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.15); background: none; color: #C9D1E6; font-family:inherit; font-weight: 700; font-size: 11px; cursor: pointer; }
+    .sa-forget { width: 100%; height: 40px; margin-top: 10px; border-radius: 20px; border: 1px solid rgba(255,107,131,.45); background: rgba(255,59,92,.08); color: #FF9AAD; font-family:inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .sa-priv { font-size: 12px; color: #8A93AD; margin: 8px 2px 0; }
+    .sa-cf { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; border-radius: 22px 22px 0 0; background: #0d0b1c; border-top: 1px solid rgba(255,107,131,.45); padding: 16px 16px 26px; text-align: left; animation: sa-cf-up .25s ease; }
+    .sa-cf[hidden] { display: none; }
+    .sa-cf b { display: block; font-weight: 800; font-size: 17px; margin-bottom: 4px; color: #F2F4FA; }
+    .sa-cf p { margin: 0 0 12px; color: #C9D1E6; font-size: 13.5px; }
+    .sa-cf .sa-r { display: flex; gap: 8px; }
+    .sa-cf .sa-r button { flex: 1; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); font-family:inherit; font-weight: 800; font-size: 13px; cursor: pointer; color: #F2F4FA; }
+    .sa-cf .sa-r .sa-d { border: 0; background: linear-gradient(90deg, #FF3B5C, #E0457B); color: #fff; }
+    @keyframes sa-cf-up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sa-tst { position: fixed; left: 50%; top: 70px; transform: translate(-50%, -8px); opacity: 0; z-index: 60; background: #120f24; border: 1px solid rgba(232,196,106,.45); padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 12px; transition: all .25s; pointer-events: none; white-space: nowrap; color: #EBDDB6; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
+    .sa-tst.on { opacity: 1; transform: translate(-50%, 0); }
+    @media (prefers-reduced-motion: reduce) { .sa-cf { animation: none; } .sa-tst { transition: none; } }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -1909,7 +1965,9 @@
   <!-- Your Oracle Profile — floating panel, opens/closes via the corner star -->
   <div class="oracle-profile-panel bf-glass bf-brand-rim" id="oracleProfilePanel" aria-hidden="true">
     <button type="button" class="oracle-profile-close" id="oracleProfileClose" aria-label="Close">&#x2715;</button>
-    <div class="oracle-profile-title">Your Oracle Profile</div>
+    <!-- SA 2026-12-21: the title has an id (the What I know tab renames it) and the Profile / What I know tabs follow it (spec-14). BEFORE: the title only. -->
+    <div class="oracle-profile-title" id="oracleProfileTitle">Your Oracle Profile</div>
+    <div class="sa-tabs" role="group" aria-label="Profile or What I know"><button type="button" aria-pressed="true" data-p="prof">Profile</button><button type="button" aria-pressed="false" data-p="know">What I know</button></div>
     <div class="oracle-profile-body" id="oracleProfileBody">
       <div class="oracle-profile-field">
         <label for="birthNameInput" class="bf-gold-text">Birth Name</label>
@@ -1978,7 +2036,22 @@
         <div class="numerology-system-output" id="numerologySystemOutput"></div>
       </div>
     </div>
+    <!-- SA 2026-12-21: What I know about you (spec-14): everything Termaximus holds about the member, with Forget on the items
+         that can be forgotten, Forget everything (asks first) and the privacy line. BEFORE: the sheet held the profile only. -->
+    <div class="sa-kn" id="oracleKnowBody" style="display:none;">
+      <p class="sa-lead">Everything Termaximus knows about you, in one place. Forget anything with one tap.</p>
+      <div id="oracleKnowList" aria-live="polite"></div>
+      <button type="button" class="sa-forget" id="oracleForgetAll">Forget everything I have told you</button>
+      <p class="sa-priv">Only you and Termaximus see this. Your chart stays until you change your profile.</p>
+    </div>
+    <div class="sa-cf" id="oracleForgetConfirm" role="alertdialog" aria-labelledby="oracleForgetConfirmTitle" aria-describedby="oracleForgetConfirmText" hidden>
+      <b id="oracleForgetConfirmTitle">Forget everything you have told me?</b>
+      <p id="oracleForgetConfirmText">Your goals, notes and what I learned from your results are cleared. Your chart and your data in BizForce stay.</p>
+      <div class="sa-r"><button type="button" id="oracleForgetKeep">Keep it</button><button type="button" class="sa-d" id="oracleForgetYes">Forget</button></div>
+    </div>
   </div>
+  <!-- SA 2026-12-21: the Stage A toast (Forgotten, Sent to Agent Proposals). BEFORE: none. -->
+  <div class="sa-tst" id="saToast" role="status" aria-live="polite"></div>
 
   <!-- Celestial panel — the toggle button now lives in #chatScreen's
        .agent-header, beside the title; only the overlay panel stays here -->
@@ -2456,7 +2529,8 @@
         setLoading(false);
         var reply = (data && data.reply) ? data.reply : "The channel fell silent. Ask again.";
         chatHistory.push({ role: "assistant", content: reply });
-        appendMsg("oracle", reply);
+        // SA 2026-12-21: a saved answer carries its message_id, so it gets the rating row. BEFORE: the reply text only.
+        appendMsg("oracle", reply, (data && data.reply && data.message_id) ? data.message_id : null);
       })
       .catch(function (errMsg) {
         setLoading(false);
@@ -2485,7 +2559,8 @@
       }
     }
 
-    function appendMsg(who, text) {
+    // SA 2026-12-21: a third argument, the saved answer's id, adds the rating row (window.saRatingRow). BEFORE: who and text only.
+    function appendMsg(who, text, messageId) {
       var wrap   = document.createElement("div");
       wrap.className = "oracle-msg " + (who === "oracle" ? "from-oracle" : "from-user");
       var sender = document.createElement("span");
@@ -2496,6 +2571,7 @@
       bubble.textContent = text;
       wrap.appendChild(sender);
       wrap.appendChild(bubble);
+      if (who === "oracle" && messageId && typeof window.saRatingRow === "function") window.saRatingRow(wrap, messageId, null);
       messageArea.appendChild(wrap);
       messageArea.scrollTop = messageArea.scrollHeight;
     }
@@ -6314,6 +6390,265 @@
 
     fetchTodayEvents();
   }());
+  </script>
+
+  <!-- SA 2026-12-21: STAGE A ON THE ORACLE (spec-14). The rating row under each saved answer (window.saRatingRow, called
+       by appendMsg), the MONEY NOW card after the greeting (members with an active subscription; hidden when there is
+       nothing this week), and the star sheet's Profile / What I know tabs with Forget and Forget everything. Every text
+       from the server is set with textContent. BEFORE: none of these. -->
+  <script>
+  (function () {
+    var SA_API = API_URL;
+    function saToken() { return localStorage.getItem("bf_token") || ""; }
+    function saFetch(path, opts) {
+      var o = opts || {};
+      var headers = { "Authorization": "Bearer " + saToken() };
+      if (o.body) headers["Content-Type"] = "application/json";
+      return fetch(SA_API + path, { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined });
+    }
+    function saEl(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    var saToastEl = document.getElementById("saToast");
+    function saToast(msg) {
+      if (!saToastEl) return;
+      saToastEl.textContent = msg;
+      saToastEl.classList.add("on");
+      clearTimeout(saToastEl._t);
+      saToastEl._t = setTimeout(function () { saToastEl.classList.remove("on"); }, 1600);
+    }
+
+    /* ── the rating row ── */
+    var SA_REASONS = ["Too long", "Not accurate", "Not what I asked", "Too general"];
+    var SA_UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>';
+    var SA_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13V4h3v9zM17 13l-4 7a2 2 0 0 1-3-2l1-4H6a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 7.2 4H17"/></svg>';
+    var SA_THANKS_UP = "Thank you. I will keep doing this.";
+    var SA_THANKS_DOWN = "Thank you. I will learn from this.";
+    window.saRatingRow = function (wrap, messageId, rating) {
+      var row = saEl("div", "sa-rate");
+      var up = saEl("button");
+      up.type = "button"; up.setAttribute("aria-pressed", "false"); up.innerHTML = SA_UP; up.appendChild(document.createTextNode("Helpful"));
+      var down = saEl("button");
+      down.type = "button"; down.setAttribute("aria-pressed", "false"); down.innerHTML = SA_DOWN; down.appendChild(document.createTextNode("Not quite"));
+      var thx = saEl("span", "sa-thx");
+      thx.setAttribute("role", "status");
+      row.appendChild(up); row.appendChild(down); row.appendChild(thx);
+      var why = saEl("div", "sa-why");
+      why.hidden = true;
+      var chips = saEl("div", "sa-ch");
+      SA_REASONS.forEach(function (reason) {
+        var chip = saEl("button", null, reason);
+        chip.type = "button"; chip.setAttribute("aria-pressed", "false");
+        chip.addEventListener("click", function () { chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
+        chips.appendChild(chip);
+      });
+      var note = saEl("input");
+      note.type = "text"; note.maxLength = 200; note.placeholder = "Anything else? (optional)"; note.setAttribute("aria-label", "Anything else? (optional)");
+      var send = saEl("button", "sa-sv", "Send");
+      send.type = "button";
+      why.appendChild(chips); why.appendChild(note); why.appendChild(send);
+      var saved = null;
+      function press(value) {
+        up.setAttribute("aria-pressed", value === "up" ? "true" : "false");
+        down.setAttribute("aria-pressed", value === "down" ? "true" : "false");
+      }
+      function save(body, done) {
+        saFetch("/api/oracle/ratings", { method: "PUT", body: body })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function () { saved = body.rating; done(); })
+          .catch(function () { press(saved); thx.textContent = "Not saved. Try again."; });
+      }
+      up.addEventListener("click", function () {
+        why.hidden = true; press("up"); thx.textContent = "";
+        save({ message_id: messageId, rating: "up" }, function () { thx.textContent = SA_THANKS_UP; });
+      });
+      down.addEventListener("click", function () {
+        if (!why.hidden && saved === "down") { why.hidden = true; return; }
+        press("down"); why.hidden = false; thx.textContent = "";
+        save({ message_id: messageId, rating: "down" }, function () {});
+      });
+      send.addEventListener("click", function () {
+        var reasons = Array.prototype.filter.call(chips.querySelectorAll("button"), function (c) { return c.getAttribute("aria-pressed") === "true"; })
+          .map(function (c) { return c.textContent; });
+        var text = note.value.trim();
+        save({ message_id: messageId, rating: "down", reasons: reasons, note: text ? text : null }, function () { why.hidden = true; thx.textContent = SA_THANKS_DOWN; });
+      });
+      if (rating && (rating.rating === "up" || rating.rating === "down")) {
+        saved = rating.rating; press(saved);
+        thx.textContent = saved === "up" ? SA_THANKS_UP : SA_THANKS_DOWN;
+        Array.prototype.forEach.call(chips.querySelectorAll("button"), function (c) {
+          if ((rating.reasons || []).indexOf(c.textContent) !== -1) c.setAttribute("aria-pressed", "true");
+        });
+        if (rating.note) note.value = rating.note;
+      }
+      wrap.appendChild(row);
+      wrap.appendChild(why);
+    };
+
+    /* ── MONEY NOW ── */
+    var SA_AGENT_NAMES = { seo: "SEO", rd: "R&D" };
+    function saAgentName(type) {
+      var t = String(type || "");
+      return (SA_AGENT_NAMES[t] || (t.charAt(0).toUpperCase() + t.slice(1).split("_").join(" "))) + " agent";
+    }
+    function saDay(iso) {
+      var d = new Date(String(iso).slice(0, 10) + "T12:00:00Z");
+      return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    }
+    function saRenderMoneyNow(data) {
+      var greeting = document.getElementById("greetingMsg");
+      var after = greeting && greeting.parentNode;
+      if (!after || !after.parentNode || document.getElementById("saMoneyNow")) return;
+      var moves = data.moves.slice(0, 3);
+      var card = saEl("div", "sa-mn");
+      card.id = "saMoneyNow";
+      card.setAttribute("role", "region");
+      card.setAttribute("aria-label", "MONEY NOW");
+      var hd = saEl("div", "sa-hd");
+      hd.appendChild(saEl("b", null, "MONEY NOW"));
+      hd.appendChild(saEl("span", null, "Week of " + saDay(data.week_start)));
+      card.appendChild(hd);
+      if (data.gap_cents != null && isFinite(Number(data.gap_cents))) {
+        var gap = saEl("div", "sa-gap");
+        gap.appendChild(document.createTextNode("Freedom gap: "));
+        gap.appendChild(saEl("b", null, "$" + Math.round(Number(data.gap_cents) / 100).toLocaleString("en-US") + " a month"));
+        var count = moves.length === 1 ? "One move" : moves.length === 2 ? "Two moves" : "Three moves";
+        gap.appendChild(document.createTextNode(" still to cover. " + count + " this week, in order:"));
+        card.appendChild(gap);
+      }
+      moves.forEach(function (m, i) {
+        var mv = saEl("button", "sa-mv");
+        mv.type = "button";
+        mv.setAttribute("aria-expanded", "false");
+        var t = saEl("div", "sa-t", (i + 1) + ". " + String(m.title || ""));
+        t.appendChild(saEl("em", null, String(m.estimate_label || "")));
+        mv.appendChild(t);
+        mv.appendChild(saEl("div", "sa-s", saAgentName(m.agent_type)));
+        mv.appendChild(saEl("div", "sa-d", String(m.why || "")));
+        mv.addEventListener("click", function () {
+          var open = mv.classList.toggle("open");
+          mv.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        card.appendChild(mv);
+      });
+      var go = saEl("button", "sa-go", "Start move 1");
+      go.type = "button";
+      go.addEventListener("click", function () {
+        go.disabled = true;
+        saFetch("/api/money-now/start", { method: "POST", body: { move_index: 0 } })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function () { saToast("Sent to Agent Proposals for your approval"); })
+          .catch(function () { go.disabled = false; saToast("Could not start it. Try again."); });
+      });
+      card.appendChild(go);
+      after.parentNode.insertBefore(card, after.nextSibling);
+    }
+    function saLoadMoneyNow() {
+      if (!saToken()) return;
+      saFetch("/api/money-now")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data && data.available === true && Array.isArray(data.moves) && data.moves.length) saRenderMoneyNow(data);
+        })
+        .catch(function () { /* no card */ });
+    }
+    saLoadMoneyNow();
+
+    /* ── the star sheet: Profile / What I know ── */
+    var panel = document.getElementById("oracleProfilePanel");
+    var title = document.getElementById("oracleProfileTitle");
+    var profBody = document.getElementById("oracleProfileBody");
+    var knowBody = document.getElementById("oracleKnowBody");
+    var knowList = document.getElementById("oracleKnowList");
+    var forgetAll = document.getElementById("oracleForgetAll");
+    var confirmBox = document.getElementById("oracleForgetConfirm");
+    var keepBtn = document.getElementById("oracleForgetKeep");
+    var yesBtn = document.getElementById("oracleForgetYes");
+    if (!panel || !title || !profBody || !knowBody || !knowList || !confirmBox) return;
+    var tabs = Array.prototype.slice.call(panel.querySelectorAll(".sa-tabs button"));
+    function closeConfirm(focusBack) {
+      if (confirmBox.hidden) return;
+      confirmBox.hidden = true;
+      if (focusBack && forgetAll) { try { forgetAll.focus({ preventScroll: true }); } catch (e) { forgetAll.focus(); } }
+    }
+    function showTab(which) {
+      tabs.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p") === which ? "true" : "false"); });
+      profBody.style.display = which === "prof" ? "" : "none";
+      knowBody.style.display = which === "know" ? "" : "none";
+      title.textContent = which === "prof" ? "Your Oracle Profile" : "What I know about you";
+      if (which === "know") saLoadKnowledge(); else closeConfirm(false);
+    }
+    tabs.forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-p")); }); });
+
+    var SA_GROUPS = [["chart", "YOUR CHART"], ["business", "YOUR BUSINESS"], ["told", "THINGS YOU HAVE TOLD ME"], ["learned", "LEARNED FROM RESULTS"]];
+    function saItem(it) {
+      var row = saEl("div", "sa-ki");
+      var span = saEl("span", null, String(it.text || ""));
+      var when = it.date ? saDay(it.date) : "";
+      span.appendChild(saEl("small", null, String(it.source || "") + (when ? ", " + when : "")));
+      row.appendChild(span);
+      if (it.forgettable === true) {
+        var fg = saEl("button", null, "Forget");
+        fg.type = "button";
+        fg.setAttribute("aria-label", "Forget: " + String(it.text || ""));
+        fg.addEventListener("click", function () {
+          fg.disabled = true;
+          saFetch("/api/oracle/knowledge/" + encodeURIComponent(it.kind) + "/" + encodeURIComponent(it.id), { method: "DELETE" })
+            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); row.remove(); saToast("Forgotten"); })
+            .catch(function () { fg.disabled = false; saToast("Could not forget that. Try again."); });
+        });
+        row.appendChild(fg);
+      }
+      return row;
+    }
+    var saKnowSeq = 0;
+    function saLoadKnowledge() {
+      var seq = ++saKnowSeq;
+      knowList.textContent = "";
+      knowList.appendChild(saEl("p", "sa-none", "Loading..."));
+      saFetch("/api/oracle/knowledge")
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) {
+          if (seq !== saKnowSeq) return;
+          var groups = (data && data.groups) || {};
+          knowList.textContent = "";
+          SA_GROUPS.forEach(function (g) {
+            knowList.appendChild(saEl("h4", null, g[1]));
+            var items = Array.isArray(groups[g[0]]) ? groups[g[0]] : [];
+            if (!items.length) knowList.appendChild(saEl("p", "sa-none", "Nothing here yet."));
+            items.forEach(function (it) { knowList.appendChild(saItem(it)); });
+          });
+        })
+        .catch(function () {
+          if (seq !== saKnowSeq) return;
+          knowList.textContent = "";
+          knowList.appendChild(saEl("p", "sa-none", "What I know could not be loaded just now. Tap What I know to try again."));
+        });
+    }
+
+    if (forgetAll) forgetAll.addEventListener("click", function () {
+      confirmBox.hidden = false;
+      if (keepBtn) { try { keepBtn.focus({ preventScroll: true }); } catch (e) { keepBtn.focus(); } }
+    });
+    if (keepBtn) keepBtn.addEventListener("click", function () { closeConfirm(true); });
+    if (yesBtn) yesBtn.addEventListener("click", function () {
+      yesBtn.disabled = true;
+      saFetch("/api/oracle/knowledge/forget-all", { method: "POST", body: { confirm: true } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); closeConfirm(true); saToast("Forgotten"); saLoadKnowledge(); })
+        .catch(function () { saToast("Could not forget just now. Try again."); })
+        .then(function () { yesBtn.disabled = false; });
+    });
+    /* Escape closes the confirm first, and only the confirm (capture, ahead of the sheet's own Escape). */
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !confirmBox.hidden && panel.classList.contains("is-open")) { e.stopPropagation(); closeConfirm(true); }
+    }, true);
+    /* When the sheet closes, by any of its ways, the confirm closes with it. */
+    new MutationObserver(function () { if (!panel.classList.contains("is-open")) closeConfirm(false); })
+      .observe(panel, { attributes: true, attributeFilter: ["class"] });
+  })();
   </script>
 
   <script src="/scripts/termaximus-presence.js"></script>

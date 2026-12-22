@@ -202,7 +202,8 @@
     { key: "sell", title: "Sell", tools: ["store", "inventory", "marketplace", "services", "crm", "bfc-wallet", "receipts", "crowdfunding", "my-purchases", "garage-sale"] },
     { key: "connect", title: "Connect", tools: ["mailbox", "messages", "business-chat", "digital-cards", "business-identity", "profile-page", "artists"] },
     { key: "agents", title: "Agents", tools: ["agent-directory", "agent-proposals", "integrations", "routines", "saved-prompts"] },
-    { key: "oracle", title: "Oracle", tools: ["oracle", "mychart", "synastry", "the-third"] }
+    // SA 2026-12-21: Lessons (lessons.html) directly after Synastry, as the brief places its card. BEFORE: Synastry was followed by The Third.
+    { key: "oracle", title: "Oracle", tools: ["oracle", "mychart", "synastry", "lessons", "the-third"] }
   ];
   var UTILITIES = { key: "utilities", title: "Utilities", tools: ["billing", "media-library", "bizdoc", "calendar", "settings", "your-data"] };
   var GROUPS = PORTALS.concat([UTILITIES]);

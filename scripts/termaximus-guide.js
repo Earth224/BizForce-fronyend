@@ -408,6 +408,13 @@
       "The counts are measured from your saved records; only the narrative is written by the model.",
       "A review with no narrative still shows its counts; the writing failed, not the measurement, so run it again."
     ],
+    // SA 2026-12-21: the HQ Lessons page. BEFORE: no entry.
+    "lessons.html": [
+      "Each lesson names the agent it is for and the results it came from; press \"See the numbers\" for the figures.",
+      "Press \"Undo\" on an applied lesson and that agent stops using it on its next task; \"Apply again\" brings it back.",
+      "A lesson marked \"WAITING FOR MORE RESULTS\" changes nothing until enough of your results back it.",
+      "Under \"Settings\", \"Self-reviews\" and \"Analytics autonomy\" are separate switches; a dash means it could not be read, so reload."
+    ],
     "synastry.html": [
       "Enter a \"Label\", \"Birth name\", \"Birth date\" and \"Birth place\", then press \"Save Record\".",
       "Press \"Compare\" on a saved record to read that person against your own chart.",
