@@ -2046,7 +2046,8 @@
     </div>
     <div class="sa-cf" id="oracleForgetConfirm" role="alertdialog" aria-labelledby="oracleForgetConfirmTitle" aria-describedby="oracleForgetConfirmText" hidden>
       <b id="oracleForgetConfirmTitle">Forget everything you have told me?</b>
-      <p id="oracleForgetConfirmText">Your goals, notes and what I learned from your results are cleared. Your chart and your data in BizForce stay.</p>
+      <!-- SAF 2026-12-21: the confirm names the conversation and keeps the goal. BEFORE: "Your goals, notes and what I learned from your results are cleared. Your chart and your data in BizForce stay." -->
+      <p id="oracleForgetConfirmText">Your notes, our conversation and what I learned from your results are cleared. Your chart, your goal and your data in BizForce stay.</p>
       <div class="sa-r"><button type="button" id="oracleForgetKeep">Keep it</button><button type="button" class="sa-d" id="oracleForgetYes">Forget</button></div>
     </div>
   </div>
@@ -6636,9 +6637,33 @@
     if (keepBtn) keepBtn.addEventListener("click", function () { closeConfirm(true); });
     if (yesBtn) yesBtn.addEventListener("click", function () {
       yesBtn.disabled = true;
+      /* SAF 2026-12-21: after a successful forget the chat feed on screen is emptied (the greeting and the MONEY NOW card
+         stay), the page's own copy of the conversation is cleared, What I know is reloaded and the toast says Forgotten.
+         On a 500 the toast shows the server's own error text and the feed stays as it is.
+         BEFORE: success closed the confirm, said Forgotten and reloaded What I know; the feed kept every message; any
+         failure said "Could not forget just now. Try again." */
       saFetch("/api/oracle/knowledge/forget-all", { method: "POST", body: { confirm: true } })
-        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); closeConfirm(true); saToast("Forgotten"); saLoadKnowledge(); })
-        .catch(function () { saToast("Could not forget just now. Try again."); })
+        .then(function (r) {
+          if (r.ok) return null;
+          return r.json().catch(function () { return null; }).then(function (b) {
+            var e = new Error("HTTP " + r.status);
+            if (r.status === 500 && b && typeof b.error === "string" && b.error) e.saText = b.error;
+            throw e;
+          });
+        })
+        .then(function () {
+          closeConfirm(true);
+          var feed = document.getElementById("messageArea");
+          var greet = document.getElementById("greetingMsg");
+          var keepMsg = greet && greet.parentNode;
+          if (feed) Array.prototype.slice.call(feed.children).forEach(function (c) {
+            if (c !== keepMsg && !c.classList.contains("sa-mn")) c.remove();
+          });
+          if (typeof chatHistory !== "undefined" && chatHistory && chatHistory.length) chatHistory.length = 0;
+          saToast("Forgotten");
+          saLoadKnowledge();
+        })
+        .catch(function (e) { saToast((e && e.saText) || "Could not forget just now. Try again."); })
         .then(function () { yesBtn.disabled = false; });
     });
     /* Escape closes the confirm first, and only the confirm (capture, ahead of the sheet's own Escape). */
