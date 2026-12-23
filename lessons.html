@@ -48,6 +48,13 @@
     .ls .ac button:disabled{opacity:.6;cursor:default}
     .ls.undone{opacity:.55}
     .ls.undone .tg i:first-child{background:rgba(255,255,255,.08);color:#8A93AD}
+    /* CMD 2026-12-22: the order cards (spec-17): the amber WAITING FOR YOUR OK tag, Approve, a cancelled card, the Measured by
+       line; and the Edit order field in the sheet below. BEFORE: none of these. */
+    .ls .tg i.w{background:rgba(245,181,74,.12);color:#F5B54A}
+    .ls .ac button.ok{border:0;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F}
+    .ls.cancel{opacity:.55}
+    .ls .meas{font-size:12px;color:#C9D1E6;margin-top:6px;overflow-wrap:anywhere}
+    .ls .meas b{display:inline;font-weight:800;font-size:12px;margin:0;color:var(--bf-accent-a, #22D3EE)}
     .sc{border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(13,17,36,.75);padding:12px;margin-bottom:10px}
     .sc .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
     .sc b{font-weight:800;font-size:14px;color:#F2F4FA}
@@ -130,6 +137,7 @@
     .gs input{width:100%;box-sizing:border-box;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#F2F4FA;padding:0 10px;font-family:inherit;font-size:14px;color-scheme:dark}
     .gs .row2{display:flex;gap:8px}
     .gs .row2 div{flex:1;min-width:0}
+    .gs textarea{width:100%;box-sizing:border-box;height:90px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#F2F4FA;padding:10px;font-family:inherit;font-size:14px;resize:none;color-scheme:dark}   /* CMD 2026-12-22: the Edit order field. BEFORE: none */
     .gs .sv{width:100%;height:44px;margin-top:14px;border-radius:22px;border:0;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
     .gs .sv:disabled{opacity:.6;cursor:default}
     .gs .state{margin:10px 0 0}
@@ -160,6 +168,12 @@
     </div>
 
     <section id="lessons">
+      <!-- CMD 2026-12-22: Termaximus's orders this week (spec-17), above What your council learned. BEFORE: the section began with
+           What your council learned. -->
+      <div class="sh2"><i></i>Termaximus's orders this week</div>
+      <p class="small" style="margin:-6px 0 10px">Written Monday from your council's results. Each agent follows its order all week.</p>
+      <div id="orderList" aria-live="polite"><p class="state">Loading your orders...</p></div>
+      <div style="height:8px"></div>
       <div class="sh2"><i></i>What your council learned</div>
       <div id="lessonList" aria-live="polite"><p class="state">Loading your lessons...</p></div>
       <div class="sh2" style="margin-top:16px"><i></i>Scores over time</div>
@@ -205,6 +219,8 @@
     <div id="gsFree" hidden><label for="fIn">Your freedom number (each month)</label><input id="fIn" inputmode="decimal" placeholder="6200"></div>
     <!-- ACT 2026-12-22: Update progress, for a goal you track yourself (a manual goal). BEFORE: none. -->
     <div id="gsProg" hidden><label for="pIn">Progress so far</label><input id="pIn" inputmode="decimal"></div>
+    <!-- CMD 2026-12-22: Edit order, one field (spec-17). BEFORE: none. -->
+    <div id="gsOrder" hidden><label for="oTxt">The order</label><textarea id="oTxt" maxlength="300"></textarea></div>
     <p class="state" id="gsNote" role="status"></p>
     <button type="button" class="sv" id="gSave">Save</button>
   </div>
@@ -401,6 +417,95 @@ function loadLessons() {
       list.appendChild(el("p", "state error", "Your lessons could not be loaded just now. Reload the page to try again."));
       scores.textContent = "";
       scores.appendChild(el("p", "state error", "Your scores could not be loaded just now."));
+    });
+}
+
+/* ══ CMD 2026-12-22: TERMAXIMUS'S ORDERS THIS WEEK (spec-17). A card per order: its status tag and agent, the order, what to do,
+   Measured by (only with a measure) and Why (only with a why); Approve (waiting only), Edit (the sheet, "order" mode) and
+   Cancel order / Restore. Every text is set with textContent; a failed move changes nothing on the card. BEFORE: none. ══ */
+var ORDER_TAG = { active: { c: "g", t: "ACTIVE" }, waiting: { c: "w", t: "WAITING FOR YOUR OK" }, cancelled: { c: "u", t: "CANCELLED" } };
+function orderCard(order) {
+  var o = order;
+  var card = el("div", "ls");
+  card.setAttribute("data-o", "");
+  var tg = el("div", "tg");
+  var stTag = el("i");
+  tg.appendChild(stTag);
+  tg.appendChild(el("i", "u", agentName(o.agent_type).toUpperCase()));
+  card.appendChild(tg);
+  var title = el("b");
+  var body = el("p");
+  card.appendChild(title);
+  card.appendChild(body);
+  if (o.measure_label) {
+    var meas = el("div", "meas", "Measured by: ");
+    meas.appendChild(el("b", null, String(o.measure_label)));
+    if (o.measure_baseline) meas.appendChild(document.createTextNode(" \u00b7 " + String(o.measure_baseline)));
+    card.appendChild(meas);
+  }
+  if (o.why) card.appendChild(el("div", "evd", "Why: " + String(o.why)));
+  var ac = el("div", "ac");
+  var ap = el("button", "ok", "Approve");
+  ap.type = "button";
+  ap.setAttribute("data-ap", "");
+  var ed = el("button", null, "Edit");
+  ed.type = "button";
+  ed.setAttribute("data-ed", "");
+  var cx = el("button");
+  cx.type = "button";
+  cx.setAttribute("data-cx", "");
+  card.appendChild(ac);
+  function paint(next) {
+    o = next;
+    var tag = ORDER_TAG[o.status] || ORDER_TAG.waiting;
+    stTag.className = tag.c;
+    stTag.textContent = tag.t;
+    title.textContent = String(o.title || "");
+    body.textContent = String(o.body || "");
+    card.classList.toggle("cancel", o.status === "cancelled");
+    cx.textContent = o.status === "cancelled" ? "Restore" : "Cancel order";
+    ac.textContent = "";
+    if (o.status === "waiting") ac.appendChild(ap);
+    ac.appendChild(ed);
+    ac.appendChild(cx);
+  }
+  function move(btn, to, done) {
+    btn.disabled = true;
+    api("/api/orders/" + encodeURIComponent(o.id) + "/" + to, { method: "POST" }).then(sbJson)
+      .then(function (res) {
+        if (!res.ok || !res.d || !res.d.order) throw new Error(res.d && res.d.error ? String(res.d.error) : "");
+        paint(res.d.order);
+        toast(done(res.d.order));
+      })
+      .catch(function (e) { toast(e && e.message ? e.message : "That did not save. Nothing changed."); })
+      .then(function () { btn.disabled = false; });
+  }
+  ap.addEventListener("click", function () {
+    move(ap, "approve", function (d) { return "Approved. Your " + agentName(d.agent_type) + " agent follows it this week."; });
+  });
+  cx.addEventListener("click", function () {
+    if (o.status === "cancelled") move(cx, "restore", function () { return "Restored"; });
+    else move(cx, "cancel", function () { return "Cancelled. The agent stops following it now."; });
+  });
+  ed.addEventListener("click", function () {
+    sbOpenSheet("order", ed, { order: function () { return o; }, paint: paint });
+  });
+  paint(o);
+  return card;
+}
+function loadOrders() {
+  var list = document.getElementById("orderList");
+  api("/api/orders").then(sbJson)
+    .then(function (res) {
+      if (!res.ok || !res.d || !Array.isArray(res.d.orders)) throw new Error("HTTP " + res.status);
+      var orders = res.d.orders.filter(function (o) { return o && o.id && ORDER_TAG[o.status]; });
+      list.textContent = "";
+      if (!orders.length) list.appendChild(el("p", "state", "No orders yet. Termaximus writes them each Monday once BizForce is active."));
+      orders.forEach(function (o) { list.appendChild(orderCard(o)); });
+    })
+    .catch(function () {
+      list.textContent = "";
+      list.appendChild(el("p", "state error", "Your orders could not be loaded just now. Reload the page to try again."));
     });
 }
 
@@ -627,27 +732,32 @@ function sbLoadFreedom() {
 }
 
 /* ── the sheet: Add a goal, the freedom number, or Update progress ──
-   ACT 2026-12-22: a third mode, "prog" (Update progress, one field). BEFORE: sbOpenSheet(free, from), two modes. */
+   ACT 2026-12-22: a third mode, "prog" (Update progress, one field). BEFORE: sbOpenSheet(free, from), two modes.
+   CMD 2026-12-22: a fourth mode, "order" (Edit order, one field; ctx {order(), paint}). BEFORE: three modes. */
 var sbSheetFrom = null;
 var sbSheetFree = false;
 var sbSheetMode = "goal";
 var sbSheetGoal = null;
+var sbSheetOrder = null;   // CMD 2026-12-22: the order card being edited. BEFORE: none
 function sbOpenSheet(mode, from, goal) {
-  sbSheetMode = mode === "free" || mode === "prog" ? mode : "goal";
+  sbSheetMode = mode === "free" || mode === "prog" || mode === "order" ? mode : "goal";   // CMD 2026-12-22: BEFORE free or prog, else goal
   sbSheetFree = sbSheetMode === "free";
   sbSheetGoal = sbSheetMode === "prog" ? goal : null;
+  sbSheetOrder = sbSheetMode === "order" ? goal : null;   // CMD 2026-12-22. BEFORE: none
   sbSheetFrom = from || null;
   document.getElementById("gsGoal").hidden = sbSheetMode !== "goal";
   document.getElementById("gsFree").hidden = sbSheetMode !== "free";
   document.getElementById("gsProg").hidden = sbSheetMode !== "prog";
-  document.getElementById("gsT").textContent = sbSheetMode === "free" ? "Your freedom number" : sbSheetMode === "prog" ? "Update progress" : "Add a goal";
+  document.getElementById("gsOrder").hidden = sbSheetMode !== "order";   // CMD 2026-12-22. BEFORE: none
+  document.getElementById("gsT").textContent = sbSheetMode === "free" ? "Your freedom number" : sbSheetMode === "prog" ? "Update progress" : sbSheetMode === "order" ? "Edit order" : "Add a goal";   // CMD 2026-12-22: BEFORE no "Edit order"
   var note = document.getElementById("gsNote");
   note.textContent = ""; note.className = "state";
   if (sbSheetMode === "free") document.getElementById("fIn").value = sbFreedom && sbFreedom.freedom_cents !== null ? String(Math.round(sbFreedom.freedom_cents / 100)) : "";
+  else if (sbSheetMode === "order") { var cur = goal && goal.order ? goal.order() : null; document.getElementById("oTxt").value = cur ? String(cur.title || "") + ". " + String(cur.body || "") : ""; }   // CMD 2026-12-22: the mock-up's text, title. body. BEFORE: none
   else if (sbSheetMode === "prog") document.getElementById("pIn").value = goal && goal.progress !== null && goal.progress !== undefined && isFinite(Number(goal.progress)) ? String(goal.progress) : "";
   else { document.getElementById("gName").value = ""; document.getElementById("gTarget").value = ""; document.getElementById("gBy").value = ""; }
   document.getElementById("gs").hidden = false;
-  setTimeout(function () { var f = document.getElementById(sbSheetMode === "free" ? "fIn" : sbSheetMode === "prog" ? "pIn" : "gName"); if (f && !document.getElementById("gs").hidden) f.focus(); }, 30);
+  setTimeout(function () { var f = document.getElementById(sbSheetMode === "free" ? "fIn" : sbSheetMode === "prog" ? "pIn" : sbSheetMode === "order" ? "oTxt" : "gName");   /* CMD 2026-12-22: BEFORE no oTxt */ if (f && !document.getElementById("gs").hidden) f.focus(); }, 30);
 }
 function sbCloseSheet() {
   var gs = document.getElementById("gs");
@@ -671,6 +781,8 @@ function sbNumber(text) {
 document.getElementById("gSave").addEventListener("click", function () {
   var save = document.getElementById("gSave");
   var req;
+  // CMD 2026-12-22: Edit order saves through sbSaveOrder (below), so this handler's own first write stays the goal's. BEFORE: no such save.
+  if (sbSheetMode === "order") return sbSaveOrder(save);
   if (sbSheetMode === "prog") {
     // ACT 2026-12-22: Update progress saves manual_progress, 0 or more. BEFORE: no such save.
     var rawProg = document.getElementById("pIn").value.replace(/[$,\s]/g, "");
@@ -704,6 +816,24 @@ document.getElementById("gSave").addEventListener("click", function () {
     })
     .catch(function () { save.disabled = false; sbSheetError("That did not save. Try again."); });
 });
+// CMD 2026-12-22: Edit order saves the one text; the server splits it as the mock-up does. BEFORE: no such save.
+function sbSaveOrder(save) {
+  var orderText = document.getElementById("oTxt").value.trim();
+  if (!orderText) return sbSheetError("Write the order.");
+  var editing = sbSheetOrder && sbSheetOrder.order ? sbSheetOrder.order() : null;
+  if (!editing || !editing.id) return sbSheetError("That order was not found.");
+  var orderCtx = sbSheetOrder;
+  save.disabled = true;
+  api("/api/orders/" + encodeURIComponent(editing.id), { method: "PUT", body: { text: orderText } }).then(sbJson)
+    .then(function (res) {
+      save.disabled = false;
+      if (!res.ok || !res.d || !res.d.order) return sbSheetError(res.d && res.d.error ? String(res.d.error) : "That did not save. Try again.");
+      orderCtx.paint(res.d.order);
+      sbCloseSheet();
+      toast("Saved. The agent follows your version.");
+    })
+    .catch(function () { save.disabled = false; sbSheetError("That did not save. Try again."); });
+}
 
 /* ── Connections ── */
 var SB_STATUS = { healthy: { c: "", t: "HEALTHY" }, needs: { c: "a", t: "NEEDS YOU" }, off: { c: "r", t: "OFF" }, unknown: { c: "u", t: "UNKNOWN" } };
@@ -919,6 +1049,7 @@ document.getElementById("briefTime").addEventListener("change", function () {
     .catch(function () { sel.disabled = false; sel.value = before; sbActNote("That setting did not save. It is back the way it was.", true); });
 });
 
+loadOrders();   // CMD 2026-12-22: Termaximus's orders this week. BEFORE: not loaded
 loadLessons();
 loadSettings();
 // SB 2026-12-21: ?view= opens that view; without it Lessons shows, as before. BEFORE: always Lessons.
