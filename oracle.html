@@ -2585,6 +2585,14 @@
         // SB 2026-12-21: the answer keeps its message, and window.sbAnswer adds the READ chips, NEXT BEST MOVE and TERMAXIMUS PROPOSES. BEFORE: appendMsg only.
         var sbWrap = appendMsg("oracle", reply, (data && data.reply && data.message_id) ? data.message_id : null);
         if (data && data.reply && typeof window.sbAnswer === "function") window.sbAnswer(sbWrap, data);
+        // SC 2026-12-23: one short line under an answer the quicker model gave while the deeper one failed (fallback: true),
+        // in the page's small muted text (.sa-priv). BEFORE: nothing showed it.
+        if (data && data.reply && data.fallback === true && sbWrap) {
+          var scFallback = document.createElement("div");
+          scFallback.className = "sa-priv sc-fallback";
+          scFallback.textContent = "Answered by my quicker mind while my deeper one rests. Ask again for full depth.";
+          sbWrap.appendChild(scFallback);
+        }
       })
       .catch(function (errMsg) {
         setLoading(false);
