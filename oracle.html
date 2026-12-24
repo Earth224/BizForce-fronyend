@@ -1919,6 +1919,43 @@
     .sb-src { display: block; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); margin-bottom: 6px; color: #E3E6F0; text-decoration: none; font-size: 13px; overflow-wrap: anywhere; }
     .sb-src small { display: block; color: #8A93AD; font-size: 11px; margin-top: 2px; }
     @media (prefers-reduced-motion: reduce) { .sb-sheet { animation: none; } }
+    /* FW 2026-12-23: THE FIRST WIN (Stage E1, spec-18), copied exactly: the screens, the 10-minute chip, the question styles,
+       the buyer chips, the money field and the council-at-work list. Inside the feed, whose own padding stands in for the
+       spec's 16 px side margins (each copied margin keeps its top value, its sides 0). The reply bubble, TERMAXIMUS
+       PROPOSES, the list and NEXT BEST MOVE are the shipped Stage A and B pieces. "Skip for now" is the page's small muted
+       text (.sa-priv) on a 44 px tall tap area. BEFORE: none of these rules. */
+    #fwFlow { align-self: stretch; }
+    #fwFlow .fw { display: none; }
+    #fwFlow .fw.on { display: block; animation: fwFi .35s ease-out; }
+    @keyframes fwFi { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    #fwFlow .fw > .oracle-msg { margin-top: 18px; }
+    #fwFlow .clockchip { margin: 14px auto 0; width: max-content; padding: 7px 14px; border-radius: 16px; border: 1px solid rgba(232,196,106,.45); background: rgba(232,196,106,.08); font-weight: 800; font-size: 12px; letter-spacing: .06em; color: #E8C46A; }
+    #fwFlow .clockchip.done { border-color: rgba(108,240,188,.5); background: rgba(108,240,188,.08); color: #6CF0BC; }
+    #fwFlow .go.big { display: block; width: 100%; margin: 16px 0 0; height: 48px; border: 0; border-radius: 24px; background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); font-family:inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+    #fwFlow .go.big:disabled { opacity: .6; cursor: default; }
+    #fwFlow .qn { margin: 16px 0 0; font-weight: 800; font-size: 10.5px; letter-spacing: .18em; color: #E8C46A; }
+    #fwFlow .ta { display: block; width: 100%; box-sizing: border-box; margin: 12px 0 0; height: 96px; border-radius: 14px; border: 1px solid rgba(232,196,106,.3); background: rgba(0,0,0,.3); color: #F2F4FA; padding: 12px; font-family:inherit; font-size: 14px; resize: none; }
+    #fwFlow .chips2 { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+    #fwFlow .chips2 button { height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid rgba(232,196,106,.3); background: rgba(0,0,0,.3); font-family:inherit; font-weight: 700; font-size: 13px; color: #EBDDB6; cursor: pointer; }
+    #fwFlow .chips2 button[aria-pressed="true"] { background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); border-color: transparent; }
+    #fwFlow .money { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 0 14px; height: 56px; border-radius: 14px; border: 1px solid rgba(232,196,106,.3); background: rgba(0,0,0,.3); font-weight: 800; font-size: 20px; color: #E8C46A; }
+    #fwFlow .money input { flex: 1; min-width: 0; background: none; border: 0; color: #F2F4FA; font-family:inherit; font-weight: 800; font-size: 22px; outline: none; }
+    #fwFlow .money span:last-child { font-weight: 600; font-size: 13px; color: #8A93AD; }
+    #fwFlow .work { margin: 12px 0 0; }
+    #fwFlow .wk { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: rgba(10,8,24,.6); margin-bottom: 8px; }
+    #fwFlow .wk i { flex: none; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.15); }
+    #fwFlow .wk.run i { background: #E8C46A; box-shadow: 0 0 10px rgba(232,196,106,.8); animation: fwPb 1s infinite; }
+    #fwFlow .wk.ok i { background: #6CF0BC; }
+    @keyframes fwPb { 50% { opacity: .4; } }
+    #fwFlow .wk span { flex: 1; min-width: 0; font-size: 13px; color: #8A93AD; }
+    #fwFlow .wk span b { display: block; font-weight: 800; font-size: 14px; color: #F2F4FA; }
+    #fwFlow .wk em { font-style: normal; font-weight: 800; font-size: 10.5px; letter-spacing: .1em; color: #8A93AD; }
+    #fwFlow .wk.run em { color: #E8C46A; }
+    #fwFlow .wk.ok em { color: #6CF0BC; }
+    #fwFlow .sb-mb { margin-top: 14px; }
+    #fwFlow .sb-mb li small { display: block; font-size: 11px; color: #8A93AD; }
+    #fwFlow .fw-skip { display: block; margin: 8px auto 0; min-height: 44px; padding: 0 12px; border: 0; background: none; font-family:inherit; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { #fwFlow .fw.on, #fwFlow .wk.run i { animation: none; } }
   </style>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -6882,6 +6919,8 @@
       no.addEventListener("click", function () { decide("later", {}, ""); });
       return card;
     }
+    // FW 2026-12-23: the same card for the first win's offer (one pending proposal). BEFORE: proposalCard was private to this script
+    window.sbProposalCard = proposalCard;
     window.sbAnswer = function (wrap, data) {
       if (!wrap || !data) return;
       var reads = Array.isArray(data.reads) ? data.reads.filter(function (r) { return SB_READ_LABELS[r]; }) : [];
@@ -6985,6 +7024,333 @@
         .catch(function () { /* no brief, no alerts */ });
     }
     sbLoadToday();
+  })();
+  </script>
+  <!-- FW 2026-12-23: THE FIRST WIN IN 10 MINUTES (Stage E1, spec-18). On load, GET /api/first-win says whether to show it (the
+       server decides: ENABLE_FIRST_WIN, an active subscription, not finished or skipped). Shown, the flow takes the greeting's
+       place at the top of the feed: the welcome with the 10-minute chip, Begin and Skip for now; the three questions (Next only
+       when the answer is valid; whole dollars only); the council at work, each row from GET /api/first-win/status every 1.5 s
+       (stops when finished, or after 3 minutes with an honest line); the first win (the real elapsed time, TERMAXIMUS PROPOSES
+       on the Stage B routes, PEOPLE ASKING RIGHT NOW from Lead Radar, NEXT BEST MOVE, See my progress). A reload resumes where it
+       stopped. Skip for now puts the greeting back. The input bar and the rest of the page are untouched. Every server text is
+       set with textContent. BEFORE: none. -->
+  <script>
+  (function () {
+    var FW_API = API_URL;
+    var FW_POLL_MS = 1500, FW_POLL_LIMIT_MS = 180000, FW_CLOCK_S = 600;
+    var FW_BUYERS = ["Men 30 to 55", "Couples", "Spiritual seekers", "Gift buyers", "Wellness shops", "Other"];
+    var FW_STEPS = [["sales", "Sales agent", "Drafting your first offer"], ["leads", "Lead Radar", "Finding people asking for what you sell"],
+      ["seo", "SEO agent", "Choosing your first search phrase"], ["move", "Termaximus", "Choosing your next best move"]];
+    var FW_STATE = { waiting: ["wk", "waiting"], working: ["wk run", "working"], done: ["wk ok", "done"], failed: ["wk", "could not finish"] };
+    var FW_SOURCE = { bluesky: "Bluesky", threads: "Threads", youtube: "YouTube", bizforce: "BizForce" };
+    var FW_FAILED = {
+      sales: "Your Sales agent could not draft an offer this time. Ask me for one and I will try again.",
+      seo: "Your SEO agent could not choose a search phrase this time."
+    };
+    function fwToken() { return localStorage.getItem("bf_token") || ""; }
+    function fwFetch(path, opts) {
+      var o = opts || {};
+      var headers = { "Authorization": "Bearer " + fwToken() };
+      if (o.body) headers["Content-Type"] = "application/json";
+      return fetch(FW_API + path, { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined, keepalive: !!o.keepalive })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, d: d }; }); });
+    }
+    function fwEl(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    var fwToastEl = document.getElementById("saToast");
+    function fwToast(msg) {
+      if (!fwToastEl) return;
+      fwToastEl.textContent = msg;
+      fwToastEl.classList.add("on");
+      clearTimeout(fwToastEl._t);
+      fwToastEl._t = setTimeout(function () { fwToastEl.classList.remove("on"); }, 1800);
+    }
+    function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    function ago(iso) {
+      var t = Date.parse(iso);
+      if (isNaN(t)) return "";
+      var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+      if (m < 60) return m < 2 ? "just now" : m + " minutes ago";
+      var h = Math.round(m / 60);
+      if (h < 24) return h === 1 ? "1 hour ago" : h + " hours ago";
+      var dd = Math.round(h / 24);
+      return dd === 1 ? "yesterday" : dd + " days ago";
+    }
+    /* the page's own reply bubble (Stage A): TERMAXIMUS over the bubble */
+    function bubble(parts) {
+      var wrap = fwEl("div", "oracle-msg from-oracle");
+      wrap.appendChild(fwEl("span", "msg-sender", "TERMAXIMUS"));
+      var b = fwEl("div", "msg-bubble");
+      parts.forEach(function (p) { if (typeof p === "string") b.appendChild(document.createTextNode(p)); else if (p && p.b) b.appendChild(fwEl("b", null, p.b)); });
+      wrap.appendChild(b);
+      return wrap;
+    }
+
+    var area = document.getElementById("messageArea");
+    var greeting = document.getElementById("greetingMsg");
+    var greetWrap = greeting && greeting.parentNode;
+    if (!area || !greetWrap || !fwToken()) return;
+    var root = null, screens = {}, chips = [], clockStart = null, tick = null, pollTimer = null, pollFrom = 0, rows = {};
+
+    function chipEl() {
+      var c = fwEl("div", "clockchip");
+      var left = fwEl("span", null, fmt(FW_CLOCK_S));
+      c.appendChild(left);
+      c.appendChild(document.createTextNode(" to your first win"));
+      chips.push(left);
+      return c;
+    }
+    function paintClock() {
+      var used = clockStart === null ? 0 : (Date.now() - clockStart) / 1000;
+      chips.forEach(function (s) { s.textContent = fmt(FW_CLOCK_S - used); });
+    }
+    function startClock(sinceStart) {
+      clockStart = Date.now() - Math.max(0, Number(sinceStart) || 0) * 1000;
+      paintClock();
+      if (!tick) tick = setInterval(paintClock, 1000);
+    }
+    function show(id) {
+      Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("on", k === id); });
+      area.scrollTop = 0;
+    }
+    function leave() {
+      clearInterval(tick); tick = null;
+      clearTimeout(pollTimer); pollTimer = null;
+      if (root && root.parentNode) root.parentNode.removeChild(root);
+      root = null;
+      greetWrap.style.display = "";
+    }
+    function nextButton(text) { var b = fwEl("button", "go big", text); b.type = "button"; return b; }
+
+    function build(name) {
+      root = fwEl("div");
+      root.id = "fwFlow";
+      ["fwF1", "fwF2", "fwF3", "fwF4", "fwF5", "fwF6"].forEach(function (id) { var s = fwEl("div", "fw"); s.id = id; screens[id] = s; root.appendChild(s); });
+      // f1 the welcome
+      var f1 = screens.fwF1;
+      f1.appendChild(bubble(name ? ["Welcome, ", { b: name }, ". I am Termaximus, and the eighteen agents of BizForce are my council. In the next ten minutes we will get you your first real win: a ready offer and real people asking for what you sell."]
+        : ["Welcome. I am Termaximus, and the eighteen agents of BizForce are my council. In the next ten minutes we will get you your first real win: a ready offer and real people asking for what you sell."]));
+      f1.appendChild(chipEl());
+      var begin = nextButton("Begin");
+      f1.appendChild(begin);
+      var skipB = fwEl("button", "sa-priv fw-skip", "Skip for now"); skipB.type = "button";
+      f1.appendChild(skipB);
+      begin.addEventListener("click", function () {
+        begin.disabled = true;
+        fwFetch("/api/first-win/start", { method: "POST", body: {} }).then(function (res) {
+          begin.disabled = false;
+          if (res.status !== 200) { fwToast((res.d && res.d.error) ? String(res.d.error) : "That did not start. Try again."); return; }
+          startClock(res.d && res.d.since_start_seconds);
+          show("fwF2"); q1.focus({ preventScroll: true });
+        }).catch(function () { begin.disabled = false; fwToast("That did not start. Try again."); });
+      });
+      skipB.addEventListener("click", function () {
+        fwFetch("/api/first-win/skip", { method: "POST", body: {}, keepalive: true }).catch(function () {});
+        leave();
+      });
+      // f2 what you sell
+      var f2 = screens.fwF2;
+      f2.appendChild(chipEl());
+      f2.appendChild(fwEl("div", "qn", "1 OF 3"));
+      f2.appendChild(bubble(["What do you sell, in your own words?"]));
+      var q1 = fwEl("textarea", "ta"); q1.maxLength = 200; q1.setAttribute("aria-label", "What you sell, in your own words");
+      f2.appendChild(q1);
+      var n1 = nextButton("Next"); n1.disabled = true;
+      f2.appendChild(n1);
+      q1.addEventListener("input", function () { n1.disabled = !q1.value.trim(); });
+      n1.addEventListener("click", function () { if (q1.value.trim()) show("fwF3"); });
+      // f3 who buys it
+      var f3 = screens.fwF3;
+      f3.appendChild(chipEl());
+      f3.appendChild(fwEl("div", "qn", "2 OF 3"));
+      f3.appendChild(bubble(["Who buys it? Choose all that fit."]));
+      var chipRow = fwEl("div", "chips2");
+      var n2 = nextButton("Next"); n2.disabled = true;
+      FW_BUYERS.forEach(function (label) {
+        var c = fwEl("button", null, label); c.type = "button"; c.setAttribute("aria-pressed", "false");
+        c.addEventListener("click", function () {
+          c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true");
+          n2.disabled = !chipRow.querySelector('[aria-pressed="true"]');
+        });
+        chipRow.appendChild(c);
+      });
+      f3.appendChild(chipRow);
+      f3.appendChild(n2);
+      n2.addEventListener("click", function () { if (!n2.disabled) show("fwF4"); });
+      // f4 the freedom number: whole dollars only
+      var f4 = screens.fwF4;
+      f4.appendChild(chipEl());
+      f4.appendChild(fwEl("div", "qn", "3 OF 3"));
+      f4.appendChild(bubble(["What do you need each month to leave work that does not serve you? This is your freedom number."]));
+      var money = fwEl("div", "money");
+      money.appendChild(fwEl("span", null, "$"));
+      var q3 = fwEl("input"); q3.type = "text"; q3.setAttribute("inputmode", "numeric"); q3.maxLength = 13; q3.setAttribute("aria-label", "Your freedom number, in whole dollars a month");
+      money.appendChild(q3);
+      money.appendChild(fwEl("span", null, "a month"));
+      f4.appendChild(money);
+      var go = nextButton("Put my council to work"); go.disabled = true;
+      f4.appendChild(go);
+      function dollars() {
+        var digits = q3.value.replace(/,/g, "");
+        if (!/^[0-9]{1,10}$/.test(digits)) return null;
+        var n = Number(digits);
+        return n > 0 && n < 1000000001 ? n : null;
+      }
+      q3.addEventListener("input", function () {
+        var clean = q3.value.replace(/[^0-9,]/g, "");
+        if (clean !== q3.value) q3.value = clean;
+        go.disabled = dollars() === null;
+      });
+      go.addEventListener("click", function () {
+        var f = dollars();
+        if (f === null || !q1.value.trim()) return;
+        var buyers = Array.prototype.slice.call(chipRow.querySelectorAll('[aria-pressed="true"]')).map(function (b) { return b.textContent; });
+        go.disabled = true;
+        fwFetch("/api/first-win/answers", { method: "POST", body: { sell: q1.value.trim(), buyers: buyers, freedom: f } }).then(function (res) {
+          if (res.status !== 200) { go.disabled = false; fwToast((res.d && res.d.error) ? String(res.d.error) : "That did not save. Try again."); return; }
+          runCouncil();
+        }).catch(function () { go.disabled = false; fwToast("That did not save. Try again."); });
+      });
+      // f5 the council at work
+      var f5 = screens.fwF5;
+      f5.appendChild(chipEl());
+      f5.appendChild(bubble(["Your council is working. Stay with me, this takes about a minute."]));
+      var work = fwEl("div", "work");
+      FW_STEPS.forEach(function (s) {
+        var row = fwEl("div", "wk");
+        row.appendChild(fwEl("i"));
+        var sp = fwEl("span");
+        sp.appendChild(fwEl("b", null, s[1]));
+        sp.appendChild(document.createTextNode(s[2]));
+        row.appendChild(sp);
+        var em = fwEl("em", null, "waiting");
+        row.appendChild(em);
+        rows[s[0]] = { row: row, em: em };
+        work.appendChild(row);
+      });
+      f5.appendChild(work);
+      greetWrap.style.display = "none";
+      area.insertBefore(root, greetWrap);
+    }
+
+    function paintSteps(steps) {
+      FW_STEPS.forEach(function (s) {
+        var st = FW_STATE[(steps && steps[s[0]]) || "waiting"] || FW_STATE.waiting;
+        rows[s[0]].row.className = st[0];
+        rows[s[0]].em.textContent = st[1];
+      });
+    }
+    function runCouncil() {
+      show("fwF5");
+      fwFetch("/api/first-win/run", { method: "POST", body: {} }).then(function (res) {
+        if (res.status === 202 || res.status === 200 || res.status === 409) { if (res.d && res.d.steps) paintSteps(res.d.steps); poll(); return; }
+        fwToast((res.d && res.d.error) ? String(res.d.error) : "Your council could not start. Try again.");
+        show("fwF4");
+        screens.fwF4.querySelector(".go").disabled = false;
+      }).catch(function () { poll(); });
+    }
+    function poll() {
+      if (!pollFrom) pollFrom = Date.now();
+      clearTimeout(pollTimer);
+      pollTimer = setTimeout(function () {
+        if (!root) return;
+        fwFetch("/api/first-win/status").then(function (res) {
+          if (!root) return;
+          var s = res.status === 200 ? res.d : null;
+          if (s && s.steps) paintSteps(s.steps);
+          if (s && s.finished_at) { renderWin(s); return; }
+          if (Date.now() - pollFrom > FW_POLL_LIMIT_MS) { slow(); return; }
+          poll();
+        }).catch(function () { if (root && Date.now() - pollFrom < FW_POLL_LIMIT_MS + 1) poll(); else slow(); });
+      }, FW_POLL_MS);
+    }
+    function slow() {
+      pollTimer = null;
+      if (!root || screens.fwF5.querySelector(".fw-slow")) return;
+      var line = bubble(["Your council is taking longer than it should. Your answers are saved: come back to this page in a few minutes and I will show you what they found."]);
+      line.classList.add("fw-slow");
+      screens.fwF5.appendChild(line);
+    }
+    function renderWin(s) {
+      clearInterval(tick); tick = null;
+      var r = s.result || {};
+      var failed = Array.isArray(r.failed) ? r.failed : [];
+      var f6 = screens.fwF6;
+      f6.textContent = "";
+      var done = fwEl("div", "clockchip done");
+      done.appendChild(document.createTextNode("First win in "));
+      done.appendChild(fwEl("span", null, fmt(s.elapsed_seconds)));
+      f6.appendChild(done);
+      var says = [r.proposal && r.proposal.id
+        ? "Here is your first win. Approve the offer and your Sales agent prepares it for your store. Nothing goes out without you."
+        : "Here is what your council found."];
+      failed.forEach(function (k) { if (FW_FAILED[k]) says.push(" " + FW_FAILED[k]); });
+      f6.appendChild(bubble(says));
+      if (r.proposal && r.proposal.id && r.proposal.status === "pending" && typeof window.sbProposalCard === "function") f6.appendChild(window.sbProposalCard(r.proposal));
+      var list = fwEl("div", "sb-mb");
+      list.setAttribute("role", "region");
+      list.setAttribute("aria-label", "PEOPLE ASKING RIGHT NOW");
+      var hd = fwEl("div", "sb-hd");
+      hd.appendChild(fwEl("b", null, "PEOPLE ASKING RIGHT NOW"));
+      hd.appendChild(fwEl("span", null, "Lead Radar"));
+      list.appendChild(hd);
+      var ul = fwEl("ul");
+      function item(text, small) {
+        var li = fwEl("li");
+        var dot = fwEl("i"); dot.setAttribute("aria-hidden", "true");
+        li.appendChild(dot);
+        var sp = fwEl("span", null, text);
+        if (small) { sp.appendChild(document.createTextNode(" ")); sp.appendChild(fwEl("small", null, small)); }
+        li.appendChild(sp);
+        ul.appendChild(li);
+      }
+      var leads = Array.isArray(r.leads) ? r.leads : [];
+      if (failed.indexOf("leads") !== -1) item("Lead Radar could not be read just now. It keeps looking and will alert you.");
+      else if (!leads.length) item("No one yet. Lead Radar keeps looking and will alert you.");
+      else {
+        leads.forEach(function (l) {
+          var when = ago(l.posted_at);
+          item("\u201c" + String(l.text || "") + "\u201d", (FW_SOURCE[l.source] || String(l.source || "")) + (when ? ", " + when : ""));
+        });
+        if (Number(r.more_leads) > 0) item(r.more_leads + " more waiting in Lead Radar");
+      }
+      list.appendChild(ul);
+      f6.appendChild(list);
+      if (typeof r.move === "string" && r.move.trim()) {
+        var nbm = fwEl("div", "sb-nbm");
+        var line = fwEl("span");
+        line.appendChild(fwEl("b", null, "NEXT BEST MOVE"));
+        line.appendChild(document.createTextNode(r.move.trim()));
+        nbm.appendChild(line);
+        f6.appendChild(nbm);
+      }
+      var dash = nextButton("See my progress");
+      dash.addEventListener("click", function () { window.location.href = "/dashboard.html"; });
+      f6.appendChild(dash);
+      show("fwF6");
+    }
+
+    function nameNow() {
+      if (typeof birthName === "string" && birthName.trim()) return birthName.trim();
+      try { var u = JSON.parse(localStorage.getItem("bf_user") || "null"); if (u && typeof u.full_name === "string" && u.full_name.trim()) return u.full_name.trim(); } catch (e) { /* no name */ }
+      return "";
+    }
+    fwFetch("/api/first-win").then(function (res) {
+      var g = res.status === 200 ? res.d : null;
+      if (!g || g.show !== true || root) return;
+      build(nameNow());
+      if (!g.started_at) { show("fwF1"); return; }
+      startClock(g.since_start_seconds);
+      if (!g.answered) { show("fwF2"); return; }
+      var steps = g.steps || {};
+      var begun = FW_STEPS.some(function (s) { return steps[s[0]] && steps[s[0]] !== "waiting"; });
+      if (!begun) { runCouncil(); return; }
+      show("fwF5"); paintSteps(steps); poll();
+    }).catch(function () { /* the Oracle page as it is */ });
   })();
   </script>
   <script src="/scripts/termaximus-presence.js"></script>
