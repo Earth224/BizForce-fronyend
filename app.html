@@ -802,6 +802,28 @@ document.addEventListener("DOMContentLoaded", function () {
     return window.location.hash === "#create" || tab === "create";
   }
   if (wantsCreate()) showRegister();
+  /* SD 2026-12-24: an invite link (bizforceai.net/join/<code>, which opens app.html?tab=create&ref=<code>): the code is kept for 30 days
+     in localStorage bf_ref (inside try/catch), one visit that reached sign-up is counted on it (POST /api/referrals/visit, a
+     number with no identity), and Create Account sends it as ref. The server uses it for a NEW account only. BEFORE: none. */
+  var SD_REF_KEY = "bf_ref", SD_REF_DAYS = 30;
+  (function () {
+    var code = "";
+    try { code = String(new URLSearchParams(window.location.search).get("ref") || "").toLowerCase(); } catch (e) { code = ""; }
+    if (!/^[a-z0-9-]{3,32}$/.test(code)) return;
+    try { localStorage.setItem(SD_REF_KEY, JSON.stringify({ code: code, at: new Date().toISOString() })); } catch (e) { /* not kept */ }
+    try {
+      fetch(API_URL + "/api/referrals/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code }), keepalive: true }).catch(function () {});
+    } catch (e) { /* not counted */ }
+  })();
+  function sdRefKept() {
+    try {
+      var k = JSON.parse(localStorage.getItem(SD_REF_KEY) || "null");
+      if (!k || !/^[a-z0-9-]{3,32}$/.test(String(k.code)) || !(Date.parse(k.at) > Date.now() - SD_REF_DAYS * 86400000)) return null;
+      return k;
+    } catch (e) {
+      return null;
+    }
+  }
   window.addEventListener("hashchange", function () { if (window.location.hash === "#create") showRegister(); });
 
   
@@ -1173,12 +1195,13 @@ if (loginForm) {
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({
+          // SD 2026-12-24: a kept invite code goes with the sign-up as ref and ref_at. BEFORE: these four fields only.
+          body: JSON.stringify(Object.assign({
             business_name: businessName,
             email: email,
             password: password,
             accept_terms: acceptedTerms
-          })
+          }, sdRefKept() ? { ref: sdRefKept().code, ref_at: sdRefKept().at } : {}))
         });
 
         var data = await parseJson(response);
@@ -1189,6 +1212,7 @@ if (loginForm) {
 
         setStatus("Account created!");
         setError("");
+        try { localStorage.removeItem(SD_REF_KEY); } catch (e) { /* SD 2026-12-24: the invite code is used once. BEFORE: none */ }
 
         /* THE THIRD PATH THROUGH THE SAME DOOR. Registration signs the new
            account in, and what that means is completeSignIn's business — the

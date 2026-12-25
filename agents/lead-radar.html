@@ -290,6 +290,12 @@
 
     var S = { source: "all", weaker: false, leads: [], stats: null, sourcesOn: null, weakerHidden: 0, fp: null, editing: null, swapping: null, loaded: false, sheetLead: null, sheetLink: false, busy: false };
     var SOURCES = [["all", "All"], ["bizforce", "Inside BizForce"], ["bluesky", "Bluesky"], ["youtube", "YouTube"], ["threads", "Threads"]];
+    /* SD 2026-12-24: ?source=<one of SOURCES> opens Lead Radar on that source's leads (the Oracle's BUYERS INSIDE BIZFORCE card
+       links ?source=bizforce); anything else opens on All. BEFORE: it always opened on All. */
+    try {
+      var sdSource = new URLSearchParams(location.search).get("source");
+      if (SOURCES.some(function (x) { return x[0] === sdSource; })) S.source = sdSource;
+    } catch (e) { /* All */ }
     var PLATFORM = { bluesky: "Bluesky", threads: "Threads" };
 
     /* ── the states before any lead: signed out, a free account, a failed read ── */

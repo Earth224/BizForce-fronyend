@@ -35,6 +35,8 @@ http://www.bizforceai.net/* https://bizforceai.net/:splat 301!
 /blog/:handle /blogindex.html 200
 # PID 2026-12-20: a BizForce ID card's QR opens bizforceai.net/id/<number>: the public check page (id.html). BEFORE: none
 /id/:number /id.html 200
+# SD 2026-12-24: an invite link, bizforceai.net/join/<code>, opens Create Account carrying the code (app.html keeps it for 30 days). BEFORE: none
+/join/:code /app.html?tab=create&ref=:code 302
 /unsubscribe https://dynamic-prosperity-production-5382.up.railway.app/api/unsubscribe 200
 /api/unsubscribe https://dynamic-prosperity-production-5382.up.railway.app/api/unsubscribe 200
 /confirm https://dynamic-prosperity-production-5382.up.railway.app/api/confirm 200

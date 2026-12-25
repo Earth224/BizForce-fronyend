@@ -105,6 +105,11 @@
     .gl .s{font-size:12px;color:#8A93AD;margin-top:3px}
     .gl .bar{height:6px;margin-top:8px}
     .addg{width:100%;height:42px;border-radius:13px;border:1px dashed rgba(var(--bf-accent-a-rgb, 34,211,238),.4);background:none;color:var(--bf-accent-a, #22D3EE);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;margin-bottom:10px}
+    /* SD 2026-12-24: Invite and earn (spec-19): the link row with Copy, and SHARE MY INVITE, in the Freedom card. BEFORE: none. */
+    .fz .link{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 6px 0 12px;height:44px;border-radius:12px;border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.3);background:rgba(0,0,0,.3)}
+    .fz .link span{flex:1;min-width:0;font-weight:600;font-size:13px;color:#C9D1E6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fz .link button{flex:none;height:32px;padding:0 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer}
+    .actb{width:100%;height:54px;border-radius:27px;border:0;margin-top:12px;background:linear-gradient(90deg,var(--bf-accent-a, #22D3EE),var(--bf-accent-b, #7C5CFF));color:#05070F;font-family:inherit;font-weight:900;font-size:15px;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 28px rgba(var(--bf-accent-a-rgb, 34,211,238),.35)}
     .cn{border-radius:14px;border:1px solid rgba(255,255,255,.09);background:rgba(13,17,36,.75);margin-bottom:8px;overflow:hidden}
     .cn>button{width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:0;background:none;color:#F2F4FA;text-align:left;cursor:pointer;font-family:inherit}
     .cn .dot{flex:none;width:10px;height:10px;border-radius:5px;background:#34E5A1;box-shadow:0 0 8px rgba(52,229,161,.6)}
@@ -174,6 +179,14 @@
       <p class="small" style="margin:-6px 0 10px">Written Monday from your council's results. Each agent follows its order all week.</p>
       <div id="orderList" aria-live="polite"><p class="state">Loading your orders...</p></div>
       <div style="height:8px"></div>
+      <!-- SD 2026-12-24: Across BizForce this week (spec-19), after Termaximus's orders and before What your council learned: anonymous
+           insights from 10 or more members, each with Apply to my council and Not for me. Hidden when there are none. BEFORE: none. -->
+      <div id="sdAcross" hidden>
+        <div class="sh2"><i></i>Across BizForce this week</div>
+        <p class="small" style="margin:-6px 0 10px">What is working for members like you, from anonymous totals. Never a name, never a single member's numbers.</p>
+        <div id="acrossList" aria-live="polite"></div>
+        <div style="height:8px"></div>
+      </div>
       <div class="sh2"><i></i>What your council learned</div>
       <div id="lessonList" aria-live="polite"><p class="state">Loading your lessons...</p></div>
       <div class="sh2" style="margin-top:16px"><i></i>Scores over time</div>
@@ -198,6 +211,10 @@
     <!-- SB 2026-12-21: the three Stage B views (spec-15). BEFORE: none. -->
     <section id="freedom" hidden>
       <div id="freedomBody" aria-live="polite"><p class="state">Loading your freedom number...</p></div>
+      <!-- SD 2026-12-24: the one BizCash notice, kept hidden here and shown inside Invite and earn (the only place this page names
+           BizCash). BEFORE: no notice; the page named no BizCash. -->
+      <div id="sdBfcNote" hidden><p class="bfc-notice" data-bfc-notice></p></div>
+      <script src="/scripts/bf-bfc-notice.js"></script>
     </section>
 
     <section id="connections" hidden>
@@ -716,6 +733,144 @@ function sbRenderFreedom(f) {
   add.id = "addG";
   add.addEventListener("click", function () { sbOpenSheet("goal", add); });
   host.appendChild(add);
+  sdInvite(host);   // SD 2026-12-24: Invite and earn after Add a goal. BEFORE: Add a goal was last
+}
+
+/* ══ SD 2026-12-24: Invite and earn (spec-19), after Add a goal, only while ENABLE_REFERRALS is on (GET /api/referrals answers
+   available). The link with Copy, SHARE MY INVITE (the phone's share sheet, else a copy with a toast), Invited, Joined and
+   BizCash earned, and the waiting line. Every text from the server is set with textContent. BEFORE: none. ══ */
+var sdRef = null;
+function sdCopy(text, done) {
+  try {
+    navigator.clipboard.writeText(text).then(function () { toast(done); }, function () { toast("Copy did not work. Hold the link to copy it."); });
+  } catch (e) {
+    toast("Copy did not work. Hold the link to copy it.");
+  }
+}
+function sdInviteCard(r) {
+  var frag = document.createDocumentFragment();
+  var h = el("div", "sh2"); h.style.marginTop = "18px"; h.appendChild(el("i")); h.appendChild(document.createTextNode("Invite and earn"));
+  h.id = "sdInvite";
+  frag.appendChild(h);
+  var fz = el("div", "fz");
+  fz.appendChild(el("div", "lb", Number(r.reward_bizcash || 250).toLocaleString("en-US") + " BIZCASH FOR EACH MEMBER YOU BRING"));
+  var sub = el("div", "sub", "Paid once their first month's membership payment clears. BizCash never pays for membership.");
+  sub.style.marginTop = "4px";
+  fz.appendChild(sub);
+  var link = String(r.link || "");
+  var row = el("div", "link");
+  var shown = el("span", null, link.replace(/^https?:\/\//, ""));
+  shown.id = "lnk";
+  row.appendChild(shown);
+  var cpy = el("button", null, "Copy");
+  cpy.type = "button";
+  cpy.id = "cpy";
+  cpy.addEventListener("click", function () { sdCopy(link, "Invite link copied"); });
+  row.appendChild(cpy);
+  fz.appendChild(row);
+  var shr = el("button", "actb", "SHARE MY INVITE");
+  shr.type = "button";
+  shr.id = "shr";
+  shr.style.height = "46px"; shr.style.fontSize = "13.5px"; shr.style.letterSpacing = ".06em";
+  shr.addEventListener("click", function () {
+    var data = { title: "BizForce", text: "Join me on BizForce.", url: link };
+    try {
+      if (navigator.share) { navigator.share(data).catch(function () { /* closed the share sheet */ }); return; }
+    } catch (e) { /* no share sheet: copy below */ }
+    sdCopy(link, "Invite link copied");
+  });
+  fz.appendChild(shr);
+  var counts = el("div", "row");
+  [[r.invited, "Invited"], [r.joined, "Joined"], [r.rewarded_total, "BizCash earned"]].forEach(function (c) {
+    var box = el("div");
+    box.appendChild(el("b", null, (Number(c[0]) || 0).toLocaleString("en-US")));
+    box.appendChild(el("span", null, c[1]));
+    counts.appendChild(box);
+  });
+  fz.appendChild(counts);
+  var waiting = Number(r.waiting) || 0;
+  if (waiting) {
+    var w = el("div", "sub", waiting + " waiting: " + (waiting === 1 ? "pays when their first month clears." : "each pays when their first month clears."));
+    w.style.marginTop = "8px";
+    fz.appendChild(w);
+  }
+  // SD 2026-12-24: the BizCash notice under the counts, the same sentence bf-bfc-notice.js filled in. BEFORE: none
+  var note = document.querySelector("#sdBfcNote > p");
+  if (note && note.textContent) { var nt = el("p", "bfc-notice", note.textContent); nt.style.marginTop = "10px"; fz.appendChild(nt); }
+  frag.appendChild(fz);
+  return frag;
+}
+function sdInvite(host) {
+  function show() { if (sdRef && sdRef.available === true && host.isConnected && !host.querySelector("#sdInvite")) host.appendChild(sdInviteCard(sdRef)); }
+  if (sdRef) { show(); return; }
+  api("/api/referrals").then(sbJson)
+    .then(function (res) { if (res.ok && res.d && res.d.available === true && typeof res.d.link === "string") { sdRef = res.d; show(); } })
+    .catch(function () { /* no card */ });
+}
+
+/* ══ SD 2026-12-24: Across BizForce this week (spec-19). GET /api/collective; Apply to my council (POST /api/collective/:id/apply:
+   one applied lesson, with Undo in What your council learned) and Not for me (POST /api/collective/:id/hide). The section
+   stays hidden when there are none or the read fails. Every text from the server is set with textContent. BEFORE: none. ══ */
+function acrossCard(x) {
+  var card = el("div", "ls");
+  var tg = el("div", "tg");
+  var first = el("i", x.applied ? "g" : null, x.applied ? "APPLIED" : "ACROSS BIZFORCE");
+  tg.appendChild(first);
+  tg.appendChild(el("i", "u", String(x.agent_type || "").replace(/_/g, " ").toUpperCase()));
+  tg.appendChild(el("i", "u", (Number(x.member_count) || 0) + " MEMBERS"));
+  card.appendChild(tg);
+  card.appendChild(el("b", null, String(x.title || "")));
+  card.appendChild(el("p", null, String(x.body || "")));
+  card.appendChild(el("div", "evd", String(x.evidence_line || "")));
+  if (x.applied) return card;
+  var ac = el("div", "ac");
+  var ok = el("button", "ok", "Apply to my council");
+  ok.type = "button";
+  ok.setAttribute("data-apc", "");
+  var nx = el("button", null, "Not for me");
+  nx.type = "button";
+  nx.setAttribute("data-nx", "");
+  function busy(on) { ok.disabled = on; nx.disabled = on; }
+  ok.addEventListener("click", function () {
+    busy(true);
+    api("/api/collective/" + encodeURIComponent(x.id) + "/apply", { method: "POST" }).then(sbJson)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        first.className = "g";
+        first.textContent = "APPLIED";
+        if (ac.parentNode) ac.parentNode.removeChild(ac);
+        toast("Applied to your council, with Undo in your lessons.");
+        loadLessons();
+      })
+      .catch(function () { busy(false); toast("That could not be applied just now."); });
+  });
+  nx.addEventListener("click", function () {
+    busy(true);
+    api("/api/collective/" + encodeURIComponent(x.id) + "/hide", { method: "POST" }).then(sbJson)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var list = card.parentNode;
+        if (list) list.removeChild(card);
+        if (list && !list.children.length) document.getElementById("sdAcross").hidden = true;
+        toast("Hidden. Termaximus will not suggest it again.");
+      })
+      .catch(function () { busy(false); toast("That could not be hidden just now."); });
+  });
+  ac.appendChild(ok);
+  ac.appendChild(nx);
+  card.appendChild(ac);
+  return card;
+}
+function loadAcross() {
+  api("/api/collective").then(sbJson)
+    .then(function (res) {
+      var items = res.ok && res.d && res.d.available !== false && Array.isArray(res.d.insights) ? res.d.insights.filter(function (x) { return x && x.id && x.title; }) : [];
+      var list = document.getElementById("acrossList");
+      list.textContent = "";
+      items.forEach(function (x) { list.appendChild(acrossCard(x)); });
+      document.getElementById("sdAcross").hidden = !items.length;
+    })
+    .catch(function () { document.getElementById("sdAcross").hidden = true; });
 }
 function sbLoadFreedom() {
   api("/api/freedom").then(sbJson)
@@ -1050,6 +1205,7 @@ document.getElementById("briefTime").addEventListener("change", function () {
 });
 
 loadOrders();   // CMD 2026-12-22: Termaximus's orders this week. BEFORE: not loaded
+loadAcross();   // SD 2026-12-24: Across BizForce this week. BEFORE: not loaded
 loadLessons();
 loadSettings();
 // SB 2026-12-21: ?view= opens that view; without it Lessons shows, as before. BEFORE: always Lessons.

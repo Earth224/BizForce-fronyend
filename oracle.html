@@ -1906,6 +1906,10 @@
     .sb-mb li i { flex: none; width: 7px; height: 7px; border-radius: 4px; margin-top: 6px; background: #6CF0BC; }
     .sb-mb li i.a { background: #F5B54A; }
     .sb-mb li i.r { background: #FF6B83; }
+    /* SD 2026-12-24: BUYERS INSIDE BIZFORCE (spec-19): the MORNING BRIEF card's list, a source line under a post and the gold button.
+       BEFORE: none. */
+    .sb-mb li small.sd-src { display: block; color: #8A93AD; font-size: 11px; }
+    .sd-inb { margin-top: 10px; height: 34px; padding: 0 16px; border-radius: 17px; border: 0; background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); font-family:inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
     .sb-alert { align-self: stretch; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(245,181,74,.45); background: rgba(245,181,74,.07); font-size: 14px; color: #F1E6C8; text-align: left; overflow-wrap: anywhere; }
     .sb-alert b { display: block; font-weight: 800; font-size: 10.5px; letter-spacing: .16em; color: #F5B54A; margin-bottom: 4px; }
     .sb-alert button { margin-top: 10px; height: 34px; padding: 0 16px; border-radius: 17px; border: 0; background: linear-gradient(135deg, var(--bf-btn-a, #E8C46A), var(--bf-btn-b, #B8862E)); color: var(--bf-btn-text, #1a1204); font-family:inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
@@ -7018,12 +7022,75 @@
     }
     function sbLoadToday() {
       if (!sbToken()) return;
-      sbFetch("/api/council/today")
+      return sbFetch("/api/council/today")   // SD 2026-12-24: returned, so the buyers card follows the brief. BEFORE: not returned
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) { if (data && data.available !== false) sbRenderToday(data); })
         .catch(function () { /* no brief, no alerts */ });
     }
-    sbLoadToday();
+    /* SD 2026-12-24: BUYERS INSIDE BIZFORCE (spec-19), after the MORNING BRIEF card, in its list style, from GET /api/inside-buyers:
+       how many members searched the Market for the member's own words, up to 3 public posts asking for it, and how many
+       members saved the member's listing without buying. Counts only, never who. Shown only when a number or a post exists
+       (and only while ENABLE_INSIDE_BUYERS is on: the server answers available false otherwise). Every text from the server is
+       set with textContent. "See them in Lead Radar" opens Lead Radar on its BizForce leads. BEFORE: no such card. */
+    function sdAgo(iso) {
+      var t = Date.parse(iso);
+      if (!isFinite(t)) return "";
+      var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+      if (m < 60) return m < 2 ? "just now" : m + " minutes ago";
+      var h = Math.round(m / 60);
+      if (h < 24) return h === 1 ? "1 hour ago" : h + " hours ago";
+      var d = Math.round(h / 24);
+      return d === 1 ? "1 day ago" : d + " days ago";
+    }
+    function sdMembers(n) { return n === 1 ? "1 member" : n + " members"; }
+    function sdRenderBuyers(d) {
+      var greeting = document.getElementById("greetingMsg");
+      var greetingWrap = greeting && greeting.parentNode;
+      if (!greetingWrap || !greetingWrap.parentNode || document.getElementById("sdBuyers")) return;
+      var searches = Number(d.searches_count) || 0, saves = Number(d.saves_not_bought) || 0;
+      var posts = Array.isArray(d.posts) ? d.posts.filter(function (p) { return p && typeof p.text === "string" && p.text.trim(); }).slice(0, 3) : [];
+      if (!searches && !saves && !posts.length) return;
+      var card = sbEl("div", "sb-mb");
+      card.id = "sdBuyers";
+      card.setAttribute("role", "region");
+      card.setAttribute("aria-label", "BUYERS INSIDE BIZFORCE");
+      var hd = sbEl("div", "sb-hd");
+      hd.appendChild(sbEl("b", null, "BUYERS INSIDE BIZFORCE"));
+      hd.appendChild(sbEl("span", null, "This week"));
+      card.appendChild(hd);
+      var ul = sbEl("ul");
+      function line(text, small) {
+        var li = sbEl("li");
+        var dot = sbEl("i");
+        dot.setAttribute("aria-hidden", "true");
+        li.appendChild(dot);
+        var span = sbEl("span", null, text);
+        if (small) span.appendChild(sbEl("small", "sd-src", small));
+        li.appendChild(span);
+        ul.appendChild(li);
+      }
+      if (searches) line(sdMembers(searches) + " searched the Market for " + (d.searches_word ? "\u201C" + String(d.searches_word) + "\u201D." : "what you offer."));
+      posts.forEach(function (p) {
+        var text = String(p.text).trim();
+        line("A member posted: \u201C" + text + (/[.!?]$/.test(text) ? "" : ".") + "\u201D ", "BizForce feed" + (sdAgo(p.time) ? ", " + sdAgo(p.time) : ""));
+      });
+      if (saves) line(sdMembers(saves) + " saved " + (d.saves_listing && Number(d.saves_listing_count) === saves ? String(d.saves_listing) : "your listings") + " but " + (saves === 1 ? "has" : "have") + " not bought.");
+      card.appendChild(ul);
+      var go = sbEl("button", "sd-inb", "See them in Lead Radar");
+      go.type = "button";
+      go.id = "inbBtn";
+      go.addEventListener("click", function () { window.location.href = "/agents/lead-radar.html?source=bizforce"; });
+      card.appendChild(go);
+      sbAfter(card, document.getElementById("sbBrief") || document.getElementById("saMoneyNow") || greetingWrap);
+    }
+    function sdLoadBuyers() {
+      if (!sbToken()) return;
+      sbFetch("/api/inside-buyers")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && d.available === true) sdRenderBuyers(d); })
+        .catch(function () { /* no card */ });
+    }
+    Promise.resolve(sbLoadToday()).then(sdLoadBuyers, sdLoadBuyers);   // SD 2026-12-24: the buyers card after the brief. BEFORE: sbLoadToday();
   })();
   </script>
   <!-- FW 2026-12-23: THE FIRST WIN IN 10 MINUTES (Stage E1, spec-18). On load, GET /api/first-win says whether to show it (the
@@ -7154,7 +7221,7 @@
       });
       // f2 what you sell
       var f2 = screens.fwF2;
-      f2.appendChild(chipEl());
+      // SD 2026-12-24: no counting-down chip here; it shows on the welcome screen only. BEFORE: the chip counted down here too (question 1).
       f2.appendChild(fwEl("div", "qn", "1 OF 3"));
       f2.appendChild(bubble(["What do you sell, in your own words?"]));
       var q1 = fwEl("textarea", "ta"); q1.maxLength = 200; q1.setAttribute("aria-label", "What you sell, in your own words");
@@ -7165,7 +7232,7 @@
       n1.addEventListener("click", function () { if (q1.value.trim()) show("fwF3"); });
       // f3 who buys it
       var f3 = screens.fwF3;
-      f3.appendChild(chipEl());
+      // SD 2026-12-24: no counting-down chip here; it shows on the welcome screen only. BEFORE: the chip counted down here too (question 2).
       f3.appendChild(fwEl("div", "qn", "2 OF 3"));
       f3.appendChild(bubble(["Who buys it? Choose all that fit."]));
       var chipRow = fwEl("div", "chips2");
@@ -7183,7 +7250,7 @@
       n2.addEventListener("click", function () { if (!n2.disabled) show("fwF4"); });
       // f4 the freedom number: whole dollars only
       var f4 = screens.fwF4;
-      f4.appendChild(chipEl());
+      // SD 2026-12-24: no counting-down chip here; it shows on the welcome screen only. BEFORE: the chip counted down here too (question 3).
       f4.appendChild(fwEl("div", "qn", "3 OF 3"));
       f4.appendChild(bubble(["What do you need each month to leave work that does not serve you? This is your freedom number."]));
       var money = fwEl("div", "money");
@@ -7217,7 +7284,7 @@
       });
       // f5 the council at work
       var f5 = screens.fwF5;
-      f5.appendChild(chipEl());
+      // SD 2026-12-24: no counting-down chip here; it shows on the welcome screen only. BEFORE: the chip counted down here too (the council screen).
       f5.appendChild(bubble(["Your council is working. Stay with me, this takes about a minute."]));
       var work = fwEl("div", "work");
       FW_STEPS.forEach(function (s) {
