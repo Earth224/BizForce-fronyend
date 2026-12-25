@@ -437,6 +437,13 @@ sendBtn.addEventListener("click", function () {
       sendConfirmText.textContent = "Send " + amount.toLocaleString() + " BFC to " + name + " (@" + res.data.username + ")?";
       if (res.data.avatar_url && String(res.data.avatar_url).indexOf("https://") === 0) {
         sendConfirmAvatar.src = res.data.avatar_url;
+        // SNH 2026-12-25: BFAvatar's shape and ring. BEFORE: a plain round photo. The lookup above never gives the member's id, by
+        // design; their public shop page does, and a member without one keeps the round photo
+        sendConfirmAvatar.removeAttribute("data-bf-av");
+        fetch(API_URL + "/api/bfp/seller/" + encodeURIComponent(res.data.username)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          var id = String((d && d.seller && d.seller.user_id) || "");
+          if (/^[0-9a-f-]{36}$/i.test(id) && pendingSend && pendingSend.username === res.data.username) sendConfirmAvatar.setAttribute("data-bf-av", id.toLowerCase());
+        }).catch(function () { /* the round photo stays */ });
         sendConfirmAvatar.hidden = false;
       }
       sendConfirm.hidden = false;
@@ -679,5 +686,6 @@ loadTrades();
 <script src="/scripts/termaximus-guide.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
+<script src="/scripts/bf-avatar.js"></script><!-- SNH 2026-12-25: member photo shapes and rings. BEFORE: not loaded -->
 </body>
 </html>

@@ -339,10 +339,13 @@
       if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) { msg.className = "bfbg-msg bad"; msg.textContent = "Type the amount you sent, like 20 or 12.50."; return; }
       if (!o.recipientId) { msg.className = "bfbg-msg bad"; msg.textContent = "This is not available just now."; return; }
       btn.disabled = true; msg.className = "bfbg-msg"; msg.textContent = "Telling " + name + "...";
-      api("/api/gifts/report", "POST", { to: o.recipientId, provider: lastProvider, amount: raw, context: o.context || "profile", ref_id: o.refId || null }).then(function (r) {
+      // SNH 2026-12-25: on a Live whose host confirms USD gifts, "I sent it" waits for the host (POST /api/live/:id/usd-claims). BEFORE: always the report below
+      (o.usdClaim ? api("/api/live/" + encodeURIComponent(o.usdClaim) + "/usd-claims", "POST", { provider: lastProvider, amount: raw }) :
+      api("/api/gifts/report", "POST", { to: o.recipientId, provider: lastProvider, amount: raw, context: o.context || "profile", ref_id: o.refId || null })).then(function (r) {
         if (!sheet) return;
         btn.disabled = false;
         if (!r.ok) { msg.className = "bfbg-msg bad"; msg.textContent = (r.body && r.body.error) || "This is not available just now. Try again in a little while."; return; }
+        if (o.usdClaim) { thanks("Thank you.", name + " will check and confirm it. It shows in the chat once they do."); return; }   // SNH 2026-12-25: BEFORE: the line below only
         thanks("Thank you.", name + " will see that you sent " + (r.body.amount || "$" + raw) + " through " + (r.body.provider || "their wallet") + ".");
         celebrate(o.bagEl, "usd");
         if (o.onGift) o.onGift("usd", raw, r.body);

@@ -339,7 +339,7 @@
     el.className = "bflg-pin" + (g.price_usd >= 10 ? " is-big" : "");
     el.style.setProperty("--bflg-t", it.T + "ms");
     el.setAttribute("role", "status");
-    el.innerHTML = '<span class="bflg-pav">' + (u.avatar_url && /^https:\/\//.test(u.avatar_url) ? '<img src="' + esc(u.avatar_url) + '" alt="">' : esc(initials(u.name || name))) + '</span>' +
+    el.innerHTML = '<span class="bflg-pav">' + (u.avatar_url && /^https:\/\//.test(u.avatar_url) ? '<img' + (/^[0-9a-f-]{36}$/i.test(String(u.id || "")) ? ' data-bf-av="' + String(u.id).toLowerCase() + '"' : "") /* SNH 2026-12-25: BFAvatar's shape and ring (bf-live.js loads it). BEFORE: a plain photo */ + ' src="' + esc(u.avatar_url) + '" alt="">' : esc(initials(u.name || name))) + '</span>' +
       '<span class="bflg-pw"><b>@' + esc(name) + '</b><span>' + esc(g.name) + ' <em>' + TEXT.price(g.price_usd) + '</em></span></span>' +
       '<img src="' + esc(icon(g, 128)) + '" alt="" width="28" height="28" decoding="async"><i class="bflg-bar" aria-hidden="true"></i>';
     wrap.appendChild(el);

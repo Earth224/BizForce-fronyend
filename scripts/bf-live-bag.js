@@ -95,6 +95,7 @@
     var hid = o.host && o.host.id;
     var go = function (sup) {
       G.openSheet({ name: (o.host && o.host.name) || "the host", links: (sup && sup.on && sup.links) || [], acceptBizcash: true, recipientId: hid, context: "live", refId: o.streamId,
+        usdClaim: o.usdConfirm && o.usdConfirm() ? o.streamId : null,   // SNH 2026-12-25: BEFORE: not passed
         bagEl: M && M.bag, anyNote: "Members only. It goes into the Live's chat as a gift.",
         sendBizcash: function (amount) { return o.tip(amount); } });
     };

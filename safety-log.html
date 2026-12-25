@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+<script src="/scripts/bf-offline.js"></script>
+<!-- SNH 2026-12-25: the owner's Safety log (spec-21, the approved design). BEFORE: no such page. Linked only from Moderation. A member
+     who opens it sees the owner-only line: the server refuses GET /api/admin/safety-events for everyone but the owner. -->
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BizForce AI — Safety log</title>
+  <link rel="stylesheet" href="/css/bizforce-ui.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#F2F4FA;background:#070b18}
+    body{min-height:100vh;position:relative;overflow-x:hidden}
+    .page{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:20px 16px 40px}
+    .sl-top{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
+    .sl-back{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#F2F4FA}
+    .sl-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+    .sl-top h1{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+    .own{margin-left:auto;font-weight:800;font-size:11px;letter-spacing:.12em;color:#22D3EE;white-space:nowrap}
+    .fz{border-radius:18px;border:1px solid rgba(34,211,238,.25);background:rgba(13,17,36,.8);padding:14px;margin-bottom:10px}
+    .fz .row{display:flex;gap:10px}.fz .row div{flex:1;min-width:0;border-radius:12px;background:rgba(255,255,255,.04);padding:10px}
+    .fz .row b{display:block;font-weight:800;font-size:17px}.fz .row span{font-size:11.5px;color:#8A93AD}
+    .ls{border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(13,17,36,.75);padding:12px;margin-bottom:10px}
+    .ls .tg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+    .ls .tg i{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:8px;background:rgba(34,211,238,.1);color:#22D3EE;text-transform:uppercase}
+    .ls .tg i.g{background:rgba(52,229,161,.12);color:#6CF0BC}.ls .tg i.u{background:rgba(255,255,255,.08);color:#C9D1E6}.ls .tg i.rd{background:rgba(255,59,92,.12);color:#FF8EA0}
+    .ls>b{display:block;font-weight:800;font-size:14.5px;margin-bottom:4px;overflow-wrap:anywhere}.ls p{margin:0;font-size:13px;color:#C9D1E6;overflow-wrap:anywhere;white-space:pre-wrap}
+    .ls .ex{margin-top:8px;padding:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08)}
+    .ls .ex p{margin:0 0 6px}.ls .ex p:last-child{margin:0}.ls .ex em{font-style:normal;font-weight:700;color:#8A93AD}
+    .ls .ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .ls .ac button{position:relative;height:34px;padding:0 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font:800 12px/1 inherit;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;color:#F2F4FA;margin:5px 0}
+    .ls .ac button::after{content:"";position:absolute;inset:-6px 0}   /* a 44 px tap height on the 34 px button the design draws */
+    .ls .ac button.ok{border:0;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #7C5CFF));color:var(--bf-btn-text, #05070F)}.ls .ac button.dz{border-color:rgba(255,59,92,.5);color:#FF8EA0}
+    .ls .ac button:disabled{opacity:.55;cursor:default}
+    .ls .n911{margin-top:8px;color:#FF9AAD;font-size:12.5px}
+    .sl-draft{border-radius:16px;border:1px dashed rgba(245,181,74,.45);background:rgba(245,181,74,.05);padding:12px;margin-top:14px}
+    .sl-draft b{display:block;font-weight:800;font-size:10.5px;letter-spacing:.14em;color:#F5B54A;margin-bottom:6px}.sl-draft p{margin:0;font-size:13px;line-height:1.5;color:#C9D1E6}
+    .sl-empty{padding:26px 12px;text-align:center;color:#8A93AD;font-size:14px}
+    .sl-scrim{position:fixed;inset:0;z-index:2147482000;background:rgba(2,3,10,.6)}
+    .cf{position:fixed;left:0;right:0;bottom:0;z-index:2147482001;max-width:640px;margin:0 auto;border-radius:22px 22px 0 0;background:#0d0b1c;border-top:1px solid rgba(255,107,131,.45);padding:16px 16px max(26px,env(safe-area-inset-bottom))}
+    .cf b{display:block;font-weight:800;font-size:17px;margin-bottom:4px}.cf p{margin:0 0 12px;color:#C9D1E6;font-size:13.5px;line-height:1.5}
+    .cf .r{display:flex;gap:8px}.cf .r button{flex:1;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;color:#F2F4FA}
+    .cf .r .d{border:0;background:linear-gradient(90deg,#FF3B5C,#E0457B);color:#fff}
+    .sl-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147482100;max-width:calc(100vw - 32px);background:#111734;border:1px solid rgba(34,211,238,.4);padding:9px 14px;border-radius:12px;font-weight:700;font-size:13px}
+    [hidden]{display:none!important}
+    button:focus-visible,a:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css">
+</head>
+<body>
+<div class="page">
+  <header class="sl-top"><a class="sl-back" href="/moderation.html" aria-label="Back to Moderation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Safety log</h1><span class="own" id="ownTag" hidden>OWNER ONLY</span></header>
+  <p class="sl-empty" id="ownerOnly" hidden>This page is for the BizForce owner.</p>
+  <main id="ownerView" hidden>
+    <div class="fz"><div class="row"><div><b id="nPaused">0</b><span>Paused, to review</span></div><div><b id="nRestored">0</b><span>Restored</span></div><div><b id="nClosed">0</b><span>Closed</span></div></div></div>
+    <div id="events" aria-live="polite"><p class="sl-empty">Loading...</p></div>
+    <div class="sl-draft"><b>DRAFT TERMS LINE (CHECK WITH A LAWYER)</b><p>If we believe in good faith that someone is in danger of death or serious physical harm, we may share relevant information, including messages, with law enforcement or emergency services.</p></div>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
+  var token = localStorage.getItem("bf_token");
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function call(method, path, body) {
+    return fetch(API_URL + path, { method: method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, body: d || {} }; }); });
+  }
+  function toast(t) { var o = document.querySelector(".sl-toast"); if (o) o.remove(); var e = document.createElement("div"); e.className = "sl-toast"; e.setAttribute("role", "status"); e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
+  function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+  var TAG = { paused: ["rd", "Paused"], kept: ["rd", "Kept paused"], restored: ["g", "Restored"], closed: ["u", "Closed"] };
+  function card(e) {
+    var t = e.severity === "reply_blocked" && e.status === "paused" ? ["rd", e.surface === "story" ? "Story held" : "Reply blocked"] : TAG[e.status] || ["u", e.status];
+    var stops = e.severity === "pause", shut = e.status === "closed";
+    return '<article class="ls lg" data-id="' + esc(e.id) + '"><div class="tg"><i class="' + t[0] + '">' + esc(t[1]) + '</i><i>' + esc(e.surface + (e.agent_type && e.agent_type !== e.surface ? ", " + e.agent_type : "")) + '</i><i class="u">' + esc(when(e.created_at)) + '</i></div>' +
+      '<b>' + esc(e.handle || "A member whose account is gone") + '</b><div class="tg">' + (e.categories || []).map(function (c) { return '<i class="rd">' + esc(c) + '</i>'; }).join("") + '</div>' +
+      '<div class="ex">' + (e.excerpt || []).map(function (x) { return '<p><em>' + (x.who === "member" ? "Member" : "Termaximus") + ':</em> ' + esc(x.text) + '</p>'; }).join("") + '</div>' +
+      (e.review_note ? '<div class="ex"><p><em>You:</em> ' + esc(e.review_note) + '</p></div>' : "") +
+      (shut ? "" : '<div class="ac">' + (e.status === "restored" ? "" : '<button type="button" class="ok" data-act="restore">' + (stops ? "Restore access" : e.surface === "story" ? "Show the story" : "Mark as reviewed") + '</button>' + (e.status === "kept" || (!stops && e.surface !== "story") ? "" : '<button type="button" data-act="keep">' + (stops ? "Keep paused" : "Keep it hidden") + '</button>')) + '<button type="button" class="dz" data-act="close">Close account</button></div>') +
+      '<p class="n911">If you believe someone is in immediate danger, call 911.</p></article>';
+  }
+  function load() {
+    return call("GET", "/api/admin/safety-events").then(function (r) {
+      if (r.status === 401 || r.status === 403) { $("ownerView").hidden = true; $("ownTag").hidden = true; $("ownerOnly").hidden = false; return; }
+      $("ownerOnly").hidden = true; $("ownerView").hidden = false; $("ownTag").hidden = false;
+      if (!r.ok || r.body.available === false) { $("events").innerHTML = '<p class="sl-empty">' + esc(r.body.error || (r.ok ? "The log starts once migration 233 is applied." : "The log could not be read. Try again.")) + '</p>'; return; }
+      var c = r.body.counts || {}; $("nPaused").textContent = c.paused || 0; $("nRestored").textContent = c.restored || 0; $("nClosed").textContent = c.closed || 0;
+      $("events").innerHTML = (r.body.events || []).map(card).join("") || '<p class="sl-empty">Nothing to review.</p>';
+    }, function () { $("ownerOnly").hidden = false; $("ownerOnly").textContent = "BizForce could not be reached. Try again."; });
+  }
+  function act(id, what, body, said, btn) {
+    btn.disabled = true;
+    call("POST", "/api/admin/safety-events/" + encodeURIComponent(id) + "/" + what, body).then(function (r) { if (!r.ok) { btn.disabled = false; toast(r.body.error || "That did not save. Try again."); return; } toast(said); load(); }, function () { btn.disabled = false; toast("That did not save. Check your connection."); });
+  }
+  function confirmClose(id, btn) {
+    var back = document.createElement("div"), s = document.createElement("div"); back.className = "sl-scrim"; s.className = "cf"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-labelledby", "cfT");
+    s.innerHTML = '<b id="cfT">Close this account?</b><p>The member loses access to BizForce. Their records are kept as your policy allows.</p><div class="r"><button type="button" data-no>Cancel</button><button type="button" class="d" data-yes>Close account</button></div>';
+    function shut() { document.removeEventListener("keydown", key); back.remove(); s.remove(); btn.focus(); }
+    function key(e) { if (e.key === "Escape") { e.preventDefault(); shut(); return; } if (e.key !== "Tab") return; e.preventDefault(); (document.activeElement === s.querySelector("[data-no]") ? s.querySelector("[data-yes]") : s.querySelector("[data-no]")).focus(); }
+    back.addEventListener("click", shut); s.querySelector("[data-no]").addEventListener("click", shut);
+    s.querySelector("[data-yes]").addEventListener("click", function () { shut(); act(id, "close", { confirm: true }, "Account closed", btn); });
+    document.addEventListener("keydown", key); document.body.appendChild(back); document.body.appendChild(s); s.querySelector("[data-no]").focus();
+  }
+  $("events").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var id = b.closest(".ls").getAttribute("data-id"), what = b.getAttribute("data-act");
+    if (what === "close") confirmClose(id, b); else act(id, what, {}, what === "keep" ? (b.textContent === "Keep paused" ? "Kept paused" : "Kept hidden") : b.textContent === "Restore access" ? "Access restored" : b.textContent === "Show the story" ? "The story shows again" : "Marked as reviewed", b);
+  });
+  if (!token) { $("ownerOnly").hidden = false; } else load();
+})();
+</script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>

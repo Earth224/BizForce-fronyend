@@ -78,6 +78,8 @@
   }
 
   var CSS = [
+    // SNH 2026-12-25: a member without a photo, on a desktop: while a ring shows it goes round the whole photo. BEFORE: round the letters
+    "#avatarInitials[data-bf-av-story],#avatarInitials[data-bfav-ring]{display:flex;align-items:center;justify-content:center;width:100%;height:100%}",
     "#pfShell{position:relative;z-index:1;max-width:1100px;margin:0 auto 8px;padding:0 24px}",
     "#pfShell:empty{display:none}",
     ".pfs{display:flex;flex-direction:column;gap:14px;padding:18px 20px;border-radius:18px;background:rgba(10,15,35,.82);border:1px solid rgba(255,255,255,.08)}",
@@ -174,6 +176,8 @@
     ".pfs-av{display:block;width:92px;height:92px;box-sizing:border-box;padding:3px;border-radius:50%;background:linear-gradient(135deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b, #8b5cf6))}",
     ".pfs-av-in{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#121a36;color:#e6eaf5;font:800 28px/1 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
     ".pfs-av-in img{width:100%;height:100%;object-fit:cover}",
+    // SNH 2026-12-25: a member without a photo: while a ring shows, the letters fill the circle, so the ring goes round it. BEFORE: round the letters
+    ".pfs-av-in>span[data-bf-av-story],.pfs-av-in>span[data-bfav-ring]{display:flex;align-items:center;justify-content:center;width:100%;height:100%}",
     ".pfs-top{flex-direction:column;align-items:stretch;gap:0;padding:0 16px}",
     ".pfs-handle{margin:8px 0 0;font-size:15px;line-height:20px;color:#a9b3cc;text-align:center}",
     ".pfs-handle:empty{display:none}",
@@ -376,6 +380,8 @@
       window.BFReviews.pill(document.getElementById("pfsRating"), viewId);
       if (state.tab === "reviews") window.BFReviews.tab(document.getElementById("pfsReviews"), viewId, name);
     }
+    // SNH 2026-12-25: Stories: the +, the ring and the quote bubble (scripts/bf-stories.js; nothing while stories are off). BEFORE: none
+    if (window.BFStories && viewId && !window.bfPreview) window.BFStories.mount({ id: viewId, owner: !!owner, name: name || (handle ? "@" + handle : "A member"), handle: handle || null, pic: safeUrl(p.avatar_url) ? p.avatar_url : null });
     // PID 2026-12-20: the BIZFORCE ID chips (scripts/bf-bizforce-id.js caches the answer, so a re-render asks once). BEFORE: none
     if (window.BFId && viewId && !(window.bfPreview)) {
       window.BFId.mountChip(document.getElementById("pfsIdChip"), viewId);
@@ -451,6 +457,8 @@
       '<ul class="pfs-menu-list">' +
         '<li><button type="button" class="pfs-menu-item" data-pfs-go="saved">Saved posts</button></li>' +
         (cust && !cust.hidden ? '<li><button type="button" class="pfs-menu-item" data-pfs-go="customise">Customise profile</button></li>' : "") +
+        // SNH 2026-12-25: the private story archive, while stories are on. BEFORE: not in the menu
+        (window.BFStories && window.BFStories.on() ? '<li><button type="button" class="pfs-menu-item" data-pfs-go="stories">Story archive</button></li>' : "") +
         '<li><a class="pfs-menu-item" href="your-data.html">Your data</a></li>' +
         '<li><a class="pfs-menu-item" href="settings.html">Settings</a></li>' +
         '<li><a class="pfs-menu-item" href="dashboard.html">Executive HQ</a></li>' +
@@ -460,6 +468,7 @@
       b.addEventListener("click", function () {
         var go = b.getAttribute("data-pfs-go");
         closeMenu();
+        if (go === "stories") { window.BFStories.archive(); return; }   // SNH 2026-12-25: BEFORE: customise and saved only
         if (go === "customise") { var c = document.getElementById("customiseBtn"); if (c) c.click(); return; }
         state.tab = "saved";
         render();

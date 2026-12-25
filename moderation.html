@@ -171,6 +171,8 @@
       <div class="vs-list" id="verifiedList"><p class="storage-facts">Loading...</p></div>
     </section>
 
+    <!-- SNH 2026-12-25: the way to the owner's Safety log. BEFORE: none -->
+    <p style="margin:0 0 16px"><a class="back-link" id="safetyLogLink" href="/safety-log.html">Safety log</a></p>
     <div class="tabs" role="tablist" aria-label="Moderation">
       <button type="button" class="tab-btn" role="tab" data-tab="waiting" aria-selected="true">Waiting</button>
       <button type="button" class="tab-btn" role="tab" data-tab="reports" aria-selected="false">Reports</button>
@@ -298,7 +300,9 @@ function wire(area) {
 
 /* ── NAMED (Dec 4 2026, FL1): the Live tab (GET /api/admin/live; End stream: POST /api/admin/live/:id/end) ── */
 function lvInitials(n) { var w = String(n || "?").trim().split(/\s+/); return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
-function lvAv(p) { return p && /^https:\/\//.test(p.avatar_url || "") ? '<img class="lv-av" src="' + esc(p.avatar_url) + '" alt="">' : '<span class="lv-av" aria-hidden="true">' + esc(lvInitials(p && p.name)) + '</span>'; }
+// SNH 2026-12-25: the member's shape and ring (BFAvatar). BEFORE: a plain round photo
+function lvId(p) { var id = String((p && (p.id || p.user_id)) || ""); return /^[0-9a-f-]{36}$/i.test(id) ? ' data-bf-av="' + id.toLowerCase() + '"' : ""; }
+function lvAv(p) { return p && /^https:\/\//.test(p.avatar_url || "") ? '<img class="lv-av"' + lvId(p) + ' src="' + esc(p.avatar_url) + '" alt="">' : '<span class="lv-av"' + lvId(p) + ' aria-hidden="true">' + esc(lvInitials(p && p.name)) + '</span>'; }
 function lvAgo(iso) { var m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? m + " min" : Math.round(m / 60) + " h"; }
 function lvNum(n) { return Math.round(Number(n) || 0).toLocaleString("en-US"); }
 function loadLive(done) {   // NAMED (Dec 5 2026, FL1 STEP 8): done, the message to show after the redraw (End stream)
@@ -552,6 +556,7 @@ if (!token) showOwnerOnly();
 else { if (new URLSearchParams(window.location.search).get("tab") === "disputes") selectTab("disputes"); else loadTab(); loadStorage(false); loadVerified(); }
 </script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-avatar.js"></script><!-- SNH 2026-12-25: BEFORE: not loaded -->
 <script src="/scripts/bf-legal-footer.js"></script>
 </body>
 </html>

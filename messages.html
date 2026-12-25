@@ -285,9 +285,10 @@ function renderConversationList() {
     var p = c.profile || {};
     var name = p.business_name || p.full_name || p.username || "User";
     var initial = name.charAt(0).toUpperCase();
+    var avOf = /^[0-9a-f-]{36}$/i.test(String(c.otherUserId || "")) ? ' data-bf-av="' + String(c.otherUserId).toLowerCase() + '"' : "";   // SNH 2026-12-25: BFAvatar's shape and ring. BEFORE: a plain round photo
     var avatar = p.logo_url
-      ? '<img class="conv-avatar" src="' + escapeHtml(p.logo_url) + '" alt="">'
-      : '<div class="conv-avatar conv-avatar-fallback">' + escapeHtml(initial) + '</div>';
+      ? '<img class="conv-avatar"' + avOf + ' src="' + escapeHtml(p.logo_url) + '" alt="">'
+      : '<div class="conv-avatar conv-avatar-fallback"' + avOf + '>' + escapeHtml(initial) + '</div>';
     var preview = c.lastMessageContent ? c.lastMessageContent.slice(0, 60) : "";
     var activeClass = c.otherUserId === activeThreadUserId ? " active" : "";
     return '<div class="conv-item' + activeClass + '" onclick="openThread(\'' + c.otherUserId + '\')">' +
@@ -335,9 +336,10 @@ function renderThreadHeader(profile) {
   var p = profile || {};
   var name = p.business_name || p.full_name || p.username || "User";
   var initial = name.charAt(0).toUpperCase();
+  var avOf = /^[0-9a-f-]{36}$/i.test(String(activeThreadUserId || "")) ? ' data-bf-av="' + String(activeThreadUserId).toLowerCase() + '"' : "";   // SNH 2026-12-25: BFAvatar's shape and ring. BEFORE: a plain round photo
   var avatar = p.logo_url
-    ? '<img class="thread-avatar" src="' + escapeHtml(p.logo_url) + '" alt="">'
-    : '<div class="thread-avatar thread-avatar-fallback">' + escapeHtml(initial) + '</div>';
+    ? '<img class="thread-avatar"' + avOf + ' src="' + escapeHtml(p.logo_url) + '" alt="">'
+    : '<div class="thread-avatar thread-avatar-fallback"' + avOf + '>' + escapeHtml(initial) + '</div>';
   header.innerHTML = avatar + '<div class="thread-name">' + escapeHtml(name) + '</div>';
   header.style.display = "flex";
   /* P2-2: Report, Block and Mute (scripts/bf-safety.js). Report is about their latest message once there is one
@@ -460,5 +462,6 @@ loadConversations().then(function () {
 <script src="/scripts/bf-safety.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
+<script src="/scripts/bf-avatar.js"></script><!-- SNH 2026-12-25: member photo shapes and rings. BEFORE: not loaded -->
 </body>
 </html>

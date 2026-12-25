@@ -122,9 +122,10 @@ function renderServices(services) {
     var categoryTag = s.category ? '<span class="svc-category">' + esc(s.category) + '</span>' : "";
 
     var seller = s.seller || null;
+    var avOf = seller && /^[0-9a-f-]{36}$/i.test(String(seller.user_id || "")) ? ' data-bf-av="' + String(seller.user_id).toLowerCase() + '"' : "";   // SNH 2026-12-25: BFAvatar's shape and ring. BEFORE: a plain round photo
     var sellerAvatar = seller && seller.avatar_url
-      ? '<img class="svc-seller-avatar" src="' + esc(seller.avatar_url) + '" alt="">'
-      : '<div class="svc-seller-avatar-fallback">' + esc(initials(seller ? seller.display_name : "")) + '</div>';
+      ? '<img class="svc-seller-avatar"' + avOf + ' src="' + esc(seller.avatar_url) + '" alt="">'
+      : '<div class="svc-seller-avatar-fallback"' + avOf + '>' + esc(initials(seller ? seller.display_name : "")) + '</div>';
     var sellerName = esc((seller && seller.display_name) || "Unknown seller");
     var sellerLink = (seller && seller.username)
       ? '<a class="svc-seller-link" href="seller.html?u=' + esc(seller.username) + '">@' + esc(seller.username) + '</a>'
@@ -160,5 +161,6 @@ loadServices();
 <script src="/scripts/termaximus-guide.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
+<script src="/scripts/bf-avatar.js"></script><!-- SNH 2026-12-25: member photo shapes and rings. BEFORE: not loaded -->
 </body>
 </html>

@@ -2259,7 +2259,7 @@
     <div class="oracle-attach-chips" id="attachChips"></div>
     <div class="oracle-attach-notice" id="attachNotice" role="status"></div>
 
-    <div class="oracle-input-bar">
+    <div class="oracle-input-bar" data-bf-oracle-input><!-- SNH 2026-12-25: the pause card takes its place while the account is paused. BEFORE: no attribute -->
       <input type="file" id="attachFileInput" multiple style="display:none;" />
       <button type="button" class="oracle-attach-btn bf-glass bf-brand-rim" id="attachBtn" aria-label="Attach files" style="--bf-brand-rim-w: 1.5px;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
@@ -2277,6 +2277,7 @@
   </div>
 
   <!-- SE 2026-12-24: talk to navigate (the "Going to ... in 3" chip) and voice (the mic, Read aloud). BEFORE: not loaded -->
+  <script src="/scripts/bf-help.js"></script><!-- SNH 2026-12-25: the help card and the pause card. BEFORE: not loaded -->
   <script src="/scripts/bf-navigate.js"></script>
   <script src="/scripts/bf-voice.js"></script>
   <script>
@@ -2640,6 +2641,7 @@
       .then(function (r) {
         if (r.ok) return r.json();
         return r.json().catch(function () { return null; }).then(function (errBody) {
+          if (errBody && errBody.paused === true && window.BFHelp) window.BFHelp.paused();   // SNH 2026-12-25: 423. BEFORE: the error line only
           return Promise.reject((errBody && errBody.error) || null);
         });
       })
@@ -2661,6 +2663,8 @@
         }
         // SE 2026-12-24: the "Going to ... in 3" chip when the answer opens a page, otherwise Read aloud. BEFORE: neither
         if (data && data.reply) seAnswerExtras(sbWrap, reply, data.navigate || null);
+        // SNH 2026-12-25: the help card under the answer, and the pause card in place of the input. BEFORE: neither
+        if (data && window.BFHelp) window.BFHelp.read(data, sbWrap);
       })
       .catch(function (errMsg) {
         setLoading(false);

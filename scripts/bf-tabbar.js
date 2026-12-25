@@ -85,6 +85,9 @@
   var CREATE = [
     { key: "post", title: "Post", sub: "Words and up to 4 photos", href: "/compose.html", color: "var(--bf-accent-a, #22d3ee)",
       icon: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>' },
+    // SNH 2026-12-25: Story, shown only while the server has stories on (access.stories). BEFORE: Post, then Video
+    { key: "story", stories: true, title: "Story", sub: "Disappears after 24 hours", href: "/profile.html?story=new", color: "#7C5CFF",
+      icon: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.2"/><path d="M12 8.5v7M8.5 12h7"/>' },
     { key: "video", title: "Video", sub: "Up to 60 seconds", href: "/compose.html?video=1", modal: { video: true }, color: "#f472b6",
       icon: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>' },
     { key: "offer", members: true, title: "Offer", sub: "Sell something. Makes the listing too", href: "/compose.html?intent=offer", intent: "offer", color: "#6ee7b7",
@@ -307,7 +310,7 @@
         return '<li><div class="bf-create-opt is-soon" data-create="' + c.key + '" aria-disabled="true">' + inner +
           '<span class="bf-create-soon">Coming soon</span></div></li>';
       }
-      return '<li><a class="bf-create-opt' + (c.featured ? " is-featured" : "") + '" data-create="' + c.key + '"' + (c.members ? ' data-members="true"' : "") + ' href="' + c.href + '">' + inner + '</a></li>';
+      return '<li' + (c.stories ? ' data-bf-stories hidden' : "") + '><a class="bf-create-opt' + (c.featured ? " is-featured" : "") + '" data-create="' + c.key + '"' + (c.members ? ' data-members="true"' : "") + ' href="' + c.href + '">' + inner + '</a></li>';
     }).join("");
     sheet.innerHTML = '<span class="bf-create-grip" aria-hidden="true"></span>' +
       '<div class="bf-create-head"><h2 id="bf-create-title">Create</h2><span class="bf-create-note">' + CREATE_NOTE + '</span>' +   // NAMED (Nov 30 2026, CB4): + the line
@@ -346,6 +349,14 @@
     document.body.appendChild(sheet);
     /* NAMED (Nov 21 2026, P3-1B): for a free account (scripts/bf-access.js says so) the members-only entries (selling, campaigns,
        agents, the business card) carry a "Members" tag and open the members panel (bf-access.js MEMBER_ACTIONS: is-members). */
+    // SNH 2026-12-25: the Story entry: shown while stories are on; on your own profile it opens the composer there. BEFORE: none
+    whenAccess(function (a) {
+      var li = sheet.querySelector("li[data-bf-stories]");
+      if (!li) return;
+      if (!a || a.stories !== true) { li.remove(); return; }
+      li.hidden = false;
+      li.querySelector("a").addEventListener("click", function (e) { if (window.BFStories && window.BFStories.canCompose()) { e.preventDefault(); closeCreate(); window.BFStories.compose(); } });
+    });
     whenAccess(function (a) {
       if (!a || a.tier !== "free") return;
       [].forEach.call(sheet.querySelectorAll('a.bf-create-opt[data-members="true"]'), function (o) {

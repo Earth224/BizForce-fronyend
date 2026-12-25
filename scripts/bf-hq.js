@@ -597,6 +597,7 @@
   // "Kind of task" shows for the Executive and a task in words only.
   function syncKind() {
     var pick = $("hqAgent"), tool = $("hqTool"), kind = $("hqTaskType"), wrap = $("hqTaskTypeWrap");
+    if ($("hqCommand")) $("hqCommand").setAttribute("data-bf-oracle-input", "");   // SNH 2026-12-25: the pause card takes this box's place (scripts/bf-help.js). BEFORE: no attribute
     if (!kind) return;
     var kinds = taskKinds();
     if (!kind.options.length && kinds.length) kinds.forEach(function (k) { var o = el("option", null, k.label); o.value = k.value; kind.appendChild(o); });
@@ -639,6 +640,7 @@
       if (horizon && horizon.value.trim()) body.horizon = horizon.value.trim();
       if (constraints && constraints.value.trim()) body.constraints = constraints.value.trim();
       req = api("POST", "/api/agents/executive/plan", body).then(function (res) {
+        if (res.body && res.body.paused === true) { var hs = document.createElement("script"); hs.src = "/scripts/bf-help.js"; hs.onload = function () { if (window.BFHelp) window.BFHelp.paused(); }; document.head.appendChild(hs); }   // SNH 2026-12-25: 423. BEFORE: the refusal line only
         if (!res.ok || !res.body || !Array.isArray(res.body.assignments)) { say(res.ok ? refusalOf(500, { error: "The plan came back without assignments." }) : refusalOf(res.status, res.body)); return; }
         var list = res.body.assignments;
         var ready = list.filter(function (x) { return x && x.is_dispatchable === true; }).length;
@@ -657,6 +659,7 @@
       var kind = $("hqTaskType");
       if (kind && !kind.disabled && kind.value) task.task_type = kind.value;
       req = api("POST", "/api/ai/tasks", task).then(function (res) {
+        if (res.body && res.body.paused === true) { var hs = document.createElement("script"); hs.src = "/scripts/bf-help.js"; hs.onload = function () { if (window.BFHelp) window.BFHelp.paused(); }; document.head.appendChild(hs); }   // SNH 2026-12-25: 423. BEFORE: the refusal line only
         if (res.status !== 202 || !res.body || !res.body.task) { say(refusalOf(res.status, res.body)); return; }
         say({ kind: "ok", name: "Queued (202)", text: name(agent) + " has the task; it shows on the agent's tile while it runs.", href: "/run.html?id=" + encodeURIComponent(res.body.task.id), go: "Follow the run" });
         box.value = "";

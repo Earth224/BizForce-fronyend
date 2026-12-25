@@ -105,9 +105,10 @@ function renderArtists(artists) {
       ? '<div class="art-banner" style="background-image:url(\'' + esc(a.banner_url) + '\')"></div>'
       : '<div class="art-banner no-image"></div>';
 
+    var avOf = /^[0-9a-f-]{36}$/i.test(String(a.user_id || "")) ? ' data-bf-av="' + String(a.user_id).toLowerCase() + '"' : "";   // SNH 2026-12-25: BFAvatar's shape and ring. BEFORE: a plain round photo
     var avatar = a.avatar_url
-      ? '<img class="art-avatar" src="' + esc(a.avatar_url) + '" alt="">'
-      : '<div class="art-avatar-fallback">' + esc(initials(a.display_name)) + '</div>';
+      ? '<img class="art-avatar"' + avOf + ' src="' + esc(a.avatar_url) + '" alt="">'
+      : '<div class="art-avatar-fallback"' + avOf + '>' + esc(initials(a.display_name)) + '</div>';
 
     var tagline = a.tagline ? '<div class="art-tagline">' + esc(a.tagline) + '</div>' : "";
 
@@ -141,5 +142,6 @@ loadArtists();
 <script src="/scripts/termaximus-guide.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
 <script src="/scripts/bf-legal-footer.js"></script>
+<script src="/scripts/bf-avatar.js"></script><!-- SNH 2026-12-25: member photo shapes and rings. BEFORE: not loaded -->
 </body>
 </html>

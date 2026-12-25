@@ -2737,6 +2737,7 @@ document.addEventListener("DOMContentLoaded", function () {
             var data = await response.json();
 
 console.log("AI TASK RESPONSE:", data);
+if (data && data.paused === true) { var hs = document.createElement("script"); hs.src = "/scripts/bf-help.js"; hs.onload = function () { if (window.BFHelp) window.BFHelp.paused(); }; document.head.appendChild(hs); }   // SNH 2026-12-25: 423. BEFORE: the error line only
 
 if (!response.ok) {
     throw new Error(data.error || "Failed to launch AI task");

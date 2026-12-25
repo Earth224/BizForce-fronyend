@@ -274,7 +274,16 @@
     if (state.tier === "free" && MEMBER_PAGES.indexOf(pageName()) !== -1) showPanel(true);
     // NAMED (Nov 21 2026, P3-1B): a ?create= link (the Create sheet's selling entries) on the Market or the garage sale
     else if (state.tier === "free" && CREATE_PAGES.indexOf(pageName()) !== -1 && (/[?&]create=/.test(window.location.search || "") || createKept())) showPanel(false);
-    resolveReady({ tier: state.tier, emailVerified: state.emailVerified, panel: state.panel });
+    // SNH 2026-12-25: an account whose Oracle is paused: the input bars become the pause card (scripts/bf-help.js). BEFORE: none
+    if (access && access.oracle_paused === true) helpJs(function (H) { H.paused(); });
+    // SNH 2026-12-25: + stories (the server's switch). BEFORE: tier, emailVerified and panel
+    resolveReady({ tier: state.tier, emailVerified: state.emailVerified, panel: state.panel, stories: !!(access && access.stories === true) });
+  }
+
+  /* SNH 2026-12-25: scripts/bf-help.js, loaded the first time it is wanted. BEFORE: none */
+  function helpJs(cb) {
+    if (window.BFHelp) { cb(window.BFHelp); return; }
+    var s = document.createElement("script"); s.src = "/scripts/bf-help.js"; s.onload = function () { if (window.BFHelp) cb(window.BFHelp); }; document.head.appendChild(s);
   }
 
   function start() {

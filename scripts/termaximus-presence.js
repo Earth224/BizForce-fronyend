@@ -1302,12 +1302,14 @@
     .then(function (res) {
       if (!res.ok) {
         guideAnswer.textContent = "";
+        tmxHelp(res.data, guideAnswer);   // SNH 2026-12-25: 423. BEFORE: the error line only
         if (res.data && res.data.link) tmxRenderGuide({ link: res.data.link, known: true });
         guideAnswer.insertBefore(tmxGuideMessage("tmx-guide-error", (res.data && res.data.error) || ("Guide mode could not answer (error " + res.status + "). Try again in a moment.")), guideAnswer.firstChild);
         return;
       }
       guideInput.value = "";
       tmxRenderGuide(res.data || {});
+      tmxHelp(res.data, guideAnswer);   // SNH 2026-12-25: BEFORE: not read
       if (res.data && res.data.navigate) tmxSeNavigate(guideAnswer, res.data.navigate);   // SE 2026-12-24. BEFORE: not shown
     })
     .catch(function () {
@@ -1321,6 +1323,13 @@
       chatTitleName.classList.remove("tmx-thinking");
       guideInput.focus();
     });
+  }
+  // SNH 2026-12-25: the help card and the pause card (scripts/bf-help.js, loaded when an answer needs it). BEFORE: none
+  guideForm.setAttribute("data-bf-oracle-input", "");
+  function tmxHelp(data, el) {
+    if (!data || (data.safety_help !== true && data.paused !== true)) return;
+    if (window.BFHelp) { window.BFHelp.read(data, el); return; }
+    var s = document.createElement("script"); s.src = "/scripts/bf-help.js"; s.onload = function () { if (window.BFHelp) window.BFHelp.read(data, el); }; document.head.appendChild(s);
   }
   guideForm.addEventListener("submit", function (e) { e.preventDefault(); e.stopPropagation(); tmxAskGuide(); });
   guideForm.addEventListener("click", function (e) { e.stopPropagation(); });

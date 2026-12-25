@@ -705,12 +705,15 @@
         '<div class="ap-card">',
           DECK ? '' : [
           '<h2 class="ap-section-label">Run ' + esc(AGENT_LABEL) + ' Task</h2>',
+          // SNH 2026-12-25: the task input in one wrapper that takes no box of its own, so the pause card can stand in its place. BEFORE: no wrapper
+          '<div data-bf-oracle-input style="display:contents">',
           '<div class="ap-row">',
             '<select class="ap-select" id="apTaskType">' + taskTypeOptions() + '</select>',
           '</div>',
           '<textarea class="ap-textarea" id="apTaskPrompt"',
             ' placeholder="Describe what you want the ' + esc(AGENT_LABEL) + ' to do..."></textarea>',
           '<button type="button" class="ap-btn" id="apLaunchBtn">Launch Task</button>',
+          '</div>',
           '<div class="ap-msg" id="apMsg"></div>',
           /* One line, and it reaches all eighteen agent pages because this
              markup is shared. A task worth typing twice belongs in the library,
@@ -4380,6 +4383,7 @@
       return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; });
     })
     .then(function (res) {
+      if (res.data && res.data.paused === true) { var hs = document.createElement("script"); hs.src = "/scripts/bf-help.js"; hs.onload = function () { if (window.BFHelp) window.BFHelp.paused(); }; document.head.appendChild(hs); }   // SNH 2026-12-25: 423. BEFORE: the error line only
       if (!res.ok) throw new Error(res.data.error || ("Server error " + res.status));
 
       var taskId       = res.data.task && res.data.task.id;

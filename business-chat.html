@@ -171,6 +171,7 @@
       }
     </style>
 
+    <script src="/scripts/bf-help.js"></script><!-- SNH 2026-12-25: BEFORE: not loaded -->
     <script>
       var API = "https://dynamic-prosperity-production-5382.up.railway.app";
 
@@ -271,6 +272,9 @@
              resets, why the plan is inactive. */
           var serverText = (typeof data.error === "string" && data.error) ? data.error : "";
 
+          /* SNH 2026-12-25: 423: this conversation is being reviewed; the card says so in the composer's place. BEFORE: none */
+          if (res.status === 423 && data.paused === true && window.BFHelp) { window.BFHelp.paused(); return; }
+
           /* Not entitled. Refused before the model was ever called, so this is
              the billing system talking, not the assistant. */
           if (res.status === 402) {
@@ -304,6 +308,9 @@
 
           if (typeof data.reply === "string" && data.reply) {
             addMessage("assistant", data.reply);
+            // SNH 2026-12-25: the help card after the reply, and the pause card. BEFORE: neither
+            if (window.BFHelp && data.safety_help === true) { var helpBox = document.getElementById("chatMessages"); helpBox.appendChild(window.BFHelp.card()); helpBox.scrollTop = helpBox.scrollHeight; }
+            if (window.BFHelp && data.paused === true) window.BFHelp.paused();
             return;
           }
 
@@ -361,7 +368,8 @@
         margin-bottom: 16px;
       "></div>
 
-      <div style="display: flex; gap: 10px; align-items: stretch;">
+      <!-- SNH 2026-12-25: data-bf-oracle-input: the pause card takes its place while the account is paused. BEFORE: no attribute -->
+      <div data-bf-oracle-input style="display: flex; gap: 10px; align-items: stretch;">
         <input
           id="chatInput"
           type="text"

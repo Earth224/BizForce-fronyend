@@ -33,7 +33,9 @@
       ".bfav-host{position:relative}",
       ".bfav-ring{position:absolute;pointer-events:none;z-index:1;--w:3px}",
       ".bfav-ring::before{content:\"\";position:absolute;inset:0;background:var(--tex) center/cover;-webkit-mask:var(--m) center/100% 100% no-repeat,var(--m) center/calc(100% - 2*var(--w)) calc(100% - 2*var(--w)) no-repeat;-webkit-mask-composite:xor;mask:var(--m) center/100% 100% no-repeat exclude,var(--m) center/calc(100% - 2*var(--w)) calc(100% - 2*var(--w)) no-repeat}",
-      ".bfav-ring.new{--tex:url(/assets/bf/bf-opal_a.webp)}.bfav-ring.new::after{content:\"\";position:absolute;inset:0;background:url(/assets/bf/bf-opal_b.webp) center/cover;mix-blend-mode:screen;opacity:.6;-webkit-mask:inherit;mask:inherit;animation:bfav-sheen 6s linear infinite}",
+      ".bfav-ring.new{--tex:url(/assets/bf/bf-opal_a.webp)}.bfav-ring.new::after{content:\"\";position:absolute;inset:0;background:url(/assets/bf/bf-opal_b.webp) center/cover;mix-blend-mode:screen;opacity:.6;animation:bfav-sheen 6s linear infinite}",
+      // SNH 2026-12-25: the moving sheen stays inside the ring, so the photo is clear. BEFORE: mask:inherit on the sheen, from a ring with no mask, so it lay over the whole photo
+      ".bfav-ring.new{-webkit-mask:var(--m) center/100% 100% no-repeat,var(--m) center/calc(100% - 2*var(--w)) calc(100% - 2*var(--w)) no-repeat;-webkit-mask-composite:xor;mask:var(--m) center/100% 100% no-repeat exclude,var(--m) center/calc(100% - 2*var(--w)) calc(100% - 2*var(--w)) no-repeat}",
       ".bfav-ring.seen{--tex:linear-gradient(#5a6178,#5a6178);--w:1.5px}",
       ".bfav-ring.live{--tex:url(/assets/bf/bf-fire_a.webp);--w:3.5px}",
       ".bfav-ring.live::after{content:\"\";position:absolute;inset:-6%;background:url(/assets/bf/bf-fire_b.webp) center/cover;mix-blend-mode:screen;opacity:.55;border-radius:50%;filter:blur(3px);animation:bfav-beat 1.2s ease-in-out infinite;transform-origin:50% 50%}",
@@ -126,7 +128,10 @@
     el.setAttribute("data-bfav-shape", shape);
     if (mask && shape !== "circle") { el.style.webkitMask = mask + " center/100% 100% no-repeat"; el.style.mask = mask + " center/100% 100% no-repeat"; }
     else { el.style.webkitMask = ""; el.style.mask = ""; }
-    var ring = el.getAttribute("data-bf-av-ring") === "off" ? null : ringOf(p);
+    // SNH 2026-12-25: a Story up on this photo (scripts/bf-stories.js sets data-bf-av-story): the Black Opal ring, grey once watched; Live still
+    // wins. BEFORE: ringOf(p) alone
+    var story = el.getAttribute("data-bf-av-story");
+    var ring = el.getAttribute("data-bf-av-ring") === "off" ? null : p.live ? "live" : story === "new" || story === "seen" ? story : ringOf(p);
     var r = el.__bfavRing;
     if (!ring) {
       if (r) { r.remove(); el.__bfavRing = null; }
@@ -149,7 +154,7 @@
     if (!el.closest("a,button") && !el.__bfavTap) {
       el.__bfavTap = true;
       el.setAttribute("data-bfav-tap", "1");
-      el.addEventListener("click", function (e) { var q = info[id]; if (q && ringOf(q)) { e.preventDefault(); e.stopPropagation(); openFor(q, id); } });
+      el.addEventListener("click", function (e) { var q = info[id]; if (!(q && q.live) && el.getAttribute("data-bf-av-story")) { e.preventDefault(); e.stopPropagation(); document.dispatchEvent(new CustomEvent("bfav-story", { detail: { id: id } })); return; } /* SNH 2026-12-25: the Story first. BEFORE: the Live or the post */ if (q && ringOf(q)) { e.preventDefault(); e.stopPropagation(); openFor(q, id); } });
     }
   }
   function paintAll() {
@@ -185,7 +190,7 @@
   var sched = null;
   function schedule() { if (sched) return; sched = setTimeout(function () { sched = null; shapes().then(paintAll); }, 30); }
   function start() {
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-bf-av"] });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-bf-av", "data-bf-av-story"] });
     shapes().then(paintAll);
   }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
@@ -194,6 +199,7 @@
     shapes: shapes, apply: apply, refresh: function () { info = {}; asked = {}; paintAll(); }, voice: voice,
     forget: function (id) { delete info[id]; delete asked[id]; paintAll(); },
     set: function (id, p) { info[id] = p; asked[id] = true; shapes().then(paintAll); },
-    ringOf: ringOf, markSeen: markSeen
+    ringOf: ringOf, markSeen: markSeen,
+    repaint: function () { shapes().then(paintAll); }   // SNH 2026-12-25: for bf-stories.js. BEFORE: not exported
   };
 })();

@@ -362,7 +362,10 @@
   function personRow(p, kind) {
     var handle = p.username || null;   // GET /api/me/safety: lib/inbox.js personFrom (username, name, avatar_url)
     var name = p.name || (handle ? "@" + handle : "A member");
-    var pic = p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span class="av" aria-hidden="true">' + esc(String(name).replace(/^@/, "").charAt(0).toUpperCase() || "?") + '</span>';
+    // SNH 2026-12-25: BFAvatar's shape; the ring too, though a blocked or muted member's photo opens nothing here. BEFORE: a plain round photo
+    var avOf = /^[0-9a-f-]{36}$/i.test(String(p.user_id || "")) ? ' data-bf-av="' + String(p.user_id).toLowerCase() + '" data-bf-av-ring="off"' : "";
+    if (avOf && !window.BFAvatar && !document.getElementById("bfAvJs")) { var avJs = document.createElement("script"); avJs.id = "bfAvJs"; avJs.src = "/scripts/bf-avatar.js"; document.head.appendChild(avJs); }
+    var pic = p.avatar_url ? '<img' + avOf + ' src="' + esc(p.avatar_url) + '" alt="">' : '<span class="av"' + avOf + ' aria-hidden="true">' + esc(String(name).replace(/^@/, "").charAt(0).toUpperCase() || "?") + '</span>';
     return '<li>' + pic + '<span class="who"><strong>' + esc(name) + '</strong>' + (handle ? '<small>@' + esc(handle) + '</small>' : "") + '</span>' +
       '<button type="button" data-undo="' + kind + '" data-user="' + esc(p.user_id) + '">' + (kind === "blocks" ? "Unblock" : "Unmute") + '</button></li>';
   }

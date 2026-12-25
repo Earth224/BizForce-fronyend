@@ -1282,7 +1282,8 @@
     back.hidden = false; modal.hidden = false;
   }
 
-  window.BFComposer = { mount: mount, openModal: openModal, closeModal: closeModal, BODY_MAX: BODY_MAX, PHOTOS_MAX: PHOTOS_MAX, LONG_EDGE: LONG_EDGE,
+  // SNH 2026-12-25: + preparePhoto and uploadPhoto, for the story composer (scripts/bf-stories.js). BEFORE: private to this file
+  window.BFComposer = { preparePhoto: prepare, uploadPhoto: upload, mount: mount, openModal: openModal, closeModal: closeModal, BODY_MAX: BODY_MAX, PHOTOS_MAX: PHOTOS_MAX, LONG_EDGE: LONG_EDGE,
     THUMB_EDGE: THUMB_EDGE, WEBP_QUALITY: WEBP_Q, JPEG_QUALITY: JPEG_Q, PHOTO_MAX_BYTES: PHOTO_MAX_BYTES,
     SEO_TITLE_MAX: SEO_TITLE_MAX, SEO_DESCRIPTION_MAX: SEO_DESCRIPTION_MAX, FREE_PHOTO_NOTE: FREE_PHOTO_NOTE, firstWords: firstWords,   // NAMED (Nov 21 2026, P3-1B)
     NEED_PLACE_MAX: NEED_PLACE_MAX, INTENTS: INTENTS, TEXT_LABEL: TEXT_LABEL, TEXT_HINT: TEXT_HINT, WHENS: WHENS, CAT_NOTE: CAT_NOTE, NEED_BOX: NEED_BOX, MSG: MSG,   // NAMED (Nov 23 2026, P3-3)

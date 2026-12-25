@@ -975,6 +975,13 @@
     ".bflv-c{align-self:flex-start;flex:none;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.38);border-radius:14px;padding:6px 10px;font:400 13px/1.35 Inter,sans-serif;color:#E6EAF5;border:0;text-align:left;cursor:pointer;font-family:inherit;overflow-wrap:anywhere}",
     ".bflv-c b{color:#9FB0D6;font-weight:700}",
     ".bflv-c.is-gold{color:#F2DC9A}",
+    // SNH 2026-12-25: spec-13: a confirmed USD gift's line, and the host's private prompt. BEFORE: none
+    ".bflv-c.is-usd{padding:5px 10px;border-radius:12px;background:linear-gradient(90deg,rgba(242,196,107,.32),rgba(224,138,76,.26));border:1px solid rgba(242,196,107,.6);color:#fff}.bflv-c.is-usd b{color:#9fdcff}",
+    ".bflv-conf{position:absolute;left:12px;right:12px;top:150px;z-index:60;box-sizing:border-box;border-radius:18px;padding:12px 12px 12px 14px;background:rgba(10,12,24,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(242,196,107,.5);box-shadow:0 12px 30px rgba(0,0,0,.5);color:#F2F4FA;text-align:left;animation:bflv-conf .28s cubic-bezier(.2,.9,.3,1.2)}",
+    "@keyframes bflv-conf{from{transform:translateY(-12px);opacity:0}}@media (prefers-reduced-motion:reduce){.bflv-conf{animation:none}}",
+    ".bflv-conf .only{font-weight:800;font-size:10px;letter-spacing:.14em;color:#F7D88A;display:flex;align-items:center;gap:6px;margin-bottom:6px}.bflv-conf .only i{width:6px;height:6px;border-radius:50%;background:#F2C46B}",
+    ".bflv-conf>b{display:block;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.bflv-conf .s{font-size:12px;color:#C9D1E6}.bflv-conf .q{position:absolute;right:12px;top:10px;font-weight:800;font-size:11px;color:#F7D88A}",
+    ".bflv-conf .row{display:flex;gap:8px;margin-top:10px}.bflv-conf .row button{position:relative;flex:1;height:40px;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px;color:#F2F4FA;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);cursor:pointer}.bflv-conf .row button::after{content:\"\";position:absolute;inset:-3px 0}.bflv-conf .row .yes{border:0;background:linear-gradient(90deg,#F7D88A,#E08A4C);color:#1a1204}.bflv-conf button:disabled{opacity:.6}",
     ".bflv-cbar{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom, 0px));display:flex;align-items:center;gap:8px}",
     ".bflv-cbox{flex:1;min-width:0;height:42px;box-sizing:border-box;border-radius:21px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);padding:0 14px;color:#fff;font:400 14px Inter,sans-serif;font-family:inherit;outline:none}",
     ".bflv-cbox::placeholder{color:#A9B3CC}",
@@ -1746,9 +1753,13 @@
       if (C.host && !d.product && S.host && S.host.pinned) pinSet(S.host.pinned.id);
       if (d.guests) gHello(d.guests, C.host);   // NAMED (Dec 14 2026, MGC): who is on screen, the layout, one's own guest state. BEFORE: none
       if (!d.resumed) { var box = document.getElementById("bflvCmts"); if (box) box.innerHTML = ""; C.byId = {}; (d.comments || []).forEach(function (e) { cmAdd(e.data, e.id); }); }
+      // SNH 2026-12-25: a host who opens or comes back to the Live sees what is still waiting. BEFORE: none
+      if (C.host && d.usd_confirm === true) usdWaiting(C, 0);
       cmBar(); return;
     }
     if (type === "product") { prodShow(d && d.product); return; }   // NAMED (Dec 6 2026, MG-B): pin and unpin, to everyone at once
+    if (type === "usd_claim") { if (C.host) usdAsk(d && d.pending); return; }   // SNH 2026-12-25: the host's private prompt. BEFORE: none
+    if (type === "usd") { usdOn(d, id, backlog); return; }                       // SNH 2026-12-25: a confirmed USD gift, for everyone. BEFORE: none
     if (type === "gift") { giftOn(d, id, backlog); return; }   // NAMED (Dec 12 2026, LG): a gift (giftOn). BEFORE: none
     if (type === "comment" || type === "tip") { cmAdd(d, id); return; }
     if (type === "deleted") { cmRemove(function (x) { return x.cid === d.cid; }); return; }
@@ -1757,6 +1768,47 @@
     if (type === "notready") { C.ready = false; cmBar(); return; }
     if (type === "ended") { C.ended = true; if (!C.host && S.checkNow) S.checkNow(); }
   }
+  /* SNH 2026-12-25: USD GIFTS THE HOST CONFIRMS (spec-13). BEFORE: a report to the host only, never in the chat.
+     usdAsk: the host's own prompt, one gift at a time ("1 of N"), over the stream. No tap outside is needed: it covers nothing the
+     host must reach, and Escape or "Not received" both clear it (Escape only sets it aside until the next claim).
+     usdOn: the line everyone sees, with the bag's gold bloom and ka-ching. */
+  function usdOn(d, id, backlog) {
+    var C = S.cm; if (!C || !d) return;
+    var key = "usd:" + id; C.usdSeen = C.usdSeen || {}; if (C.usdSeen[key]) return; C.usdSeen[key] = 1;
+    cmAdd({ kind: "gift", usd: true, user: { name: d.name }, text: d.text, at: new Date().toISOString() });
+    if (backlog) return;
+    if (C.host) S.usdIn = Math.round(((S.usdIn || 0) + (Number(String(d.amount || "").replace(/[^\d.]/g, "")) || 0)) * 100) / 100;
+    if (window.BFLiveBag) window.BFLiveBag.gift("usd");
+  }
+  /* what is still waiting; a read that fails is tried three more times, 2 s apart, so no gift is lost to one bad moment */
+  function usdWaiting(C, n) {
+    function again() { if (n < 3 && S.cm === C) setTimeout(function () { usdWaiting(C, n + 1); }, 2000); }
+    call("GET", "/api/live/" + encodeURIComponent(C.id) + "/usd-claims").then(function (r) { if (S.cm !== C) return; if (r.ok) usdAsk(r.body.pending); else if (r.status !== 404) again(); }, again);
+  }
+  function usdAsk(list) {
+    var C = S.cm, old = document.getElementById("bflvConf"); if (old) old.remove();
+    document.removeEventListener("keydown", usdKey);
+    if (!C || !C.host || !S.root || !Array.isArray(list) || !list.length) return;
+    var g = list[0], box = document.createElement("div");
+    box.id = "bflvConf"; box.className = "bflv-conf"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "A USD gift to confirm. Only you can see this.");
+    box.innerHTML = '<div class="only"><i></i>ONLY YOU CAN SEE THIS</div>' + (list.length > 1 ? '<span class="q">1 of ' + list.length + '</span>' : "") +
+      '<b>' + esc(g.name) + ' says they sent ' + esc(g.amount) + '</b><span class="s">By ' + esc(g.provider) + '. Check your ' + esc(g.provider) + ' app, then confirm.</span>' +
+      '<div class="row"><button type="button" data-usd="0">Not received</button><button type="button" class="yes" data-usd="1">Received</button></div><span class="s" role="status"></span>';
+    Array.prototype.forEach.call(box.querySelectorAll("[data-usd]"), function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.disabled = true; });
+        call("POST", "/api/live/" + encodeURIComponent(C.id) + "/usd-claims/" + encodeURIComponent(g.id) + "/decide", { received: b.getAttribute("data-usd") === "1" }).then(function (r) {
+          if (S.cm !== C) return;
+          if (r.ok || r.status === 409) { usdAsk(r.ok ? r.body.pending : list.slice(1)); return; }
+          throw new Error((r.body && r.body.error) || TEXT.loadErr);
+        }).catch(function (err) { Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.disabled = false; }); box.lastChild.textContent = (err && err.message) || TEXT.loadErr; });
+      });
+    });
+    (S.dk && document.getElementById("bfdkPlayer") || S.root).appendChild(box);
+    document.addEventListener("keydown", usdKey);
+  }
+  function usdKey(e) { if (e.key !== "Escape") return; var b = document.getElementById("bflvConf"); document.removeEventListener("keydown", usdKey); if (b) { e.stopPropagation(); b.remove(); } }
   /* NAMED (Dec 9 2026, LC): an @name at the start of the host's message, in cyan (LCSent, LCViewer). The longest name of someone in this live's
      comments that the text starts with; otherwise the first word. */
   function atText(t) {
@@ -1776,7 +1828,7 @@
     if (d.cid) C.byId[d.cid] = d;
     C.got.push({ id: id, cid: d.cid, kind: d.kind, from: d.user && d.user.id, at: Date.parse(d.at), got: Date.now() }); if (C.got.length > 1000) C.got.shift();
     // NAMED (Dec 12 2026, LG): a gift's line is gold too. BEFORE: (d.kind === "tip" ? " is-gold" : "")
-    var b = document.createElement("button"); b.type = "button"; b.className = "bflv-c" + (d.kind === "tip" || d.kind === "gift" ? " is-gold" : ""); b.setAttribute("data-lvc", d.cid || "");
+    var b = document.createElement("button"); b.type = "button"; b.className = "bflv-c" + (d.kind === "tip" || d.kind === "gift" ? " is-gold" : "") + (d.usd ? " is-usd" : "") /* SNH 2026-12-25: a USD line. BEFORE: none */; b.setAttribute("data-lvc", d.cid || "");
     b.innerHTML = "<b>" + esc(d.user && d.user.name) + "</b>&nbsp; " + esc(d.text); b._d = d;
     // NAMED (Dec 9 2026, LC): the host's messages (LCSent, LCViewer), for the host and every viewer: a navy bubble, a cyan Host tag before the name,
     // the name in cyan, an @name at the start in cyan. Only the server's mark counts (d.host, set when the commenter is the live's host).
@@ -3104,6 +3156,7 @@
       if (!S.bagOn || !S.cm) return;
       L.mount({ root: S.root, role: C.host ? "host" : "viewer", streamId: C.id, angle: S.bagAngle, host: { id: host.id, name: host.name },
         tip: function (amount) { return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/tip", { amount: amount }); },
+        usdConfirm: function () { return !!(S.cm && S.cm.flags && S.cm.flags.usd_confirm === true); },   // SNH 2026-12-25: BEFORE: not passed
         onHostTap: pinSheet });
     }).catch(function () { /* the Live goes on without it */ });
   }
