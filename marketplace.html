@@ -873,6 +873,27 @@ function showToast(msg, type) {
   setTimeout(function() { el.classList.remove("show"); }, 3200);
 }
 
+/* SE 2026-12-24: THE MARKET BOX'S SEARCHES ARE COUNTED. A settled search (3 or more characters, after 1.5 s without
+   typing, or on Enter) goes once to POST /api/market-searches, signed in or out, and nothing waits on it: the box filters
+   exactly as before. The same search twice in a row is sent once. BEFORE: the box's searches were not counted. */
+(function seMarketSearches() {
+  var box = document.getElementById("searchInput");
+  var settle = null, sent = "";
+  function settled() {
+    clearTimeout(settle);
+    var q = box.value.replace(/\s+/g, " ").trim();
+    if (q.length < 3 || q.toLowerCase() === sent) return;
+    sent = q.toLowerCase();
+    try {
+      var headers = { "Content-Type": "application/json" };
+      var t = localStorage.getItem("bf_token");
+      if (t) headers.Authorization = "Bearer " + t;
+      fetch(API_URL + "/api/market-searches", { method: "POST", headers: headers, body: JSON.stringify({ q: q.slice(0, 120) }), keepalive: true }).catch(function () {});
+    } catch (e) { /* never in the way of the search */ }
+  }
+  box.addEventListener("input", function () { clearTimeout(settle); settle = setTimeout(settled, 1500); });
+  box.addEventListener("keydown", function (e) { if (e.key === "Enter") settled(); });
+})();
 document.getElementById("searchInput").addEventListener("input", function() {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(renderGrid, 250);

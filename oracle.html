@@ -2276,6 +2276,9 @@
     </div>
   </div>
 
+  <!-- SE 2026-12-24: talk to navigate (the "Going to ... in 3" chip) and voice (the mic, Read aloud). BEFORE: not loaded -->
+  <script src="/scripts/bf-navigate.js"></script>
+  <script src="/scripts/bf-voice.js"></script>
   <script>
     var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
     var birthName = "", birthDate = "", chatHistory = [];
@@ -2460,6 +2463,12 @@
     chatInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     });
+    /* SE 2026-12-24: THE MIC, left of Send (scripts/bf-voice.js), only where the browser can listen; otherwise nothing is
+       added. The final words fill the field and send; an error is one line in the attach notice, the page's small line
+       under the box. BEFORE: typing only. */
+    var seMic = window.bfVoice ? window.bfVoice.attachMic({ bar: sendBtn.parentNode, input: chatInput, before: sendBtn,
+      onFinal: function () { sendMessage(); },
+      onError: function (said) { attachNotice.textContent = said; } }) : null;
     /* NAMED (Dec 19 2026, MC): A QUESTION READY FROM MY CHART. BEFORE the Oracle always opened with an empty field. AFTER
        oracle.html?ask=<question> (My Chart's "Ask Termaximus about my Chiron", "... to read my sigil", "... what this sky
        means for me" and its calendar rows) puts the question in the field, unsent: the member reads it, edits it and
@@ -2585,6 +2594,22 @@
       var filesForRequest = attachedFiles.slice();
       var hasFiles = filesForRequest.length > 0;
 
+      /* SE 2026-12-24: a new message stops a countdown, the mic and Read aloud; "take me to Lead Radar" with no file is
+         answered here by the same rule as the server's (scripts/bf-navigate.js), with no request and no model call.
+         BEFORE: every message went to POST /api/oracle. */
+      if (window.bfNavigate) window.bfNavigate.cancel();
+      if (window.bfVoice) window.bfVoice.stopReading();
+      if (seMic) seMic.stop();
+      var seNav = (!hasFiles && window.bfNavigate) ? window.bfNavigate.resolve(text, true) : null;
+      if (seNav && seNav.navigate) {
+        chatInput.value = "";
+        appendMsg("user", text);
+        chatHistory.push({ role: "user", content: text });
+        chatHistory.push({ role: "assistant", content: seNav.note });
+        seAnswerExtras(appendMsg("oracle", seNav.note), seNav.note, seNav.navigate);
+        return;
+      }
+
       chatInput.value = "";
       attachedFiles = [];
       renderAttachChips();
@@ -2634,6 +2659,8 @@
           scFallback.textContent = "Answered by my quicker mind while my deeper one rests. Ask again for full depth.";
           sbWrap.appendChild(scFallback);
         }
+        // SE 2026-12-24: the "Going to ... in 3" chip when the answer opens a page, otherwise Read aloud. BEFORE: neither
+        if (data && data.reply) seAnswerExtras(sbWrap, reply, data.navigate || null);
       })
       .catch(function (errMsg) {
         setLoading(false);
@@ -2660,6 +2687,15 @@
         thinkingEl.remove();
         thinkingEl = null;
       }
+    }
+
+    /* SE 2026-12-24: under an answer, the navigate chip (it counts 3, 2, 1 and opens the page; Cancel keeps the member here)
+       or, when it opens nothing, Read aloud where the browser can speak. BEFORE: nothing under the answer for these. */
+    function seAnswerExtras(wrap, text, nav) {
+      if (!wrap) return;
+      if (nav && window.bfNavigate) { window.bfNavigate.countdown(wrap, nav); messageArea.scrollTop = messageArea.scrollHeight; return; }
+      var seRead = window.bfVoice ? window.bfVoice.readAloud(function () { return text; }) : null;
+      if (seRead) { wrap.appendChild(seRead); messageArea.scrollTop = messageArea.scrollHeight; }
     }
 
     // SA 2026-12-21: a third argument, the saved answer's id, adds the rating row (window.saRatingRow). BEFORE: who and text only.

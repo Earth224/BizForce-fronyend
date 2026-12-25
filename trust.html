@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Your business is yours - BizForce AI</title>
+<meta name="description" content="How BizForce AI protects you, in plain words: encryption, never selling your data, and Termaximus's own rules.">
+<meta name="theme-color" content="#070a1a">
+<!-- SE 2026-12-24: out of search until the owner lists it (as your-data.html); the offline copy and banner (sw.js OFFLINE_PAGES); the shared scrollbar. BEFORE: not a page -->
+<meta name="robots" content="noindex">
+<script src="/scripts/bf-offline.js"></script>
+<style id="bf-scrollbars">
+/* BF-SCROLLBARS:BEGIN. One scrollbar for every scrollable element in BizForce: a translucent noir track, a thumb in the theme's gradient with a soft glow. This exact text is in css/bizforce-ui.css, scripts/bf-theme.js (which adds it to every page it runs on) and the public pages that load neither; scripts/checkScrollbars.js keeps every copy the same. */
+*{scrollbar-width:thin;scrollbar-color:var(--bf-accent-a, #22d3ee) rgba(8,12,24,.55)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:rgba(8,12,24,.55);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--bf-accent-a, #22d3ee)var(--bf-accent-mid, ),var(--bf-accent-b, #a855f7));background-clip:padding-box;border:2px solid transparent;border-radius:8px;box-shadow:inset 0 0 6px rgba(var(--bf-accent-a-rgb, 34, 211, 238),.55)}
+::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(90deg,var(--bf-accent-a, #22d3ee)var(--bf-accent-mid, ),var(--bf-accent-b, #a855f7));background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{border-width:1px;box-shadow:inset 0 0 8px rgba(255,255,255,.4),0 0 8px rgba(var(--bf-accent-a-rgb, 34, 211, 238),.7)}
+::-webkit-scrollbar-corner{background:transparent}
+/* BF-SCROLLBARS:END */
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<!--
+  SE 2026-12-24: the trust page (spec-20b-trust-page.html, approved Dec 24 2026), public: it works signed in or out and calls
+  nothing. BEFORE: no trust page.
+  EVERY LINE IS TRUE OF THE CODE TODAY (backend scripts/checkStageE.js holds each card to its source):
+    ENCRYPTED: HTTPS (lib/yourData.js PROTECTIONS "transit"); keys and connection secrets encrypted before they are stored
+      (lib/apiKeyCrypto.js AES-256-GCM; lib/yourData.js PROTECTIONS "api_keys" and NEVER_EXPORTED).
+    NEVER SOLD: lib/yourData.js PROTECTIONS "no_sale"; anonymous totals of 10 or more (lib/collective.js).
+    TERMAXIMUS GUARDS YOU: lib/termaximusCore.js pillars I (Never harm) and XI (The Seal).
+    QUESTIONS: lib/legal.js CONTACT_EMAIL.
+  LEFT OUT, because the code does not prove them (named in the SE report): "Your database is encrypted at rest by our host";
+  "nobody can read it back in plain text"; "no other member ever sees your numbers"; the cards YOU APPROVE EVERY ACTION,
+  TAKE IT OR DELETE IT and WHERE YOUR DATA GOES.
+-->
+<style>
+  :root{color-scheme:dark;--cy:#22D3EE;--bl:#4F7BFF;--vi:#7C5CFF;--gr:#4ADEB0;--gold:#E2B256;--ink:#F2F4FA;--txt:#A3ACCB;--mut:#7D86A6;--bd:rgba(34,211,238,.22);--card:#0b1028}
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;min-height:100%}
+  body{background:radial-gradient(120% 50% at 0 10%,rgba(34,211,238,.10),transparent 60%),radial-gradient(120% 60% at 100% 85%,rgba(124,92,255,.16),transparent 60%),#070a1a;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+  .trust{max-width:600px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 0 30px}
+  .back{display:inline-block;margin:0 26px 4px;font:600 14px Inter,system-ui,sans-serif;color:var(--cy);text-decoration:none}
+  .card{margin:0 12px 10px 26px;border-radius:24px;border:1px solid var(--bd);background:linear-gradient(180deg,rgba(14,20,48,.92),rgba(9,12,32,.95));padding:16px}
+  .row{display:flex;gap:14px;align-items:center}
+  .tile{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#232655,#141838);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px rgba(226,178,86,.55)}
+  .t{font:800 14px Inter,system-ui,sans-serif;letter-spacing:.12em}
+  .sub{font-size:13px;color:var(--txt);line-height:1.4}
+  .outl{height:42px;padding:0 22px;border-radius:21px;border:1px solid rgba(34,211,238,.35);background:#05060f;font:700 15px Inter,system-ui,sans-serif;color:var(--cy);margin-top:12px}
+  /* SE 2026-12-24: the spec's "Read the privacy page" button is a link here, so it opens the privacy page; these three lines keep
+     the button's look on a link. BEFORE: (new) */
+  a.outl{display:inline-flex;align-items:center;text-decoration:none}
+  .h2g{margin:26px 26px 10px;font:900 28px Inter,system-ui,sans-serif;background:linear-gradient(90deg,#22D3EE,#7B6CF6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tc{margin:0 12px 10px 26px}.tc .row{align-items:flex-start}
+  .tc .sub b{color:#F2F4FA}
+  .tc details summary{list-style:none;cursor:pointer;margin-top:8px;font:700 12.5px Inter,system-ui,sans-serif;color:var(--cy)}
+  .tc details summary::-webkit-details-marker{display:none}
+  .tc details p{margin:8px 0 0;font-size:13px;color:var(--txt);line-height:1.5}
+  .hero{margin:6px 26px 14px;font-size:14px;color:#C9D1E6;line-height:1.5}
+  .tc summary:focus-visible,.outl:focus-visible,.back:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:8px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/css/bf-phone.css">
+</head>
+<body>
+<main class="trust" id="trustPage">
+  <a class="back" href="/">&larr; BizForce AI</a>
+  <h1 class="h2g" style="margin-top:4px">YOUR BUSINESS IS YOURS</h1>
+  <p class="hero">How BizForce protects you, in plain words. Every line here is true today, and the full privacy page has the details.</p>
+  <div class="card tc" id="trustEncrypted"><div class="row"><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2B256" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div style="flex:1"><h2 class="t" style="margin:0">ENCRYPTED</h2><div class="sub">Everything travels encrypted, and your stored keys are locked with their own encryption.</div><details><summary>How</summary><p>Every connection uses HTTPS. Any key you connect is encrypted before it is saved.</p></details></div></div></div>
+  <div class="card tc" id="trustNeverSold"><div class="row"><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2B256" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 8l8 8"/></svg></div><div style="flex:1"><h2 class="t" style="margin:0">NEVER SOLD</h2><div class="sub">We never sell your data.</div><details><summary>How</summary><p>What BizForce learns across members is shared only as anonymous totals of ten members or more. Never a name, never your numbers.</p></details></div></div></div>
+  <div class="card tc" id="trustGuards"><div class="row"><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2B256" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></div><div style="flex:1"><h2 class="t" style="margin:0">TERMAXIMUS GUARDS YOU</h2><div class="sub">He never helps anyone cause harm, and he never reveals your information or how BizForce is built.</div></div></div></div>
+  <div class="card tc" id="trustQuestions"><div class="row"><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2B256" stroke-width="2" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></div><div style="flex:1"><h2 class="t" style="margin:0">QUESTIONS</h2><div class="sub"><a href="mailto:support@bizforceai.net" style="color:inherit">support@bizforceai.net</a>. The full privacy page has every detail.</div><a class="outl" href="/privacy.html">Read the privacy page</a></div></div></div>
+</main>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>

@@ -232,12 +232,31 @@
         <div class="earn-text"><strong>+1,000 BFC bonus</strong>One-time welcome bonus, paid when your subscription goes active</div>
       </div>
     </div>
+    <!-- SE 2026-12-24: the referral reward, shown only when GET /api/referrals answers available (ENABLE_REFERRALS on and 239
+         run). In its own grid below the two cards, so they keep their width and place; otherwise this grid stays hidden and the
+         section is exactly as before. BEFORE: certifications and the welcome bonus only -->
+    <div class="earn-grid" id="seReferralEarn" style="display:none">
+      <div class="earn-card">
+        <div class="earn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg></div>
+        <div class="earn-text"><strong>Invite a member</strong>250 BizCash when their first month's membership clears</div>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
 var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
 var token = localStorage.getItem("bf_token");
+/* SE 2026-12-24: whether the referral reward may be named (GET /api/referrals available), asked once; the Guide's wallet tip
+   (scripts/termaximus-guide.js) reads the same answer. BEFORE: not asked here. */
+window.bfReferralsAvailable = token ? fetch(API_URL + "/api/referrals", { headers: { "Authorization": "Bearer " + token } })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (d) { return !!(d && d.available === true); })
+  .catch(function () { return false; }) : Promise.resolve(false);
+window.bfReferralsAvailable.then(function (on) {
+  var card = document.getElementById("seReferralEarn");
+  if (on && card) card.style.display = "";
+});
 
 function escapeHtml(s) {
   return String(s == null ? "" : s)

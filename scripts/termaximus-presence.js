@@ -1231,9 +1231,59 @@
     }
   }
 
+  /* SE 2026-12-24: TALK TO NAVIGATE AND THE MIC IN THE GUIDE. scripts/bf-navigate.js and scripts/bf-voice.js load the first
+     time the mist opens (nothing on page load). The mic sits left of the Guide's send button where the browser can listen;
+     an answer with navigate shows "Going to ... in 3" with Cancel. A new question, closing the mist or leaving the page
+     stops the countdown. BEFORE: the Guide could only link to a page. */
+  var _seLoaded = false, _seGuideMic = null;
+  function tmxSeLoad() {
+    if (_seLoaded) return;
+    _seLoaded = true;
+    var waiting = 0;
+    function done() {
+      if (--waiting > 0) return;
+      if (window.bfVoice && !_seGuideMic) {
+        _seGuideMic = window.bfVoice.attachMic({ bar: guideForm, input: guideInput, before: guideSend,
+          onFinal: function () { tmxAskGuide(); },
+          onError: function (said) {
+            var old = document.getElementById("tmx-voice-note");
+            if (old && old.parentNode) old.parentNode.removeChild(old);
+            var line = tmxGuideMessage("tmx-guide-note", said);
+            line.id = "tmx-voice-note";
+            guideAnswer.insertBefore(line, guideAnswer.firstChild);
+          } });
+      }
+    }
+    ["/scripts/bf-navigate.js", "/scripts/bf-voice.js"].forEach(function (src) {
+      if ((src.indexOf("navigate") !== -1 ? window.bfNavigate : window.bfVoice)) return;
+      waiting++;
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = false;
+      s.onload = s.onerror = done;
+      document.head.appendChild(s);
+    });
+    if (!waiting) { waiting = 1; done(); }
+  }
+  function tmxSeNavigate(host, nav) {
+    if (!nav || typeof nav.href !== "string" || nav.href.charAt(0) !== "/" || nav.href.charAt(1) === "/") return;
+    if (window.bfNavigate && window.bfNavigate.countdown(host, nav)) { host.scrollTop = host.scrollHeight; return; }
+    var p = document.createElement("p");
+    var a = document.createElement("a");
+    a.href = nav.href;
+    a.textContent = "Open the page";
+    p.appendChild(a);
+    host.appendChild(p);
+  }
+  function tmxSeStop() {
+    if (window.bfNavigate) window.bfNavigate.cancel();
+    if (_seGuideMic) _seGuideMic.stop();
+  }
+
   function tmxAskGuide() {
     var q = guideInput.value.replace(/\s+/g, " ").trim();
     if (!q || _guideAsking) return;
+    tmxSeStop();   // SE 2026-12-24: a new question stops a countdown and the mic. BEFORE: nothing to stop
     _guideAsking = true;
     guideSend.disabled = true;
     guideAnswer.setAttribute("aria-busy", "true");
@@ -1258,6 +1308,7 @@
       }
       guideInput.value = "";
       tmxRenderGuide(res.data || {});
+      if (res.data && res.data.navigate) tmxSeNavigate(guideAnswer, res.data.navigate);   // SE 2026-12-24. BEFORE: not shown
     })
     .catch(function () {
       guideAnswer.textContent = "";
@@ -1715,6 +1766,7 @@
     _chatOpen = true;
     chat.classList.add("tmx-chat-live");   // FX3: drawn again on the phone before its opening starts
     tmxPhoneFit();
+    tmxSeLoad();   // SE 2026-12-24: the chip and the mic, loaded on the first open. BEFORE: not loaded
     tmxStarfield.resize();
     tmxStarfield.start();
 
@@ -1746,6 +1798,7 @@
 
   function closeChat() {
     _chatOpen = false;
+    tmxSeStop();   // SE 2026-12-24: closing stops a countdown and the mic. BEFORE: nothing to stop
     tmxStarfield.stop();
     chat.style.pointerEvents = "none";
     chatGlowWrap.classList.remove("tmx-glow-active");
@@ -1915,6 +1968,8 @@
     .then(function (data) {
       thinking.remove();
       addMsg("oracle", (data && data.reply) ? data.reply : "The channel fell silent… speak once more.");
+      // SE 2026-12-24: an answer that opens a page shows the chip here too, so "Opening ..." is never said without it. BEFORE: none
+      if (data && data.reply && data.navigate) tmxSeNavigate(chatMsgs, data.navigate);
     })
     .catch(function () {
       thinking.remove();

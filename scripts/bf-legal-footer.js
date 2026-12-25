@@ -1,4 +1,4 @@
-/* The one footer, on every page: Terms · Privacy · Refunds · Contact · Your data, and below them Copyright notices.
+/* The one footer, on every page: Terms · Privacy · Trust · Refunds · Contact · Your data, and below them Copyright notices.
    ─────────────────────────────────────────────────────────────────────────
    A page places an empty element where the footer belongs and loads this file
    right after it:
@@ -26,6 +26,7 @@
   var LINKS = [
     ["Terms", "/terms"],
     ["Privacy", "/privacy"],
+    ["Trust", "/trust.html"],   // SE 2026-12-24: the trust page, beside Privacy. BEFORE: Terms, Privacy, Refunds, Contact, Your data
     ["Refunds", "/refund"],
     ["Contact", "/contact"],
     ["Your data", "/your-data.html"]

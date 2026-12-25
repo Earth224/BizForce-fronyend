@@ -688,6 +688,24 @@
   root.appendChild(panel);
   document.body.appendChild(root);
 
+  /* SE 2026-12-24: on the wallet, the earning tip adds "Invite a member: 250 BizCash when their first month's membership
+     clears." only when GET /api/referrals answers available (wallet.html's window.bfReferralsAvailable, or asked here);
+     otherwise the tips are exactly as before. BEFORE: certifications and the welcome bonus only. */
+  if (currentPageKey() === "wallet.html") {
+    var seReferralsAsked = window.bfReferralsAvailable || fetch("https://dynamic-prosperity-production-5382.up.railway.app/api/referrals", { headers: { "Authorization": "Bearer " + (localStorage.getItem("bf_token") || "") } })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return !!(d && d.available === true); }).catch(function () { return false; });
+    seReferralsAsked.then(function (on) {
+      if (!on) return;
+      var tips = panel.querySelectorAll(".tmx-guide-list li");
+      for (var i = 0; i < tips.length; i++) {
+        if ((tips[i].textContent || "").indexOf("Your first pass of each certification") === 0) {
+          tips[i].appendChild(document.createTextNode(" Invite a member: 250 BizCash when their first month's membership clears."));
+          break;
+        }
+      }
+    });
+  }
+
   /* ── the insight, fetched on demand and cached for the sitting ──────────────
 
      This used to run on every authenticated page load, across the 44 pages that
