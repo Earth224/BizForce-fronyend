@@ -74,7 +74,8 @@
       ".pfsh-prev.is-side .pv-text{text-align:left;padding-bottom:4px}",
       ".pfsh-prev.is-large .pv-av{width:92px;height:92px}.pfsh-prev.is-side.is-large .pv-av{width:118px;height:118px}",
       ".pfsh-prev.is-rounded .pv-av{border-radius:22%}",
-      ".pfsh-prev.is-blank .pv-banner{background-image:none !important}",
+      // POL 2026-12-25: the choice is called Top (Banner, Blank) and Blank shows its dark top here too. BEFORE: "Banner" (Show banner, Blank), and an empty strip
+      ".pfsh-prev.is-blank .pv-banner{background-image:linear-gradient(180deg,#0d1124,#070913) !important}",
       /* the picture cards */
       ".pfsh-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}",
       ".pfsh-lc{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.1);background:#0d1230;color:#e6eaf5;text-align:left}",
@@ -297,9 +298,9 @@
         '<div class="pfsh-cards pfsh-more" id="pfshMore" hidden>' + MORE_LAYOUTS.map(function (l) {
           return '<button type="button" class="pfsh-lc" data-layout="' + l[0] + '" data-more="1">' + art(l[0]) + "<b>" + l[1] + "</b><span>" + l[2] + "</span></button>";
         }).join("") + "</div>" +
-        '<h3 class="pfsh-h">Banner</h3><div class="pfsh-box"><div class="pfsh-media"><span class="pfsh-thumb" id="pfshBannerThumb"></span>' +
+        '<h3 class="pfsh-h">Top</h3><div class="pfsh-box"><div class="pfsh-media"><span class="pfsh-thumb" id="pfshBannerThumb"></span>' +
           '<button type="button" class="pfsh-btn" data-adjust="banner">Adjust</button><button type="button" class="pfsh-btn" data-change="banner">Change</button></div>' +
-          '<div class="pfsh-pills"><button type="button" class="pfsh-pill" data-pill="banner" data-v="false">Show banner</button><button type="button" class="pfsh-pill" data-pill="banner" data-v="true">Blank</button></div></div>' +
+          '<div class="pfsh-pills"><button type="button" class="pfsh-pill" data-pill="banner" data-v="false">Banner</button><button type="button" class="pfsh-pill" data-pill="banner" data-v="true">Blank</button></div></div>' +
         '<h3 class="pfsh-h">Profile photo</h3><div class="pfsh-box"><div class="pfsh-media"><span class="pfsh-thumb is-photo" id="pfshPhotoThumb"></span>' +
           '<button type="button" class="pfsh-btn" data-adjust="avatar">Adjust</button><button type="button" class="pfsh-btn" data-change="avatar">Change</button></div>' +
           '<div class="pfsh-pills"><button type="button" class="pfsh-pill" data-pill="size" data-v="m">Standard size</button><button type="button" class="pfsh-pill" data-pill="size" data-v="l">Large</button></div>' +

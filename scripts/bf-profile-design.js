@@ -224,6 +224,8 @@
     "html[data-pd-layout=side] .pd-ring{width:calc(var(--pd-photo) * 1.22);height:calc(var(--pd-photo) * 1.22)}",
     "@media (max-width:680px){html[data-pd-layout=side] .pd-ring{width:calc(var(--pd-photo) * .92);height:calc(var(--pd-photo) * .92)}}",
     "html[data-pd-banner-blank=on] .pf-banner-img,html[data-pd-banner-blank=on] .pf-banner img,html[data-pd-banner-blank=on] .pf-banner video{display:none!important}",
+    // POL 2026-12-25: Blank is spec-22's plain dark top on a desktop too. BEFORE: the banner's own gradient stayed
+    "html[data-pd-banner-blank=on]:not([data-pd-layout=minimal]) .pf-banner{background:linear-gradient(180deg,#0d1124,#070913)}",
     "html[data-pd-layout=minimal] .pd-ring{width:min(var(--pd-photo),96px);height:min(var(--pd-photo),96px)}",
     "@media (max-width:760px){html[data-pd-layout=split] .pf-header,html[data-pd-layout=minimal] .pf-header{flex-direction:column;align-items:center;text-align:center;flex-wrap:wrap;gap:16px}" +
       "html[data-pd-layout=split] .pf-name-row,html[data-pd-layout=minimal] .pf-name-row,html[data-pd-layout=split] .pf-meta-row,html[data-pd-layout=minimal] .pf-meta-row{justify-content:center}" +

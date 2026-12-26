@@ -1500,11 +1500,12 @@
             return;
           }
           var data = res.data;
-          if (!data.task || !data.task.id) throw new Error(data.error || "No task ID returned");
+          if (!data.task || !data.task.id) { var no = new Error(data.error || "No task ID returned"); no.answer = data; throw no; }   // POL 2026-12-25: + the answer, for the help card. BEFORE: the words only
           pollForResult(data.task.id);
         })
         .catch(function (err) {
           showContentError(outputEl, "Error: " + (err.message || "Request failed"));
+          if (window.bfHelpUnder) window.bfHelpUnder(outputEl, err.answer);   // POL 2026-12-25
           btn.disabled = false;
           btn.textContent = "Launch Task";
         });
@@ -1551,11 +1552,12 @@
             return;
           }
           var data = res.data;
-          if (!data.task || !data.task.id) throw new Error(data.error || "No task ID returned");
+          if (!data.task || !data.task.id) { var no = new Error(data.error || "No task ID returned"); no.answer = data; throw no; }   // POL 2026-12-25: + the answer, for the help card. BEFORE: the words only
           pollForSmsResult(data.task.id);
         })
         .catch(function (err) {
           showContentError(outputEl, "Error: " + (err.message || "Request failed"));
+          if (window.bfHelpUnder) window.bfHelpUnder(outputEl, err.answer);   // POL 2026-12-25
           btn.disabled = false;
           btn.textContent = "Generate SMS";
         });

@@ -954,7 +954,7 @@
           btn.textContent = "Optimize";
           var paywall = window.bfPaywall ? window.bfPaywall.from(res.status, res.data) : null;
           if (paywall) { setOptMsg("", "err"); window.bfPaywall.render(document.getElementById("seoOptMsg"), paywall); return; }
-          if (!res.ok) throw new Error(res.data.error || ("Server error " + res.status));
+          if (!res.ok) { var no = new Error(res.data.error || ("Server error " + res.status)); no.answer = res.data; throw no; }   // POL 2026-12-25: + the answer, for the help card. BEFORE: the words only
           setOptMsg("Report ready.", "ok");
           renderReport(res.data.report);
           loadOptimizeCount();
@@ -963,6 +963,7 @@
           btn.disabled = false;
           btn.textContent = "Optimize";
           setOptMsg(e.message || "Optimization failed.", "err");
+          if (window.bfHelpUnder) window.bfHelpUnder(document.getElementById("seoOptMsg"), e.answer);   // POL 2026-12-25
         });
       }
 
@@ -1101,7 +1102,7 @@
           btn.textContent = "Generate Post";
           var paywall = window.bfPaywall ? window.bfPaywall.from(res.status, res.data) : null;
           if (paywall) { setPostMsg("", "err"); window.bfPaywall.render(document.getElementById("seoPostMsg"), paywall); return; }
-          if (!res.ok) throw new Error(res.data.error || ("Server error " + res.status));
+          if (!res.ok) { var no = new Error(res.data.error || ("Server error " + res.status)); no.answer = res.data; throw no; }   // POL 2026-12-25: + the answer, for the help card. BEFORE: the words only
           setPostMsg("Post created and awaiting approval.", "ok");
           renderGeneratedPost(res.data);
         })
@@ -1109,6 +1110,7 @@
           btn.disabled = false;
           btn.textContent = "Generate Post";
           setPostMsg(e.message || "Post generation failed.", "err");
+          if (window.bfHelpUnder) window.bfHelpUnder(document.getElementById("seoPostMsg"), e.answer);   // POL 2026-12-25
         });
       }
 

@@ -3459,6 +3459,18 @@
       '</div>';
   }
 
+  /* POL 2026-12-25: THE HELP CARD under a decline, as on the Oracle (scripts/bf-help.js, loaded the first time it is wanted), for the
+     agent's tools here and the two pages with tools of their own (agents/seo.html, agents/content.html). It sits inside the message, so
+     the next run's message takes it away. BEFORE: the decline's words only. */
+  function helpUnder(el, answer) {
+    if (!el || !answer || answer.safety_help !== true) return;
+    var said = el.textContent;
+    function put() { if (window.BFHelp && el.textContent === said) window.BFHelp.after(el); }
+    if (window.BFHelp) { put(); return; }
+    var s = document.createElement("script"); s.src = "/scripts/bf-help.js"; s.onload = put; document.head.appendChild(s);
+  }
+  window.bfHelpUnder = helpUnder;
+
   function setToolMsg(toolId, text, cls) {
     var el = document.getElementById(toolDomId(toolId, "msg"));
     if (!el) return;
@@ -3514,6 +3526,7 @@
             detail += " (accepted: " + res.data.valid_platforms.join(", ") + ")";
           }
           setToolMsg(tool.id, detail, "err");
+          helpUnder(document.getElementById(toolDomId(tool.id, "msg")), res.data);   // POL 2026-12-25. BEFORE: the words only
           return;
         }
 
@@ -4384,7 +4397,7 @@
     })
     .then(function (res) {
       if (res.data && res.data.paused === true) { var hs = document.createElement("script"); hs.src = "/scripts/bf-help.js"; hs.onload = function () { if (window.BFHelp) window.BFHelp.paused(); }; document.head.appendChild(hs); }   // SNH 2026-12-25: 423. BEFORE: the error line only
-      if (!res.ok) throw new Error(res.data.error || ("Server error " + res.status));
+      if (!res.ok) { var no = new Error(res.data.error || ("Server error " + res.status)); no.answer = res.data; throw no; }   // POL 2026-12-25: + the answer, for the help card. BEFORE: the words only
 
       var taskId       = res.data.task && res.data.task.id;
       var directResult = res.data.result || (res.data.task && res.data.task.result);
@@ -4414,6 +4427,7 @@
     .catch(function (e) {
       setBtnLoading(false);
       setMsg(e.message || "Task failed.", "err");
+      helpUnder(document.getElementById("apMsg"), e.answer);   // POL 2026-12-25. BEFORE: the words only
       setLive("err", "Error", e.message || "");
     });
   }

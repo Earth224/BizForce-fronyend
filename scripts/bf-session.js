@@ -84,7 +84,9 @@
      sign-in, youtube or tiktok, is coming back to the Social page in this
      tab, cleared when that return is handled), and bf_store_return
      (sessionStorage: which store's page, etsy, amazon or shopify, the Store page is
-     coming back from in this tab, removed when that return is read). The backend's scripts/checkOfflineMode.js
+     coming back from in this tab, removed when that return is read), and bf_open (sessionStorage:
+      this app open's loading screen has played, scripts/bf-opening.js; no data;
+      POL 2026-12-25). The backend's scripts/checkOfflineMode.js
      fails on any storage key in the frontend that is on neither list.
 
      A page that must not run the session guard (settings.html, app.html,
@@ -105,7 +107,8 @@
     "bf_au_hint_seen",   // NAMED (Dec 11 2026, AU): "Tap a number to see who" was shown (scripts/bf-feed.js); the server keeps it too. BEFORE none
     // PIFX 2026-12-21: which new posts' rings this member has seen (scripts/bf-avatar.js), and the device copy of their Gift sounds
     // setting (scripts/bf-bag.js; the server keeps it, member_support.gift_sounds). Both are the member's, so sign-out clears them. BEFORE: not listed
-    "bf_av_seen", "bf_gift_sounds"
+    "bf_av_seen", "bf_gift_sounds",
+    "bf_header_photo"   // POL 2026-12-25: the account button's photo (scripts/bf-header-photo.js), the member's. BEFORE: not listed
   ];
   var PER_USER_SESSION_PREFIXES = ["bf_tmx_insight:", "bf_tmx_trail", "bf_music_live", "bf_card_pick"];
   var OFFLINE_DB = "bf-offline";

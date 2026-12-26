@@ -1057,6 +1057,40 @@
     else later();
   }
 
+  /* POL 2026-12-25: THE LOADING SCREEN (scripts/bf-opening.js). BEFORE: none. Once per app open, not on every page change: the first
+     page of a tab (sessionStorage bf_open), and not a tab opened from another BizForce page. For a signed-in member, the
+     installed app, or the sign-in page; never on somebody else's page, in a frame or in the pop-out player. Written into the
+     head, as this file is the first script there, so it is up from the first paint. Its colours are the member's own accents. */
+  var OPENING_NEVER = ["music-popout.html"];
+  function openingColours(win, key, uid) {
+    var c = readCache(win), t = null;
+    if (c && uid && c.uid === uid) t = tokensForPage(c.state, key === "index.html" ? "dashboard.html" : key, win);
+    var a = t && t["--bf-accent-a"], b = t && t["--bf-accent-b"];
+    if (!a || !b) return { a: "#22D3EE", b: "#4F7BFF", c: "#7C5CFF" };
+    return { a: a, b: String(t["--bf-accent-mid"] || "").replace(/^,\s*/, "") || mixHex(a, b, 0.5), c: b };
+  }
+  function opening(win, doc) {
+    try {
+      if (doc.readyState !== "loading" || doc.body || typeof doc.write !== "function" || win.top !== win || !win.sessionStorage) return false;
+      var key = pageKey(doc, win.location), uid = signedInId(win), was = win.sessionStorage.getItem("bf_open");
+      if (was === "done" || OPENING_NEVER.indexOf(key) !== -1 || publicView(key, win) || /[?&]bf_preview=1/.test(win.location.search || "")) return false;
+      var app = win.navigator && win.navigator.standalone === true;
+      try { app = app || !!(win.matchMedia && win.matchMedia("(display-mode: standalone)").matches); } catch (e) { /* not the installed app */ }
+      if (!uid && !app && key !== "app.html") return false;
+      var now = Date.now(), at = Number(was);
+      if (!(at > 0 && now - at < 5000 && now >= at)) {
+        at = now;
+        if (String(doc.referrer || "").indexOf(win.location.origin + "/") === 0) { win.sessionStorage.setItem("bf_open", "done"); return false; }
+      }
+      win.sessionStorage.setItem("bf_open", String(at));
+      var o = openingColours(win, key, uid);
+      o.at = at; o.still = reducedMotion(win); o.passing = key === "index.html" && !!uid;
+      win.BFOpening = o;
+      doc.write('<scr' + 'ipt src="/scripts/bf-opening.js"></scr' + 'ipt>');
+      return true;
+    } catch (e) { return false; }   // no storage, or no window to write to: the page opens as it always has
+  }
+
   /* PRESETS: Original and ten three-colour spectrums, each a whole palette
      (corners, middle tone, buttons, wordmark, guide text, headings, chat glow
      and mist). Designed in OKLCH: each middle sits between its corners, and
@@ -1138,4 +1172,5 @@
   };
 
   boot(window, document);
+  opening(window, document);   // POL 2026-12-25. BEFORE: not called
 })();

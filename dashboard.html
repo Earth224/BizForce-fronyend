@@ -102,9 +102,11 @@
     .topbar-tmx-toggle-label{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c9c9f0;white-space:nowrap}
     .topbar-tmx-switch{position:relative;display:inline-block;width:34px;height:18px;flex-shrink:0}
     .topbar-tmx-switch input{position:absolute;opacity:0;width:0;height:0}
-    .topbar-tmx-slider{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.1);transition:background .25s,border-color .25s}
+    /* POL 2026-12-25: the Termaximus switch follows the theme, on and off (spec-22: off is the theme's end colour, 22% over a dark blue). With no theme --tmx-off is empty and the old colours show. BEFORE: off was always white at 12%, and on always began at #00d9ff */
+    .topbar-tmx-switch{--tmx-off:color-mix(in srgb,var(--bf-accent-b) 22%,#1a1f35);--tmx-off-line:color-mix(in srgb,var(--bf-accent-b) 45%,transparent)}
+    .topbar-tmx-slider{position:absolute;inset:0;border-radius:999px;background:var(--tmx-off, rgba(255,255,255,.12));border:1px solid var(--tmx-off-line, rgba(255,255,255,.1));transition:background .25s,border-color .25s}
     .topbar-tmx-slider::before{content:"";position:absolute;top:1px;left:1px;width:14px;height:14px;border-radius:50%;background:#cfd3ea;transition:transform .25s,background .25s,box-shadow .25s}
-    .topbar-tmx-switch input:checked + .topbar-tmx-slider{background:linear-gradient(90deg,#00d9ff,var(--bf-accent-b, #a855f7));border-color:rgba(var(--bf-accent-b-rgb, 168,85,247),.5)}
+    .topbar-tmx-switch input:checked + .topbar-tmx-slider{background:linear-gradient(90deg,var(--bf-accent-a, #00d9ff),var(--bf-accent-b, #a855f7));border-color:rgba(var(--bf-accent-b-rgb, 168,85,247),.5)}
     .topbar-tmx-switch input:checked + .topbar-tmx-slider::before{transform:translateX(16px);background:#fff;box-shadow:0 0 8px rgba(var(--bf-accent-b-rgb, 168,85,247),.6)}
     .topbar-oracle-gate{position:relative;width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:radial-gradient(circle at 35% 30%,rgba(28,14,54,.95) 0%,rgba(6,3,16,.98) 72%);border:1.5px solid rgba(180,120,255,.5);box-shadow:0 0 10px rgba(var(--bf-accent-a3-rgb, 0,229,255),.28),0 0 18px rgba(var(--bf-accent-b-rgb, 168,85,247),.3),0 0 26px rgba(255,94,194,.2);text-decoration:none;cursor:pointer;transition:transform .25s ease,box-shadow .3s ease,border-color .3s ease;overflow:visible}
     .topbar-oracle-gate svg{width:24px;height:24px;position:relative;z-index:1}
@@ -3292,10 +3294,14 @@ if (document.readyState !== "loading") {
     .orbit-grid .bf-feature-card > .bf-btn{justify-self:start;margin-top:6px}
   }
 </style>
+<script src="/scripts/bf-header-photo.js"></script>
 <script>
 /* PH1 (Nov 19 2026): the R avatar's menu, on a phone. Tapping the avatar opens Settings and Sign Out (the top bar's own
    two, hidden on the phone); Escape, a tap outside or a choice closes it. Above 760 px the avatar is as it was: no role,
    no menu. Sign Out is logout() above, the same as the top bar's button. */
+/* POL 2026-12-25: the menu is spec-22's sheet, with the button's photo above Settings and Sign Out (scripts/bf-header-photo.js), and it opens
+   on every width; Escape closes it from anywhere. BEFORE: Settings and Sign Out only, on a phone only, Escape only from inside it. Without that
+   file it is the old menu, on a phone. */
 (function avatarMenu() {
   var av = document.getElementById("userAvatar");
   var user = av && av.closest ? av.closest(".topbar-user") : null;
@@ -3320,10 +3326,11 @@ if (document.readyState !== "loading") {
   menu.appendChild(out);
   user.appendChild(menu);
   function onPhone() { return !!mq && mq.matches; }
-  function open() { menu.classList.add("is-open"); av.setAttribute("aria-expanded", "true"); var f = menu.querySelector("a,button"); if (f) f.focus(); }
-  function close(focus) { if (!menu.classList.contains("is-open")) return; menu.classList.remove("is-open"); av.setAttribute("aria-expanded", "false"); if (focus) av.focus(); }
+  function opens() { return onPhone() || !!window.BFHeaderPhoto; }   // POL 2026-12-25
+  function open() { menu.classList.add("is-open"); if (window.BFHeaderPhoto) window.BFHeaderPhoto.shown(true); av.setAttribute("aria-expanded", "true"); var f = menu.querySelector("a,button"); if (f) f.focus(); }
+  function close(focus) { if (!menu.classList.contains("is-open")) return; menu.classList.remove("is-open"); if (window.BFHeaderPhoto) window.BFHeaderPhoto.shown(false); av.setAttribute("aria-expanded", "false"); if (focus) av.focus(); }
   function sync() {
-    if (onPhone()) {
+    if (opens()) {
       av.setAttribute("role", "button"); av.setAttribute("tabindex", "0"); av.setAttribute("aria-haspopup", "menu");
       av.setAttribute("aria-controls", "bfAvatarMenu"); av.setAttribute("aria-expanded", menu.classList.contains("is-open") ? "true" : "false");
       av.setAttribute("aria-label", "Account menu");
@@ -3332,11 +3339,12 @@ if (document.readyState !== "loading") {
       ["role", "tabindex", "aria-haspopup", "aria-controls", "aria-expanded", "aria-label"].forEach(function (k) { av.removeAttribute(k); });
     }
   }
-  av.addEventListener("click", function (e) { if (!onPhone()) return; e.stopPropagation(); if (menu.classList.contains("is-open")) close(false); else open(); });
-  av.addEventListener("keydown", function (e) { if (onPhone() && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); av.click(); } });
-  menu.addEventListener("keydown", function (e) { if (e.key === "Escape") close(true); });
+  av.addEventListener("click", function (e) { if (!opens()) return; e.stopPropagation(); if (menu.classList.contains("is-open")) close(false); else open(); });
+  av.addEventListener("keydown", function (e) { if (opens() && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); av.click(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(true); });
   document.addEventListener("click", function (e) { if (!menu.contains(e.target) && e.target !== av) close(false); });
   if (mq && mq.addEventListener) mq.addEventListener("change", sync); else if (mq && mq.addListener) mq.addListener(sync);
+  if (window.BFHeaderPhoto) window.BFHeaderPhoto.attach({ avatar: av, menu: menu, close: close });   // POL 2026-12-25
   sync();
 }());
 </script>

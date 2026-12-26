@@ -517,7 +517,8 @@
     "  font-weight: 800;",
     "  letter-spacing: 0.16em;",
     "  text-transform: uppercase;",
-    "  background: linear-gradient(180deg, var(--bf-guide-a, #22d3ee)var(--bf-guide-mid, ), var(--bf-guide-b, #a855f7));",
+    // POL 2026-12-25: with no colours of its own the tab's words follow the theme's accents. BEFORE: var(--bf-guide-a, #22d3ee) and var(--bf-guide-b, #a855f7), so a theme that left the Guide's section alone kept cyan and violet here
+    "  background: linear-gradient(180deg, var(--bf-guide-a, var(--bf-accent-a, #22d3ee))var(--bf-guide-mid, ), var(--bf-guide-b, var(--bf-accent-b, #a855f7)));",
     "  -webkit-background-clip: text;",
     "  background-clip: text;",
     "  color: transparent;",

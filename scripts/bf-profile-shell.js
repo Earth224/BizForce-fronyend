@@ -234,17 +234,33 @@
     "body.pf-inline .pfs-banner-edit{display:none}",
     ".pfs-idchip{display:flex;justify-content:center;margin-top:8px}",
     ".pfs-idchip[hidden]{display:none}",
-    "html[data-pd-layout=side] .pfs-pic{justify-content:space-between;align-items:flex-end;gap:12px;padding:0 16px}",
-    "html[data-pd-layout=side] .pfs-av{width:116px;height:116px}",
-    "html[data-pd-layout=side] .pfs-sideid{display:block;flex:1;min-width:0;padding-bottom:4px;text-align:left}",
-    ".pfs-sideid b{display:block;font:800 19px/1.25 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5;overflow-wrap:anywhere}",
-    ".pfs-sideid>span{display:block;margin-top:2px;font-size:15px;line-height:20px;color:#a9b3cc;overflow-wrap:anywhere}",
-    ".pfs-sideid .pfs-idchip{justify-content:flex-start;margin-top:6px}",
-    "html[data-pd-layout=side] .pfs-top>.pfs-handle,html[data-pd-layout=side] .pfs-top>.pfs-idchip{display:none}",
+    // POL 2026-12-25: Side as spec-22 draws it: a 170 px top with no fade, the photo 128 px at the right over its bottom edge, no name in the top row,
+    // the name 30 px at the left under the top, the counts from the left. BEFORE: the photo 116 px inside the 158 px faded banner, the name 19 px beside it and centred above it too, the counts spread
+    "html[data-pd-layout=side] .pfs-title{visibility:hidden}",
+    "html[data-pd-layout=side] .pfs-banner{height:calc(170px + env(safe-area-inset-top, 0px));-webkit-mask-image:none;mask-image:none}",
+    "html[data-pd-layout=side] .pfs-pic{justify-content:space-between;align-items:flex-end;gap:12px;margin-top:56px;padding:0 16px}",
+    "html[data-pd-layout=side] .pfs-av{flex:none;align-self:flex-start;margin-bottom:26px;width:128px;height:128px}",
+    "html[data-pd-layout=side] .pfs-stats{gap:22px;margin-top:16px}",
+    "html[data-pd-layout=side] .pfs-stats>li{flex:0 0 auto}",
+    "html[data-pd-layout=side] .pfs-stat{align-items:flex-start}",
+    "html[data-pd-layout=side] .pfs-num{font-size:21px;line-height:25px}html[data-pd-layout=side] .pfs-num.is-bfc{color:#F2C46B}",
+    "html[data-pd-layout=side] .pfs-lab{font-size:13px;line-height:17px}",
+    "html[data-pd-layout=side] .pfs-sideid{display:block;flex:1;min-width:0;text-align:left}",
+    ".pfs-sideid b{display:block;font:900 30px/1.05 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;color:#e6eaf5;overflow-wrap:anywhere}",
+    ".pfs-sideid>span{display:block;margin-top:8px;font-size:14px;line-height:20px;color:#a9b3cc;overflow-wrap:anywhere}",
+    // POL 2026-12-25: in Side the ID chip and the reviews pill are a line of their own under the name, at the left, so the name stays under the top.
+    // BEFORE: the chip sat inside the name's block and pushed the name up over the banner
+    ".pfs-sideid .pfs-idchip{display:none}",
+    "html[data-pd-layout=side] .pfs-top>.pfs-handle{display:none}",
+    "html[data-pd-layout=side] .pfs-top>.pfs-idchip,html[data-pd-layout=side] #pfsRating:not([hidden]){justify-content:flex-start;text-align:left}",
     "html[data-pd-photo-size=l] .pfs-av,html[data-pd-photo-size=xl] .pfs-av{width:112px;height:112px}",
-    "html[data-pd-layout=side][data-pd-photo-size=l] .pfs-av,html[data-pd-layout=side][data-pd-photo-size=xl] .pfs-av{width:136px;height:136px}",
+    "html[data-pd-layout=side][data-pd-photo-size=l] .pfs-av,html[data-pd-layout=side][data-pd-photo-size=xl] .pfs-av{width:148px;height:148px}",   // POL 2026-12-25: Large stays larger than the 128 px. BEFORE: 136px
     "html[data-pd-shape=rounded] .pfs-av,html[data-pd-shape=rounded] .pfs-av-in{border-radius:22%}",
     "html[data-pd-banner-blank=on] .pfs-banner{display:none!important}",
+    // POL 2026-12-25: Blank is spec-22's plain dark top, as tall as the banner would be; Side with no banner picture has it too. BEFORE: nothing was drawn there
+    "html[data-pd-banner-blank=on] .pfs::before,html[data-pd-layout=side] .pfs:not(.has-banner)::before{content:\"\";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top, 0px));height:calc(158px + env(safe-area-inset-top, 0px));background:linear-gradient(180deg,#0d1124,#070913);pointer-events:none}",
+    "html[data-pd-layout=side] .pfs::before{height:calc(170px + env(safe-area-inset-top, 0px))!important}",
+    "html[data-pd-banner-blank=on] .pfs>*,html[data-pd-layout=side] .pfs:not(.has-banner)>*{position:relative}",
     ".pfs-banner-edit .pfs-btn{flex:1 1 0;height:44px;padding:0 8px;border-radius:12px;background:#1a2244;color:#e6eaf5;font:600 14px system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
     "}"
   ].join("");
