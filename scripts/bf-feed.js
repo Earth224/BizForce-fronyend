@@ -607,7 +607,65 @@
     ".bfau-sales.is-24{width:24px;height:24px;box-shadow:0 0 8px rgba(0,229,255,.18),0 0 12px rgba(168,85,247,.12)}",
     ".bfau-sales.is-24 svg{width:11px;height:11px}",
     ".bfau-sales.is-36{width:36px;height:36px;box-shadow:0 0 12px rgba(0,229,255,.18),0 0 18px rgba(168,85,247,.12)}",
-    ".bfau-sales.is-36 svg{width:17px;height:17px}"
+    ".bfau-sales.is-36 svg{width:17px;height:17px}",
+    /* SL 2026-12-26: SIGNAL LIFT on your own published posts (the approved spec-23): the gear, the Reach pill with its ring, the Reach sheet (on the
+       shared sheet, BFFeed.cosSheet) and the toasts. The lift gradient is the design's own three colours. No font added. BEFORE none. */
+    ".bfsl-gear{position:absolute;top:14px;right:62px;z-index:3;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;box-sizing:border-box;text-decoration:none;-webkit-tap-highlight-color:transparent}",
+    ".bfsl-gear::before{content:\"\";position:absolute;inset:-3px}",
+    ".bfsl-gear svg{width:20px;height:20px}",
+    ".bfp-feed:not(.is-full) .bfp-post.has-lift .bfp-who{padding-right:48px}",
+    ".bfp-feed.is-full .bfsl-gear{top:calc(122px + env(safe-area-inset-top, 0px));right:12px}",
+    "@media (max-height:760px){.bfp-feed.is-full .bfsl-gear{right:80px}}",
+    ".bfsl-reach{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;height:38px;min-height:38px;margin:0;padding:0 14px 0 6px;border-radius:19px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);color:#F2F4FA;font-family:inherit;font-weight:800;font-size:13px;line-height:1;position:relative;text-shadow:none;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".bfp-info>.bfsl-reach:not(:first-child){margin-top:10px}",
+    ".bfp-feed.is-full .bfp-info>.bfsl-reach{margin-top:0}",
+    ".bfsl-reach::before{content:\"\";position:absolute;inset:-4px}",
+    ".bfsl-reach svg{width:28px;height:28px}",
+    ".bfsl-reach.is-lifted{background:linear-gradient(#0b0d1a,#0b0d1a) padding-box,linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF) border-box;border:1.5px solid transparent}",
+    ".bfsl-tag{font-weight:800;font-size:10.5px;letter-spacing:.12em;padding:2px 7px;border-radius:8px;background:linear-gradient(90deg,#22D3EE,#7C5CFF);color:#05070F;margin-left:4px}",
+    ".bfsl-gear:focus-visible,.bfsl-reach:focus-visible,.bfsl-go:focus-visible{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
+    ".bfsl-go{display:inline-flex;align-items:center;margin-top:10px;height:36px;min-height:36px;padding:0 14px;border-radius:18px;border:0;background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);color:#05070F;font-family:inherit;font-weight:800;font-size:13px;text-decoration:none;position:relative}",
+    ".bfsl-go::before{content:\"\";position:absolute;inset:-4px}",
+    ".bfsl-toast{position:fixed;left:12px;right:12px;top:calc(104px + env(safe-area-inset-top, 0px));z-index:2147483260;max-width:420px;margin:0 auto;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:rgba(10,12,24,.96);border:1px solid rgba(255,255,255,.14);color:#F2F4FA;font-family:inherit;font-size:13.5px;line-height:1.5;text-align:left;transform:translateY(-16px);opacity:0;transition:.25s}",
+    ".bfsl-toast.is-on{transform:none;opacity:1}",
+    ".bfsl-toast.is-g{background:linear-gradient(#0b0d1a,#0b0d1a) padding-box,linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF) border-box;border:1.5px solid transparent}",
+    ".bfsl-toast .bfsl-go{margin-top:8px;height:32px;min-height:32px;padding:0 12px;border-radius:16px;font-size:12.5px}",
+    ".bfsl-toast .bfsl-go::before{inset:-6px 0}",
+    ".bfcs.bfsl-sheet{height:auto!important;max-height:86%;padding:16px 16px 0;background:#0a0c18;border-top:1px solid rgba(255,255,255,.14);color:#F2F4FA;font-size:16px;line-height:1.5}",
+    ".bfsl-sheet>svg,.bfsl-sheet>.bfcs-grab{display:none}",
+    ".bfsl-sheet .bfcs-x::before{content:\"\";position:absolute;inset:-5px}",
+    ".bfsl-sheet .bfcs-x{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:18px;border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}",
+    ".bfsl-sheet .bfcs-body{flex:0 1 auto}",
+    ".bfsl-h{margin:0;min-height:36px;display:flex;align-items:center;flex:none;font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--bf-accent-a, #22d3ee)}",
+    ".bfsl-sheet .bfcs-list{flex:0 1 auto;margin:0;padding:10px 0 calc(24px + env(safe-area-inset-bottom, 0px))}",
+    ".bfsl-small{font-size:13px;color:#8A93AD}",
+    ".bfsl-score{display:flex;justify-content:space-between;align-items:baseline}",
+    ".bfsl-score strong{font-size:30px;line-height:1}",
+    ".bfsl-meter{height:10px;border-radius:5px;background:rgba(255,255,255,.08);position:relative;margin:10px 0 6px}",
+    ".bfsl-meter i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);transition:width .4s}",
+    ".bfsl-meter b{position:absolute;top:-4px;bottom:-4px;left:calc(100% - 2px);width:2px;background:#fff;border-radius:1px}",
+    ".bfsl-grid,.bfsl-stats{display:grid;gap:6px}",
+    ".bfsl-grid{grid-template-columns:repeat(4,1fr);margin:10px 0 14px}",
+    ".bfsl-stats{grid-template-columns:repeat(3,1fr);margin-bottom:6px}",
+    ".bfsl-grid div,.bfsl-stats div{min-width:0;padding:8px 6px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);text-align:center;font-size:11px;color:#8A93AD}",
+    ".bfsl-stats div{padding:10px 6px;border-radius:12px}",
+    ".bfsl-grid b,.bfsl-stats b{display:block;font-size:16px;color:#F2F4FA}",
+    ".bfsl-stats b{font-size:20px}",
+    ".bfsl-lbl{font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A93AD;margin:4px 0 8px}",
+    ".bfsl-steps{list-style:none;margin:0 0 14px;padding:0}",
+    ".bfsl-steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:13.5px;overflow-wrap:anywhere}",
+    ".bfsl-steps .bfsl-small{display:block}",
+    ".bfsl-dot{flex:none;width:18px;height:18px;border-radius:9px;border:1.5px solid rgba(255,255,255,.25);margin-top:2px;display:grid;place-items:center;box-sizing:border-box}",
+    ".is-done .bfsl-dot{border:0;background:linear-gradient(135deg,#22D3EE,#7C5CFF)}",
+    ".is-done .bfsl-dot::after{content:\"\";box-sizing:border-box;width:9px;height:6px;border:2px solid #05070F;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}",
+    ".bfsl-off{padding:14px;border-radius:14px;border:1px dashed rgba(255,255,255,.2);font-size:13.5px;color:#C9D1E6;margin-bottom:14px}",
+    ".bfsl-serp{border-radius:12px;background:#fff;color:#202124;padding:12px 14px;font-family:inherit;overflow-wrap:anywhere}",
+    ".bfsl-serp .u{font-size:12px;color:#4d5156}",
+    ".bfsl-serp .t{font-size:17px;color:#1a0dab;margin:2px 0 4px;line-height:1.25}",
+    ".bfsl-serp .d{font-size:13px;color:#4d5156;line-height:1.45}",
+    ".bfsl-serp .row{display:flex;gap:10px;margin-top:6px}",
+    ".bfsl-serp img{width:86px;height:110px;border-radius:8px;flex:none;object-fit:cover}",
+    "@media (prefers-reduced-motion:reduce){.bfsl-toast,.bfsl-meter i{transition:none}}"
   ].join("");
 
   function addStyle() {
@@ -1030,6 +1088,7 @@
     moreWire(el);   // NAMED (Dec 19 2026, LX). BEFORE none
     mountMenu(el, p);
     if (p.mine === true) auHintWatch(el);   // NAMED (Dec 11 2026, AU, board AUPost): "Tap a number to see who", once per member. BEFORE none
+    if (liftOwn(p)) liftMount(el);   // SL 2026-12-26: the gear and Reach, on your own published posts. BEFORE none
     if (isVideo) watchVideo(el.querySelector(".bfp-video"));   // NAMED (Nov 30 2026, CB6)
     var strip = el.querySelector(".bfp-photos");
     if (strip && (p.photos || []).length > 1) {
@@ -1040,6 +1099,127 @@
     }
     return el;
   }
+  /* ── SL 2026-12-26: SIGNAL LIFT (lib/signalLift.js, spec-23) ──
+     On your OWN published posts only: a gear that opens Signal Lift in Settings, and Reach, a pill whose ring is the post's score (100 lifts it).
+     The score is read once, when the post is on screen (GET /api/posts/:id/reach, the owner's only); a tap opens the Reach sheet with it read again.
+     A lift, or a post that qualifies while Signal Lift is off, is told once by a toast, from the member's own unread notice. Nothing is kept on the
+     device. BEFORE none. */
+  var LIFT_HREF = "/settings.html#signal-lift", LIFT_RING = 69.1, LIFT_MS = 4200;
+  var LIFT = {
+    gear: "Open Signal Lift settings", open: "Open Reach", reading: "Reading...", down: "This could not be read just now.", go: "Open Signal Lift",
+    offWhy: "Posts that cross the line can be lifted to Google, Bing and your other platforms.", offCrossed: "This post already qualifies.", offTurn: "Turn it on to take your posts beyond the app.",
+    noFigures: "Search figures are not connected to BizForce yet, so none are shown.",
+    names: { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", facebook: "Facebook", bluesky: "Bluesky", mastodon: "Mastodon" },
+    why: { private_post: "This post is for your followers only, so it is never published.", private_account: "Your account is private, so your posts are never published.", hidden: "This post is hidden, so it is never published.",
+      paused: "Your account is paused, so nothing is lifted.", not_public: "Your page is not public, so nothing is lifted.", not_paid: "Signal Lift is part of the paid plans." }
+  };
+  var liftNews = false, liftToastEl = null, liftToldOwn = {};
+  function liftOwn(p) { return p.mine === true && (!p.status || p.status === "published"); }
+  function liftGear() {
+    return '<a class="bfsl-gear" href="' + LIFT_HREF + '" aria-label="' + LIFT.gear + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>';
+  }
+  function liftPill() {
+    return '<button type="button" class="bfsl-reach" aria-haspopup="dialog" aria-label="' + LIFT.open + '"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/>' +
+      '<circle class="bfsl-ring" cx="14" cy="14" r="11" fill="none" stroke="url(#bfsl-rg)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 14 14)" stroke-dasharray="' + LIFT_RING + '" stroke-dashoffset="' + LIFT_RING + '" visibility="hidden"/></svg><span class="bfsl-word">Reach</span></button>';
+  }
+  function liftDefs() {
+    if (document.getElementById("bfsl-defs") || !document.body) return;
+    var d = document.createElement("div");
+    d.id = "bfsl-defs"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    d.innerHTML = '<svg width="0" height="0"><defs><linearGradient id="bfsl-rg"><stop offset="0" stop-color="#22D3EE"/><stop offset=".5" stop-color="#4F7BFF"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient></defs></svg>';
+    document.body.appendChild(d);
+  }
+  function liftPaint(el, r) {
+    var pill = el.querySelector(".bfsl-reach"), ring = el.querySelector(".bfsl-ring"), part = Math.min(1, Math.max(0, r.score / (r.line || 100)));
+    if (!pill || !ring) return;
+    ring.setAttribute("stroke-dashoffset", (LIFT_RING * (1 - part)).toFixed(1));
+    ring.setAttribute("visibility", part > 0 ? "visible" : "hidden");   // a round cap would draw a dot at zero
+    pill.classList.toggle("is-lifted", r.lifted === true);
+    pill.querySelector(".bfsl-word").innerHTML = "Reach" + (r.lifted === true ? ' <span class="bfsl-tag">LIFTED</span>' : "");
+  }
+  function liftRead(el) {
+    return call("GET", "/api/posts/" + encodeURIComponent(el.getAttribute("data-post")) + "/reach").then(function (r) {
+      if (!r.ok || typeof r.body.score !== "number") return null;
+      liftPaint(el, r.body);
+      return r.body;
+    }).catch(function () { return null; });
+  }
+  function liftMount(el) {
+    liftDefs();
+    el.classList.add("has-lift");
+    el.querySelector(".bfp-meta").insertAdjacentHTML("afterend", liftGear());
+    el.querySelector(".bfp-info").insertAdjacentHTML("beforeend", liftPill());
+    el.querySelector(".bfsl-reach").addEventListener("click", function (e) { e.stopPropagation(); liftSheet(el, this); });
+    if (!window.IntersectionObserver || !token()) return;
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (x) { return x.isIntersecting; })) return;
+      io.disconnect();
+      liftRead(el);
+      liftTell();
+    }, { threshold: [0.5] });
+    setTimeout(function () { var b = el.querySelector(".bfsl-reach"); if (b) io.observe(b); }, 0);
+  }
+  function liftToast(html, glow) {
+    addStyle();
+    if (liftToastEl && liftToastEl.parentNode) liftToastEl.parentNode.removeChild(liftToastEl);
+    var t = liftToastEl = document.createElement("div");
+    t.className = "bfsl-toast" + (glow ? " is-g" : ""); t.setAttribute("role", "status"); t.innerHTML = html;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("is-on"); }, 20);
+    setTimeout(function () { t.classList.remove("is-on"); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 300); }, LIFT_MS);
+  }
+  /* The newest unread Signal Lift notice, shown once per page and then marked read. */
+  function liftTell() {
+    if (liftNews) return;
+    liftNews = true;
+    call("GET", "/api/notifications").then(function (r) {
+      var x = r.ok && (r.body.notifications || []).filter(function (v) { return v.read !== true && (v.type === "signal_lift_lifted" || v.type === "signal_lift_qualifies"); })[0];
+      if (!x) return;
+      var q = x.type === "signal_lift_qualifies";
+      liftToast("<b>" + esc(x.title) + "</b><br>" + esc(x.message) + (q ? '<br><a class="bfsl-go" href="' + LIFT_HREF + '">' + LIFT.go + "</a>" : ""), !q);
+      call("PUT", "/api/notifications/" + encodeURIComponent(x.id) + "/read").catch(function () { /* told again next time */ });
+    }).catch(function () { /* told next time */ });
+  }
+  /* Your own like, save, share or comment on your own post: said once each on a page. */
+  function liftOwnTap(id, what) {
+    if (liftToldOwn[what] || !posts[id] || !liftOwn(posts[id])) return;
+    liftToldOwn[what] = true;
+    liftToast("Your own " + what + "s never count toward Signal Lift. Only other real people do.");
+  }
+  function liftHtml(r, p) {
+    var c = r.counts || {}, f = r.filtered || {}, s = r.steps || {}, line = r.line || 100;
+    var step = function (ok, title, sub) { return '<li class="' + (ok ? "is-done" : "") + '"><span class="bfsl-dot" role="img" aria-label="' + (ok ? "Done" : "Not yet") + '"></span><div>' + title + '<span class="bfsl-small">' + sub + '</span></div></li>'; };
+    var h = '<div class="bfsl-score"><div><div class="bfsl-lbl">Momentum</div><strong>' + n(r.score) + '</strong> <span class="bfsl-small">of ' + line + ' to lift</span></div><span class="bfsl-small">' + n(r.people) + ' real ' + (r.people === 1 ? "person" : "people") + '</span></div>' +
+      '<div class="bfsl-meter"><i style="width:' + Math.min(100, r.score / line * 100) + '%"></i><b></b></div>' +
+      '<div class="bfsl-grid"><div><b>' + n(c.likes) + '</b>Likes x1</div><div><b>' + n(c.saves) + '</b>Saves x4</div><div><b>' + n(c.shares) + '</b>Shares x5</div><div><b>' + n(c.comments) + '</b>Comments x3</div></div>';
+    if (f.total) h += '<p class="bfsl-small" style="margin:-4px 0 12px">' + n(f.total) + " " + (f.total === f.likes ? "like" : "action") + (f.total === 1 ? "" : "s") + " from linked or brand-new accounts " + (f.total === 1 ? "was filtered out and does" : "were filtered out and do") + " not count.</p>";
+    if (r.why && LIFT.why[r.why]) h += '<p class="bfsl-small" style="margin:-4px 0 12px">' + LIFT.why[r.why] + '</p>';
+    if (!r.master) h += '<div class="bfsl-off"><b>Signal Lift is off.</b><br>' + (r.crossed || r.score >= line ? LIFT.offCrossed : LIFT.offWhy) + " " + LIFT.offTurn + '<br><a class="bfsl-go" href="' + LIFT_HREF + '">' + LIFT.go + '</a></div>';
+    else {
+      var x = s.cross || {}, where = (x.platforms || []).map(function (v) { return LIFT.names[v.platform] + (v.state === "posted" ? "" : v.state === "waiting" ? " (waiting for your approval)" : ": " + String(v.reason || "not posted").replace(/\.$/, "")); }).join(". ");
+      var url = s.page && s.page.done ? '<a href="' + esc(safeUrl(s.page.link)) + '" style="color:inherit">' + esc(s.page.url) + '</a>' : esc((s.page && s.page.url) || "");
+      h += '<div class="bfsl-lbl">Where it went</div><ul class="bfsl-steps">' + step(s.page && s.page.done, "Public page live", url) + step(s.bing && s.bing.done, "Sent to Bing and partners", "Instant notice, the moment it lifted") +
+        step(s.google && s.google.done, "In Google's sitemap", "Google picks it up on its next visit") + step((x.platforms || []).some(function (v) { return v.state === "posted"; }), "Cross-posted", x.on ? esc(where || "The accounts you chose, when it lifts") : "Off in Settings") + '</ul>' +
+        '<div class="bfsl-lbl">Results</div><div class="bfsl-stats"><div><b>-</b>Shown in search</div><div><b>-</b>Clicks from search</div><div><b>-</b>Visits from other platforms</div></div><p class="bfsl-small" style="margin:0 0 14px">' + LIFT.noFigures + '</p>';
+    }
+    var v = r.preview;
+    if (v) {
+      var pic = safeUrl((p.photos && p.photos[0] && (p.photos[0].thumb_url || p.photos[0].url)) || (p.video && (p.video.poster_url || p.video.thumb_url)));
+      h += '<div class="bfsl-lbl">Search result preview</div><div class="bfsl-serp"><div class="u">' + esc(v.url.split("/").slice(0, 2).join(" \u203a ")) + '</div><div class="t">' + esc(v.title) + '</div><div class="row">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : "") + '<div class="d">' + esc(v.description) + '</div></div></div>';
+    }
+    return h;
+  }
+  function liftSheet(el, from) {
+    var p = posts[el.getAttribute("data-post")] || {}, sheet = cosSheet({ id: "bfsl-sheet", cls: "bfsl-sheet", height: 640, label: "Reach", from: from,
+      html: '<h3 class="bfsl-h">Reach</h3><div class="bfcs-list" id="bfslBody" role="status"><p class="bfsl-small">' + LIFT.reading + '</p></div>' });
+    liftRead(el).then(function (r) {
+      if (sheet.closed()) return;
+      var b = sheet.el.querySelector("#bfslBody");
+      b.innerHTML = r ? liftHtml(r, p) : '<p class="bfsl-small">' + LIFT.down + '</p>';
+      b.removeAttribute("role");
+    });
+  }
+
   function note(el, text) {
     var x = el && el.querySelector(".bfp-note");
     if (!x) return;
@@ -1129,6 +1309,7 @@
       // BEFORE if (!r.ok) { set(!on, was); return; }
       if (!r.ok) { set(!on, was); if (refusal(r)) note(el, r.body.error); return; }
       refreshCounts(el, r.body);
+      if (on) liftOwnTap(id, kind);   // SL 2026-12-26: your own like or save never counts toward Signal Lift. BEFORE none
     }).catch(function () { btn._ltBusy = false; set(!on, was); });
   }
   /* NAMED (Dec 17 2026, LT): a post's Like and Save turn on the pointer's release (scripts/bf-pop.js measures the tap); your own post's
@@ -1143,9 +1324,9 @@
   function share(el) {
     var id = el.getAttribute("data-post"), p = posts[id] || {};
     var url = ORIGIN + "/p/" + id;
-    var count = function () {
+    var count = function () {   // SL 2026-12-26: + liftOwnTap once it is counted. BEFORE if (r.ok) refreshCounts(el, r.body);
       if (!token()) return;
-      call("POST", "/api/posts/" + encodeURIComponent(id) + "/share").then(function (r) { if (r.ok) refreshCounts(el, r.body); }).catch(function () { /* not counted */ });
+      call("POST", "/api/posts/" + encodeURIComponent(id) + "/share").then(function (r) { if (r.ok) { refreshCounts(el, r.body); liftOwnTap(id, "share"); } }).catch(function () { /* not counted */ });
     };
     var title = ((p.author && p.author.name) || "A member") + " on BizForce";
     if (navigator.share) { navigator.share({ title: title, url: url }).then(count, function () { /* closed */ }); return; }
@@ -1716,6 +1897,7 @@
       setAttach(null);
       renderComments();
       bumpTalk(postId, 1);
+      liftOwnTap(postId, "comment");   // SL 2026-12-26. BEFORE none
       talkTitle(posts[postId] ? posts[postId].comment_count : talkState.comments.length);
       var list = talk.querySelector("#bfpTalkList");
       list.scrollTop = list.scrollHeight;

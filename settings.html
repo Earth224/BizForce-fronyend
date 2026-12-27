@@ -651,6 +651,11 @@
             <span>Your audience</span>
             <span class="sidebar-chevron">&#8250;</span>
           </a>
+          <!-- SL 2026-12-26: last, so every item above stays where it was. BEFORE the menu ended at Your audience. -->
+          <button type="button" class="sidebar-item" data-target="signal-lift">
+            <span>Signal Lift</span>
+            <span class="sidebar-chevron">&#8250;</span>
+          </button>
         </nav>
 
         <div class="settings-content">
@@ -1311,6 +1316,24 @@
               </label>
             </div>
             <div class="msg" id="acceptMsg" role="status"></div>
+          </section>
+
+          <!-- SL 2026-12-26: Signal Lift (GET and PUT /api/signal-lift, scripts/bf-signal-lift.js, the approved spec-23). Off until turned on; a free
+               account sees it with the switches disabled. BEFORE: no such section. -->
+          <section class="settings-panel" id="panel-signal-lift" data-panel="signal-lift" aria-labelledby="signalLiftHeading">
+            <h2 id="signalLiftHeading">Signal Lift <span class="sl-paid">PAID PLANS</span></h2>
+            <div class="sl-card">
+            <div class="sl-row"><div class="sl-copy"><span class="sl-title"><b>Signal Lift</b></span><span class="sl-small">When real people engage with your post, BizForce takes it beyond the app: Google, Bing and your other platforms.</span></div><button type="button" class="sl-sw" role="switch" aria-checked="false" data-sl="master" aria-label="Signal Lift" disabled></button></div>
+            </div>
+            <div class="sl-card is-dis" id="slSubs">
+            <div class="sl-row"><div class="sl-copy"><span class="sl-title">Show lifted posts on Google and Bing</span><span class="sl-small">Each lifted post gets its own public page.</span></div><button type="button" class="sl-sw" role="switch" aria-checked="true" data-sl="web" aria-label="Google and Bing" disabled></button></div>
+            <div class="sl-row"><div class="sl-copy"><span class="sl-title">Market listings on Google Shopping</span><span class="sl-small">Price, stock and your star rating, free listings.</span></div><button type="button" class="sl-sw" role="switch" aria-checked="true" data-sl="shop" aria-label="Google Shopping" disabled></button></div>
+            <div class="sl-row"><div class="sl-copy"><span class="sl-title">Push my Lives to Google while live</span><span class="sl-small">A Live that takes off can show in search while it is on.</span></div><button type="button" class="sl-sw" role="switch" aria-checked="true" data-sl="live" aria-label="Lives to Google" disabled></button></div>
+            <div class="sl-row"><div class="sl-copy"><span class="sl-title">Cross-post lifted posts to my accounts</span><span class="sl-small">With a link back to your BizForce page.</span></div><button type="button" class="sl-sw" role="switch" aria-checked="false" data-sl="cross" aria-label="Cross-post" disabled></button></div>
+              <div class="sl-chips" id="slChips"></div>
+            </div>
+            <div class="msg" id="slMsg" role="status"></div>
+            <p class="sl-small sl-privacy">Private accounts and private posts are never published. You can turn any of this off at any time, and lifted pages come down from search when you do.</p>
           </section>
 
           <section class="settings-panel" id="panel-account" data-panel="account">
@@ -2897,6 +2920,7 @@
 <script src="/scripts/bf-theme-studio.js"></script>
 <script src="/scripts/bf-local-settings.js"></script>
 <script src="/scripts/bf-safety.js"></script>
+<script src="/scripts/bf-signal-lift.js"></script><!-- SL 2026-12-26: the Signal Lift section. BEFORE: none -->
 <script src="/scripts/termaximus-presence.js"></script>
 <script src="/scripts/termaximus-guide.js"></script>
 <footer class="bf-legal-footer" data-bf-legal-footer></footer>
