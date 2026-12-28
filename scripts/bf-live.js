@@ -1697,7 +1697,7 @@
   }
   function voiceStop() { if (S.voiceStop) { S.voiceStop(); S.voiceStop = null; } if (S.voiceAc) { try { S.voiceAc.close(); } catch (e) { /* closed */ } S.voiceAc = null; } }
   // PIFX 2026-12-21: cmStop also stops the voice glow and takes the bag away. BEFORE: it began with gStop()
-  function cmStop() { voiceStop(); if (window.BFLiveBag) window.BFLiveBag.unmount(); gStop(); if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
+  function cmStop() { voiceStop(); if (window.BFLiveBag) window.BFLiveBag.unmount(); gStop(); if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); if (window.BFLiveGifts) window.BFLiveGifts.stop(); /* GIFT 2026-12-28: + the USD gifts' sheet, effects and sound. BEFORE: none */ }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
   /* NAMED (Dec 12 2026, LG): Live USD gifts. scripts/bf-gifts.js loads when a Live screen opens (as bf-checkout.js does, never in the shell's
      precache). A gift that arrives while watching plays for the host and every viewer (BFGifts.receive: its pin, its effect, its sound)
      and adds a gold line "<name> sent <gift>" to the comments, once per gift; the comments a stream sends back when it opens never play,
@@ -1729,8 +1729,52 @@
     giftsJs().then(function (B) { if (S.cm === C) B.receive(d, id, giftCtx()); }).catch(function () { /* the gold line stays */ });
     return true;
   }
+  /* GIFT 2026-12-28: LIVE GIFTS, REAL USD ONLY (spec-25). While the server says usd_gifts (ENABLE_LIVE_GIFTS) the Gifts button opens the
+     new sheet (scripts/bf-live-gifts.js) and a gift the host confirms plays on every screen. The script, its stylesheet and pictures load
+     when a Live screen has opened, never on another page. BEFORE: none; with the switch off nothing here runs. */
+  function liveGiftsJs() {
+    if (window.BFLiveGifts) return Promise.resolve(window.BFLiveGifts);
+    if (!S.liveGiftsP) S.liveGiftsP = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-live-gifts.js"; s.onload = function () { ok(window.BFLiveGifts); }; s.onerror = function () { S.liveGiftsP = null; no(new Error("bf-live-gifts")); }; document.head.appendChild(s); });
+    return S.liveGiftsP;
+  }
+  function bagFile() {
+    if (window.BFBag) return Promise.resolve(window.BFBag);
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-bag.js"; s.onload = function () { ok(window.BFBag); }; s.onerror = no; document.head.appendChild(s); });
+  }
+  function liveGiftCtx() { var c = giftCtx(); c.mic = function () { return !!(S.cm && S.cm.host || S.g && S.g.gp); }; return c; }
+  function liveGiftReady(C) { liveGiftsJs().then(function (G) { if (S.cm === C) G.ready(liveGiftCtx()); }).catch(function () { /* a gift tries again */ }); }
+  function liveGiftOpen(st, btn) {
+    var host = st.host || {};
+    return Promise.all([liveGiftsJs(), bagFile()]).then(function (a) {
+      return S.watching === st ? a[0].open({ host: { id: host.id, name: host.name }, from: btn,
+        sheet: function () { return call("GET", "/api/live/" + encodeURIComponent(st.id) + "/gift-sheet"); }, send: function (b) { return call("POST", "/api/live/" + encodeURIComponent(st.id) + "/gift-claims", b); }, onBag: function () { giftBag(st); } }) : null;
+    }).catch(function () { return null; });
+  }
+  /* "Any amount (support bag)": the shipped bag's own sheet, opened as the bag on the Live opens it (scripts/bf-live-bag.js), on its USD side */
+  function giftBag(st) {
+    var host = st.host || {}, C = S.cm;
+    var go = function (sup) {
+      if (S.cm !== C || S.watching !== st) return;
+      window.BFBag.openSheet({ name: host.name || "the host", links: (sup && sup.on && sup.links) || [], acceptBizcash: true, recipientId: host.id, context: "live", refId: st.id,
+        usdClaim: C && C.flags && C.flags.usd_confirm === true ? st.id : null, bagEl: document.getElementById("bflvBagBtn"), anyNote: "Members only. It goes into the Live's chat as a gift.",
+        sendBizcash: function (amount) { return call("POST", "/api/live/" + encodeURIComponent(st.id) + "/tip", { amount: amount }); } });
+      ([["bfbgScrim", 2147483230], ["bfbgSheet", 2147483240]]).forEach(function (x) { var e = document.getElementById(x[0]); if (e) e.style.zIndex = x[1]; });   // the bag's own layer is under the Live screen; opened from here it must be seen
+      var u = document.getElementById("bfbgTabUSD"); if (u) u.click();
+    };
+    call("GET", "/api/support/of/" + encodeURIComponent(host.id)).then(function (r) { go(r.ok ? r.body : null); }, function () { go(null); });
+  }
+  function usdGiftOn(d, id, backlog) {
+    var C = S.cm; if (!C || !d) return;
+    var key = "gift:" + id; C.usdSeen = C.usdSeen || {}; if (C.usdSeen[key]) return; C.usdSeen[key] = 1;
+    cmAdd({ kind: "gift", usd: true, app: true, user: { name: d.name }, text: d.text, at: new Date().toISOString() });
+    if (backlog) return;
+    if (C.host) S.usdIn = Math.round(((S.usdIn || 0) + (Number(String(d.amount || "").replace(/[^\d.]/g, "")) || 0)) * 100) / 100;
+    var bag = document.getElementById("bflvBagBtn"); if (bag && window.BFBag) window.BFBag.celebrate(bag, "usd", { silent: true });   // the gift has its own sound
+    liveGiftsJs().then(function (G) { if (S.cm === C) G.play(d, liveGiftCtx()); }).catch(function () { /* the line in the chat stays */ });
+  }
   function cmGifts(btn) {
     var st = S.watching, C = S.cm; if (!st || !C || C.host || st.mine) return Promise.resolve(null);
+    if (C.flags && C.flags.usd_gifts === true) return liveGiftOpen(st, btn);   // GIFT 2026-12-28: BEFORE: always the older picker below
     // NAMED (Dec 16 2026, LDV): + .then(dkPanelSheet), on desktop the picker inside the chat panel. BEFORE B.picker({ ... }) alone
     return giftsJs().then(function (B) { return B.picker({ liveId: st.id, host: (st.host && (st.host.username || st.host.name)) || "host", from: btn }).then(dkPanelSheet); }).catch(function () { return null; });
   }
@@ -1754,12 +1798,15 @@
       if (d.guests) gHello(d.guests, C.host);   // NAMED (Dec 14 2026, MGC): who is on screen, the layout, one's own guest state. BEFORE: none
       if (!d.resumed) { var box = document.getElementById("bflvCmts"); if (box) box.innerHTML = ""; C.byId = {}; (d.comments || []).forEach(function (e) { cmAdd(e.data, e.id); }); }
       // SNH 2026-12-25: a host who opens or comes back to the Live sees what is still waiting. BEFORE: none
-      if (C.host && d.usd_confirm === true) usdWaiting(C, 0);
+      // GIFT 2026-12-28: + usd_gifts: the gifts waiting too, and the effects ready on every screen. BEFORE: if (C.host && d.usd_confirm === true) usdWaiting(C, 0);
+      if (C.host && (d.usd_confirm === true || d.usd_gifts === true)) usdWaiting(C, 0);
+      if (d.usd_gifts === true) liveGiftReady(C);
       cmBar(); return;
     }
     if (type === "product") { prodShow(d && d.product); return; }   // NAMED (Dec 6 2026, MG-B): pin and unpin, to everyone at once
     if (type === "usd_claim") { if (C.host) usdAsk(d && d.pending); return; }   // SNH 2026-12-25: the host's private prompt. BEFORE: none
     if (type === "usd") { usdOn(d, id, backlog); return; }                       // SNH 2026-12-25: a confirmed USD gift, for everyone. BEFORE: none
+    if (type === "usd_gift") { usdGiftOn(d, id, backlog); return; }             // GIFT 2026-12-28: a USD gift the host confirmed, for everyone. BEFORE: none
     if (type === "gift") { giftOn(d, id, backlog); return; }   // NAMED (Dec 12 2026, LG): a gift (giftOn). BEFORE: none
     if (type === "comment" || type === "tip") { cmAdd(d, id); return; }
     if (type === "deleted") { cmRemove(function (x) { return x.cid === d.cid; }); return; }
@@ -1783,22 +1830,27 @@
   /* what is still waiting; a read that fails is tried three more times, 2 s apart, so no gift is lost to one bad moment */
   function usdWaiting(C, n) {
     function again() { if (n < 3 && S.cm === C) setTimeout(function () { usdWaiting(C, n + 1); }, 2000); }
-    call("GET", "/api/live/" + encodeURIComponent(C.id) + "/usd-claims").then(function (r) { if (S.cm !== C) return; if (r.ok) usdAsk(r.body.pending); else if (r.status !== 404) again(); }, again);
+    /* GIFT 2026-12-28: with gifts on, the one queue holds both. BEFORE: always /usd-claims */ call("GET", "/api/live/" + encodeURIComponent(C.id) + (C.flags && C.flags.usd_gifts === true ? "/gift-claims" : "/usd-claims")).then(function (r) { if (S.cm !== C) return; if (r.ok) usdAsk(r.body.pending); else if (r.status !== 404) again(); }, again);
   }
-  function usdAsk(list) {
+  /* GIFT 2026-12-28: a gift in the same queue and the same prompt, with its picture, name and how many. BEFORE: only the bag's USD, usdAsk(list). */
+  function usdAsk(list, tried) {
+    var W = S.cm, retry = function () { if (S.cm === W) usdAsk(list, true); };
+    if (!tried && W && W.host && Array.isArray(list) && list.length && list[0].kind === "gift" && !window.BFLiveGifts) { liveGiftsJs().then(retry, retry); return; }
     var C = S.cm, old = document.getElementById("bflvConf"); if (old) old.remove();
     document.removeEventListener("keydown", usdKey);
     if (!C || !C.host || !S.root || !Array.isArray(list) || !list.length) return;
-    var g = list[0], box = document.createElement("div");
+    var g = list[0], gift = g.kind === "gift", box = document.createElement("div");
     box.id = "bflvConf"; box.className = "bflv-conf"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "A USD gift to confirm. Only you can see this.");
     box.innerHTML = '<div class="only"><i></i>ONLY YOU CAN SEE THIS</div>' + (list.length > 1 ? '<span class="q">1 of ' + list.length + '</span>' : "") +
-      '<b>' + esc(g.name) + ' says they sent ' + esc(g.amount) + '</b><span class="s">By ' + esc(g.provider) + '. Check your ' + esc(g.provider) + ' app, then confirm.</span>' +
+      (gift ? '<div class="bfgx-q">' + (window.BFLiveGifts ? window.BFLiveGifts.pic(g.gift) : "") + '<span>' : "") +
+      '<b>' + esc(g.name) + ' says they sent ' + (gift ? esc(g.gift_name) + (g.qty > 1 ? " x" + Number(g.qty) : "") + ", " : "") + esc(g.amount) + '</b><span class="s">By ' + esc(g.provider) + '. Check your ' + esc(g.provider) + ' app, then confirm.</span>' +
+      (gift ? '</span></div>' : "") +
       '<div class="row"><button type="button" data-usd="0">Not received</button><button type="button" class="yes" data-usd="1">Received</button></div><span class="s" role="status"></span>';
     Array.prototype.forEach.call(box.querySelectorAll("[data-usd]"), function (b) {
       b.addEventListener("click", function (e) {
         e.stopPropagation();
         Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.disabled = true; });
-        call("POST", "/api/live/" + encodeURIComponent(C.id) + "/usd-claims/" + encodeURIComponent(g.id) + "/decide", { received: b.getAttribute("data-usd") === "1" }).then(function (r) {
+        call("POST", "/api/live/" + encodeURIComponent(C.id) + (gift ? "/gift-claims/" : "/usd-claims/") + encodeURIComponent(g.id) + "/decide", { received: b.getAttribute("data-usd") === "1" }).then(function (r) {
           if (S.cm !== C) return;
           if (r.ok || r.status === 409) { usdAsk(r.ok ? r.body.pending : list.slice(1)); return; }
           throw new Error((r.body && r.body.error) || TEXT.loadErr);
@@ -1829,7 +1881,7 @@
     C.got.push({ id: id, cid: d.cid, kind: d.kind, from: d.user && d.user.id, at: Date.parse(d.at), got: Date.now() }); if (C.got.length > 1000) C.got.shift();
     // NAMED (Dec 12 2026, LG): a gift's line is gold too. BEFORE: (d.kind === "tip" ? " is-gold" : "")
     var b = document.createElement("button"); b.type = "button"; b.className = "bflv-c" + (d.kind === "tip" || d.kind === "gift" ? " is-gold" : "") + (d.usd ? " is-usd" : "") /* SNH 2026-12-25: a USD line. BEFORE: none */; b.setAttribute("data-lvc", d.cid || "");
-    b.innerHTML = "<b>" + esc(d.user && d.user.name) + "</b>&nbsp; " + esc(d.text); b._d = d;
+    b.innerHTML = "<b>" + esc(d.user && d.user.name) + "</b>&nbsp; " + (d.app ? '<span data-i18n-yes>' + esc(d.text) + '</span>' : esc(d.text)); b._d = d;   // GIFT 2026-12-28: a USD gift's line is the app's own words, so it is translated. BEFORE: esc(d.text) always
     // NAMED (Dec 9 2026, LC): the host's messages (LCSent, LCViewer), for the host and every viewer: a navy bubble, a cyan Host tag before the name,
     // the name in cyan, an @name at the start in cyan. Only the server's mark counts (d.host, set when the commenter is the live's host).
     if (d.host === true && d.kind !== "tip") { b.classList.add("is-host"); b.innerHTML = '<span class="bflv-htag">' + TEXT.hostTag + '</span><b>' + esc(d.user && d.user.name) + '</b>&nbsp; ' + atText(d.text); }
@@ -3399,6 +3451,7 @@
     var w = document.getElementById("bflvGwith"); if (w) { w.textContent = TEXT.gWith((st.host && st.host.name) || "the host"); w.hidden = false; }
     var ctl = document.getElementById("bflvGctl"); if (ctl) ctl.hidden = false;
     gp.fail = setTimeout(function () { if (G.gp === gp && gp.state !== "connected") gFailed(); }, G_CONNECT_MS);
+    if (window.BFLiveGifts) window.BFLiveGifts.mic(true);   // GIFT 2026-12-28: an iPhone's gift sound gives the microphone its place back first. BEFORE: none
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 } },
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }).then(function (cam) {
       if (G.gp !== gp) { cam.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -3499,7 +3552,7 @@
   function gFailed() { gGuestStop(); cmRefused(TEXT.gNoConnect); gPost("failed"); gMe({ state: "left" }); }
   function gGuestStop() {
     var G = S.g, gp = G && G.gp; if (!gp) return;
-    G.gp = null; clearTimeout(gp.fail);
+    G.gp = null; clearTimeout(gp.fail); if (window.BFLiveGifts) window.BFLiveGifts.mic(false);   // GIFT 2026-12-28: BEFORE: without mic(false)
     try { if (gp.pc) gp.pc.close(); } catch (e) { /* closed */ }
     if (gp.camS) gp.camS.getTracks().forEach(function (t) { t.stop(); });
     var v = document.getElementById("bflvRet"); if (v) { v.srcObject = null; v.parentNode.removeChild(v); }

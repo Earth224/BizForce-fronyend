@@ -358,10 +358,13 @@
   }
 
   /* ── the toast ── */
-  var toastEl = null, toastQ = [], toastBusy = false;
-  function toast(kind, title, sub) {
+  var toastEl = null, toastQ = [], toastBusy = false, toastGo = null;
+  /* a host who is live is never taken off their own Live by a tap on a notice */
+  function hosting() { try { var s = window.BFLive && window.BFLive.state(); return !!(s && s.host && s.host.live); } catch (e) { return false; } }
+  /* GIFT 2026-12-28: + go: the page a tap on the notice opens (the Gifts page, while the server has it on). BEFORE: toast(kind, title, sub); a tap only put the notice away. */
+  function toast(kind, title, sub, go) {
     css();
-    toastQ.push([kind, title, sub]);
+    toastQ.push([kind, title, sub, go]);
     if (!toastBusy) nextToast();
   }
   function nextToast() {
@@ -371,9 +374,10 @@
     if (!toastEl) {
       toastEl = document.createElement("div"); toastEl.id = "bfbgToast"; toastEl.setAttribute("role", "status"); toastEl.setAttribute("aria-live", "polite");
       document.body.appendChild(toastEl);
-      toastEl.addEventListener("click", function () { toastEl.classList.remove("is-on"); });
+      toastEl.addEventListener("click", function () { toastEl.classList.remove("is-on"); if (toastGo && !hosting()) window.location.href = toastGo; });
     }
     toastEl.className = "bfbg-toast" + (t[0] === "usd" ? " usd" : "");
+    toastGo = t[3] || null; toastEl.style.cursor = toastGo ? "pointer" : "";
     toastEl.innerHTML = '<span class="bfbg-ti" aria-hidden="true">' + (t[0] === "usd" ? "$" : "B") + "</span><div><b></b><span></span></div>";
     toastEl.querySelector("b").textContent = t[1]; toastEl.querySelector("div span").textContent = t[2] || "";
     requestAnimationFrame(function () { toastEl.classList.add("is-on"); });
@@ -389,7 +393,7 @@
       var gifts = (r.body.gifts || []).slice(0, 3).reverse();
       gifts.forEach(function (g) { try { document.dispatchEvent(new CustomEvent("bf-gift", { detail: g })); } catch (e) { /* old browsers */ } });   // the Live's stats count USD reports
       gifts.forEach(function (g) {
-        if (g.kind === "usd") toast("usd", g.text || "Someone says they sent you money.", "Gift received");
+        if (g.kind === "usd") toast("usd", g.text || "Someone says they sent you money.", "Gift received", r.body.page === true ? "/gifts.html" : null);
         else toast("bc", (g.name || "Someone") + " sent you " + (g.amount ? g.amount.toLocaleString("en-US") + " BizCash" : "BizCash"), "Added to your wallet");
       });
       if (gifts.length) {
@@ -401,7 +405,7 @@
     }, function () { return []; });
   }
 
-  window.BFBag = { bag: bag, openSheet: openSheet, closeSheet: closeSheet, celebrate: celebrate, playBC: playBC, playUSD: playUSD, soundsOn: soundsOn, setSounds: setSounds,
+  window.BFBag = { css: css, payIcon: payIcon, /* GIFT 2026-12-28: the gift sheet's rows are these. BEFORE: not given out */ bag: bag, openSheet: openSheet, closeSheet: closeSheet, celebrate: celebrate, playBC: playBC, playUSD: playUSD, soundsOn: soundsOn, setSounds: setSounds,
     received: received, toast: toast, still: still, randomAngle: randomAngle, ANGLES: ANGLES, PROVIDER_LOOK: PROVIDER_LOOK, isOpen: function () { return !!sheet; },
     _state: function () { return { played: played, open: !!sheet, toasts: toastQ.length + (toastBusy ? 1 : 0) }; } };
 })();

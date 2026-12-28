@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+<!-- GIFT 2026-12-28: the host's Gifts page (spec-25, the approved design). BEFORE: no such page. Reached from the profile's Support
+     settings and from the "Gift received" notice, while ENABLE_LIVE_GIFTS is on. It shows only the signed-in member's own gifts:
+     GET /api/live-gifts/page answers for whoever asks and takes no other member's id. -->
+  <meta charset="UTF-8" />
+  <script src="/scripts/i18n.js" data-page="gifts"></script>
+  <meta name="robots" content="noindex"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BizForce AI — Gifts</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <script>
+  /* only with a sign-in to renew: a visitor sees the sign-in line below, not the sign-in page */
+  try { if (localStorage.getItem("bf_token")) document.write('<script src="/scripts/bf-session.js"><\/script>'); } catch (e) {}
+  </script>
+  <script src="/scripts/bf-offline.js"></script>
+  <link rel="stylesheet" href="/css/bizforce-ui.css"/>
+  <link rel="stylesheet" href="/css/bf-live-gifts.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#F2F4FA;background:#070b18}
+    body{min-height:100vh;position:relative;overflow-x:hidden}
+    .page{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:20px 16px 40px}
+    .gp-top{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
+    .gp-back{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#F2F4FA}
+    .gp-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+    .gp-top h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+    .own{margin-left:auto;font-weight:800;font-size:11px;letter-spacing:.12em;color:#22D3EE;white-space:nowrap}
+    .fz{border-radius:18px;border:1px solid rgba(34,211,238,.25);background:rgba(13,17,36,.8);padding:14px;margin-bottom:10px}
+    .fz .lb{font-weight:800;font-size:10.5px;letter-spacing:.14em;color:#22D3EE}.fz .lb+.row+.lb{margin-top:14px}
+    .fz .row{display:flex;gap:10px;margin-top:8px}.fz .row div{flex:1;min-width:0;border-radius:12px;background:rgba(255,255,255,.04);padding:10px}
+    .fz .row b{display:block;font-weight:800;font-size:17px;overflow-wrap:anywhere}.fz .row span{font-size:11.5px;color:#8A93AD}
+    .fz .row b.us{color:#6CF0BC}.fz .row b.gd{color:#F2C46B}
+    .seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin:14px 0 12px}
+    .seg3 button{position:relative;min-height:34px;border-radius:10px;border:0;background:transparent;font-family:inherit;font-weight:800;font-size:13px;color:#8A93AD;cursor:pointer}
+    .seg3 button::after{content:"";position:absolute;inset:-5px 0}
+    .seg3 button[aria-pressed=true]{background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #7C5CFF));color:var(--bf-btn-text, #05070F)}
+    .ls{border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(13,17,36,.75);padding:12px;margin-bottom:10px}
+    .ls .row3{display:flex;gap:10px;align-items:center}.ls .row3 .gx,.ls .bagpic{width:46px;height:46px;flex:none}.ls .row3>span{flex:1;min-width:0}
+    .ls .tgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+    .ls .tgs i{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.08);color:#C9D1E6;text-transform:uppercase}
+    .ls .tgs i.us{background:rgba(52,229,161,.12);color:#6CF0BC}.ls .tgs i.od{background:rgba(242,196,107,.14);color:#F2C46B}
+    .ls b{display:block;font-weight:800;font-size:14.5px;margin-bottom:4px;overflow-wrap:anywhere}.ls p{margin:0;font-size:13px;color:#C9D1E6}
+    .ls .ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .ls .ac button{position:relative;min-height:34px;padding:0 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;color:#F2F4FA}
+    .ls .ac button::after{content:"";position:absolute;inset:-6px 0}   /* a 44 px tap height on the 34 px button the design draws */
+    .ls .ac button.ok{border:0;background:linear-gradient(90deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #7C5CFF));color:var(--bf-btn-text, #05070F)}
+    .ls .ac button:disabled{opacity:.55;cursor:default}
+    .sh2{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin:14px 0 10px}.sh2 i{width:4px;height:20px;border-radius:2px;background:#22D3EE}
+    .gr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-bottom:6px;cursor:pointer;width:100%;color:inherit;text-align:start;font:inherit}
+    .gr .av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#22D3EE,#7C5CFF);color:#05070F;font-weight:800;font-size:14px}.gr .av img{width:100%;height:100%;object-fit:cover}
+    .gr .t{flex:1;min-width:0}.gr .t b{display:block;font-weight:700;font-size:13.5px;overflow-wrap:anywhere}.gr small{display:block;font-size:11.5px;color:#8A93AD}
+    .gr em{font-style:normal;font-weight:800;font-size:13px;color:#6CF0BC;white-space:nowrap;text-align:end}.gr em i{font-style:normal;color:#F2C46B;font-size:11.5px}
+    .gr .chev{width:16px;height:16px;stroke:#8A93AD;fill:none;stroke-width:2;transition:transform .2s;flex:none}
+    html[dir=rtl] .gr .chev{transform:scaleX(-1)}
+    .gr[aria-expanded=true] .chev,html[dir=rtl] .gr[aria-expanded=true] .chev{transform:rotate(90deg)}
+    .dt{margin-block:-2px 8px;margin-inline-start:12px;font-size:12.5px;color:#C9D1E6}
+    .dt>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:27px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+    .dt .gx{width:26px;height:26px;flex:none}.dt .w{flex:1;min-width:0;overflow-wrap:anywhere}.dt b{white-space:nowrap}.dt b.us{color:#6CF0BC}.dt b.gd{color:#F2C46B}
+    .dt a{display:flex;align-items:center;min-height:36px;color:#22D3EE;font-weight:800;text-decoration:none;white-space:nowrap}
+    .empty{padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.14);color:#8A93AD;font-size:13px}
+    .gp-line{padding:26px 12px;text-align:center;color:#8A93AD;font-size:14px}.gp-line a{color:#22D3EE}
+    .gp-toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147482100;width:max-content;max-width:calc(100vw - 32px);background:#120f24;border:1px solid rgba(34,211,238,.45);padding:8px 14px;border-radius:12px;font-weight:700;font-size:12px}
+    [hidden]{display:none!important}
+    button:focus-visible,a:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}
+    @media (prefers-reduced-motion:reduce){.gr .chev{transition:none}}
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css">
+</head>
+<body>
+<div class="page">
+  <header class="gp-top"><a class="gp-back" href="/profile.html" aria-label="Back to your profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Gifts</h1><span class="own" id="ownTag" hidden>ONLY YOU</span></header>
+  <p class="gp-line" id="line" role="status">Loading...</p>
+  <main id="view" hidden>
+    <div class="fz"><div class="lb">USD CONFIRMED (GIFTS AND BAG)</div><div class="row"><div><b class="us" id="uD"></b><span>Today</span></div><div><b class="us" id="uW"></b><span>This week</span></div><div><b class="us" id="uA"></b><span>All time</span></div></div>
+      <div class="lb">BIZCASH TIPS</div><div class="row"><div><b class="gd" id="tD"></b><span>Today</span></div><div><b class="gd" id="tW"></b><span>This week</span></div><div><b class="gd" id="tA"></b><span>All time</span></div></div></div>
+    <section aria-labelledby="waitH"><div class="sh2" id="waitH"><i aria-hidden="true"></i><span>Waiting to confirm</span></div><div id="wList" aria-live="polite"></div></section>
+    <div class="seg3" id="seg" role="group" aria-label="Show your gifts by"><button type="button" aria-pressed="true" data-v="days">By day</button><button type="button" aria-pressed="false" data-v="streams">By stream</button><button type="button" aria-pressed="false" data-v="senders">By sender</button></div>
+    <div id="hList"></div>
+  </main>
+</div>
+<script src="/scripts/bf-live-gifts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API_URL = "https://dynamic-prosperity-production-5382.up.railway.app";
+  var token = null, D = null, view = "days", zone = "America/Los_Angeles";
+  try { token = localStorage.getItem("bf_token"); } catch (e) { /* none */ }
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function call(method, path, body) {
+    return fetch(API_URL + path, { method: method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, body: d || {} }; }); });
+  }
+  function toast(t) { var o = document.querySelector(".gp-toast"); if (o) o.remove(); var e = document.createElement("div"); e.className = "gp-toast"; e.setAttribute("role", "status"); e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
+  /* the member's own time zone, as the server read it */
+  function dayOf(iso) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso)); } catch (e) { return ""; } }
+  function short(day) { return new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); }
+  function dayName(day) { return day === D.today ? "Today, " + short(day) : new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }) + ", " + short(day); }
+  function when(iso) { var d = dayOf(iso), t = new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone }); return d === D.today ? "Live, today " + t : "Live, " + short(d) + ", " + t; }
+  function lasted(s) {
+    var d = dayOf(s.started_at), today = d === D.today; if (!s.ended_at) return today ? "Today, live now" : short(d) + ", live now";
+    var m = Math.max(1, Math.round((Date.parse(s.ended_at) - Date.parse(s.started_at)) / 60000)), h = Math.floor(m / 60), r = m % 60;
+    if (today) return h ? "Today, " + h + " h " + r + " min" : "Today, " + m + " min";
+    return h ? short(d) + ", " + h + " h " + r + " min" : short(d) + ", " + m + " min";
+  }
+  function times(n) { return n > 1 ? " x" + Number(n) : ""; }
+  var BAG = '<img class="bagpic" src="/assets/bf/bf-bag_front_192.webp" alt="">', CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  function item(x) {
+    var who = '<span translate="no">' + esc(x.name) + "</span>";
+    if (x.kind === "tip") return '<div><span class="w">' + who + ', <span>BizCash tip</span></span><b class="gd">' + num(x.bizcash) + " BC</b></div>";
+    if (x.kind === "bag") return '<div><span class="w">' + who + ', <span>support bag</span></span><b class="us">' + esc(x.amount) + "</b></div>";
+    return "<div>" + window.BFLiveGifts.pic(x.gift) + '<span class="w" translate="no">' + esc(x.name) + ", " + esc(x.gift_name) + times(x.qty) + '</span><b class="us">' + esc(x.amount) + "</b></div>";
+  }
+  function row(id, lead, title, member, sub, x, inner) {
+    return '<button type="button" class="gr" aria-expanded="false" aria-controls="' + id + '" data-x="' + id + '">' + lead + '<span class="t"><b' + (member ? ' translate="no"' : "") + ">" + esc(title) + "</b><small>" + esc(sub) + "</small></span><em>" + esc(x.usd) + "<br><i>" + num(x.bizcash) + " BC tips</i></em>" + CHEV + '</button><div class="dt" id="' + id + '" hidden>' + inner + "</div>";
+  }
+  function inside(g) { return g.items.map(item).join("") + (g.more ? "<div><span>" + g.more + " more</span></div>" : ""); }
+  function draw() {
+    var list = D[view] || [], o = "";
+    if (view === "days") o = list.map(function (g, i) { return row("d" + i, "", dayName(g.day), false, g.supporters + (g.supporters === 1 ? " supporter" : " supporters"), g, inside(g)); }).join("");
+    if (view === "streams") o = list.map(function (g, i) { return row("s" + i, "", g.title || "Live", !!g.title, lasted(g), g, inside(g)); }).join("");
+    if (view === "senders") o = list.map(function (g, i) {
+      var pic = /^https:\/\//.test(g.avatar_url || "") ? '<img src="' + esc(g.avatar_url) + '" alt="" referrerpolicy="no-referrer">' : esc(String(g.name || "A").charAt(0).toUpperCase());
+      return row("p" + i, '<span class="av" aria-hidden="true" translate="no">' + pic + "</span>", g.name, true, i === 0 ? "Top supporter" : "#" + (i + 1) + " supporter", g,
+        '<div><span>Gifts on Live</span><b class="us">' + esc(g.gifts) + '</b></div><div><span>Support bag and profile</span><b class="us">' + esc(g.bag) + '</b></div><div><span>BizCash tips</span><b class="gd">' + num(g.bizcash) + " BC</b></div>" +
+        (g.user_id ? "<div><span>Message " + esc(g.name) + '</span><a href="/inbox.html?with=' + esc(encodeURIComponent(g.user_id)) + '">Open Inbox</a></div>' : ""));
+    }).join("");
+    $("hList").innerHTML = o || '<div class="empty">No gifts or tips yet. They show here once you confirm them.</div>';
+  }
+  function waiting() {
+    $("wList").innerHTML = D.waiting.length ? D.waiting.map(function (w, i) {
+      var gift = w.kind === "gift";
+      return '<article class="ls" data-i="' + i + '"><div class="row3">' + (gift ? window.BFLiveGifts.pic(w.gift) : BAG) + '<span><div class="tgs"><i class="us">USD</i><i translate="no">' + esc(w.provider) + "</i><i>" + esc(when(w.at)) + "</i>" + (w.old ? '<i class="od">older than 2 days</i>' : "") + "</div><b>" +
+        esc(w.name) + " says they sent " + (gift ? esc(w.gift_name) + times(w.qty) + ", " : "") + esc(w.amount) + "</b><p>Check your " + esc(w.provider) + ', then confirm.</p></span></div><div class="ac"><button type="button" data-got="0">Not received</button><button type="button" class="ok" data-got="1">Received</button></div></article>';
+    }).join("") : '<div class="empty">Nothing waiting. New USD gifts show here.</div>';
+  }
+  function tiles() { var u = D.tiles.usd, b = D.tiles.bizcash; $("uD").textContent = u.today; $("uW").textContent = u.week; $("uA").textContent = u.all; $("tD").textContent = num(b.today); $("tW").textContent = num(b.week); $("tA").textContent = num(b.all); }
+  function line(html) { $("view").hidden = true; $("ownTag").hidden = true; $("line").hidden = false; $("line").innerHTML = html; }
+  function load() {
+    return call("GET", "/api/live-gifts/page").then(function (r) {
+      if (r.status === 401 || r.status === 403) return line('<a href="/app.html">Sign in</a> <span>to see your gifts.</span>');
+      if (!r.ok || r.body.on !== true) return line(r.status === 404 ? "Gifts are not turned on yet." : "Your gifts could not be read just now. Try again.");
+      D = r.body; zone = D.zone || zone; $("line").hidden = true; $("view").hidden = false; $("ownTag").hidden = false; tiles(); waiting(); draw();
+    }, function () { if (!D) line("BizForce could not be reached. Try again."); });
+  }
+  $("wList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-got]"); if (!b) return;
+    var card = b.closest(".ls"), w = D.waiting[Number(card.getAttribute("data-i"))], got = b.getAttribute("data-got") === "1"; if (!w) return;
+    var two = card.querySelectorAll("button"); two.forEach(function (x) { x.disabled = true; });
+    call("POST", "/api/live/" + encodeURIComponent(w.live_id) + (w.kind === "gift" ? "/gift-claims/" : "/usd-claims/") + encodeURIComponent(w.id) + "/decide", { received: got }).then(function (r) {
+      if (!r.ok && r.status !== 409) { two.forEach(function (x) { x.disabled = false; }); toast(r.body.error || "That did not save. Try again."); return; }
+      toast(r.status === 409 ? "That one was decided already." : !got ? "Removed. It was not shown on the Live." : r.body.played ? "Received. It is playing on your Live." : "Received.");
+      return load();
+    }, function () { two.forEach(function (x) { x.disabled = false; }); toast("That did not save. Check your connection."); });
+  });
+  $("seg").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-v]"); if (!b || !D) return; view = b.getAttribute("data-v");
+    Array.prototype.forEach.call($("seg").children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); draw();
+  });
+  $("hList").addEventListener("click", function (e) {
+    var b = e.target.closest(".gr"); if (!b) return; var open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open)); $(b.getAttribute("data-x")).hidden = !open;
+  });
+  if (!token) line('<a href="/app.html">Sign in</a> <span>to see your gifts.</span>'); else load();
+})();
+</script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>

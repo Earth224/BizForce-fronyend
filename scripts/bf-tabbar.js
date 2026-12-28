@@ -74,7 +74,8 @@
   var ACTIVE = {
     "home.html": "home",
     "inbox.html": "inbox", "messages.html": "inbox", "proposals.html": "inbox",
-    "profile.html": "profile", "settings.html": "profile"
+    "profile.html": "profile", "settings.html": "profile",
+    "gifts.html": "profile"   // GIFT 2026-12-28: the host's Gifts page. BEFORE: not listed
   };
   /* NAMED (Nov 30 2026, CB4, the owner's board CB4Hub): BEFORE eight entries (Post, Video, Product listing, Service, Ask an agent,
      Campaign, Garage sale item, Business card) with their own lines. AFTER the board's ten, in its order, each a title and one line:

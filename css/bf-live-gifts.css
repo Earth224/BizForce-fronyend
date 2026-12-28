@@ -1,0 +1,82 @@
+/* GIFT 2026-12-28: LIVE GIFTS (spec-25, the approved design): the pictures, the gift sheet and the effects. BEFORE: none.
+   Made from the approved effects-reference.css and spec-25's own rules. What differs from them: every rule stands under a name of this
+   feature (.bfgx the effects, .bfgx-sheet the sheet, .gx a picture), the fonts are the app's own, and a long name ends in dots.
+   Loaded only by scripts/bf-live-gifts.js (a Live screen, while ENABLE_LIVE_GIFTS is on) and gifts.html. No filter on any gift picture. */
+/* ── a gift's picture ── */
+.gx{position:relative;display:block}
+.gx>img,.gx>svg,.gx>.shine{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gx .shine{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.1) 55%,transparent 65%);background-size:300% 100%;animation:gShine 3.2s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
+.gx .sh-opal{-webkit-mask-image:url(/assets/live-gifts/opal.webp);mask-image:url(/assets/live-gifts/opal.webp)}
+.gx .sh-pyr{-webkit-mask-image:url(/assets/live-gifts/pyramid.webp);mask-image:url(/assets/live-gifts/pyramid.webp)}
+.gx .sh-gun{-webkit-mask-image:url(/assets/live-gifts/gun.webp);mask-image:url(/assets/live-gifts/gun.webp)}
+.gx .sh-crown{-webkit-mask-image:url(/assets/live-gifts/crown.webp);mask-image:url(/assets/live-gifts/crown.webp)}
+@keyframes gShine{0%,25%{background-position:120% 0}75%,100%{background-position:-60% 0}}
+.gx .g-spk{animation:gSpk 2.4s ease-in-out infinite}@keyframes gSpk{50%{transform:scale(.9) rotate(6deg);opacity:.85}}
+.gx .g-orb{animation:gOrb 5s ease-in-out infinite}@keyframes gOrb{50%{transform:translateY(-2%) scale(1.02)}}
+.gx .pl{transform-origin:47% 46%;animation:gFl 1.05s ease-in-out infinite}.gx .pr{transform-origin:53% 46%;animation:gFr 1.05s ease-in-out infinite}
+@keyframes gFl{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-11deg) scaleY(.9)}}@keyframes gFr{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(11deg) scaleY(.9)}}
+.gx .pb{animation:gPb 1.05s ease-in-out infinite}@keyframes gPb{50%{transform:translateY(1.5%)}}
+.gx .bc{animation:gBc 6s ease-in-out infinite}@keyframes gBc{50%{transform:scale(1.06) rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.gx *{animation:none!important}}
+/* ── the effects: they stay inside the video frame and take no taps ── */
+.bfgx{position:absolute;inset:0;z-index:45;pointer-events:none;overflow:hidden;border-radius:inherit;color:#F2F4FA;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:left}
+.bfgx .fx{position:absolute;inset:0;z-index:45;pointer-events:none;overflow:hidden;border-radius:inherit;perspective:700px}
+.bfgx .fxc{position:absolute;inset:0;width:100%;height:100%;z-index:5}
+.bfgx .fxdim{position:absolute;inset:0;z-index:1}
+.bfgx .fxsp{position:absolute;z-index:4}.bfgx .fxsp>svg,.bfgx .fxsp>.gx{width:100%;height:100%;overflow:visible}
+.bfgx .fxtop{position:absolute;left:50%;top:132px;z-index:6;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:26px;background:linear-gradient(90deg,rgba(242,196,107,.35),rgba(124,92,255,.35));border:1px solid rgba(252,231,166,.55);backdrop-filter:blur(8px);white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.bfgx .fxtop .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#F2C46B,#E08A4C);border:2px solid #FCE7A6}
+.bfgx .fxtop b{display:block;font:800 13px system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.bfgx .fxtop small{font-size:11.5px;color:#EBDDB6}.bfgx .fxtop em{font-style:normal;font:900 14px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#6CF0BC;margin-left:6px}
+.bfgx .fxlane{position:absolute;left:8px;z-index:6;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 6px;border-radius:24px;background:linear-gradient(90deg,rgba(124,92,255,.72),rgba(34,211,238,.22) 75%,rgba(34,211,238,0));border:1px solid rgba(255,255,255,.14)}
+.bfgx .fxlane .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#F2C46B,#E08A4C);flex:none}
+.bfgx .fxlane .tx b{display:block;font:800 12.5px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;max-width:90px;overflow:hidden;text-overflow:ellipsis}.bfgx .fxlane .tx small{font-size:11px;color:#DDE3F5}
+.bfgx .fxlane .gic{width:58px;height:58px;margin:-8px -2px}.bfgx .fxlane .gic svg,.bfgx .fxlane .gic .gx{width:100%;height:100%;overflow:visible}
+.bfgx .fxlane .cnt{font:italic 900 26px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#FCE7A6;text-shadow:0 0 10px rgba(242,196,107,.8),0 2px 0 #8A5A14;margin-left:2px;display:inline-block;min-width:40px}
+.bfgx .fxsweep{position:absolute;top:0;bottom:0;width:45%;z-index:3}
+.bfgx .fxsweep.gold{background:linear-gradient(90deg,transparent,rgba(255,243,196,.25),rgba(242,196,107,.3),transparent);mix-blend-mode:screen}
+.bfgx .fxsweep.opal{background:linear-gradient(90deg,transparent,rgba(34,211,238,.18),rgba(52,211,153,.22),rgba(124,92,255,.22),rgba(247,144,42,.18),transparent);mix-blend-mode:screen}
+.bfgx .fxring{position:absolute;left:195px;top:280px;width:120px;height:120px;border-radius:50%;border:2px solid;z-index:3}
+.bfgx .fxbeam{position:absolute;left:50%;top:0;height:228px;width:60px;transform-origin:50% 100%;z-index:2;background:linear-gradient(0deg,rgba(255,243,196,.85),rgba(255,243,196,.25) 60%,transparent);filter:blur(6px);mix-blend-mode:screen}
+.bfgx .fxflame{position:absolute;left:-10%;right:-10%;bottom:-20px;height:300px;z-index:2;background:radial-gradient(60% 80% at 30% 100%,rgba(247,144,42,.55),transparent 70%),radial-gradient(60% 80% at 70% 100%,rgba(224,53,43,.5),transparent 70%),radial-gradient(40% 60% at 50% 100%,rgba(255,214,107,.6),transparent 70%);filter:blur(8px);mix-blend-mode:screen}
+.bfgx .fxflash{position:absolute;inset:0;z-index:3;background:radial-gradient(50% 35% at 60% 28%,#fff,rgba(255,247,222,.6) 40%,transparent 75%)}
+.bfgx .fxtitle{position:absolute;left:0;right:0;top:478px;z-index:6;text-align:center}
+.bfgx .fxtitle b{display:block;font:800 16px system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.bfgx .fxtitle span{display:block;font-size:12.5px;color:#C9D1E6;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.bfgx .fxtitle i{display:block;font-style:normal;font:900 34px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.28em;margin-top:6px;background:linear-gradient(180deg,#FFF4C8,#E8C46A 50%,#B8862E);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(242,196,107,.6))}
+@media (prefers-reduced-motion:reduce){.bfgx .fx *{animation:none!important}}
+.bfgx .fxglow{position:absolute;z-index:4;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,248,222,.35) 35%,rgba(255,255,255,0) 70%);mix-blend-mode:screen;pointer-events:none}
+.bfgx .fxbill{position:absolute;left:0;top:0;width:66px;height:auto;z-index:5;backface-visibility:visible;box-shadow:0 2px 6px rgba(0,0,0,.35);border-radius:2px;will-change:transform}
+.bfgx .fxmuz{position:absolute;width:70px;height:70px;border-radius:50%;z-index:6;background:radial-gradient(circle,rgba(255,250,220,.95),rgba(242,196,107,.55) 35%,rgba(242,196,107,0) 70%);mix-blend-mode:screen}
+.bfgx .fx{inset:auto;left:0;top:0;transform-origin:0 0;direction:ltr}
+.bfgx .fxz{position:absolute;inset:0;z-index:6}
+.bfgx .fxsweep{left:0}
+.bfgx .fxtop{max-width:calc(100% - 24px);box-sizing:border-box}.bfgx .fxtop>span{min-width:0}.bfgx .fxtop .av{flex:none}.bfgx .fxtop b,.bfgx .fxtitle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bfgx .fxtitle b{padding:0 16px}
+.bfgx.is-rtl .fxlane{left:auto;right:8px;direction:rtl;padding:0 6px 0 14px;background:linear-gradient(270deg,rgba(124,92,255,.72),rgba(34,211,238,.22) 75%,rgba(34,211,238,0))}
+.bfgx .fxcalm{position:absolute;left:50%;top:250px;width:230px;height:230px;margin:-115px 0 0 -115px;z-index:4}.bfgx .fxcalm .gx{width:100%;height:100%}
+/* ── the gift sheet: the bag's own sheet (scripts/bf-bag.js), and what is the gifts' ── */
+.bfgx-sheet .gc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
+.bfgx-sheet .gi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 7px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:radial-gradient(80% 60% at 50% 35%,rgba(255,255,255,.06),rgba(255,255,255,.015));cursor:pointer;color:inherit}
+.bfgx-sheet .gi[aria-pressed=true]{border-color:#F2C46B;background:radial-gradient(80% 60% at 50% 35%,rgba(242,196,107,.16),rgba(242,196,107,.03));box-shadow:0 0 0 1px rgba(242,196,107,.35) inset}
+.bfgx-sheet .gi svg,.bfgx-sheet .gi .gx{width:58px;height:58px;overflow:visible}
+.bfgx-sheet .gi b{font:700 11.5px system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.bfgx-sheet .gi span{font:800 11px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#6CF0BC}
+.bfgx-sheet .bal{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8A93AD;margin:0 0 10px}
+.bfgx-sheet .anyb{width:100%;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#F2F4FA;font:700 13px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;margin-top:8px}
+.bfgx-sheet .gback{height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(255,255,255,.15);background:none;color:#C9D1E6;font:700 12px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;margin-bottom:8px}
+.bfgx-sheet .gsum{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+.bfgx-sheet .gsum svg,.bfgx-sheet .gsum .gx{width:44px;height:44px;flex:none}.bfgx-sheet .gsum b{display:block;font:800 14px system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.bfgx-sheet .gsum span{font-size:12px;color:#8A93AD}
+.bfgx-sheet .pay.off{opacity:.45;cursor:default}
+.bfgx-sheet .wait{padding:12px;border-radius:14px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.06);font-size:13px;color:#C9D1E6;text-align:center}
+.bfgx-sheet .qty{display:flex;gap:6px;margin:0 0 10px}.bfgx-sheet .qty button{flex:1;height:34px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#F2F4FA;font:800 13px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.bfgx-sheet .qty button[aria-pressed=true]{border-color:#F2C46B;background:rgba(242,196,107,.12);color:#FCE7A6}
+.bfbg-sheet.bfgx-sheet{z-index:2147483240}.bfbg-scrim#bfgxScrim{z-index:2147483230}   /* above the Live screen (2147483200), which the bag's own layer is under */
+.bfbg-sheet.bfgx-sheet,.bfgx-sheet *{box-sizing:border-box}
+.bfgx-sheet .wait b{display:block;font-weight:800;font-size:14px;color:#F2F4FA;margin-bottom:2px}
+.bfgx-sheet [hidden]{display:none!important}
+.bfgx-sheet .gi{font-family:inherit;min-width:0}.bfgx-sheet .gi b{text-align:center}
+.bfgx-sheet .bal{gap:10px}.bfgx-sheet .bal span{min-width:0;overflow-wrap:anywhere}.bfgx-sheet .bal span+span{text-align:right}
+.bfgx-sheet .gback{position:relative}.bfgx-sheet .gback::after{content:"";position:absolute;inset:-7px 0}
+.bfgx-sheet .qty button{position:relative}.bfgx-sheet .qty button::after{content:"";position:absolute;inset:-5px 0}
+.bfgx-sheet .bfbg-pay.off{opacity:.45;cursor:default}
+.bfgx-sheet button:focus-visible,.bfgx-sheet a:focus-visible{outline:2px solid var(--bf-accent-a, #22D3EE);outline-offset:2px}
+/* ── the host's private prompt, with the gift's picture beside the approved words ── */
+.bflv-conf .bfgx-q{display:flex;align-items:center;gap:10px}.bflv-conf .bfgx-q>.gx{width:46px;height:46px;flex:none}.bflv-conf .bfgx-q>span{flex:1;min-width:0;display:block}
+.bflv-conf .bfgx-q b{display:block;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}

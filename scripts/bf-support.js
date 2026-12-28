@@ -416,6 +416,11 @@
       var discover = switchEl("supDiscover", "List my support page in search engines", d.discoverable); dis.appendChild(discover); box.appendChild(dis);
       var snd = el("div", { "class": "sps-tgl" }); snd.appendChild(el("span", null, "Gift sounds"));
       var sounds = switchEl("supGiftSounds", "Gift sounds", d.gift_sounds !== false); snd.appendChild(sounds); box.appendChild(snd);
+      // GIFT 2026-12-28: the host's own Gifts page, only while the server has it on. BEFORE: none
+      if (d.gifts_page === true) {
+        var gp = el("a", { "class": "sps-tgl", id: "supGiftsPage", href: "/gifts.html", style: "color:inherit;text-decoration:none;min-height:50px;box-sizing:border-box" }); gp.appendChild(el("span", null, "Gifts"));
+        var gc = el("span", { "aria-hidden": "true", style: "display:grid" }); gc.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8A93AD" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>'; gp.appendChild(gc); box.appendChild(gp);
+      }
       if (extrasOff) {
         accept.disabled = true; sounds.disabled = true;
         box.appendChild(el("p", { "class": "sps-note", style: "margin-top:0" }, "Accept BizCash gifts and Gift sounds are not available just now."));
