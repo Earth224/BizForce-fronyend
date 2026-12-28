@@ -584,6 +584,7 @@
   </style>
   <!-- clearDevice only: this page does not run the session guard (see the sign-out below). -->
   <script src="/scripts/bf-session.js" data-clear-only data-music></script>
+  <script src="/scripts/i18n.js" data-page="settings"></script><!-- LANG 2026-12-26: the app in the member's language. BEFORE: no such script -->
   <script src="/scripts/bf-offline.js"></script>
 <link rel="stylesheet" href="/css/bf-phone.css"><!-- NAMED (Nov 19 2026, PH1): the phone layout; every rule is inside @media (max-width: 760px), so the desktop is unchanged. -->
 </head>
@@ -1809,6 +1810,26 @@
           .catch(function () { acceptToggle.disabled = false; acceptToggle.checked = !want; acceptMsg.textContent = "That did not save. Check your connection."; showPrefSaved(acceptSaved, false); });
       });
 
+      /* LANG 2026-12-26: "App language", directly above "Oracle & agent language", in that control's own markup. BEFORE: no such control;
+         the note under the other one said the interface stays in English. It is made here, and only when the server says its switch
+         (ENABLE_APP_LANGUAGES) is on, so with the switch off this page is what it was. Each language is written in itself. */
+      function showAppLanguage(prefs) {
+        if (prefs.app_languages_enabled !== true || !window.BFI18n || document.getElementById("appLangSelect")) return;
+        var other = langSelect.closest(".form-group"), note = other.querySelector(".pref-note"), group = document.createElement("div");
+        group.className = "form-group"; group.style.marginTop = "18px";
+        group.innerHTML = '<label for="appLangSelect">App language</label>' +
+          '<select id="appLangSelect" translate="no"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="ar" lang="ar">العربية</option><option value="zh" lang="zh-Hans">中文</option></select>' +
+          '<span class="pref-saved" id="appLangSaved"></span>' +
+          '<p class="pref-note">The Privacy Policy and Terms are in English, which is the official version.</p>';
+        other.parentNode.insertBefore(group, other);
+        if (note) note.textContent = window.BFI18n.en(note).replace("The interface itself stays in English.", "App language above sets the interface.");
+        var pick = document.getElementById("appLangSelect"); pick.value = prefs.app_language || window.BFI18n.lang;
+        pick.addEventListener("change", function () {
+          putPreferences({ app_language: pick.value }, document.getElementById("appLangSaved"));
+          window.BFI18n.set(pick.value, true);
+        });
+      }
+
       function putPreferences(fields, indicatorEl) {
         fetch(API_URL + "/api/user/preferences", {
           method: "PUT",
@@ -1928,6 +1949,7 @@
              no longer honour. */
           populateLanguageOptions(prefs.available_languages);
           langSelect.value = prefs.preferred_language || "";
+          showAppLanguage(prefs);   // LANG 2026-12-26. BEFORE: no app language control
 
           if (prefs.preferred_language) {
             localStorage.setItem("tmx_agent_language", prefs.preferred_language);

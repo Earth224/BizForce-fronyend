@@ -23,9 +23,10 @@
   /* The words fade in by stylesheet, so a page that is busy loading cannot hold them back as it does a timer. */
   function wait(at) { return Math.max(0, at - (shownAt - t0)); }
 
+  // LANG 2026-12-26: the loading screen's words use the app's own font stack, as every page does. BEFORE: Inter was named first in it.
   var style = doc.createElement("style"); style.id = "bfopening-css";
   style.textContent = [
-    "#bfOpening{position:fixed;inset:0;z-index:2147483647;overflow:hidden;background:#000;--opa:" + o.a + ";--opb:" + o.b + ";--opc:" + o.c + ";font-family:Inter,system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;animation:bfopGone 0s linear 4s forwards}",
+    "#bfOpening{position:fixed;inset:0;z-index:2147483647;overflow:hidden;background:#000;--opa:" + o.a + ";--opb:" + o.b + ";--opc:" + o.c + ";font-family:system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;animation:bfopGone 0s linear 4s forwards}",
     "@keyframes bfopGone{to{visibility:hidden;pointer-events:none}}",
     "#bfOpening svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}",
     "#bfOpening .op-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}",

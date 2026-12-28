@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>BizForce AI — Agent Proposals</title>
   <script src="/scripts/bf-session.js"></script>
+  <script src="/scripts/i18n.js" data-page="proposals"></script><!-- LANG 2026-12-26: the app in the member's language. BEFORE: no such script -->
   <script src="/scripts/bf-paywall.js"></script>
   <link rel="stylesheet" href="/css/bizforce-ui.css"/>
   <style>
@@ -227,7 +228,7 @@ function sequencePayloadFields(payload) {
         var dayText = counting ? "Day " + day : "Day unknown";
         return '<li>' + escapeHtml(dayText) + ': ' + escapeHtml(s && s.subject) + '</li>';
       }).join('') + '</ul>'
-    : '<span class="pf-value">none</span>';
+    : '<span class="pf-value" data-i18n-yes>none</span>';
   var brand = payload.brand == null || payload.brand === "" ? "(all brands)" : payload.brand;
   return '<div class="payload-fields">' +
       '<div><span class="pf-label">sequence name</span><span class="pf-value">' + escapeHtml(payload.name || "(none)") + '</span></div>' +
@@ -259,6 +260,8 @@ function sequenceResultHtml(result) {
 // escaped, with its line breaks kept, and its length in graphemes — the unit
 // Bluesky's 300 limit is counted in. A browser without Intl.Segmenter says it
 // cannot count rather than showing a count in the wrong unit.
+/* LANG 2026-12-26: data-i18n-yes marks the app's own sentences among a proposal's values, so they are translated and a member's are not.
+   BEFORE: the same markup without the mark. */
 function graphemeCountText(text) {
   if (typeof Intl === "undefined" || typeof Intl.Segmenter !== "function") {
     return "not countable in this browser";
@@ -336,9 +339,9 @@ function showPostImages(container) {
 function socialPostPayloadFields(payload) {
   var text = typeof payload.text === "string" ? payload.text : "";
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">posts to</span><span class="pf-value social-posts-as">' + escapeHtml(postsAsText(payload)) + ', as a new post</span></div>' +
+      '<div><span class="pf-label">posts to</span><span class="pf-value social-posts-as" data-i18n-yes>' + escapeHtml(postsAsText(payload)) + ', as a new post</span></div>' +
       (payload.posts_as && payload.posts_as.automatic === true
-        ? '<div><span class="pf-label">approval</span><span class="pf-value">posted automatically: "Post approved drafts automatically" was on</span></div>'
+        ? '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>posted automatically: "Post approved drafts automatically" was on</span></div>'
         : '') +
       '<div><span class="pf-label">length</span><span class="pf-value">' + escapeHtml(graphemeCountText(text)) + '</span></div>' +
       '<div><span class="pf-label">text to be posted</span></div>' +
@@ -362,11 +365,11 @@ function blueskyReplyPayloadFields(payload) {
   var parent = payload.reply && payload.reply.parent && typeof payload.reply.parent.uri === "string" ? payload.reply.parent.uri : null;
   var url = bskyPostUrl(parent);
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">posts to</span><span class="pf-value social-posts-as">' + escapeHtml(postsAsText(payload)) + ', as a reply</span></div>' +
+      '<div><span class="pf-label">posts to</span><span class="pf-value social-posts-as" data-i18n-yes>' + escapeHtml(postsAsText(payload)) + ', as a reply</span></div>' +
       '<div><span class="pf-label">in reply to</span>' + (url
         ? '<a class="pf-value social-post-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a>'
-        : '<span class="pf-value">no post address recorded</span>') + '</div>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">a reply always waits for your approval</span></div>' +
+        : '<span class="pf-value" data-i18n-yes>no post address recorded</span>') + '</div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>a reply always waits for your approval</span></div>' +
       '<div><span class="pf-label">length</span><span class="pf-value">' + escapeHtml(graphemeCountText(text)) + '</span></div>' +
       '<div><span class="pf-label">reply to be posted</span></div>' +
       '<pre class="exec-block social-reply-text">' + escapeHtml(text) + '</pre>' +
@@ -386,7 +389,7 @@ function mailboxReplyPayloadFields(payload) {
       '<div><span class="pf-label">to</span><span class="pf-value mailbox-reply-to">' + escapeHtml("Reply to " + String(payload.to_address == null ? "" : payload.to_address)) + '</span></div>' +
       '<div><span class="pf-label">from</span><span class="pf-value">' + escapeHtml(String(payload.from_address == null ? "" : payload.from_address)) + '</span></div>' +
       '<div><span class="pf-label">subject</span><span class="pf-value mailbox-reply-subject">' + escapeHtml(String(payload.subject == null ? "" : payload.subject)) + '</span></div>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">a reply is sent only after you approve it</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>a reply is sent only after you approve it</span></div>' +
       '<div><span class="pf-label">reply to be sent</span></div>' +
       '<pre class="exec-block mailbox-reply-text" data-reply-task="' + escapeHtml(taskId) + '">' + escapeHtml(taskId ? "Loading the reply..." : "This proposal names no drafted reply.") + '</pre>' +
     '</div>';
@@ -394,7 +397,7 @@ function mailboxReplyPayloadFields(payload) {
 function mailboxReplyResultHtml(result) {
   var when = result.already_sent === true ? "already sent" : (result.sent_at ? formatTime(result.sent_at) : "time not reported");
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">status</span><span class="pf-value mailbox-reply-sent">Sent</span></div>' +
+      '<div><span class="pf-label">status</span><span class="pf-value mailbox-reply-sent" data-i18n-yes>Sent</span></div>' +
       '<div><span class="pf-label">sent</span><span class="pf-value">' + escapeHtml(when) + '</span></div>' +
     '</div>';
 }
@@ -450,8 +453,8 @@ function storeChangePayloadFields(payload) {
   return '<div class="payload-fields">' +
       '<div><span class="pf-label">change</span><span class="pf-value store-change-text">' + escapeHtml(storeChangeText(payload)) + '</span></div>' +
       variations + amazon +
-      '<div><span class="pf-label">store</span><span class="pf-value">your ' + escapeHtml(storeName) + ' store, connected with changes allowed</span></div>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">changed only when you approve, and only if the store still shows the "from" value</span></div>' +
+      '<div><span class="pf-label">store</span><span class="pf-value" data-i18n-yes>your ' + escapeHtml(storeName) + ' store, connected with changes allowed</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>changed only when you approve, and only if the store still shows the "from" value</span></div>' +
     '</div>';
 }
 function storeChangeResultHtml(result) {
@@ -459,7 +462,7 @@ function storeChangeResultHtml(result) {
   // Amazon (migration 182): accepted, but not yet shown by Amazon.
   var status = result.confirmation === "submitted" ? "Submitted to Amazon, not yet confirmed" : "Changed in your store";
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">status</span><span class="pf-value store-change-done">' + escapeHtml(status) + '</span></div>' +
+      '<div><span class="pf-label">status</span><span class="pf-value store-change-done" data-i18n-yes>' + escapeHtml(status) + '</span></div>' +
       '<div><span class="pf-label">when</span><span class="pf-value">' + escapeHtml(when) + '</span></div>' +
     '</div>';
 }
@@ -490,15 +493,15 @@ function youtubeUploadPayloadFields(payload) {
   var kids = payload.made_for_kids === true ? "Yes" : (payload.made_for_kids === false ? "No" : "not answered");
   var tags = Array.isArray(payload.tags) ? payload.tags.map(String).join(", ") : "";
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">channel</span><span class="pf-value yt-channel">your connected YouTube channel' + youtubeChannelNote(payload) + '</span></div>' +
+      '<div><span class="pf-label">channel</span><span class="pf-value yt-channel" data-i18n-yes>your connected YouTube channel' + youtubeChannelNote(payload) + '</span></div>' +
       '<div><span class="pf-label">title</span><span class="pf-value yt-title">' + escapeHtml(String(payload.title == null ? "" : payload.title)) + '</span></div>' +
-      '<div><span class="pf-label">privacy</span><span class="pf-value yt-privacy">' + escapeHtml(privacy) + '</span></div>' +
-      '<div><span class="pf-label">made for kids</span><span class="pf-value yt-kids">' + escapeHtml(kids) + '</span></div>' +
+      '<div><span class="pf-label">privacy</span><span class="pf-value yt-privacy" data-i18n-yes>' + escapeHtml(privacy) + '</span></div>' +
+      '<div><span class="pf-label">made for kids</span><span class="pf-value yt-kids" data-i18n-yes>' + escapeHtml(kids) + '</span></div>' +
       '<div><span class="pf-label">size</span><span class="pf-value yt-size">' + escapeHtml(youtubeSize(payload.bytes)) + '</span></div>' +
       (tags ? '<div><span class="pf-label">tags</span><span class="pf-value">' + escapeHtml(tags) + '</span></div>' : '') +
       '<div><span class="pf-label">description</span></div>' +
       descriptionBlock(payload.description, "yt-description") +
-      '<div><span class="pf-label">approval</span><span class="pf-value">uploaded only when you approve, and only if the file still matches the one you filed</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>uploaded only when you approve, and only if the file still matches the one you filed</span></div>' +
     '</div>';
 }
 // A delete_youtube_video proposal: the video BizForce uploaded, by its YouTube id.
@@ -506,8 +509,8 @@ function youtubeDeletePayloadFields(payload) {
   var id = typeof payload.youtube_video_id === "string" && /^[A-Za-z0-9_-]{11}$/.test(payload.youtube_video_id) ? payload.youtube_video_id : "";
   return '<div class="payload-fields">' +
       '<div><span class="pf-label">remove</span><span class="pf-value yt-remove">' + escapeHtml(id ? "https://www.youtube.com/watch?v=" + id : "no video recorded") + '</span></div>' +
-      '<div><span class="pf-label">channel</span><span class="pf-value">your connected YouTube channel' + youtubeChannelNote(payload) + '</span></div>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">removed from YouTube only when you approve</span></div>' +
+      '<div><span class="pf-label">channel</span><span class="pf-value" data-i18n-yes>your connected YouTube channel' + youtubeChannelNote(payload) + '</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>removed from YouTube only when you approve</span></div>' +
     '</div>';
 }
 // A publish_tiktok_post proposal (migration 178): the member's own TikTok
@@ -542,17 +545,17 @@ function tiktokPostPayloadFields(payload) {
       // ("The upload page must display the creator's nickname"); a post filed before TK1 has none and keeps the old words.
       '<div><span class="pf-label">account</span><span class="pf-value tt-account">' + escapeHtml(tiktokNickname(payload)) + '</span></div>' +
       // NAMED (Nov 17 2026, TK1): "API Clients should display a preview of the to-be-posted content." Filled by fillTiktokPreviews.
-      '<div class="tt-preview" data-tt-preview-id="' + escapeHtml(typeof payload.video_id === "string" ? payload.video_id : "") + '"><span class="pf-label">preview</span><span class="pf-value tt-preview-msg">Loading the preview...</span></div>' +
-      '<div><span class="pf-label">who can see it</span><span class="pf-value tt-privacy">' + escapeHtml(privacy) + '</span></div>' +
-      '<div><span class="pf-label">comments, duet, stitch</span><span class="pf-value tt-interactions">' + escapeHtml(onOff(payload.allow_comment) + ", " + onOff(payload.allow_duet) + ", " + onOff(payload.allow_stitch)) + '</span></div>' +
-      '<div><span class="pf-label">disclosure</span><span class="pf-value tt-label">' + escapeHtml(label) + '</span></div>' +
+      '<div class="tt-preview" data-tt-preview-id="' + escapeHtml(typeof payload.video_id === "string" ? payload.video_id : "") + '"><span class="pf-label">preview</span><span class="pf-value tt-preview-msg" data-i18n-yes>Loading the preview...</span></div>' +
+      '<div><span class="pf-label">who can see it</span><span class="pf-value tt-privacy" data-i18n-yes>' + escapeHtml(privacy) + '</span></div>' +
+      '<div><span class="pf-label">comments, duet, stitch</span><span class="pf-value tt-interactions" data-i18n-yes>' + escapeHtml(onOff(payload.allow_comment) + ", " + onOff(payload.allow_duet) + ", " + onOff(payload.allow_stitch)) + '</span></div>' +
+      '<div><span class="pf-label">disclosure</span><span class="pf-value tt-label" data-i18n-yes>' + escapeHtml(label) + '</span></div>' +
       '<div><span class="pf-label">size</span><span class="pf-value tt-size">' + escapeHtml(youtubeSize(payload.bytes)) + '</span></div>' +
       '<div><span class="pf-label">caption</span></div>' +
       '<pre class="exec-block tt-caption">' + escapeHtml(String(payload.caption == null ? "" : payload.caption)) + '</pre>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">posted only when you approve, and only if the file still matches the one you filed and TikTok still allows these settings</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>posted only when you approve, and only if the file still matches the one you filed and TikTok still allows these settings</span></div>' +
       // NAMED (Nov 17 2026, TK1): the private-account rule ("All user accounts using the API client to post must be set to private at the time of posting.").
-      '<div><span class="pf-label">visibility</span><span class="pf-value">Until TikTok reviews BizForce, your TikTok account must be set to private, and TikTok keeps posts from BizForce visible only to you.</span></div>' +
-      '<div><span class="pf-label">removing it</span><span class="pf-value">To remove a TikTok post, delete it in the TikTok app.</span></div>' +
+      '<div><span class="pf-label">visibility</span><span class="pf-value" data-i18n-yes>Until TikTok reviews BizForce, your TikTok account must be set to private, and TikTok keeps posts from BizForce visible only to you.</span></div>' +
+      '<div><span class="pf-label">removing it</span><span class="pf-value" data-i18n-yes>To remove a TikTok post, delete it in the TikTok app.</span></div>' +
     '</div>';
 }
 // What approving a TikTok post did. Only a tiktok.com player address is drawn as a link.
@@ -567,9 +570,9 @@ function tiktokResultHtml(result, videoId) {
   var polling = result.processing === true && typeof videoId === "string" && /^[0-9a-f-]{36}$/.test(videoId);
   return '<div class="payload-fields"><div><span class="pf-label">' + escapeHtml(word) + '</span>' + (url
       ? '<a class="pf-value tt-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a>'
-      : '<span class="pf-value">no post address yet; check its status on the Social Agent page</span>') + '</div>' +
-      (sent ? '<div><span class="pf-label">processing</span><span class="pf-value tt-notice">' + escapeHtml(TIKTOK_PROCESSING_NOTICE) + '</span></div>' : '') +
-      (polling ? '<div><span class="pf-label">TikTok now</span><span class="pf-value tt-live" data-tt-poll-id="' + escapeHtml(videoId) + '">checking...</span></div>' : '') +
+      : '<span class="pf-value" data-i18n-yes>no post address yet; check its status on the Social Agent page</span>') + '</div>' +
+      (sent ? '<div><span class="pf-label">processing</span><span class="pf-value tt-notice" data-i18n-yes>' + escapeHtml(TIKTOK_PROCESSING_NOTICE) + '</span></div>' : '') +
+      (polling ? '<div><span class="pf-label">TikTok now</span><span class="pf-value tt-live" data-tt-poll-id="' + escapeHtml(videoId) + '" data-i18n-yes>checking...</span></div>' : '') +
     '</div>';
 }
 
@@ -662,17 +665,17 @@ function instagramPostPayloadFields(payload) {
       }).join("") +
       '</div>';
   } else if (video) {
-    files = '<div><span class="pf-label">video</span><span class="pf-value ig-video" data-ig-video-id="' + escapeHtml(video.id) + '">a video from Your videos</span></div>' +
+    files = '<div><span class="pf-label">video</span><span class="pf-value ig-video" data-ig-video-id="' + escapeHtml(video.id) + '" data-i18n-yes>a video from Your videos</span></div>' +
       '<div><span class="pf-label">size</span><span class="pf-value ig-size">' + escapeHtml(youtubeSize(video.bytes)) + '</span></div>';
   }
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">account</span><span class="pf-value ig-account">your connected Instagram account (' + escapeHtml(String(payload.ig_user_id == null ? "" : payload.ig_user_id)) + ')</span></div>' +
-      '<div><span class="pf-label">kind</span><span class="pf-value ig-kind">' + escapeHtml(kind) + '</span></div>' +
+      '<div><span class="pf-label">account</span><span class="pf-value ig-account" data-i18n-yes>your connected Instagram account (' + escapeHtml(String(payload.ig_user_id == null ? "" : payload.ig_user_id)) + ')</span></div>' +
+      '<div><span class="pf-label">kind</span><span class="pf-value ig-kind" data-i18n-yes>' + escapeHtml(kind) + '</span></div>' +
       files +
       '<div><span class="pf-label">caption</span></div>' +
       '<pre class="exec-block ig-caption">' + escapeHtml(String(payload.caption == null ? "" : payload.caption)) + '</pre>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">published only when you approve, and only if every file still matches the one you filed</span></div>' +
-      '<div><span class="pf-label">removing it</span><span class="pf-value">To remove an Instagram post, delete it in the Instagram app.</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>published only when you approve, and only if every file still matches the one you filed</span></div>' +
+      '<div><span class="pf-label">removing it</span><span class="pf-value" data-i18n-yes>To remove an Instagram post, delete it in the Instagram app.</span></div>' +
     '</div>';
 }
 // What approving an Instagram post did. Only an instagram.com address is drawn as a link.
@@ -681,7 +684,7 @@ function instagramResultHtml(result) {
   var word = result.already_published === true ? "already published" : (result.published === true ? "published" : (result.processing === true ? "sent; Instagram is preparing it" : "status"));
   return '<div class="payload-fields"><div><span class="pf-label">' + escapeHtml(word) + '</span>' + (url
       ? '<a class="pf-value ig-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a>'
-      : '<span class="pf-value">no post address yet; check its status on the Social Agent page</span>') + '</div></div>';
+      : '<span class="pf-value" data-i18n-yes>no post address yet; check its status on the Social Agent page</span>') + '</div></div>';
 }
 // The Reel's video label, from GET /api/videos, set with textContent.
 function fillInstagramVideos(container) {
@@ -718,48 +721,48 @@ function facebookPostPayloadFields(payload) {
       }).join("") +
       '</div>';
   } else if (video) {
-    files = '<div><span class="pf-label">video</span><span class="pf-value fb-video" data-ig-video-id="' + escapeHtml(video.id) + '">a video from Your videos</span></div>' +
+    files = '<div><span class="pf-label">video</span><span class="pf-value fb-video" data-ig-video-id="' + escapeHtml(video.id) + '" data-i18n-yes>a video from Your videos</span></div>' +
       '<div><span class="pf-label">size</span><span class="pf-value fb-size">' + escapeHtml(youtubeSize(video.bytes)) + '</span></div>';
   }
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">Page</span><span class="pf-value fb-page">your connected Facebook Page (' + escapeHtml(String(payload.page_id == null ? "" : payload.page_id)) + ')</span></div>' +
-      '<div><span class="pf-label">kind</span><span class="pf-value fb-kind">' + escapeHtml(kind) + '</span></div>' +
+      '<div><span class="pf-label">Page</span><span class="pf-value fb-page" data-i18n-yes>your connected Facebook Page (' + escapeHtml(String(payload.page_id == null ? "" : payload.page_id)) + ')</span></div>' +
+      '<div><span class="pf-label">kind</span><span class="pf-value fb-kind" data-i18n-yes>' + escapeHtml(kind) + '</span></div>' +
       files +
       '<div><span class="pf-label">message</span></div>' +
       '<pre class="exec-block fb-message">' + escapeHtml(String(payload.message == null ? "" : payload.message)) + '</pre>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">published only when you approve, and only if every file still matches the one you filed</span></div>' +
-      '<div><span class="pf-label">removing it</span><span class="pf-value">Use "Remove from Facebook" on the Social Agent page; the removal waits for your approval too.</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>published only when you approve, and only if every file still matches the one you filed</span></div>' +
+      '<div><span class="pf-label">removing it</span><span class="pf-value" data-i18n-yes>Use "Remove from Facebook" on the Social Agent page; the removal waits for your approval too.</span></div>' +
     '</div>';
 }
 // A delete_facebook_post proposal: which post, on which Page. Every value is escaped.
 function facebookDeletePayloadFields(payload) {
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">Page</span><span class="pf-value fb-page">your connected Facebook Page (' + escapeHtml(String(payload.page_id == null ? "" : payload.page_id)) + ')</span></div>' +
+      '<div><span class="pf-label">Page</span><span class="pf-value fb-page" data-i18n-yes>your connected Facebook Page (' + escapeHtml(String(payload.page_id == null ? "" : payload.page_id)) + ')</span></div>' +
       '<div><span class="pf-label">post</span><span class="pf-value fb-post-id">' + escapeHtml(String(payload.post_id == null ? "" : payload.post_id)) + '</span></div>' +
-      '<div><span class="pf-label">approval</span><span class="pf-value">removed from Facebook only when you approve, once</span></div>' +
+      '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>removed from Facebook only when you approve, once</span></div>' +
     '</div>';
 }
 // What approving a Facebook post or removal did. Only a www.facebook.com address is drawn as a link.
 function facebookResultHtml(result) {
   if (result.removed === true) {
-    return '<div class="payload-fields"><div><span class="pf-label">status</span><span class="pf-value">Removed from Facebook</span></div></div>';
+    return '<div class="payload-fields"><div><span class="pf-label">status</span><span class="pf-value" data-i18n-yes>Removed from Facebook</span></div></div>';
   }
   var url = typeof result.permalink === "string" && /^https:\/\/www\.facebook\.com\/[A-Za-z0-9_\/.?=&%-]{1,270}$/.test(result.permalink) ? result.permalink : null;
   var word = result.already_published === true ? "already published" : (result.published === true ? "published" : (result.publishing === true ? "sent; Facebook hasn't confirmed it yet" : "status"));
   return '<div class="payload-fields"><div><span class="pf-label">' + escapeHtml(word) + '</span>' + (url
       ? '<a class="pf-value fb-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a>'
-      : '<span class="pf-value">no post address yet; check its status on the Social Agent page</span>') + '</div></div>';
+      : '<span class="pf-value" data-i18n-yes>no post address yet; check its status on the Social Agent page</span>') + '</div></div>';
 }
 
 // What approving a YouTube proposal did. Only a youtube.com watch address is drawn as a link.
 function youtubeResultHtml(result) {
   var url = typeof result.url === "string" && /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(result.url) ? result.url : null;
   if (result.removed === true || result.already_removed === true) {
-    return '<div class="payload-fields"><div><span class="pf-label">status</span><span class="pf-value">Removed from YouTube</span></div></div>';
+    return '<div class="payload-fields"><div><span class="pf-label">status</span><span class="pf-value" data-i18n-yes>Removed from YouTube</span></div></div>';
   }
   return '<div class="payload-fields"><div><span class="pf-label">' + (result.already_uploaded === true ? 'already uploaded' : 'uploaded') + '</span>' + (url
       ? '<a class="pf-value yt-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a>'
-      : '<span class="pf-value">no video address recorded</span>') + '</div>' +
+      : '<span class="pf-value" data-i18n-yes>no video address recorded</span>') + '</div>' +
     (typeof result.privacy === "string" ? '<div><span class="pf-label">privacy</span><span class="pf-value">' + escapeHtml(result.privacy) + '</span></div>' : '') +
     '</div>';
 }
@@ -776,9 +779,9 @@ function mastodonPostPayloadFields(payload) {
     ? m.length + " of " + m.limit + " characters (each link counted as at least " + (typeof m.reserved_per_url === "number" ? m.reserved_per_url : 23) + ")"
     : "not recorded";
   return '<div class="payload-fields">' +
-      '<div><span class="pf-label">posts to</span><span class="pf-value masto-posts-as">' + escapeHtml(who) + ', publicly, as a new post</span></div>' +
+      '<div><span class="pf-label">posts to</span><span class="pf-value masto-posts-as" data-i18n-yes>' + escapeHtml(who) + ', publicly, as a new post</span></div>' +
       (pa.automatic === true
-        ? '<div><span class="pf-label">approval</span><span class="pf-value">posted automatically: "Post approved drafts automatically" was on for Mastodon</span></div>'
+        ? '<div><span class="pf-label">approval</span><span class="pf-value" data-i18n-yes>posted automatically: "Post approved drafts automatically" was on for Mastodon</span></div>'
         : '') +
       '<div><span class="pf-label">length</span><span class="pf-value">' + escapeHtml(lengthText) + '</span></div>' +
       '<div><span class="pf-label">text to be posted</span></div>' +
@@ -792,13 +795,13 @@ function mastodonPostPayloadFields(payload) {
 function mastodonResultHtml(result) {
   var url = typeof result.url === "string" && /^https:\/\/[^\s"'<>]+$/.test(result.url) ? result.url : null;
   if (result.already_published === true) {
-    return '<div class="payload-fields"><div><span class="pf-label">post</span><span class="pf-value">already published' +
+    return '<div class="payload-fields"><div><span class="pf-label">post</span><span class="pf-value" data-i18n-yes>already published' +
       (url ? '</span> <a class="pf-value masto-post-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a>' : '</span>') +
       '</div></div>';
   }
   return '<div class="payload-fields"><div><span class="pf-label">published</span>' + (url
       ? '<a class="pf-value masto-post-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a>'
-      : '<span class="pf-value">no post address recorded</span>') + '</div>' +
+      : '<span class="pf-value" data-i18n-yes>no post address recorded</span>') + '</div>' +
     (typeof result.published_at === "string" ? '<div><span class="pf-label">at</span><span class="pf-value">' + escapeHtml(result.published_at) + '</span></div>' : '') +
     '</div>';
 }
@@ -812,7 +815,7 @@ function socialPostResultHtml(result) {
       '<pre class="exec-block">' + escapeHtml(formatResult(result)) + '</pre>';
   }
   var when = result.already_published === true
-    ? '<span class="pf-value">already published</span>'
+    ? '<span class="pf-value" data-i18n-yes>already published</span>'
     : '<span class="pf-value">' + escapeHtml(result.published_at ? formatTime(result.published_at) : "time not reported") + '</span>';
   return '<div class="payload-fields">' +
       '<div><span class="pf-label">post</span><a class="pf-value social-post-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(url) + '</a></div>' +
@@ -822,10 +825,10 @@ function socialPostResultHtml(result) {
 
 // An update_bluesky_profile proposal: exactly the two fields it sets, and the account.
 function blueskyProfilePayloadFields(payload) {
-  var rows = ['<div><span class="pf-label">profile</span><span class="pf-value social-posts-as">' + escapeHtml(postsAsText(payload).replace(/^Posts as /, "Updates ")) + '</span></div>'];
+  var rows = ['<div><span class="pf-label">profile</span><span class="pf-value social-posts-as" data-i18n-yes>' + escapeHtml(postsAsText(payload).replace(/^Posts as /, "Updates ")) + '</span></div>'];
   if (typeof payload.display_name === "string") rows.push('<div><span class="pf-label">display name</span></div><pre class="exec-block">' + escapeHtml(payload.display_name) + '</pre>');
   if (typeof payload.description === "string") rows.push('<div><span class="pf-label">description</span></div>' + descriptionBlock(payload.description, ""));
-  rows.push('<div><span class="pf-label">unchanged</span><span class="pf-value">picture, banner and everything else on the profile</span></div>');
+  rows.push('<div><span class="pf-label">unchanged</span><span class="pf-value" data-i18n-yes>picture, banner and everything else on the profile</span></div>');
   return '<div class="payload-fields">' + rows.join("") + '</div>';
 }
 
@@ -928,7 +931,7 @@ function renderProposals() {
 
         var linksHtml = links.length
           ? '<ul>' + links.map(function (l) { return '<li>' + escapeHtml(l) + '</li>'; }).join('') + '</ul>'
-          : '<span class="pf-value">none</span>';
+          : '<span class="pf-value" data-i18n-yes>none</span>';
 
         fieldsHtml =
           '<div class="payload-fields">' +

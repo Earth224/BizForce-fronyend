@@ -3,6 +3,7 @@
 <head>
 <script src="/scripts/bf-theme.js"></script>
 <script src="/scripts/bf-session.js"></script>
+<script src="/scripts/i18n.js" data-page="inbox"></script><!-- LANG 2026-12-26: the app in the member's language. BEFORE: no such script -->
 <script src="/scripts/bf-offline.js"></script>
   <meta charset="UTF-8"/>
   <meta name="robots" content="noindex"/>
@@ -347,8 +348,8 @@ function renderConversations() {
   body.innerHTML = '<ul class="list">' + state.conversations.map(function (c) {
     var p = c.person || {};
     return '<li><button type="button" class="item' + (c.unread ? " unread" : "") + (state.openId === c.other_id ? " active" : "") + '" data-open="' + escapeHtml(c.other_id) + '">' +
-      avatarHtml(p) + '<span class="item-info"><span class="item-title">' + escapeHtml(p.name) + '</span>' +
-      '<span class="item-sub">' + (c.last_from_me ? "You: " : "") + escapeHtml(c.last_message) + '</span></span>' +
+      avatarHtml(p) + '<span class="item-info"><span class="item-title" translate="no">' + escapeHtml(p.name) + '</span>' +   // LANG 2026-12-26: a member's words are never translated. BEFORE: no mark
+      '<span class="item-sub" translate="no">' + (c.last_from_me ? "You: " : "") + escapeHtml(c.last_message) + '</span></span>' +
       (c.unread ? '<span class="dot" aria-label="' + c.unread + ' unread">' + c.unread + '</span>' : '<span class="item-time">' + escapeHtml(when(c.last_at)) + '</span>') +
       '</button></li>';
   }).join("") + '</ul>' + (state.nextBefore ? '<div class="row" style="justify-content:center;padding:8px"><button type="button" class="btn" id="moreConversations">Older conversations</button></div>' : "");
@@ -532,7 +533,7 @@ function renderApprovals() {
   if (!state.approvals.length) { body.innerHTML = '<p class="empty">Nothing is waiting for your approval.</p>'; return; }
   body.innerHTML = '<ul class="list">' + state.approvals.map(function (p) {
     return '<li><button type="button" class="item' + (state.openId === p.id ? " active" : "") + '" data-open="' + escapeHtml(p.id) + '">' +
-      '<span class="item-info"><span class="item-title">' + escapeHtml(p.title) + '</span><span class="item-sub">' + escapeHtml(agentName(p.agent_type)) + '</span></span>' +
+      '<span class="item-info"><span class="item-title" translate="no">' + escapeHtml(p.title) + '</span><span class="item-sub">' + escapeHtml(agentName(p.agent_type)) + '</span></span>' +
       '<span class="item-time">' + escapeHtml(when(p.created_at)) + '</span></button></li>';
   }).join("") + '</ul>';
 }
