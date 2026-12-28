@@ -106,14 +106,15 @@
     "garage-sale": ".listing-title,.listing-title a,.listing-seller a,.listing-description", routines: ".listing-title", "saved-prompts": ".listing-title,.result-head,.result-prompt,.result-body",
     run: ".rv-pre", artists: ".art-name,.art-tagline", blogindex: ".card-title,.card-excerpt", blogpost: ".post-title,.post-body", crm: ".crm-name,.crm-sub,.crm-contact,.crm-act-note",
     bizdoc: ".doc-thumb-title,.doc-title,#detailModalTitle,.ebook-tile-title,#editorCanvas,.editor-body,.cover-text-layer,.wrap-thumb-text", dashboard: "#bizName,#businessProfileSummaryName,#businessProfileSummaryIndustry,.orbit-portal-name",
-    inventory: ".iv-name,.iv-sku", prospecting: ".ps-name,.ps-sub,.ps-contact", proposals: ".proposal-title,.proposal-reasoning,.pf-value", id: ".idp-ini,.idp-who b,.idp-who span", mailbox: ".mb-text,.mb-reply", order: ".o-text,.o-photo b",
+    inventory: ".iv-name,.iv-sku,.iv-unit", prospecting: ".ps-name,.ps-sub,.ps-contact", proposals: ".proposal-title,.proposal-reasoning,.pf-value", id: ".idp-ini,.idp-who b,.idp-who span", mailbox: ".mb-text,.mb-reply", order: ".o-text,.o-photo b",
     receipts: ".txn-title", moderation: ".text-block,.md-text,.vs-who,.md-card b,.lv-sub", "safety-log": ".u b,.ex em,.sl-draft", synastry: ".record-title,.syn-subject,.candidate-btn span", "agents-content": ".cl-item-meta,.cl-item-body,.cl-drawer-body",
     "agents-lead-radar": ".lr-text,.lr-is,.lr-quote,.lr-draft,.lr-gft,.lr-gfd", "agents-sales": ".sales-lead-handle,.sales-lead-text,.sales-pipeline-item-handle,.sales-pipeline-item-preview", "agents-sms": ".sms-msg-item-text,.sms-msg-camp-name", "agents-seo": ".seo-opt-report-body",
     mychart: ".mc-oracle-reply:not(.mc-oracle-reply-error):not(.mc-oracle-reply-loading)", "executive-agent": ".report-item-body,.deck-drawer-body", support: "#supportName,#supportBio,.sup-name,.sup-bio" };
   // the app's own words that stand inside one of those: the Oracle's loading lines and greeting, the Host tag, what a reply's heading says
   var APPS = ".oracle-thinking,#greetingMsg,.bflv-htag,.tmx-guide-note,#tmx-guide-answer a,.tmx-guide-show,.orbit-portal-title,.pf-none,[data-i18n-yes]";
   // what such an element says while there is nothing in it yet: only these words, only there
-  var EMPTY = { "No track loaded": ".bbx-ticker-text,.bfm-title a", "Add a bio in edit mode.": "#bioView", "No file chosen": "#bgImgName,#stillImgName,#pitchVidName", "No SKU": ".iv-sku", "(none)": ".pf-value", "YOUR COMPANY": "#pCompany", "Your Name": "#pName,.pf-display-name", "(open)": ".orbit-portal-name", "your connected TikTok account": ".tt-account", "Job Title": "#pTitle" };
+  // LANGF 2026-12-27: an item's unit is the member's own word (box, kg), and "unit" is the app's when none was given. BEFORE: "unit" stayed English, and a member's unit could be looked up.
+  var EMPTY = { "No track loaded": ".bbx-ticker-text,.bfm-title a", "Add a bio in edit mode.": "#bioView", "No file chosen": "#bgImgName,#stillImgName,#pitchVidName", "No SKU": ".iv-sku", "unit": ".iv-unit", "(none)": ".pf-value", "YOUR COMPANY": "#pCompany", "Your Name": "#pName,.pf-display-name", "(open)": ".orbit-portal-name", "your connected TikTok account": ".tt-account", "Job Title": "#pTitle" };
   var OFF = '[translate="no"],[data-i18n-skip],script,style,noscript,textarea,[contenteditable=""],[contenteditable="true"],' + MEMBER.all + (has(MEMBER, page) ? "," + MEMBER[page] : "");
   function off(el) {
     var s = el && el.closest(OFF); if (!s) return !el; var y = el.closest(APPS); if (y && s.contains(y)) return false;

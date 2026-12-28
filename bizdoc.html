@@ -870,7 +870,7 @@
 <div class="modal-overlay" id="detailModal">
   <div class="modal modal-wide">
     <div class="modal-header">
-      <h2 class="modal-title" id="detailModalTitle">Document</h2>
+      <h2 class="modal-title" id="detailModalTitle" data-i18n-yes>Document</h2>
       <button class="modal-close" onclick="closeDetailModal()">✕</button>
     </div>
     <div id="detailModalBody"></div>
@@ -2200,6 +2200,7 @@ function renderDetailModal(doc, signatures) {
     ? '<button class="btn-submit" onclick="openPrintView(\'' + doc.id + '\')">View / Print Official Document</button>'
     : '<button class="btn-submit" onclick="openSignModal()">Sign Document</button>';
 
+  document.getElementById("detailModalTitle").removeAttribute("data-i18n-yes");   // LANGF 2026-12-27: from here it holds the member's own title; until then "Document" is the app's word. BEFORE: never translated
   document.getElementById("detailModalTitle").textContent = doc.title;
   document.getElementById("detailModalBody").innerHTML =
     '<div class="detail-row"><span class="detail-label">Template</span><span class="detail-value">' + escapeHtml(tmpl ? tmpl.name : doc.template_type) + '</span></div>' +
