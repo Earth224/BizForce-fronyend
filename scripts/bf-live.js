@@ -1750,16 +1750,13 @@
         sheet: function () { return call("GET", "/api/live/" + encodeURIComponent(st.id) + "/gift-sheet"); }, send: function (b) { return call("POST", "/api/live/" + encodeURIComponent(st.id) + "/gift-claims", b); }, onBag: function () { giftBag(st); } }) : null;
     }).catch(function () { return null; });
   }
-  /* "Any amount (support bag)": the shipped bag's own sheet, opened as the bag on the Live opens it (scripts/bf-live-bag.js), on its USD side */
+  /* "Any amount (support bag)": the shipped bag's own sheet, opened as the bag on the Live opens it (scripts/bf-live-bag.js) */
   function giftBag(st) {
     var host = st.host || {}, C = S.cm;
     var go = function (sup) {
       if (S.cm !== C || S.watching !== st) return;
-      window.BFBag.openSheet({ name: host.name || "the host", links: (sup && sup.on && sup.links) || [], acceptBizcash: true, recipientId: host.id, context: "live", refId: st.id,
-        usdClaim: C && C.flags && C.flags.usd_confirm === true ? st.id : null, bagEl: document.getElementById("bflvBagBtn"), anyNote: "Members only. It goes into the Live's chat as a gift.",
-        sendBizcash: function (amount) { return call("POST", "/api/live/" + encodeURIComponent(st.id) + "/tip", { amount: amount }); } });
-      ([["bfbgScrim", 2147483230], ["bfbgSheet", 2147483240]]).forEach(function (x) { var e = document.getElementById(x[0]); if (e) e.style.zIndex = x[1]; });   // the bag's own layer is under the Live screen; opened from here it must be seen
-      var u = document.getElementById("bfbgTabUSD"); if (u) u.click();
+      window.BFBag.openSheet({ name: host.name || "the host", links: (sup && sup.on && sup.links) || [], liveBag: true, recipientId: host.id, context: "live", refId: st.id,   // BAG 2026-12-28: real USD only, in front of the Live (scripts/bf-bag.js). BEFORE: acceptBizcash: true with sendBizcash, the layer set here, and the USD tab pressed
+        usdClaim: C && C.flags && C.flags.usd_confirm === true ? st.id : null, bagEl: document.getElementById("bflvBagBtn") });
     };
     call("GET", "/api/support/of/" + encodeURIComponent(host.id)).then(function (r) { go(r.ok ? r.body : null); }, function () { go(null); });
   }
@@ -3207,7 +3204,7 @@
     bagJs().then(function (L) {
       if (!S.bagOn || !S.cm) return;
       L.mount({ root: S.root, role: C.host ? "host" : "viewer", streamId: C.id, angle: S.bagAngle, host: { id: host.id, name: host.name },
-        tip: function (amount) { return call("POST", "/api/live/" + encodeURIComponent(C.id) + "/tip", { amount: amount }); },
+        /* BAG 2026-12-28: the bag takes real USD only. BEFORE: + tip(amount), the Live's tip route */
         usdConfirm: function () { return !!(S.cm && S.cm.flags && S.cm.flags.usd_confirm === true); },   // SNH 2026-12-25: BEFORE: not passed
         onHostTap: pinSheet });
     }).catch(function () { /* the Live goes on without it */ });

@@ -76,7 +76,7 @@
   <p class="gp-line" id="line" role="status">Loading...</p>
   <main id="view" hidden>
     <div class="fz"><div class="lb">USD CONFIRMED (GIFTS AND BAG)</div><div class="row"><div><b class="us" id="uD"></b><span>Today</span></div><div><b class="us" id="uW"></b><span>This week</span></div><div><b class="us" id="uA"></b><span>All time</span></div></div>
-      <div class="lb">BIZCASH TIPS</div><div class="row"><div><b class="gd" id="tD"></b><span>Today</span></div><div><b class="gd" id="tW"></b><span>This week</span></div><div><b class="gd" id="tA"></b><span>All time</span></div></div></div>
+      <!-- BAG 2026-12-28: + the earlier bag gifts said. BEFORE: BIZCASH TIPS --><div class="lb">BIZCASH TIPS <span style="text-transform:uppercase">(including earlier bag gifts)</span></div><div class="row"><div><b class="gd" id="tD"></b><span>Today</span></div><div><b class="gd" id="tW"></b><span>This week</span></div><div><b class="gd" id="tA"></b><span>All time</span></div></div></div>
     <section aria-labelledby="waitH"><div class="sh2" id="waitH"><i aria-hidden="true"></i><span>Waiting to confirm</span></div><div id="wList" aria-live="polite"></div></section>
     <div class="seg3" id="seg" role="group" aria-label="Show your gifts by"><button type="button" aria-pressed="true" data-v="days">By day</button><button type="button" aria-pressed="false" data-v="streams">By stream</button><button type="button" aria-pressed="false" data-v="senders">By sender</button></div>
     <div id="hList"></div>
@@ -127,7 +127,7 @@
     if (view === "senders") o = list.map(function (g, i) {
       var pic = /^https:\/\//.test(g.avatar_url || "") ? '<img src="' + esc(g.avatar_url) + '" alt="" referrerpolicy="no-referrer">' : esc(String(g.name || "A").charAt(0).toUpperCase());
       return row("p" + i, '<span class="av" aria-hidden="true" translate="no">' + pic + "</span>", g.name, true, i === 0 ? "Top supporter" : "#" + (i + 1) + " supporter", g,
-        '<div><span>Gifts on Live</span><b class="us">' + esc(g.gifts) + '</b></div><div><span>Support bag and profile</span><b class="us">' + esc(g.bag) + '</b></div><div><span>BizCash tips</span><b class="gd">' + num(g.bizcash) + " BC</b></div>" +
+        '<div><span>Gifts on Live</span><b class="us">' + esc(g.gifts) + '</b></div><div><span>Support bag and profile</span><b class="us">' + esc(g.bag) + '</b></div><div><span>BizCash tips <span>(including earlier bag gifts)</span></span><b class="gd">' + num(g.bizcash) + " BC</b></div>" +
         (g.user_id ? "<div><span>Message " + esc(g.name) + '</span><a href="/inbox.html?with=' + esc(encodeURIComponent(g.user_id)) + '">Open Inbox</a></div>' : ""));
     }).join("");
     $("hList").innerHTML = o || '<div class="empty">No gifts or tips yet. They show here once you confirm them.</div>';

@@ -3,8 +3,9 @@
 
    A paid host turns it on in the Pin product sheet's "On screen" part ("Show my donation bag"); the server picks the bag's angle
    once for that Live, so everyone sees the same bag. scripts/bf-live.js calls:
-     BFLiveBag.mount({ root, role: "host" | "viewer", streamId, angle, host: { id, name }, tip(amount) -> Promise<{ ok, body }>,
+     BFLiveBag.mount({ root, role: "host" | "viewer", streamId, angle, host: { id, name }, usdConfirm(),
                        onHostTap })      shows the bag (BFBag.bag) in its own layer over the Live
+                                         BAG 2026-12-28: the bag takes real USD only. BEFORE: + tip(amount), BizCash from the bag
      BFLiveBag.unmount()                 takes it away (the host turned it off, the Live ended, the screen closed)
      BFLiveBag.gift(kind)                a gift landed: the bag celebrates (bounce, chroma, mist surge, aura, motes, sound)
    Where it sits: the host's starts just above Share; a viewer's at the top of the right-hand column, above the profile photo.
@@ -94,10 +95,9 @@
     var G = window.BFBag; if (!G) return;
     var hid = o.host && o.host.id;
     var go = function (sup) {
-      G.openSheet({ name: (o.host && o.host.name) || "the host", links: (sup && sup.on && sup.links) || [], acceptBizcash: true, recipientId: hid, context: "live", refId: o.streamId,
+      G.openSheet({ name: (o.host && o.host.name) || "the host", links: (sup && sup.on && sup.links) || [], liveBag: true, recipientId: hid, context: "live", refId: o.streamId,   // BAG 2026-12-28: real USD only, in front of the Live. BEFORE: acceptBizcash: true, anyNote, and sendBizcash through the Live's tip route
         usdClaim: o.usdConfirm && o.usdConfirm() ? o.streamId : null,   // SNH 2026-12-25: BEFORE: not passed
-        bagEl: M && M.bag, anyNote: "Members only. It goes into the Live's chat as a gift.",
-        sendBizcash: function (amount) { return o.tip(amount); } });
+        bagEl: M && M.bag });
     };
     if (!/^[0-9a-f-]{36}$/i.test(String(hid || ""))) { go(null); return; }
     fetch(((typeof window.API_URL === "string" && window.API_URL) || "https://dynamic-prosperity-production-5382.up.railway.app") + "/api/support/of/" + encodeURIComponent(hid))

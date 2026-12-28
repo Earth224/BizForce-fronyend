@@ -248,19 +248,22 @@
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>', CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
   /* o: { name, links, acceptBizcash, usdOnly, amounts, anyNote, sendBizcash(amount) -> Promise<{ok, body}>, recipientId, context,
-          refId, doneLabel, onGift(kind, amount), bagEl } */
+          refId, doneLabel, onGift(kind, amount), bagEl, liveBag }
+     BAG 2026-12-28: liveBag: the support bag on a Live: real USD only (no BizCash, no switch), Card or Apple Pay greyed until Stripe is
+     connected, a line instead of rows when the host has no wallet, and the sheet in front of the Live. BEFORE: no such option. */
   function openSheet(o) {
     css();
     closeSheet(true);
     o = o || {};
     sheetOpts = o;
     var name = o.name || "this member", links = (o.links || []).filter(function (l) { return l && (l.url ? /^https:\/\//.test(l.url) : l.provider === "zelle"); });
-    var canBC = !o.usdOnly && o.acceptBizcash !== false && typeof o.sendBizcash === "function", canUSD = links.length > 0;
-    if (!canBC && !canUSD) return null;
+    var canBC = !o.usdOnly && !o.liveBag /* BAG 2026-12-28: BEFORE: without liveBag */ && o.acceptBizcash !== false && typeof o.sendBizcash === "function", canUSD = links.length > 0;
+    if (!canBC && !canUSD && !o.liveBag) return null;   // BAG 2026-12-28: BEFORE: without liveBag
     var amounts = o.amounts || [5, 10, 25, 50], amt = amounts[1] || amounts[0], tab = canBC ? "bc" : "usd", lastProvider = null, signedIn = !!token();
     sheetFrom = document.activeElement;
     scrim = document.createElement("div"); scrim.className = "bfbg-scrim"; scrim.id = "bfbgScrim";
     sheet = document.createElement("div"); sheet.className = "bfbg-sheet"; sheet.id = "bfbgSheet";
+    if (o.liveBag) { scrim.style.zIndex = "2147483230"; sheet.style.zIndex = "2147483240"; }   // BAG 2026-12-28: in front of the Live screen (2147483200). BEFORE: the sheet's own layer, behind it
     sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", "Support " + name);
     var head = '<div class="bfbg-grab" aria-hidden="true"></div><div class="bfbg-shh"><b>Support ' + esc(name) + (o.usdOnly ? '<span class="bfbg-tag">USD</span>' : "") + '</b><button type="button" class="bfbg-x" id="bfbgX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
     var usdLine = o.usdOnly ? '<p class="bfbg-note" style="margin:0 0 12px">Send real money straight to ' + esc(name) + ". To tip BizCash on this post, use the coin.</p>" : "";
@@ -278,8 +281,10 @@
       }
       return '<a class="bfbg-pay" data-prov="' + esc(l.provider) + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer"><span>' + payIcon(l.provider) + esc(look[3] || l.label) + (l.provider === "stripe" ? "<small>Stripe</small>" : "") + "</span>" + ARROW + "</a>";
     }).join("") +
+      (o.liveBag && !links.some(function (l) { return l.provider === "stripe"; }) ? '<button type="button" class="bfbg-pay" id="bfbgCard" disabled style="opacity:.45;cursor:default"><span>' + payIcon("stripe") + '<span>Card or Apple Pay</span><small>once Stripe is connected</small></span>' + ARROW + "</button>" : "") +   // BAG 2026-12-28: BEFORE: no such row
       (signedIn ? '<div class="bfbg-ask" id="bfbgAsk" hidden><b>Did you send it?</b><p class="bfbg-note" style="margin:2px 0 8px">Tell ' + esc(name) + ' so they know it is coming.</p><div class="bfbg-row"><input class="bfbg-fld" id="bfbgUsdAmt" inputmode="decimal" autocomplete="off" placeholder="$ amount" aria-label="Amount in US dollars" style="flex:1"><button type="button" class="bfbg-gold" id="bfbgISent" style="width:118px;margin:0">I sent it</button></div><p class="bfbg-msg" id="bfbgAskMsg" role="status"></p></div>' : "") +
-      '<p class="bfbg-note">Opens the provider. The payment goes straight to ' + esc(name) + "; BizForce never holds it.</p></div>" : "";
+      '<p class="bfbg-note">Opens the provider. The payment goes straight to ' + esc(name) + "; BizForce never holds it.</p></div>" :
+      o.liveBag ? '<div id="bfbgUSD" role="tabpanel"><p class="bfbg-note" id="bfbgNone">' + esc(name) + " hasn't set up USD support yet</p></div>" : "";   // BAG 2026-12-28: BEFORE: nothing
     sheet.innerHTML = head + '<div id="bfbgGive">' + usdLine + tabs + bc + usd + "</div>" +
       '<div id="bfbgThx" class="bfbg-done" hidden><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#22D3EE" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12l3.5 3.5L17 9"/></svg><b id="bfbgThxT">Sent. Thank you.</b><p class="bfbg-note" id="bfbgThxS"></p><button type="button" class="bfbg-save" id="bfbgThxDone">' + esc(o.doneLabel || "Done") + "</button></div>";
     document.body.appendChild(scrim); document.body.appendChild(sheet);
