@@ -1052,9 +1052,19 @@
       if (mq && mq.addEventListener) mq.addEventListener("change", again);
       else if (mq && mq.addListener) mq.addListener(again);
     } catch (e) { /* no media queries: nothing to follow */ }
+    backJs(win, doc);
     var later = function () { refresh(win, doc, false); };
     if (doc.readyState === "loading" && doc.addEventListener) doc.addEventListener("DOMContentLoaded", later);
     else later();
+  }
+
+  /* FIX1 2026-12-28: the phone's Back closes the sheet, menu or panel that is open (scripts/bf-back.js), on every page this file is on.
+     Not in a frame. BEFORE: not loaded; Back left the page with the sheet open. */
+  function backJs(win, doc) {
+    try {
+      if (win.top !== win || !win.history || !doc.head || !doc.createElement) return;
+      var s = doc.createElement("script"); s.src = "/scripts/bf-back.js"; s.async = true; doc.head.appendChild(s);
+    } catch (e) { /* Back works as the browser has it */ }
   }
 
   /* POL 2026-12-25: THE LOADING SCREEN (scripts/bf-opening.js). BEFORE: none. Once per app open, not on every page change: the first

@@ -234,10 +234,11 @@
     "body.pf-inline .pfs-banner-edit{display:none}",
     ".pfs-idchip{display:flex;justify-content:center;margin-top:8px}",
     ".pfs-idchip[hidden]{display:none}",
-    // POL 2026-12-25: Side as spec-22 draws it: a 170 px top with no fade, the photo 128 px at the right over its bottom edge, no name in the top row,
+    // POL 2026-12-25: Side as spec-22 draws it: a 170 px top, the photo 128 px at the right over its bottom edge, no name in the top row,
     // the name 30 px at the left under the top, the counts from the left. BEFORE: the photo 116 px inside the 158 px faded banner, the name 19 px beside it and centred above it too, the counts spread
+    // FIX1 2026-12-28: the banner fades into the page in Side too, as in every layout; its height and the photo's place are as they were. BEFORE: -webkit-mask-image:none;mask-image:none (POL)
     "html[data-pd-layout=side] .pfs-title{visibility:hidden}",
-    "html[data-pd-layout=side] .pfs-banner{height:calc(170px + env(safe-area-inset-top, 0px));-webkit-mask-image:none;mask-image:none}",
+    "html[data-pd-layout=side] .pfs-banner{height:calc(170px + env(safe-area-inset-top, 0px))}",
     "html[data-pd-layout=side] .pfs-pic{justify-content:space-between;align-items:flex-end;gap:12px;margin-top:56px;padding:0 16px}",
     "html[data-pd-layout=side] .pfs-av{flex:none;align-self:flex-start;margin-bottom:26px;width:128px;height:128px}",
     "html[data-pd-layout=side] .pfs-stats{gap:22px;margin-top:16px}",

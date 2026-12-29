@@ -4511,6 +4511,8 @@
       if (!card) return;
 
       var birthDate = numerologyData && numerologyData.birth_date;
+      /* FIX1 2026-12-28: when the birth date arrives before the calendar engine has run, the card is drawn as soon as it has. BEFORE: it stayed hidden until something redrew the chart */
+      if (birthDate && typeof window.mayanFromJdn !== "function") document.addEventListener("bf-calendar-ready", renderTzolkinCard, { once: true });
       if (!birthDate || typeof window.mayanFromJdn !== "function" || typeof window.gregorianToJDN !== "function") {
         card.style.display = "none";
         mcTzolkinData = null;
@@ -7098,6 +7100,7 @@
     // fire, which is always after this whole script has finished).
     window.mayanFromJdn = mayanFromJdn;
     window.gregorianToJDN = gregorianToJDN;
+  document.dispatchEvent(new Event("bf-calendar-ready"));   // FIX1 2026-12-28: for renderTzolkinCard. BEFORE: none
   }());
   </script>
 

@@ -709,6 +709,9 @@
     "  font-family: inherit;",
     "  transition: color 0.15s;",
     "}",
+    /* FIX1 2026-12-28: the X answers a 44 px tap on every screen; it is drawn as it was. BEFORE: 22 x 16 on an iPad and a desktop */
+    "#tmx-chat-close { position: relative; }",
+    "#tmx-chat-close::before { content: ''; position: absolute; inset: -14px -16px -14px -6px; }",
     "#tmx-chat-close:hover { color: rgba(200,180,255,0.9); }",
     /* the chat box moves by its header above 860px; at 860px and below it keeps its corner */
     "#tmx-chat-reset {",

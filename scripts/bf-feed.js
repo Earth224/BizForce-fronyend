@@ -132,6 +132,13 @@
     ".bfp-video.is-link{aspect-ratio:16/9}",
     ".bfp-video.is-tiktok{aspect-ratio:9/16;max-height:70vh;width:auto;margin:0 auto}",
     ".bfp-video.is-link iframe,.bfp-video.is-link .bfp-vthumb{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}",
+    /* FIX1 2026-12-28: the YouTube player sized to its video box, nothing of YouTube's hidden. BEFORE: the player filled the screen and its title
+       and logo ran under the app's controls. On a card the sound button and the tag have a strip of their own above the 16:9 player
+       (BEFORE: over its title). It is never under 200 x 200, YouTube's smallest, and takes its own taps, so all its controls work. */
+    ".bfp-video.is-link.is-yt{aspect-ratio:auto;padding-top:52px}",
+    ".bfp-video.is-link.is-yt .bfp-vthumb{position:relative;inset:auto;height:auto;min-height:200px;aspect-ratio:16/9}",
+    ".bfp-video.is-link.is-yt iframe{top:52px;bottom:0;height:calc(100% - 52px);min-height:200px}",
+    ".bfp-video.is-yt .bfp-mute{top:4px}.bfp-video.is-yt .bfp-vtag{top:16px}",
     ".bfp-vthumb{background:linear-gradient(170deg,#3a2020 0%,#1a1014 45%,#05070f 100%)}",
     ".bfp-mute{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:#fff;cursor:pointer}",
     ".bfp-mute span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;background:rgba(0,0,0,.5)}",
@@ -237,8 +244,13 @@
     ".bfp-feed.is-full .bfp-video{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;width:auto;max-height:none;margin:0}",
     ".bfp-feed.is-full .bfp-video video{width:100%;height:100%;max-height:none;object-fit:cover}",
     ".bfp-feed.is-full .bfp-video.is-link iframe{pointer-events:none}",
+    /* FIX1 2026-12-28: full screen, YouTube's player sits in the clear: left of the right-hand buttons (their 80 px column), midway between
+       the sound button and the name (--yt-foot, measured by ytFit), 16:9 and at least 200 px tall. BEFORE: the whole screen */
+    ".bfp-feed.is-full .bfp-video.is-link.is-yt{padding-top:0;--yt-h:max(200px, calc((100vw - 80px) * .5625));--yt-t:calc(174px + env(safe-area-inset-top, 0px))}",
+    ".bfp-feed.is-full .bfp-video.is-link.is-yt iframe,.bfp-feed.is-full .bfp-video.is-link.is-yt .bfp-vthumb{position:absolute;left:0;right:auto;bottom:auto;width:calc(100% - 80px);height:var(--yt-h);min-height:200px;aspect-ratio:auto;top:max(var(--yt-t), calc((100% + var(--yt-t) - var(--yt-foot, 200px) - var(--yt-h)) / 2));pointer-events:auto}",
     ".bfp-feed.is-full .bfp-mute{left:12px;top:calc(122px + env(safe-area-inset-top, 0px))}",
     ".bfp-feed.is-full .bfp-vtag{left:62px;top:calc(133px + env(safe-area-inset-top, 0px))}",
+    ".bfp-feed.is-full .bfp-video.is-yt .bfp-mute{top:calc(122px + env(safe-area-inset-top, 0px))}.bfp-feed.is-full .bfp-video.is-yt .bfp-vtag{top:calc(133px + env(safe-area-inset-top, 0px))}",
     ".bfp-feed.is-full .bfp-vgone{position:absolute;inset:0;border-radius:0;padding:80px 84px 140px 22px}",
     /* NAMED (Nov 20 2026, FX1): the approved design (backend scripts/designSpec.js FEED.META and FEED.RAIL). The bottom-left
        block: 14 px from the left, its right edge 80 px from the screen's, its bottom 16 px above the bar, 8 px gaps: the
@@ -608,14 +620,10 @@
     ".bfau-sales.is-24 svg{width:11px;height:11px}",
     ".bfau-sales.is-36{width:36px;height:36px;box-shadow:0 0 12px rgba(0,229,255,.18),0 0 18px rgba(168,85,247,.12)}",
     ".bfau-sales.is-36 svg{width:17px;height:17px}",
-    /* SL 2026-12-26: SIGNAL LIFT on your own published posts (the approved spec-23): the gear, the Reach pill with its ring, the Reach sheet (on the
-       shared sheet, BFFeed.cosSheet) and the toasts. The lift gradient is the design's own three colours. No font added. BEFORE none. */
-    ".bfsl-gear{position:absolute;top:14px;right:62px;z-index:3;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;box-sizing:border-box;text-decoration:none;-webkit-tap-highlight-color:transparent}",
-    ".bfsl-gear::before{content:\"\";position:absolute;inset:-3px}",
-    ".bfsl-gear svg{width:20px;height:20px}",
-    ".bfp-feed:not(.is-full) .bfp-post.has-lift .bfp-who{padding-right:48px}",
-    ".bfp-feed.is-full .bfsl-gear{top:calc(122px + env(safe-area-inset-top, 0px));right:12px}",
-    "@media (max-height:760px){.bfp-feed.is-full .bfsl-gear{right:80px}}",
+    /* SL 2026-12-26: SIGNAL LIFT on your own published posts (the approved spec-23): the Reach pill with its ring, the Reach sheet (on the
+       shared sheet, BFFeed.cosSheet) and the toasts. The lift gradient is the design's own three colours. No font added. BEFORE none.
+       FIX1 2026-12-28: no gear on a post, on phone or desktop (the owner: the standard, basic layout); Signal Lift is reached from Reach's sheet and
+       Settings, and nothing else moved. BEFORE: .bfsl-gear, a 40 px round link at the top right of your own post (SL). */
     ".bfsl-reach{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;height:38px;min-height:38px;margin:0;padding:0 14px 0 6px;border-radius:19px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);color:#F2F4FA;font-family:inherit;font-weight:800;font-size:13px;line-height:1;position:relative;text-shadow:none;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}",
     ".bfp-info>.bfsl-reach:not(:first-child){margin-top:10px}",
     ".bfp-feed.is-full .bfp-info>.bfsl-reach{margin-top:0}",
@@ -623,7 +631,7 @@
     ".bfsl-reach svg{width:28px;height:28px}",
     ".bfsl-reach.is-lifted{background:linear-gradient(#0b0d1a,#0b0d1a) padding-box,linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF) border-box;border:1.5px solid transparent}",
     ".bfsl-tag{font-weight:800;font-size:10.5px;letter-spacing:.12em;padding:2px 7px;border-radius:8px;background:linear-gradient(90deg,#22D3EE,#7C5CFF);color:#05070F;margin-left:4px}",
-    ".bfsl-gear:focus-visible,.bfsl-reach:focus-visible,.bfsl-go:focus-visible{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
+    ".bfsl-reach:focus-visible,.bfsl-go:focus-visible{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}",
     ".bfsl-go{display:inline-flex;align-items:center;margin-top:10px;height:36px;min-height:36px;padding:0 14px;border-radius:18px;border:0;background:linear-gradient(90deg,#22D3EE,#4F7BFF,#7C5CFF);color:#05070F;font-family:inherit;font-weight:800;font-size:13px;text-decoration:none;position:relative}",
     ".bfsl-go::before{content:\"\";position:absolute;inset:-4px}",
     ".bfsl-toast{position:fixed;left:12px;right:12px;top:calc(104px + env(safe-area-inset-top, 0px));z-index:2147483260;max-width:420px;margin:0 auto;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:rgba(10,12,24,.96);border:1px solid rgba(255,255,255,.14);color:#F2F4FA;font-family:inherit;font-size:13.5px;line-height:1.5;text-align:left;transform:translateY(-16px);opacity:0;transition:.25s}",
@@ -705,7 +713,8 @@
     var canFollow = !!me && !p.mine && !p.following && a.id !== me;
     // PIFX 2026-12-21 (spec-09): a slot above the photo for the member's donation bag (bagSlots fills it when their support is on;
     // it sits outside the rail's flow, so nothing in the rail moves). BEFORE: none
-    var slot = /^[0-9a-f-]{36}$/i.test(String(a.id || "")) && a.id !== me ? '<span class="bfp-bagslot" data-bag-for="' + esc(a.id) + '" data-bag-post="' + esc(p.id) + '" data-bag-name="' + esc(a.name || "this member") + '"></span>' : "";
+    // FIX1 2026-12-28: your own posts too, in the same spot (data-bag-own): your tap opens your Gifts page. BEFORE: && a.id !== me, so you never saw your own bag
+    var slot = /^[0-9a-f-]{36}$/i.test(String(a.id || "")) ? '<span class="bfp-bagslot"' + (p.mine === true || (me && a.id === me) ? ' data-bag-own="1"' : "") + ' data-bag-for="' + esc(a.id) + '" data-bag-post="' + esc(p.id) + '" data-bag-name="' + esc(a.name || "this member") + '"></span>' : "";
     if (slot) setTimeout(bagSlots, 0);
     return '<span class="bfp-rail-av">' + slot + '<a class="bfp-rail-pic" href="' + esc(safeUrl(a.link) || "#") + '" aria-label="' + esc(a.name || "A member") + '\'s profile">' + pic + '</a>' +
       (canFollow ? '<button type="button" class="bfp-badge" data-follow="' + esc(a.id) + '" aria-label="Follow ' + esc(a.name || "this member") + '"><span class="bfp-badge-dot">' + svg(ICON.plus, 14) + '</span></button>' : "") +
@@ -730,8 +739,9 @@
       bagSupport[id].then(function (d) {
         if (!d || !d.on || !(d.links || []).length || !slot.isConnected) return;
         bagJs().then(function (B) {
-          var name = slot.getAttribute("data-bag-name"), b = B.bag({ size: 46, label: "Support " + name + " with real money" });
+          var name = slot.getAttribute("data-bag-name"), own = slot.hasAttribute("data-bag-own"), b = B.bag({ size: 46, label: own ? "Your support bag. Open your Gifts." : "Support " + name + " with real money" });
           b.addEventListener("click", function () {
+            if (own) { location.href = "/gifts.html"; return; }   // FIX1 2026-12-28: BEFORE: none
             B.openSheet({ usdOnly: true, name: name, links: d.links, recipientId: id, context: "post", refId: slot.getAttribute("data-bag-post"), bagEl: b });
           });
           slot.appendChild(b);
@@ -949,7 +959,7 @@
         mute + '<span class="bfp-vprog" aria-hidden="true"><i></i></span></div>';
     }
     var yt = v.provider === "youtube", name = yt ? "YouTube" : "TikTok";
-    return '<div class="bfp-video is-link' + (yt ? "" : " is-tiktok") + '" data-video="link" data-provider="' + (yt ? "youtube" : "tiktok") + '" data-embed="' + esc(safeUrl(v.embed_url)) + '">' +
+    return '<div class="bfp-video is-link' + (yt ? " is-yt" : " is-tiktok") + '" data-video="link" data-provider="' + (yt ? "youtube" : "tiktok") + '" data-embed="' + esc(safeUrl(v.embed_url)) + '">' +
       (safeUrl(v.thumb_url) ? '<img class="bfp-vthumb" src="' + esc(v.thumb_url) + '" alt="' + esc(v.title || name + " video") + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="bfp-vthumb" aria-hidden="true"></span>') +
       mute + '<span class="bfp-vtag' + (yt ? "" : " is-tiktok") + '">' + name + '</span></div>';
   }
@@ -973,6 +983,20 @@
     if (vid) vid.muted = !video.sound;
     var fr = box.querySelector("iframe");
     if (fr) tell(fr, box.getAttribute("data-provider"), video.sound ? "unmute" : "mute");
+  }
+  /* FIX1 2026-12-28: how far up the name and the caption reach, so the player stands clear of them (also when the caption opens). BEFORE: none */
+  function ytFit(box) {
+    var post = box.closest && box.closest(".bfp-post"), b = box.getBoundingClientRect();
+    if (!post || !b.height) return;
+    var top = b.bottom;
+    Array.prototype.forEach.call(post.querySelectorAll(".bfp-who,.bfp-info"), function (e) { var r = e.getBoundingClientRect(); if (r.height && r.bottom > b.top) top = Math.min(top, r.top); });
+    box.style.setProperty("--yt-foot", Math.max(0, Math.round(b.bottom - top + 8)) + "px");
+  }
+  function ytWatch(box) {
+    var post = box.closest(".bfp-post");
+    if (!post || !window.ResizeObserver) return;
+    var ro = new ResizeObserver(function () { ytFit(box); });
+    [box].concat(Array.prototype.slice.call(post.querySelectorAll(".bfp-who,.bfp-info"))).forEach(function (e) { ro.observe(e); });
   }
   function startVideo(box) {
     if (video.active && video.active !== box) stopVideo(video.active);
@@ -1013,6 +1037,7 @@
   }
   function watchVideo(box) {
     if (!box || !box.getAttribute("data-video")) return;
+    if (box.getAttribute("data-provider") === "youtube") ytWatch(box);   // FIX1 2026-12-28. BEFORE: none
     var vid = box.querySelector("video"), bar = box.querySelector(".bfp-vprog i");
     if (vid && bar) vid.addEventListener("timeupdate", function () { bar.style.width = (vid.duration ? Math.min(100, vid.currentTime / vid.duration * 100) : 0) + "%"; });
     function toggle(e) { e.preventDefault(); e.stopPropagation(); video.sound = !video.sound; applySound(box); if (video.active !== box) startVideo(box); }
@@ -1088,7 +1113,7 @@
     moreWire(el);   // NAMED (Dec 19 2026, LX). BEFORE none
     mountMenu(el, p);
     if (p.mine === true) auHintWatch(el);   // NAMED (Dec 11 2026, AU, board AUPost): "Tap a number to see who", once per member. BEFORE none
-    if (liftOwn(p)) liftMount(el);   // SL 2026-12-26: the gear and Reach, on your own published posts. BEFORE none
+    if (liftOwn(p)) liftMount(el);   // SL 2026-12-26: Reach, on your own published posts. BEFORE none
     if (isVideo) watchVideo(el.querySelector(".bfp-video"));   // NAMED (Nov 30 2026, CB6)
     var strip = el.querySelector(".bfp-photos");
     if (strip && (p.photos || []).length > 1) {
@@ -1100,13 +1125,13 @@
     return el;
   }
   /* ── SL 2026-12-26: SIGNAL LIFT (lib/signalLift.js, spec-23) ──
-     On your OWN published posts only: a gear that opens Signal Lift in Settings, and Reach, a pill whose ring is the post's score (100 lifts it).
+     On your OWN published posts only: Reach, a pill whose ring is the post's score (100 lifts it).
      The score is read once, when the post is on screen (GET /api/posts/:id/reach, the owner's only); a tap opens the Reach sheet with it read again.
      A lift, or a post that qualifies while Signal Lift is off, is told once by a toast, from the member's own unread notice. Nothing is kept on the
      device. BEFORE none. */
   var LIFT_HREF = "/settings.html#signal-lift", LIFT_RING = 69.1, LIFT_MS = 4200;
   var LIFT = {
-    gear: "Open Signal Lift settings", open: "Open Reach", reading: "Reading...", down: "This could not be read just now.", go: "Open Signal Lift",
+    open: "Open Reach", reading: "Reading...", down: "This could not be read just now.", go: "Open Signal Lift",
     offWhy: "Posts that cross the line can be lifted to Google, Bing and your other platforms.", offCrossed: "This post already qualifies.", offTurn: "Turn it on to take your posts beyond the app.",
     noFigures: "Search figures are not connected to BizForce yet, so none are shown.",
     names: { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", facebook: "Facebook", bluesky: "Bluesky", mastodon: "Mastodon" },
@@ -1115,9 +1140,6 @@
   };
   var liftNews = false, liftToastEl = null, liftToldOwn = {};
   function liftOwn(p) { return p.mine === true && (!p.status || p.status === "published"); }
-  function liftGear() {
-    return '<a class="bfsl-gear" href="' + LIFT_HREF + '" aria-label="' + LIFT.gear + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>';
-  }
   function liftPill() {
     return '<button type="button" class="bfsl-reach" aria-haspopup="dialog" aria-label="' + LIFT.open + '"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/>' +
       '<circle class="bfsl-ring" cx="14" cy="14" r="11" fill="none" stroke="url(#bfsl-rg)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 14 14)" stroke-dasharray="' + LIFT_RING + '" stroke-dashoffset="' + LIFT_RING + '" visibility="hidden"/></svg><span class="bfsl-word">Reach</span></button>';
@@ -1147,7 +1169,6 @@
   function liftMount(el) {
     liftDefs();
     el.classList.add("has-lift");
-    el.querySelector(".bfp-meta").insertAdjacentHTML("afterend", liftGear());
     el.querySelector(".bfp-info").insertAdjacentHTML("beforeend", liftPill());
     el.querySelector(".bfsl-reach").addEventListener("click", function (e) { e.stopPropagation(); liftSheet(el, this); });
     if (!window.IntersectionObserver || !token()) return;

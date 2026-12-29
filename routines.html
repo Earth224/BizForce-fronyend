@@ -600,6 +600,11 @@ function openBuilder(id) {
   document.getElementById("builderModal").className = "modal-overlay open";
 }
 
+/* FIX1 2026-12-28: a tap outside closes these two, as on every other page's dialogs. BEFORE: only the X */
+["builderModal", "runModal"].forEach(function (id) {
+  document.getElementById(id).addEventListener("click", function (e) { if (e.target === this) document.getElementById(id === "runModal" ? "runClose" : "builderClose").click(); });
+});
+
 function closeBuilder() {
   document.getElementById("builderModal").className = "modal-overlay";
 }

@@ -87,6 +87,10 @@
       padding-left: max(24px, env(safe-area-inset-left, 0px));
       padding-right: max(24px, env(safe-area-inset-right, 0px));
     }
+    /* FIX1 2026-12-28: the plan line is the first thing on the page, so it takes the clock's room and the header under it does not take it again.
+       With no notch nothing moves. BEFORE: the line sat 12px from the screen's top, under the phone's clock */
+    #planStatus { margin-top: calc(12px + env(safe-area-inset-top, 0px)); }
+    #planStatus + .topbar { padding-top: 14px; }
     .app-main,
     .bf-section {
       padding-left: max(24px, env(safe-area-inset-left, 0px));
@@ -1707,6 +1711,7 @@ Save Business Profile
         backdrop-filter: blur(2px);
         -webkit-backdrop-filter: blur(2px);
         z-index: 9998;
+        pointer-events: auto !important;   /* FIX1 2026-12-28: the cover takes the tap, which closes the mailbox. BEFORE: none (the theme's backdrop rule), so the page under it was tapped */
     }
 </style>
 <div id="aiMailboxPanel">
@@ -1923,6 +1928,15 @@ async function clearAiMailboxPermanently() {
     updateMailboxUnreadCount();
 }
 var aiMailboxPanel = document.getElementById("aiMailboxPanel");
+/* FIX1 2026-12-28: the mailbox is the page's own last child, in front of its cover, and a tap on the cover closes it. BEFORE: it sat inside
+   the AI Agent Tasks card, whose glass (backdrop-filter) kept it behind the cover: it opened dim and blurred, and no tap reached it. */
+if (aiMailboxPanel && aiMailboxPanel.parentNode !== document.body) document.body.appendChild(aiMailboxPanel);
+document.addEventListener("click", function (e) {
+    if ((e.target === document.body || e.target === document.documentElement) && document.body.classList.contains("ai-mailbox-open")) {
+        if (aiMailboxPanel) aiMailboxPanel.classList.remove("ai-mailbox-open");
+        document.body.classList.remove("ai-mailbox-open");
+    }
+});
 var aiMailboxResults = document.getElementById("aiMailboxResults");
 var toggleAiMailbox = document.getElementById("toggleAiMailbox");
 var clearAiMailbox = document.getElementById("clearAiMailbox");
@@ -3253,6 +3267,7 @@ if (document.readyState !== "loading") {
        keeps the safe area at the top and the sides (iPhone, viewport-fit=cover). */
     .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
       padding:calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px))}
+    #planStatus + .topbar{padding-top:10px}   /* FIX1 2026-12-28: the plan line above it has the clock's room. BEFORE: this header alone had it */
     .topbar-actions{display:contents}
     .topbar-brand{order:1;flex:1 1 auto;min-width:0;margin:0 !important}
     .topbar > .bfm-float[data-inbar]{order:2;position:relative !important;left:auto !important;top:auto !important;flex:0 0 auto}

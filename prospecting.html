@@ -137,7 +137,8 @@
     .pf-btn-primary{padding:9px 22px;border-radius:10px;background:linear-gradient(90deg,var(--pa),var(--pa2));border:none;color:#050c1a;font-size:.82rem;font-weight:900;cursor:pointer;font-family:var(--pf);transition:filter .2s}
     .pf-btn-primary:hover{filter:brightness(1.1)}
     .pf-btn-primary:disabled{opacity:.45;cursor:not-allowed}
-    .pf-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(10,14,36,.97);border:1px solid rgba(var(--pa-rgb),.35);border-radius:12px;padding:10px 22px;font-size:.85rem;font-weight:700;color:var(--pa);z-index:200;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap}
+    .pf-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(10,14,36,.97);border:1px solid rgba(var(--pa-rgb),.35);border-radius:12px;padding:10px 22px;font-size:.85rem;font-weight:700;color:var(--pa);z-index:200;opacity:0;transition:all .28s;pointer-events:none;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);white-space:normal;overflow-wrap:anywhere;text-align:center} /* FIX1 2026-12-28: a long message wraps inside its box. BEFORE: white-space:nowrap, cut off at both sides of a phone */
+    html.bf-tabbar-on .pf-toast{bottom:max(80px, calc(68px + env(safe-area-inset-bottom, 0px)))} /* clear of the bottom bar */
     .pf-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
     .pf-toast.err{color:#f87171;border-color:rgba(248,113,113,.35)}
     .pf-spinner{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid rgba(5,12,26,.25);border-top-color:#050c1a;animation:pfSpin .55s linear infinite;vertical-align:middle}

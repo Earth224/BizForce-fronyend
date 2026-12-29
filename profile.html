@@ -102,6 +102,12 @@
       position: relative; width: 100%; height: 300px; overflow: hidden;
       background: linear-gradient(135deg, #050c1e 0%, #071e38 30%, #0c2840 55%, #071828 80%, #050c1e 100%);
     }
+    /* FIX1 2026-12-28: the banner fades softly into the page at its bottom in every layout and photo setting, the same fade as on a phone
+       (scripts/bf-profile-shell.js). Blank stays the plain dark top and Minimal its thin line: neither has a picture. BEFORE: a hard edge */
+    html:not([data-pd-banner-blank=on]):not([data-pd-layout=minimal]) .pf-banner {
+      -webkit-mask-image: linear-gradient(#000 0,#000 50%,rgba(0,0,0,.55) 75%,transparent 100%);
+      mask-image: linear-gradient(#000 0,#000 50%,rgba(0,0,0,.55) 75%,transparent 100%);
+    }
     .pf-banner-img {
       width: 100%; height: 100%; object-fit: cover; display: block;
       transition: transform .4s ease;
@@ -961,8 +967,11 @@
       border-radius: 12px; padding: 10px 22px;
       font-size: .85rem; font-weight: 700; color: var(--pa);
       z-index: 200; opacity: 0; transition: all .28s;
-      pointer-events: none; white-space: nowrap;
+      pointer-events: none;
+      /* FIX1 2026-12-28: a long message wraps inside its box. BEFORE: white-space: nowrap, cut off at both sides of a phone */
+      box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); white-space: normal; overflow-wrap: anywhere; text-align: center;
     }
+    html.bf-tabbar-on .pf-toast { bottom: max(80px, calc(68px + env(safe-area-inset-bottom, 0px))); } /* clear of the bottom bar */
     .pf-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .pf-toast.err { color: #f87171; border-color: rgba(248,113,113,.35); }
 

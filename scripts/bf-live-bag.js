@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    scripts/bf-live-bag.js — PIFX 2026-12-21: THE DONATION BAG ON A LIVE (Part G; the owner's spec-04 and spec-05). BEFORE: none.
 
-   A paid host turns it on in the Pin product sheet's "On screen" part ("Show my donation bag"); the server picks the bag's angle
+   FIX1 2026-12-28: it shows by itself when the host's Support page is on (scripts/bf-live.js bagDefault). BEFORE: only when turned on by hand.
+   A paid host turns it on and off in the Pin product sheet's "On screen" part ("Show my donation bag"); the server picks the bag's angle
    once for that Live, so everyone sees the same bag. scripts/bf-live.js calls:
      BFLiveBag.mount({ root, role: "host" | "viewer", streamId, angle, host: { id, name }, usdConfirm(),
                        onHostTap })      shows the bag (BFBag.bag) in its own layer over the Live
@@ -11,7 +12,7 @@
    Where it sits: the host's starts just above Share; a viewer's at the top of the right-hand column, above the profile photo.
    The real elements are measured and the bag never covers one: it moves up, then left, to the nearest clear spot. Drag it
    anywhere (it snaps to clear space when let go), and that spot is kept on this device; a double tap puts it back; a short
-   tap opens the give sheet (a viewer) or the On screen panel (the host). Arrow keys move it too (Shift for bigger steps).
+   tap opens the give sheet (a viewer) or the host's own Gifts (FIX1 2026-12-28: BEFORE: the On screen panel). Arrow keys move it too (Shift for bigger steps).
    Reduce Motion, Low Power, Save Data or a slow device: the mist holds still and glows (BFBag.still). It pauses while the
    sheet is open or the page is hidden. Only transforms and opacity animate.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -151,7 +152,7 @@
       if (!o.root.isConnected) return null;
       var wrap = document.createElement("div"); wrap.className = "bflb"; wrap.id = "bflvBag";
       var size = window.innerWidth > 900 ? 64 : 56;
-      var bag = G.bag({ size: size, angle: o.angle, label: o.role === "host" ? "Your donation bag. Tap for On screen; drag to move; double tap to put it back." : "Support " + ((o.host && o.host.name) || "the host") });
+      var bag = G.bag({ size: size, angle: o.angle, label: o.role === "host" ? "Your support bag. Tap to open your Gifts; drag to move; double tap to put it back." : "Support " + ((o.host && o.host.name) || "the host") });
       bag.id = "bflvBagBtn";
       /* BAGF 2026-12-28: not marked as the host's own bag, so the "Gift received" notice (BizCash, or USD not confirmed yet) does nothing to it. BEFORE: data-bfbg-own for the host */
       wrap.appendChild(bag);

@@ -384,7 +384,8 @@
     .cust-btn:hover:not(.active){background:rgba(255,255,255,.08);color:#e8e8ff;border-color:rgba(255,255,255,.2)}
 
     /* Toast */
-    .dc-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);padding:11px 22px;border-radius:12px;font-size:.84rem;font-weight:700;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;z-index:999;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.45)}
+    .dc-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);padding:11px 22px;border-radius:12px;font-size:.84rem;font-weight:700;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;z-index:999;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);white-space:normal;overflow-wrap:anywhere;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.45)} /* FIX1 2026-12-28: a long message wraps inside its box. BEFORE: white-space:nowrap, cut off at both sides of a phone */
+    html.bf-tabbar-on .dc-toast{bottom:calc(68px + env(safe-area-inset-bottom, 0px))} /* clear of the bottom bar. BEFORE: 28px, under it */
     .dc-toast.ok{background:linear-gradient(90deg,rgba(52,211,153,.22),rgba(var(--bf-accent-a-rgb, 34,211,238),.18));border:1px solid rgba(52,211,153,.4)}
     .dc-toast.err{background:rgba(248,113,113,.18);border:1px solid rgba(248,113,113,.4);color:#fca5a5}
     .dc-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}

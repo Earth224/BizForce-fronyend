@@ -414,6 +414,7 @@
   };
 
   function start() {
+    if (!document.body) return;   // FIX1 2026-12-28: index.html hands a member on to HQ before it has a body, and Safari and Firefox still say the page is ready. BEFORE: the bar was built on nothing, a script error
     if (!wanted()) return;   // a page the bar is not on is left exactly as it was: no style, no element
     addStyle();
     buildBar();

@@ -445,6 +445,11 @@ function openEdit(id) {
   document.getElementById("editModal").className = "modal-overlay open";
 }
 
+/* FIX1 2026-12-28: a tap outside closes these two, as on every other page's dialogs. BEFORE: only the X */
+["editModal", "runModal"].forEach(function (id) {
+  document.getElementById(id).addEventListener("click", function (e) { if (e.target === this) document.getElementById(id === "runModal" ? "runClose" : "editClose").click(); });
+});
+
 function closeEdit() {
   document.getElementById("editModal").className = "modal-overlay";
 }

@@ -1787,6 +1787,7 @@
     if ((type === "comment" || type === "tip") && d && d.user && C.host) tbFace(d.user);
     if (type === "bag") { bagSet(d && d.bag); return; }
     if (type === "hello" && d && d.bag !== undefined) bagSet(d.bag);
+    if (type === "hello" && d && !d.bag && C.host) bagDefault(C, d.you || C.me);   // FIX1 2026-12-28: BEFORE: none, the bag waited for the switch
     if (type === "hello") {
       C.flags = d; C.ready = true; C.me = d.you || C.me; C.muted = !!d.muted;
       // NAMED (Dec 6 2026, MG-B): the pinned product for late joiners; a host whose pin the server no longer holds (it restarted) pins it again
@@ -3206,8 +3207,48 @@
       L.mount({ root: S.root, role: C.host ? "host" : "viewer", streamId: C.id, angle: S.bagAngle, host: { id: host.id, name: host.name },
         /* BAG 2026-12-28: the bag takes real USD only. BEFORE: + tip(amount), the Live's tip route */
         usdConfirm: function () { return !!(S.cm && S.cm.flags && S.cm.flags.usd_confirm === true); },   // SNH 2026-12-25: BEFORE: not passed
-        onHostTap: pinSheet });
+        onHostTap: giftsSheet });   // FIX1 2026-12-28: the host's own Gifts, over the Live. BEFORE: pinSheet (On screen), still in Tools
     }).catch(function () { /* the Live goes on without it */ });
+  }
+  /* FIX1 2026-12-28: the host's bag shows by itself, for the host and everyone watching, when the host's Support page is on: once per Live,
+     and only while nobody has turned it on or off (the server then says neither). BEFORE: off until turned on in On screen */
+  function bagDefault(C, me) {
+    var id = C.id, asks = 0, mine = function () { return !!(S.cm && S.cm.host && S.cm.id === id) && !S.bagOn && S.bagTold !== id; };
+    if (!me || S.bagAuto === id) return;
+    S.bagAuto = id;                                                              // one asking at a time
+    var again = function () { if (++asks < 4) setTimeout(ask, 3000 * asks); else S.bagAuto = null; };   // no answer: asked again, then at the next hello
+    var ask = function () {
+      if (!mine()) return;
+      call("GET", "/api/support/of/" + encodeURIComponent(me)).then(function (r) {
+        if (!r.ok) return again();
+        if (!r.body.on || !(r.body.links || []).length || !mine()) return;
+        return call("POST", "/api/live/" + encodeURIComponent(id) + "/bag", { on: true }).then(function (b) {
+          if (b.ok) { if (mine()) bagSet(b.body.bag); } else if (b.status >= 500 || !b.status) again();   // a refusal (a free member) stands
+        });
+      }).catch(again);
+    };
+    ask();
+  }
+  /* FIX1 2026-12-28: THE HOST'S GIFTS, OVER THE LIVE. The bag's tap opens the Gifts page (gifts.html) in the Live's own sheet: the camera, the
+     sound and the room are not touched, and its X, a tap outside, a swipe down, Escape and Back all lead back to the Live. The page is
+     read and drawn in the sheet's frame (srcdoc), because the site lets no page of its own be framed (_headers), and that stays. Its
+     links open beside the Live, never over it. BEFORE: none */
+  function giftsSheet() {
+    var h = S.host; if (!h || !h.live) return;
+    layClose();
+    var s = sheet('<div class="bflv-shh"><h2 class="bflv-h" style="margin:0">Gifts</h2><button type="button" class="bflv-ib" data-lv="sheetclose" aria-label="' + TEXT.close2 + '">' + ICON.x + '</button></div>' +
+      '<p class="bflv-muted" id="bflvGvMsg" role="status" style="margin:14px 0">Loading...</p><iframe id="bflvGv" title="Gifts" hidden style="display:none;width:100%;height:min(66vh,620px);border:0;border-radius:14px;background:#070b18"></iframe>');
+    var f = s.querySelector("#bflvGv"), msg = s.querySelector("#bflvGvMsg");
+    fetch("/gifts.html").then(function (r) { if (!r.ok) throw new Error("gifts"); return r.text(); }).then(function (t) {
+      if (!s.isConnected) return;
+      t = t.replace(/<script>\s*\/\* only with a sign-in to renew[\s\S]*?<\/script>/, "").replace(/<script src="\/scripts\/bf-offline\.js"><\/script>/, "")
+        .replace("<head>", '<head><base href="' + location.origin + '/gifts.html" target="_blank">').replace("</head>", "<style>.gp-top,.bf-legal-footer{display:none!important}.page{padding-top:4px!important}</style></head>");
+      f.addEventListener("load", function () {
+        msg.hidden = true; f.hidden = false; f.style.display = "block";
+        try { f.contentDocument.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); }); } catch (e) { /* the sheet's own X */ }
+      });
+      f.srcdoc = t;
+    }).catch(function () { msg.textContent = TEXT.loadErr; });
   }
   function bagToggle(sw) {
     var h = S.host; if (!h || !h.id || sw.disabled) return;
@@ -3215,6 +3256,7 @@
     call("POST", "/api/live/" + encodeURIComponent(h.id) + "/bag", { on: !S.bagOn }).then(function (r) {
       sw.disabled = false;
       if (!r.ok) { if (msg) msg.textContent = (r.body && r.body.error) || TEXT.loadErr; return; }
+      S.bagTold = h.id;   // FIX1 2026-12-28: the host has said on or off: bagDefault leaves it be
       bagSet(r.body.bag);
     }).catch(function () { sw.disabled = false; if (msg) msg.textContent = TEXT.loadErr; });
   }
