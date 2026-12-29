@@ -1766,7 +1766,7 @@
     cmAdd({ kind: "gift", usd: true, app: true, user: { name: d.name }, text: d.text, at: new Date().toISOString() });
     if (backlog) return;
     if (C.host) S.usdIn = Math.round(((S.usdIn || 0) + (Number(String(d.amount || "").replace(/[^\d.]/g, "")) || 0)) * 100) / 100;
-    var bag = document.getElementById("bflvBagBtn"); if (bag && window.BFBag) window.BFBag.celebrate(bag, "usd", { silent: true });   // the gift has its own sound
+    if (window.BFLiveBag) window.BFLiveBag.gift("usd");   // BAGF 2026-12-28: the bag celebrates with its USD sound, as for a confirmed donation. BEFORE: silently
     liveGiftsJs().then(function (G) { if (S.cm === C) G.play(d, liveGiftCtx()); }).catch(function () { /* the line in the chat stays */ });
   }
   function cmGifts(btn) {
@@ -1781,9 +1781,9 @@
     // NAMED (Dec 10 2026, CT): a tip that arrives while watching plays the coin effect (fxTip); the comments the first poll sends back
     // (backlog) never do, nor a tip from someone this viewer hid. BEFORE: function cmOn(type, d, id), and a tip only went to cmAdd.
     if (type === "tip" && !backlog && d && !(!C.host && d.user && C.hidden[d.user.id] && d.user.id !== C.me)) fxTip(d, id);
-    // PIFX 2026-12-21: a tip counts on the host's BizCash chip and makes the bag celebrate; the chat's people fill the viewer faces;
+    // PIFX 2026-12-21: a tip counts on the host's BizCash chip; the chat's people fill the viewer faces;
     // the donation bag shows and hides for everyone. BEFORE: none
-    if (type === "tip" && !backlog && d) { if (C.host) tbBc(Number(d.amount) || 0); if (window.BFLiveBag) window.BFLiveBag.gift("bc"); }
+    if (type === "tip" && !backlog && d) { if (C.host) tbBc(Number(d.amount) || 0); }   // BAGF 2026-12-28: a tip does nothing to the bag. BEFORE: + BFLiveBag.gift("bc")
     if ((type === "comment" || type === "tip") && d && d.user && C.host) tbFace(d.user);
     if (type === "bag") { bagSet(d && d.bag); return; }
     if (type === "hello" && d && d.bag !== undefined) bagSet(d.bag);
@@ -3220,7 +3220,7 @@
   }
   document.addEventListener("bf-gift", function (e) {
     var g = e.detail || {}; if (!S.host || !S.host.live) return;
-    if (g.kind === "usd") { S.usdIn = Math.round(((S.usdIn || 0) + (Number(String(g.amount || "").replace(/[^\d.]/g, "")) || 0)) * 100) / 100; if (window.BFLiveBag) window.BFLiveBag.gift("usd"); }
+    if (g.kind === "usd") { S.usdIn = Math.round(((S.usdIn || 0) + (Number(String(g.amount || "").replace(/[^\d.]/g, "")) || 0)) * 100) / 100; }   // BAGF 2026-12-28: a report is not confirmed, so the bag does nothing. BEFORE: + BFLiveBag.gift("usd")
   });
 
   /* ── the host's Guests pill, sheet, tap menu and box dragging ── */

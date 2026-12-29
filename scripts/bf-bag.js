@@ -352,7 +352,7 @@
         if (!r.ok) { msg.className = "bfbg-msg bad"; msg.textContent = (r.body && r.body.error) || "This is not available just now. Try again in a little while."; return; }
         if (o.usdClaim) { thanks("Thank you.", name + " will check and confirm it. It shows in the chat once they do."); return; }   // SNH 2026-12-25: BEFORE: the line below only
         thanks("Thank you.", name + " will see that you sent " + (r.body.amount || "$" + raw) + " through " + (r.body.provider || "their wallet") + ".");
-        celebrate(o.bagEl, "usd");
+        if (!o.liveBag) celebrate(o.bagEl, "usd");   // BAGF 2026-12-28: on a Live nothing is confirmed yet, so the bag does nothing. BEFORE: always
         if (o.onGift) o.onGift("usd", raw, r.body);
       }, function () { if (!sheet) return; btn.disabled = false; msg.className = "bfbg-msg bad"; msg.textContent = "BizForce could not be reached just now."; });
     });

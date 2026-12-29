@@ -7,7 +7,7 @@
                        onHostTap })      shows the bag (BFBag.bag) in its own layer over the Live
                                          BAG 2026-12-28: the bag takes real USD only. BEFORE: + tip(amount), BizCash from the bag
      BFLiveBag.unmount()                 takes it away (the host turned it off, the Live ended, the screen closed)
-     BFLiveBag.gift(kind)                a gift landed: the bag celebrates (bounce, chroma, mist surge, aura, motes, sound)
+     BFLiveBag.gift(kind)                BAGF 2026-12-28: "usd", a USD donation or gift the host confirmed (BEFORE: any gift): the bag celebrates (bounce, chroma, mist surge, aura, motes, sound)
    Where it sits: the host's starts just above Share; a viewer's at the top of the right-hand column, above the profile photo.
    The real elements are measured and the bag never covers one: it moves up, then left, to the nearest clear spot. Drag it
    anywhere (it snaps to clear space when let go), and that spot is kept on this device; a double tap puts it back; a short
@@ -153,7 +153,7 @@
       var size = window.innerWidth > 900 ? 64 : 56;
       var bag = G.bag({ size: size, angle: o.angle, label: o.role === "host" ? "Your donation bag. Tap for On screen; drag to move; double tap to put it back." : "Support " + ((o.host && o.host.name) || "the host") });
       bag.id = "bflvBagBtn";
-      if (o.role === "host") bag.setAttribute("data-bfbg-own", "1");
+      /* BAGF 2026-12-28: not marked as the host's own bag, so the "Gift received" notice (BizCash, or USD not confirmed yet) does nothing to it. BEFORE: data-bfbg-own for the host */
       wrap.appendChild(bag);
       var lab = document.createElement("small"); lab.textContent = "Support"; lab.setAttribute("aria-hidden", "true"); wrap.appendChild(lab);
       o.root.appendChild(wrap);
@@ -177,7 +177,8 @@
     if (M.wrap.parentNode) M.wrap.parentNode.removeChild(M.wrap);
     M = null;
   }
-  function gift(kind) { if (M && window.BFBag) window.BFBag.celebrate(M.bag, kind === "usd" ? "usd" : "bc"); }
+  /* BAGF 2026-12-28: only USD the host has confirmed; any other kind does nothing. BEFORE: BizCash too ("bc") */
+  function gift(kind) { if (kind === "usd" && M && window.BFBag) window.BFBag.celebrate(M.bag, "usd"); }
 
   window.BFLiveBag = { mount: mount, unmount: unmount, gift: gift, place: placeNow, reset: function () { if (M) reset(); },
     isOn: function () { return !!M; }, _state: function () { return M ? { x: M.x, y: M.y, role: M.o.role } : null; } };
