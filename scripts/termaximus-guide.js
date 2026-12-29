@@ -913,4 +913,7 @@
     if (isOpen && e.key === "Escape") setOpen(false);
   });
 
+  /* FIX1 2026-12-29: Back closes the Guide on the few pages without scripts/bf-theme.js too (support.html, your-data.html). BEFORE: it left the page there */
+  if (!window.BFBack && !document.querySelector('script[src*="bf-back.js"]')) { var _bfBack = document.createElement("script"); _bfBack.src = "/scripts/bf-back.js"; _bfBack.async = true; (document.head || document.documentElement).appendChild(_bfBack); }
+
 }());

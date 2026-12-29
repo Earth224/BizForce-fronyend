@@ -31,6 +31,9 @@
 
   if (document.getElementById("tmx-presence-root")) return;
 
+  /* FIX1 2026-12-29: Back closes the chat on the few pages without scripts/bf-theme.js too (card-view.html, threads-deletion.html). BEFORE: it left the page there */
+  if (!window.BFBack && !document.querySelector('script[src*="bf-back.js"]')) { var _bfBack = document.createElement("script"); _bfBack.src = "/scripts/bf-back.js"; _bfBack.async = true; (document.head || document.documentElement).appendChild(_bfBack); }
+
   /* controlled from elsewhere (e.g. a settings toggle); default to active/shown */
   try {
     if (localStorage.getItem("tmx_presence_active") === "0") return;
