@@ -2475,7 +2475,7 @@
     /* PIFX 2026-12-21: the sheet opens with "On screen": Show my donation bag (a paid member's; the server says so to anyone else).
        BEFORE: the sheet opened with the pin title */
     sheet('<h2 class="bflv-h" style="margin:0 0 8px">On screen</h2><div class="bflv-lrow bflv-onrow"><span style="flex:1;min-width:0"><b>Show my donation bag <span class="bflv-paid">PAID</span></b>' +
-      '<span class="bflv-muted">Viewers tap it to send you BizCash or money.</span></span><button type="button" class="bflv-sw" role="switch" data-lv="bagtoggle" aria-checked="' + String(!!S.bagOn) + '" aria-label="Show my donation bag"></button></div>' +
+      /* FIX2 2026-12-29: the bag takes real money only. BEFORE: "Viewers tap it to send you BizCash or money." */ '<span class="bflv-muted">Viewers tap it to send you real money (USD).</span></span><button type="button" class="bflv-sw" role="switch" data-lv="bagtoggle" aria-checked="' + String(!!S.bagOn) + '" aria-label="Show my donation bag"></button></div>' +
       '<h2 class="bflv-h" style="margin:14px 0 4px">' + TEXT.pinTitle + '</h2><p class="bflv-tsub">' + TEXT.pinSub + '</p><div id="bflvPins"></div>' +
       '<p class="bflv-msg" id="bflvPinMsg" role="status" style="margin:10px 0 0"></p>');
     call("GET", "/api/marketplace/my-listings").then(function (r) {

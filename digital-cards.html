@@ -1047,6 +1047,8 @@
               <label class="vid-sw-wrap"><input type="checkbox" class="vid-sw-input" id="qrShowToggle" aria-labelledby="qrShowLbl" onchange="setShowQr(this.checked)"><div class="vid-sw-track"></div><div class="vid-sw-knob"></div></label>
             </div>
             <p class="ed-note">Off unless you turn it on, and saved when you press "Save Card". When it is on, the QR code is on this preview, your public card, the PNG, the print file and the shared image.</p>
+            <!-- FIX2 2026-12-29: shown until the card has a link. BEFORE: none, and the card showed an empty QR box -->
+            <p class="ed-note" id="qrSaveNote" role="status" hidden>Save your card to get its QR.</p>
           </div>
           <div>
             <div class="cust-lbl">QR Corner</div>
@@ -1282,6 +1284,7 @@ function cardQrUrl() {
 
 async function generateQR() {
   var url = window.bfCard.qrUrl(cardQrUrl());
+  applyQrSettings();   // FIX2 2026-12-29: the box and its note follow the card's link, which a first save makes. BEFORE: not called here
   // The QR Code tab's generator follows the card's link when it is open and empty.
   var genPanel = document.getElementById("edPanel-qr");
   if (genPanel && !genPanel.hidden) drawQrGenerator();
@@ -3378,9 +3381,12 @@ var qrCorner = "bottom-right";
 function applyQrSettings() {
   var cp = document.getElementById("cardPreview");
   if (cp) {
-    cp.classList.toggle("qr-off", !showQr);
+    // FIX2 2026-12-29: no QR box while the card has no link yet (never saved). BEFORE: !showQr only, so the box stood empty
+    cp.classList.toggle("qr-off", !showQr || !cardQrUrl());
     QR_CORNERS.forEach(function (c) { cp.classList.toggle("qr-" + c, c === qrCorner); });
   }
+  var sn = document.getElementById("qrSaveNote");
+  if (sn) sn.hidden = !!cardQrUrl();
   var tg = document.getElementById("qrShowToggle");
   if (tg) tg.checked = showQr;
   document.querySelectorAll("[data-qr-corner]").forEach(function (b) {

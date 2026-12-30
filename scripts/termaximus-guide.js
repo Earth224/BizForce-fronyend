@@ -631,6 +631,19 @@
     "  #tmx-guide-panel { box-sizing: border-box; width: min(300px, calc(100vw - 48px)); margin-left: 0;",
     "    max-height: min(70vh, calc(100vh - 2 * (64px + env(safe-area-inset-bottom, 0px)))); }",
     "}",
+    /* FIX2 2026-12-29: no letter under the tab on a tablet or a narrow desktop window either: the lines css/bf-phone.css gives room on a phone get the same
+       room (40 px from the edge) until the page's own margin is that wide (a 1200 px page: 1232). The logical side: on the right in Arabic. BEFORE: the first
+       letter or two of these lines sat under the tab */
+    "@media (min-width: 761px) and (max-width: 1231px) {",
+    "  #paneDocuments .newdoc-strip-head, #paneEbook .ebook-section > .ebook-title, #paneEbook .ebook-section > .ebook-sub, #paneEbook .template-cat-head,",
+    "  .coverlib-header > div > .ebook-title, .coverlib-header > div > .ebook-sub, .crm-filter-group:has(> #statusFilterLabel), .iv-toolbar > #itemCount, #itemPager,",
+    "  #lessons > .small, #lessonList > .state, #scoreList > .state, #mbPrivacyLine, #mbAttachLine, .ml-bar > #mlUsage, #mlStripNote, #mlLinkNote, #mlGrid > .ml-empty,",
+    "  #autonomyNote { padding-inline-start: 16px; }",
+    "  .hero:has(> .hero-stats) > .bfc-notice, .hero:has(> .bfc-notice) > .hero-stats, .hero:has(> .bfc-notice):has(> .hero-stats) > .hero-sub { padding-inline: 12px; }",
+    "}",
+    "@media (min-width: 761px) and (max-width: 908px) {",
+    "  .page:has(#neverExported) > .lede, .page:has(#neverExported) > #loadStatus { padding-inline-start: 24px; }",
+    "}",
     "#tmx-guide-root.tmx-guide-free .tmx-guide-section--insights { display: none; }"
 
   ].join("\n");

@@ -80,6 +80,8 @@
       /* the give sheet */
       ".bfbg-scrim{position:fixed;inset:0;z-index:2147482150;background:rgba(2,3,10,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}",
       ".bfbg-sheet{position:fixed;left:50%;bottom:0;z-index:2147482160;width:min(520px,100%);max-height:86vh;overflow-y:auto;transform:translateX(-50%);border-radius:24px 24px 0 0;border-top:1px solid rgba(34,211,238,.35);background:#0B0F22;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));color:#F2F4FA;font:500 15px/1.45 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;box-shadow:0 -18px 50px rgba(0,0,0,.5)}",
+      /* FIX2 2026-12-29: from a desktop post card (o.win): a centred window, as the feed's other desktop windows are. BEFORE: none; a sheet from the bottom */
+      "@media (min-width:761px){.bfbg-sheet.is-win{box-sizing:border-box;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:22px;border:1px solid rgba(var(--bf-accent-a-rgb, 34,211,238),.35);padding:16px 18px 20px}.bfbg-sheet.is-win .bfbg-grab{display:none}}",
       ".bfbg-grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 10px}",
       ".bfbg-shh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.bfbg-shh b{font:900 18px/1.2 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif}",
       ".bfbg-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:6px;border:1px solid rgba(242,196,107,.55);color:#F2C46B;font:800 10px/1.6 system-ui,sans-serif;letter-spacing:.1em;vertical-align:3px}",
@@ -262,7 +264,7 @@
     var amounts = o.amounts || [5, 10, 25, 50], amt = amounts[1] || amounts[0], tab = canBC ? "bc" : "usd", lastProvider = null, signedIn = !!token();
     sheetFrom = document.activeElement;
     scrim = document.createElement("div"); scrim.className = "bfbg-scrim"; scrim.id = "bfbgScrim";
-    sheet = document.createElement("div"); sheet.className = "bfbg-sheet"; sheet.id = "bfbgSheet";
+    sheet = document.createElement("div"); sheet.className = "bfbg-sheet" + (o.win ? " is-win" : ""); sheet.id = "bfbgSheet";
     if (o.liveBag) { scrim.style.zIndex = "2147483230"; sheet.style.zIndex = "2147483240"; }   // BAG 2026-12-28: in front of the Live screen (2147483200). BEFORE: the sheet's own layer, behind it
     sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", "Support " + name);
     var head = '<div class="bfbg-grab" aria-hidden="true"></div><div class="bfbg-shh"><b>Support ' + esc(name) + (o.usdOnly ? '<span class="bfbg-tag">USD</span>' : "") + '</b><button type="button" class="bfbg-x" id="bfbgX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
@@ -281,7 +283,7 @@
       }
       return '<a class="bfbg-pay" data-prov="' + esc(l.provider) + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer"><span>' + payIcon(l.provider) + esc(look[3] || l.label) + (l.provider === "stripe" ? "<small>Stripe</small>" : "") + "</span>" + ARROW + "</a>";
     }).join("") +
-      (o.liveBag && !links.some(function (l) { return l.provider === "stripe"; }) ? '<button type="button" class="bfbg-pay" id="bfbgCard" disabled style="opacity:.45;cursor:default"><span>' + payIcon("stripe") + '<span>Card or Apple Pay</span><small>once Stripe is connected</small></span>' + ARROW + "</button>" : "") +   // BAG 2026-12-28: BEFORE: no such row
+      ((o.liveBag || o.win /* FIX2 2026-12-29: BEFORE: liveBag only */) && !links.some(function (l) { return l.provider === "stripe"; }) ? '<button type="button" class="bfbg-pay" id="bfbgCard" disabled style="opacity:.45;cursor:default"><span>' + payIcon("stripe") + '<span>Card or Apple Pay</span><small>once Stripe is connected</small></span>' + ARROW + "</button>" : "") +   // BAG 2026-12-28: BEFORE: no such row
       (signedIn ? '<div class="bfbg-ask" id="bfbgAsk" hidden><b>Did you send it?</b><p class="bfbg-note" style="margin:2px 0 8px">Tell ' + esc(name) + ' so they know it is coming.</p><div class="bfbg-row"><input class="bfbg-fld" id="bfbgUsdAmt" inputmode="decimal" autocomplete="off" placeholder="$ amount" aria-label="Amount in US dollars" style="flex:1"><button type="button" class="bfbg-gold" id="bfbgISent" style="width:118px;margin:0">I sent it</button></div><p class="bfbg-msg" id="bfbgAskMsg" role="status"></p></div>' : "") +
       '<p class="bfbg-note">Opens the provider. The payment goes straight to ' + esc(name) + "; BizForce never holds it.</p></div>" :
       o.liveBag ? '<div id="bfbgUSD" role="tabpanel"><p class="bfbg-note" id="bfbgNone">' + esc(name) + " hasn't set up USD support yet</p></div>" : "";   // BAG 2026-12-28: BEFORE: nothing

@@ -1091,6 +1091,27 @@
         else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); if (opts.onSeekBy) opts.onSeekBy(e.key === "ArrowLeft" ? -5 : 5); }
       }
     });
+    /* FIX2 2026-12-29: on a touch screen each of the boombox's small keys, and its Seek bar, answers a tap anywhere in the 44 x 44 px round
+       it; where two of those meet, the nearer key answers. Drawn as they were, and a mouse is as it was. Measured from where the finger went
+       down: a phone moves the click itself onto a button of its choosing, at times the neighbour. BEFORE: 18 x 20 px on a phone. */
+    var finger = null;
+    root.addEventListener("pointerdown", function (e) { finger = e.pointerType === "touch" && e.target.closest && e.target.closest(".bbx") && !e.target.closest("input,a,[role=slider]") ? { x: e.clientX, y: e.clientY } : null; }, true);
+    root.addEventListener("click", function (e) {
+      if (!finger || !e.isTrusted || !e.detail) return;   // detail 0: the keyboard's
+      var best = null, far = Infinity, x = finger.x, y = finger.y;
+      $$(".bbx-keys button, .bbx-fkeys button, .bfm-seek").forEach(function (k) {
+        var r = k.getBoundingClientRect(), dx = Math.abs(x - (r.left + r.right) / 2), dy = Math.abs(y - (r.top + r.bottom) / 2);
+        if (k.hidden || k.disabled || !r.width || dx > Math.max(24, r.width / 2) || dy > Math.max(24, r.height / 2)) return;   // 22 and the 2 px a pressed key sinks
+        var d = Math.hypot(Math.max(0, dx - r.width / 2), Math.max(0, dy - r.height / 2));
+        if (d < far) { far = d; best = k; }
+      });
+      if (!best || best.contains(e.target)) return;
+      e.stopPropagation(); e.preventDefault();
+      if (best.type !== "range") { best.click(); return; }
+      var s = best.getBoundingClientRect(), at = Math.min(1, Math.max(0, (x - s.left) / s.width));
+      best.value = String(Number(best.min || 0) + at * (Number(best.max || 0) - Number(best.min || 0)));
+      best.dispatchEvent(new Event("input", { bubbles: true })); best.dispatchEvent(new Event("change", { bubbles: true }));
+    }, true);
     root.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
       if (drag.moved) { drag.moved = false; if (!b || b.closest(".bfm-tag")) { e.stopPropagation(); return; } }

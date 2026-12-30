@@ -177,4 +177,34 @@
   #listBody .item { margin-left: 15px; width: calc(100% - 15px); padding-left: 4px; padding-right: 5px; }
   #paneBack { margin-left: 9px; margin-right: -9px; }
   .compose:has(> #composeInput) { padding-left: 23px; }
+  /* FIX2 2026-12-29: no letter under the Guide's tab on ten pages: each bare line of text that began under it (most 24 px from the edge, the tab
+     is 32 wide) begins 40 px from the edge, as the controls above do, and a centred line keeps 12 px more on both sides. The tab
+     is where it was. The logical side: in Arabic the tab and the room are on the right. BEFORE: the first letter or two sat under it. */
+  /* Lead Radar */
+  #lrChips { padding-inline-start: 15px; }
+  #lrList .lr-empty { padding-inline-start: 16px; }
+  #lrLeads > .lr-foot { padding-inline: 20px; }
+  /* BizDoc: the disclaimer, Start a new document, and the Biz-EBook and Cover Library headings */
+  .page:has(#paneDocuments) .legal-disclaimer, .page:has(#paneDocuments) .hero-sub { padding-inline: 12px; }
+  #paneDocuments .newdoc-strip-head, #paneEbook .ebook-section > .ebook-title, #paneEbook .ebook-section > .ebook-sub, #paneEbook .template-cat-head, .coverlib-header > div > .ebook-title, .coverlib-header > div > .ebook-sub { padding-inline-start: 16px; }
+  /* Certifications */
+  .page > .hero:has(.hero-stats) > .bfc-notice, .hero:has(> .bfc-notice) > .hero-stats, .hero:has(> .bfc-notice):has(> .hero-stats) > .hero-sub { padding-inline: 12px; }
+  .hero:has(> .bfc-notice) > .hero-stats { column-gap: clamp(16px, calc((100vw - 390px) * 99 + 16px), 28px); }   /* the numbers stay on one row at 390 */
+  /* CRM, Inventory, Mailbox, Media, Self reviews: the line under the title */
+  .page:has(#statusFilterLabel) .hero-sub, .page:has(#itemPager) .hero-sub, .page:has(#mbPrivacyLine) .hero-sub, .page:has(#mlGrid) .hero-sub, .page:has(#autonomyNote) .hero-sub { padding-inline: 12px; }
+  .crm-filter-group:has(> #statusFilterLabel) { padding-inline-start: 16px; }
+  #statusFilter { min-width: clamp(134px, calc((100vw - 360px) * 99 + 134px), 150px) !important; }   /* the count beside it stays on one line at 360 */
+  .iv-toolbar > #itemCount { padding-inline-start: 10px; margin-inline-end: -26px; }   /* and + Add Item stays beside the count at 390 */
+  #itemPager { padding-inline-start: 16px; }
+  /* Lessons */
+  #lessons > .small, #lessonList > .state, #scoreList > .state { padding-inline-start: 16px; }
+  #mbPrivacyLine, #mbAttachLine { padding-inline-start: 16px; }
+  .ml-bar > #mlUsage, #mlStripNote, #mlLinkNote, #mlGrid > .ml-empty { padding-inline-start: 16px; }
+  #autonomyNote { padding-inline-start: 16px; }
+  /* Your data (16 px from the edge) */
+  .page:has(#neverExported) > .lede, .page:has(#neverExported) > #loadStatus { padding-inline-start: 24px; }
+  /* the footer's first link on phones under 390 px (none from 390 up), as Lead Radar's and Your data's above */
+  body:has(:is(#paneDocuments, #statusFilterLabel, #itemPager, #lessonList, #mbPrivacyLine, #mlGrid, #autonomyNote, .hero > .bfc-notice ~ .hero-stats)) .bf-legal-footer nav { padding-inline-start: clamp(0px, calc((390px - 100vw) * 99), 16px); }
+  /* Arabic's words are wider: on every phone */
+  html[dir="rtl"] body:has(:is(#paneDocuments, #statusFilterLabel, #itemPager, #lessonList, #mbPrivacyLine, #mlGrid, #autonomyNote, .hero > .bfc-notice ~ .hero-stats)) .bf-legal-footer nav { padding-inline-start: 16px; }
 }

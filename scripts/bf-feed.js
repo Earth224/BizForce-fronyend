@@ -191,6 +191,9 @@
     ".bfpb-spark{position:absolute;left:50%;top:50%;box-sizing:content-box;width:6px;height:12px;margin:-6px -3px;border-radius:3px 3px 6px 6px;background:linear-gradient(#D9852A,#9A140F);opacity:0;pointer-events:none}",
     ".bfpb-ring{position:absolute;left:50%;top:50%;box-sizing:content-box;width:42px;height:42px;margin:-21px;border-radius:50%;border:2.5px solid #A3200F;opacity:0;pointer-events:none}",
     ".bfpb-plus1{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:13px;font-weight:800;opacity:0;background:linear-gradient(90deg,#8E1C33,#B23A52);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;pointer-events:none}",
+    /* FIX2 2026-12-29 (spec-26): the support bag in a desktop card's own row, after Share and before the time: 40 px, in a 44 px slot. An empty slot
+       takes no room, and a phone's post keeps its bag above the photo. BEFORE: no bag on a desktop post */
+    ".bfp-bagact{display:inline-grid;place-items:center;width:44px;height:44px;flex:none}.bfp-bagact:empty{display:none}.bfp-bagact .bfbg-bag::after{content:\"\";position:absolute;inset:-2px;z-index:3}",
     ".bfp-time{margin-left:auto;font-size:.78rem;color:#8892b8}",
     ".bfp-note{margin:0;min-height:0;font-size:.82rem;color:#6ee7b7}",
     ".bfp-note:empty{display:none}",
@@ -291,6 +294,7 @@
     ".bfp-feed.is-full .bfp-act .ic-phone{display:block}",
     ".bfp-feed.is-full .bfp-act.is-zero [data-count]{display:none}",
     ".bfp-feed.is-full .bfp-act.is-zero .bfp-word{display:inline}",
+    ".bfp-feed.is-full .bfp-bagact{display:none}",   // FIX2 2026-12-29: a phone's post is as it was
     ".bfp-feed.is-full .bfp-rail-av{display:block;position:relative;flex:none;width:52px;height:52px}",
     ".bfp-feed.is-full .bfp-rail-pic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--bf-accent-a, #22d3ee),var(--bf-accent-b, #8b5cf6));",
     "color:#0b1022;font:800 16px/1 system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;text-decoration:none;text-shadow:none}",
@@ -707,6 +711,13 @@
     var w = String(name || "?").replace(/^@/, "").trim().split(/\s+/).filter(Boolean);
     return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[1].charAt(0) : "")).toUpperCase();
   }
+  /* FIX2 2026-12-29: the bag's place, one maker for the phone's (above the photo) and the desktop card's (in the row, after Share). BEFORE: written in railAvatar, the phone's only */
+  function bagSlot(p, cls) {
+    var a = p.author || {}, me = myId();
+    if (!/^[0-9a-f-]{36}$/i.test(String(a.id || ""))) return "";
+    setTimeout(bagSlots, 0);
+    return '<span class="' + cls + '"' + (p.mine === true || (me && a.id === me) ? ' data-bag-own="1"' : "") + ' data-bag-for="' + esc(a.id) + '" data-bag-post="' + esc(p.id) + '" data-bag-name="' + esc(a.name || "this member") + '"></span>';
+  }
   function railAvatar(p) {
     var a = p.author || {}, me = myId();
     var pic = safeUrl(a.avatar_url) ? '<img' + avAttr(a.id) + ' src="' + esc(a.avatar_url) + '" alt="">' : '<span' + avAttr(a.id) + ' aria-hidden="true">' + esc(initials(a.name)) + '</span>';
@@ -714,8 +725,7 @@
     // PIFX 2026-12-21 (spec-09): a slot above the photo for the member's donation bag (bagSlots fills it when their support is on;
     // it sits outside the rail's flow, so nothing in the rail moves). BEFORE: none
     // FIX1 2026-12-28: your own posts too, in the same spot (data-bag-own): your tap opens your Gifts page. BEFORE: && a.id !== me, so you never saw your own bag
-    var slot = /^[0-9a-f-]{36}$/i.test(String(a.id || "")) ? '<span class="bfp-bagslot"' + (p.mine === true || (me && a.id === me) ? ' data-bag-own="1"' : "") + ' data-bag-for="' + esc(a.id) + '" data-bag-post="' + esc(p.id) + '" data-bag-name="' + esc(a.name || "this member") + '"></span>' : "";
-    if (slot) setTimeout(bagSlots, 0);
+    var slot = bagSlot(p, "bfp-bagslot");
     return '<span class="bfp-rail-av">' + slot + '<a class="bfp-rail-pic" href="' + esc(safeUrl(a.link) || "#") + '" aria-label="' + esc(a.name || "A member") + '\'s profile">' + pic + '</a>' +
       (canFollow ? '<button type="button" class="bfp-badge" data-follow="' + esc(a.id) + '" aria-label="Follow ' + esc(a.name || "this member") + '"><span class="bfp-badge-dot">' + svg(ICON.plus, 14) + '</span></button>' : "") +
       '</span>';
@@ -725,7 +735,8 @@
      BizCash). The coin is unchanged. BEFORE: none */
   var bagSupport = {};
   function bagSlots() {
-    var slots = document.querySelectorAll(".bfp-bagslot:not([data-done])");
+    var slots = document.querySelectorAll(".bfp-bagslot:not([data-done]),.bfp-bagact:not([data-done])")   // FIX2 2026-12-29: + the desktop card's. BEFORE: the first only
+     ;
     if (!slots.length) return;
     if (!document.getElementById("bfp-bag-css")) {
       var st = document.createElement("style"); st.id = "bfp-bag-css";
@@ -739,10 +750,10 @@
       bagSupport[id].then(function (d) {
         if (!d || !d.on || !(d.links || []).length || !slot.isConnected) return;
         bagJs().then(function (B) {
-          var name = slot.getAttribute("data-bag-name"), own = slot.hasAttribute("data-bag-own"), b = B.bag({ size: 46, label: own ? "Your support bag. Open your Gifts." : "Support " + name + " with real money" });
+          var name = slot.getAttribute("data-bag-name"), own = slot.hasAttribute("data-bag-own"), row = slot.className === "bfp-bagact", b = B.bag({ size: row ? 40 : 46, label: own ? "Your support bag. Open your Gifts." : "Support " + name + " with real money" });
           b.addEventListener("click", function () {
             if (own) { location.href = "/gifts.html"; return; }   // FIX1 2026-12-28: BEFORE: none
-            B.openSheet({ usdOnly: true, name: name, links: d.links, recipientId: id, context: "post", refId: slot.getAttribute("data-bag-post"), bagEl: b });
+            B.openSheet({ usdOnly: true, win: row, name: name, links: d.links, recipientId: id, context: "post", refId: slot.getAttribute("data-bag-post"), bagEl: b });
           });
           slot.appendChild(b);
         }).catch(function () { /* the rail stays as it was */ });
@@ -929,6 +940,7 @@
       // Saved; 0 shows as 0. BEFORE '<span class="bfp-save-w">' + (p.saved ? "Saved" : "Save") + '</span>' and aria-label "Save".
       '<button type="button" class="bfp-act" data-act="save" aria-pressed="' + !!p.saved + '" aria-label="Save, ' + n(p.save_count) + '">' + pbIcon("save") + '<span data-count="save">' + n(p.save_count) + '</span></button>' +
       act("share", p.share_count, "Share", "Share, " + n(p.share_count), undefined, pbIcon("share")) +
+      bagSlot(p, "bfp-bagact") +   // FIX2 2026-12-29: BEFORE: none
       '<span class="bfp-time">' + esc(ago(p.published_at || p.created_at)) + '</span>' +
       '</div>';
   }

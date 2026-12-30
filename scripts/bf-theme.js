@@ -871,6 +871,22 @@
   }
 
   /* ── putting it on the page ─────────────────────────────────────────── */
+  /* FIX2 2026-12-29: every native dropdown in the app's own dark style, set explicitly, so no engine falls back to white. BEFORE: each page's own
+     colours only, which Safari's engine does not use for a native dropdown (white, with near-white words), and white on every engine where
+     a page set none (the Amazon market, the rule builder, "Why this?").
+     :where() has no specificity: a page's own colours always win. Chromium and Firefox draw a closed dropdown as they did.
+     Safari only (-webkit-named-image is its alone): drawn by the page, with the same small arrow, unless it already has its own. */
+  var SELECT_ID = "bf-select-rule";
+  var OWN_ARROW = ":not(.cust-select):not(.bp-select):not(.sf-control):not(.sales-pipeline-item-select):not(.oracle-profile-num-select):not([multiple])";
+  var SELECTS = ":where(select){color-scheme:dark;background-color:#0b1020;color:#e8e8ff}\n" +
+    ":where(select) :where(option,optgroup){background-color:#0b1020;color:#e8e8ff}\n" +
+    ":where(select) :where(option:disabled){color:#7d86a6}\n" +
+    "@supports (background:-webkit-named-image(i)){" +
+      "select" + OWN_ARROW + "{-webkit-appearance:none!important;appearance:none!important;background-repeat:no-repeat!important;background-size:12px 8px!important;" +
+        "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%23e8e8ff' stroke-width='2'/%3E%3C/svg%3E\")!important}" +
+      "html:not([dir=rtl]) select" + OWN_ARROW + "{background-position:right 10px center!important;padding-right:30px!important}" +
+      "html[dir=rtl] select" + OWN_ARROW + "{background-position:left 10px center!important;padding-left:30px!important}" +
+    "}";
   function injectRule(doc) {
     if (doc.getElementById(STYLE_ID)) return;
     var style = doc.createElement("style");
@@ -883,6 +899,12 @@
       bars.id = SCROLLBAR_ID;
       bars.textContent = SCROLLBARS;
       head.insertBefore(bars, style.nextSibling);
+    }
+    if (!doc.getElementById(SELECT_ID)) {   // FIX2 2026-12-29: BEFORE: none
+      var sel = doc.createElement("style");
+      sel.id = SELECT_ID;
+      sel.textContent = SELECTS;
+      head.insertBefore(sel, style.nextSibling);
     }
   }
   var applied = null;

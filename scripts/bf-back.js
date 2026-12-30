@@ -61,6 +61,22 @@
     if (Number(c.opacity) > 0.04) return c.visibility !== "hidden";
     return fresh === true && c.visibility !== "hidden" && c.pointerEvents !== "none" && !!el.getAnimations && el.getAnimations().length > 0;   // right after the tap: it is starting to fade in
   }
+  /* FIX2 2026-12-29: while any window, sheet or menu is open, the floating Termaximus is under it (html.bf-window-open, read by
+     scripts/termaximus-presence.js), so its X and its words are never covered; back on top when it closes. Termaximus's own chat and Guide are not
+     windows here. BEFORE: on a tablet and a desktop it was over everything. */
+  var COVERS = ALL + ",[aria-modal=true],.bfbg-sheet";
+  function under(now) {
+    var w = Array.prototype.filter.call(document.querySelectorAll(COVERS), function (el) { return !el.closest("#tmx-chat,#tmx-guide-root,#tmx-presence-root") && (now.indexOf(el) !== -1 || showing(el)); });
+    var html = document.documentElement, low = 47;
+    w.forEach(function (el) {
+      var z = 0;
+      for (var e = el; e && e !== document.body && e !== html; e = e.parentElement) { var c = getComputedStyle(e); if (c.zIndex !== "auto" && c.position !== "static") z = Number(c.zIndex) || 0; }
+      low = Math.min(low, z);
+    });
+    if (w.length) html.style.setProperty("--bf-window-z", String(low - 1)); else html.style.removeProperty("--bf-window-z");
+    html.classList.toggle("bf-window-open", w.length > 0);
+    return w.length > 0;
+  }
   function layerOf(el) { for (var i = 0; i < LAYERS.length; i++) if (el.matches(LAYERS[i][0])) return LAYERS[i]; return null; }
 
   /* what is showing now, against what holds a step */
@@ -78,9 +94,10 @@
       if (Date.now() - gesture < 8000) open.push({ el: el, layer: layerOf(el) }); else auto.push(el);
     });
     document.documentElement.classList.toggle("bf-layer-open", now.length > 0);
+    var covered = under(now);   // FIX2 2026-12-29: BEFORE: none
     sync();
     clearTimeout(poll);
-    if (open.length || have) poll = setTimeout(look, 500);
+    if (open.length || have || covered) poll = setTimeout(look, 500);
   }
   function closer(o, el) { return o.layer[1] ? el.closest(o.layer[1]) : null; }
   function sync() {

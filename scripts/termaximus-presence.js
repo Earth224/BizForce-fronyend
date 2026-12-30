@@ -712,6 +712,8 @@
     "  font-family: inherit;",
     "  transition: color 0.15s;",
     "}",
+    /* FIX2 2026-12-29: under any open window, sheet or menu (scripts/bf-back.js sets the class and the layer). BEFORE: over them all on a tablet and a desktop, and over their X */
+    "html.bf-window-open #tmx-presence-root { z-index: var(--bf-window-z, 46) !important; }",
     /* FIX1 2026-12-28: the X answers a 44 px tap on every screen; it is drawn as it was. BEFORE: 22 x 16 on an iPad and a desktop */
     "#tmx-chat-close { position: relative; }",
     "#tmx-chat-close::before { content: ''; position: absolute; inset: -14px -16px -14px -6px; }",
