@@ -639,6 +639,8 @@
     "  .coverlib-header > div > .ebook-title, .coverlib-header > div > .ebook-sub, .crm-filter-group:has(> #statusFilterLabel), .iv-toolbar > #itemCount, #itemPager,",
     "  #lessons > .small, #lessonList > .state, #scoreList > .state, #mbPrivacyLine, #mbAttachLine, .ml-bar > #mlUsage, #mlStripNote, #mlLinkNote, #mlGrid > .ml-empty,",
     "  #autonomyNote { padding-inline-start: 16px; }",
+    /* FT 2026-12-30: and HQ's two headings. BEFORE: the first letter sat under the tab */
+    "  #aiTaskSection > .bf-section-header > .bf-section-title, #commandCenterSection .bf-section-header-copy > .bf-section-title { padding-inline-start: 16px; }",
     "  .hero:has(> .hero-stats) > .bfc-notice, .hero:has(> .bfc-notice) > .hero-stats, .hero:has(> .bfc-notice):has(> .hero-stats) > .hero-sub { padding-inline: 12px; }",
     "}",
     "@media (min-width: 761px) and (max-width: 908px) {",
