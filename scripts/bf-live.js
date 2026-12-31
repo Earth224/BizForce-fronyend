@@ -1739,7 +1739,9 @@
   }
   function bagFile() {
     if (window.BFBag) return Promise.resolve(window.BFBag);
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-bag.js"; s.onload = function () { ok(window.BFBag); }; s.onerror = no; document.head.appendChild(s); });
+    // FT2 2026-12-31: one loading, shared with scripts/bf-live-bag.js. BEFORE: a script tag for every call before the first had loaded
+    if (!window.__bfBagP) window.__bfBagP = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-bag.js"; s.onload = function () { ok(window.BFBag); }; s.onerror = function () { window.__bfBagP = null; no(new Error("bf-bag")); }; document.head.appendChild(s); });
+    return window.__bfBagP;
   }
   function liveGiftCtx() { var c = giftCtx(); c.mic = function () { return !!(S.cm && S.cm.host || S.g && S.g.gp); }; return c; }
   function liveGiftReady(C) { liveGiftsJs().then(function (G) { if (S.cm === C) G.ready(liveGiftCtx()); }).catch(function () { /* a gift tries again */ }); }
@@ -3194,7 +3196,9 @@
   /* ── PIFX 2026-12-21: the donation bag on the Live (scripts/bf-live-bag.js) ── */
   function bagJs() {
     if (window.BFLiveBag) return Promise.resolve(window.BFLiveBag);
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-live-bag.js"; s.onload = function () { ok(window.BFLiveBag); }; s.onerror = no; document.head.appendChild(s); });
+    // FT2 2026-12-31: the bag's script loads once, however often it is asked for. BEFORE: a script tag for every call before the first had loaded
+    if (!S.liveBagP) S.liveBagP = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-live-bag.js"; s.onload = function () { ok(window.BFLiveBag); }; s.onerror = function () { S.liveBagP = null; no(new Error("bf-live-bag")); }; document.head.appendChild(s); });
+    return S.liveBagP;
   }
   function bagSet(b) {
     S.bagOn = !!(b && b.on); S.bagAngle = (b && b.angle) || S.bagAngle;
@@ -3203,7 +3207,7 @@
     if (!S.bagOn || !S.root || !C) { if (window.BFLiveBag) window.BFLiveBag.unmount(); return; }
     var st = S.watching, host = C.host ? lxMe() : (st && st.host) || {};
     bagJs().then(function (L) {
-      if (!S.bagOn || !S.cm) return;
+      if (!S.bagOn || S.cm !== C) return;   // FT2 2026-12-31: this Live's own bag only. BEFORE: if (!S.bagOn || !S.cm) return;
       L.mount({ root: S.root, role: C.host ? "host" : "viewer", streamId: C.id, angle: S.bagAngle, host: { id: host.id, name: host.name },
         /* BAG 2026-12-28: the bag takes real USD only. BEFORE: + tip(amount), the Live's tip route */
         usdConfirm: function () { return !!(S.cm && S.cm.flags && S.cm.flags.usd_confirm === true); },   // SNH 2026-12-25: BEFORE: not passed
@@ -3282,12 +3286,31 @@
     n.textContent = w; n.hidden = !w; if (p) p.setAttribute("aria-label", TEXT.gGuests + (w ? ", " + TEXT.gWaiting(w) : ""));
     gFit();
   }
+  /* FT2 2026-12-31: THE LIT LAYOUT IS THE LAYOUT EVERYONE SEES. The host's picture is drawn from G.snap.layout, and gLit lights that one, always.
+     Only the host sets the layout, so their newest tap (G.layMine) stands over anything the server said before it; and an answer to
+     GET /guests that is older than one already drawn is left out (gList). BEFORE: the last answer to arrive won, however old */
+  function gLit() {
+    var k = S.g && S.g.snap && S.g.snap.layout; if (!k) return;
+    if (S.dk) k = dkLay(); else k = k === "grid" ? "grid" : "boxes";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-lv^='g-lay-']"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lv") === "g-lay-" + k)); });
+  }
+  function gTold(G, k) { G.layTold = k; return G.layMine || k; }
+  function gList(C) {
+    var G = gState(), n = G.ask = (G.ask || 0) + 1;
+    return call("GET", "/api/live/" + encodeURIComponent(C.id) + "/guests").then(function (r) {
+      if (S.g !== G || n < (G.askDone || 0)) return null;
+      G.askDone = n;
+      if (r.ok) r.body.layout = gTold(G, r.body.layout);
+      return r;
+    });
+  }
   function gSheet(tab) {
     if (S.dk) return dkGuests(tab);   // NAMED (Dec 16 2026, LDV): on desktop the panel's Guests tab. BEFORE none
     var C = S.cm, G = gState(); if (!C || !C.host) return Promise.resolve(null);
     // NAMED (Dec 14 2026, MGC): an unknown tab falls back (never a sheet with no chip chosen). BEFORE G.tab = tab || G.tab || "requests";
     G.tab = ["requests", "invite", "on"].indexOf(tab) !== -1 ? tab : (G.tab || "requests");
-    return call("GET", "/api/live/" + encodeURIComponent(C.id) + "/guests").then(function (r) {
+    return gList(C).then(function (r) {   // FT2 2026-12-31: BEFORE: call("GET", ".../guests"), its answer drawn whenever it came
+      if (!r) return null;
       if (!r.ok) { var s0 = sheet('<h2 class="bflv-h" style="margin-bottom:8px">' + TEXT.gGuests + '</h2><p class="bflv-muted" style="font-size:14px;margin:0 0 16px">' + esc(r.body.error || TEXT.loadErr) + '</p>'); return s0; }
       G.list = r.body; G.snap = Object.assign({}, G.snap || {}, { layout: r.body.layout, on: r.body.on, host: r.body.host }); G.waiting = r.body.waiting || 0; gCount();
       var open = S.sheet && S.sheet[1].classList.contains("bflv-gsheet");
@@ -3344,9 +3367,22 @@
   }
   function gLayout(k) {
     var G = gState(); if (!G.snap) G.snap = { on: [] };
-    G.snap.layout = k; Array.prototype.forEach.call(document.querySelectorAll("[data-lv^='g-lay-']"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lv") === "g-lay-" + k)); });
-    phPlace(); camPlace();
-    return gPost("layout", { layout: k });
+    // FT2 2026-12-31: one request at a time, and the newest tap last, so the server ends on it too; a refused one goes back to what the
+    // server holds. BEFORE: a request for every tap at once, and the buttons lit here
+    var show = function (l) { G.snap.layout = l; gLit(); phPlace(); camPlace(); };
+    G.layMine = k; show(k);
+    if (G.layBusy) return G.layBusy;
+    var send = function () {
+      var want = G.layMine;
+      return gPost("layout", { layout: want }).then(function (r) {
+        if (S.g !== G) return r;
+        if (G.layMine !== want) return send();
+        G.layBusy = null;
+        if (r.ok) G.layTold = want; else { G.layMine = null; if (G.layTold) show(G.layTold); }
+        return r;
+      });
+    };
+    return (G.layBusy = send());
   }
   /* The host's tap on a guest's tile (Grid and Boxes): Mute mic, View profile, Remove from Live, beside the tile, its edge in cyan. */
   function gMenu(uid, sr) {
@@ -3603,12 +3639,14 @@
   /* ── the event stream's guest events (cmOn) ── */
   function gHello(d, host) {
     if (!d) return;
-    var G = gState(); G.snap = { layout: d.layout, host: d.host, on: d.on || [], spots_open: d.spots_open };
+    var G = gState(); if (!G.layBusy) G.layMine = null;   // FT2 2026-12-31: joined again: the server's layout, unless a tap is on its way. BEFORE: always the server's
+    G.snap = { layout: gTold(G, d.layout), host: d.host, on: d.on || [], spots_open: d.spots_open }; gLit();
     if (host) { G.waiting = d.waiting || 0; gCount(); gSync(); } else gMe(d.me || { state: null }, false);
   }
   function gEvent(type, d) {
     var C = S.cm; if (!C) return false;
-    if (type === "guests") { var G = gState(); G.snap = d; gSync(); if (C.host) gRefresh(); else gViewer(); return true; }
+    if (type === "guests") { var G = gState(); G.snap = Object.assign({}, d, { layout: gTold(G, d.layout) }); gLit(); gSync();   /* FT2 2026-12-31: a word about an earlier tap does not undo the newest. BEFORE: G.snap = d; */
+      if (C.host) gRefresh(); else gViewer(); return true; }
     if (type === "guest_requests") { gState().waiting = (d && d.waiting) || 0; gCount(); gRefresh(); return true; }
     if (type === "guest_me") { gMe(d, true); return true; }
     if (type === "signal") { if (d) { if (C.host) gHostSignal(d.from, d.d); else gGuestSignal(d.from, d.d); } return true; }
@@ -4196,8 +4234,8 @@
     var C = S.cm, G = gState(); if (!C || !C.host) return Promise.resolve(null);
     G.tab = ["requests", "invite", "on"].indexOf(tab) !== -1 ? tab : (G.tab || "requests");
     dkTab("guests");
-    return call("GET", "/api/live/" + encodeURIComponent(C.id) + "/guests").then(function (r) {
-      var box = document.getElementById("bfdkGbody"); if (!box) return null;
+    return gList(C).then(function (r) {   // FT2 2026-12-31: BEFORE: call("GET", ".../guests"), its answer drawn whenever it came
+      var box = document.getElementById("bfdkGbody"); if (!box || !r) return null;
       if (!r.ok) { box.innerHTML = '<p class="bflv-muted">' + esc(r.body.error || TEXT.loadErr) + '</p>'; return box; }
       G.list = r.body; G.snap = Object.assign({}, G.snap || {}, { layout: r.body.layout, on: r.body.on, host: r.body.host }); G.waiting = r.body.waiting || 0; gCount();
       box.innerHTML = gSheetHtml(r.body, G.tab);

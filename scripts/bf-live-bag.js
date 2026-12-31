@@ -20,6 +20,7 @@
   "use strict";
   if (window.BFLiveBag) return;
   var M = null;   // { o, wrap, bag, x, y, ro, onResize }
+  var turn = 0;   // FT2 2026-12-31: the newest mount or unmount; an older mount still waiting for its script adds nothing. BEFORE: none, so two quick mounts each added a bag
   var KEY = "bf_lvbag_";
   var GAP = 10, STEP = 8;
 
@@ -34,7 +35,9 @@
   }
   function loadGifts() {
     if (window.BFBag) return Promise.resolve(window.BFBag);
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-bag.js"; s.onload = function () { ok(window.BFBag); }; s.onerror = no; document.head.appendChild(s); });
+    // FT2 2026-12-31: one loading, shared with scripts/bf-live.js. BEFORE: a script tag for every call before the first had loaded
+    if (!window.__bfBagP) window.__bfBagP = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-bag.js"; s.onload = function () { ok(window.BFBag); }; s.onerror = function () { window.__bfBagP = null; no(new Error("bf-bag")); }; document.head.appendChild(s); });
+    return window.__bfBagP;
   }
   function rectIn(el, base) { var r = el.getBoundingClientRect(); return { l: r.left - base.left, t: r.top - base.top, r: r.right - base.left, b: r.bottom - base.top, w: r.width, h: r.height }; }
   function hit(a, b) { return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t; }
@@ -148,8 +151,9 @@
     unmount();
     if (!o || !o.root) return Promise.resolve(null);
     css();
+    var mine = ++turn;   // FT2 2026-12-31: BEFORE: none
     return loadGifts().then(function (G) {
-      if (!o.root.isConnected) return null;
+      if (mine !== turn || !o.root.isConnected) return null;   // FT2 2026-12-31: only the newest mount adds the bag, and none after an unmount. BEFORE: if (!o.root.isConnected) return null;
       var wrap = document.createElement("div"); wrap.className = "bflb"; wrap.id = "bflvBag";
       var size = window.innerWidth > 900 ? 64 : 56;
       var bag = G.bag({ size: size, angle: o.angle, label: o.role === "host" ? "Your support bag. Tap to open your Gifts; drag to move; double tap to put it back." : "Support " + ((o.host && o.host.name) || "the host") });
@@ -170,6 +174,7 @@
     });
   }
   function unmount() {
+    turn++;   // FT2 2026-12-31: a mount still waiting is off too. BEFORE: it added its bag after the switch was off
     if (!M) return;
     if (M.ro) M.ro.disconnect();
     window.removeEventListener("resize", M.onResize);
