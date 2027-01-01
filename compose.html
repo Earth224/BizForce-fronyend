@@ -60,7 +60,8 @@
   // NAMED (Nov 30 2026, CB6): ?video=1 (the Create sheet's Video) opens it in video mode, titled "New video"
   var composeVideo = new URLSearchParams(location.search).get("video") === "1";
   if (composeVideo) { document.body.classList.add("is-video"); document.querySelector(".compose-top h1").textContent = "New video"; document.title = "BizForce AI — New video"; }
-  window.BFComposer.mount(document.getElementById("composer"), { postSlot: document.getElementById("composePost"), intent: composeIntent, video: composeVideo });
+  window.BFComposer.mount(document.getElementById("composer"), Object.assign({ postSlot: document.getElementById("composePost"), intent: composeIntent, video: composeVideo },
+    { sound: composeVideo ? (/^[0-9a-f-]{36}$/i.exec(new URLSearchParams(location.search).get("sound") || "") || [null])[0] : null }));   // MUSIC 2026-12-31: ?sound=<id>, "Use this sound". BEFORE: no sound
 </script>
 <script src="/scripts/termaximus-presence.js"></script>
 <!-- NAMED (Nov 20 2026, FX1): the legal footer every page carries (backend scripts/checkLegalPages.js H1); P2-3 left it out of this page -->

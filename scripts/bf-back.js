@@ -38,6 +38,7 @@
     ["#oracleProfilePanel", "#oracleProfileClose"], ["#oracleForgetConfirm", "#oracleForgetKeep"], ["#sbSources", "#sbSourcesX"], [".cel-info-panel", "#celestialClose"],
     /* Home, the posts and the Live */
     ["#homeSearch", "#homeSearchBack"], ["#homeSheet", "#homeSheetClose"], ["#bfc-modal", ".bfc-x"], [".bfc-posted[role=dialog]", ".bfc-posted-x"], ["#bfp-dialog"], ["#bfp-viewer", ".bfp-x"],
+    ["#snSheet", "[data-sn=close],[data-sn=back]"],   // MUSIC 2026-12-31: Add sound, and Trim and mix (bf-sounds.js). BEFORE: no such sheets
     ["#bfp-talk", "#bfpTalkClose"], ["#bfp-gifs"], [".bfcs", ".bfcs-x"], ["#bfp-soon", "#bfpSoonClose"],
     ["#bflv", "[data-lv=endask], .bflv-tbx, [data-lv=back]"], ["#bflv.tools-open .bflv-tpop"], [".bflv-sheet", "[data-lv=sheetclose]"], ["#bflvGmenu"], [".bflv-gv"]
   ];

@@ -967,7 +967,7 @@
     if (v.kind === "clip") {
       var ratio = v.width > 0 && v.height > 0 ? ' style="aspect-ratio:' + Number(v.width) + "/" + Number(v.height) + '"' : "";
       return '<div class="bfp-video is-clip" data-video="clip" data-src="' + esc(safeUrl(v.url)) + '">' +
-        '<video preload="none" muted playsinline loop' + ratio + (safeUrl(v.poster_url) ? ' poster="' + esc(v.poster_url) + '"' : "") + ' aria-label="Video"></video>' +
+        '<video preload="none"' + (p.sound ? ' crossorigin="anonymous"' : "") /* MUSIC 2026-12-31: its sound goes through the mixer (bf-sounds.js). BEFORE: no such attribute */ + ' muted playsinline loop' + ratio + (safeUrl(v.poster_url) ? ' poster="' + esc(v.poster_url) + '"' : "") + ' aria-label="Video"></video>' +
         mute + '<span class="bfp-vprog" aria-hidden="true"><i></i></span></div>';
     }
     var yt = v.provider === "youtube", name = yt ? "YouTube" : "TikTok";
@@ -993,6 +993,7 @@
     setSoundButton(box);
     var vid = box.querySelector("video");
     if (vid) vid.muted = !video.sound;
+    if (video.sound) mixOn(box); else mixOff(box);   // MUSIC 2026-12-31: the post's music with its clip. BEFORE: none
     var fr = box.querySelector("iframe");
     if (fr) tell(fr, box.getAttribute("data-provider"), video.sound ? "unmute" : "mute");
   }
@@ -1018,7 +1019,7 @@
       if (!vid.getAttribute("src") && box.getAttribute("data-src")) { vid.setAttribute("preload", "auto"); vid.src = box.getAttribute("data-src"); }
       vid.muted = !video.sound;
       var pl = vid.play();
-      if (pl && pl.catch) pl.catch(function () { if (!vid.muted) { vid.muted = true; video.sound = false; setSoundButton(box); vid.play().catch(function () { /* the browser refuses */ }); } });
+      if (pl && pl.catch) pl.catch(function () { if (!vid.muted) { vid.muted = true; video.sound = false; mixOff(box); setSoundButton(box); vid.play().catch(function () { /* the browser refuses */ }); } });
     } else if (!box.querySelector("iframe") && box.getAttribute("data-embed")) {
       var yt = box.getAttribute("data-provider") === "youtube";
       var fr = document.createElement("iframe");
@@ -1031,16 +1032,39 @@
       fr.addEventListener("load", function () { if (video.sound && video.active === box) setTimeout(function () { tell(fr, yt ? "youtube" : "tiktok", "unmute"); }, 400); });
       box.insertBefore(fr, box.querySelector(".bfp-mute"));
     }
+    mixOn(box);   // MUSIC 2026-12-31: sound left on from the post before. BEFORE: none
     setSoundButton(box);
   }
   function stopVideo(box) {
     if (!box) return;
     if (video.active === box) video.active = null;
+    mixOff(box);   // MUSIC 2026-12-31: BEFORE: none
     var vid = box.querySelector("video");
     if (vid) { try { vid.pause(); } catch (e) { /* fine */ } }
     var fr = box.querySelector("iframe");
     if (fr) fr.parentNode.removeChild(fr);   // the player goes with the post off screen
   }
+  /* MUSIC 2026-12-31: A POST'S SOUND (bf-sounds.js, loaded with the first post that has one): its line, the last in .bfp-info, which opens
+     the sound's page, and its music, played with the clip by the same sound button. Nothing else on the post moves. BEFORE: none */
+  var soundsP = null;
+  function soundsJs() {
+    if (window.BFSounds) return Promise.resolve(window.BFSounds);
+    return soundsP = soundsP || new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-sounds.js"; s.onload = function () { ok(window.BFSounds); }; s.onerror = function () { soundsP = null; no(new Error("sounds")); }; document.head.appendChild(s); });
+  }
+  function soundLine(el, p) {
+    var info = el.querySelector(".bfp-info"), box = el.querySelector(".bfp-video"); if (!info || !box) return;
+    box._sound = p.sound;
+    var slot = document.createElement("div"); slot.style.height = "26px";   // its room, so the caption does not jump when the file arrives
+    info.appendChild(slot);
+    soundsJs().then(function (B) { slot.insertAdjacentHTML("beforebegin", B.line(p.sound)); slot.remove(); mixOn(box); }).catch(function () { slot.remove(); });
+  }
+  function mixOn(box) {
+    var B = window.BFSounds, vid = box && box.querySelector("video"), s = box && box._sound;
+    if (!video.sound || !s || !B || !vid || video.active !== box) return;
+    if (!box._mix) box._mix = new B.Mix(vid, { sound: s, start_ms: s.start_ms, clip_volume: s.clip_volume, music_volume: s.music_volume });
+    box._mix.start();
+  }
+  function mixOff(box) { if (box && box._mix) box._mix.stop(); }
   function pickActive() {
     var best = null, share = 0.6;
     video.seen.forEach(function (r, box) { if (r >= share && box.isConnected) { best = box; share = r; } });
@@ -1126,6 +1150,7 @@
     mountMenu(el, p);
     if (p.mine === true) auHintWatch(el);   // NAMED (Dec 11 2026, AU, board AUPost): "Tap a number to see who", once per member. BEFORE none
     if (liftOwn(p)) liftMount(el);   // SL 2026-12-26: Reach, on your own published posts. BEFORE none
+    if (p.sound) soundLine(el, p);   // MUSIC 2026-12-31: the post's sound, its last line. BEFORE: none
     if (isVideo) watchVideo(el.querySelector(".bfp-video"));   // NAMED (Nov 30 2026, CB6)
     var strip = el.querySelector(".bfp-photos");
     if (strip && (p.photos || []).length > 1) {

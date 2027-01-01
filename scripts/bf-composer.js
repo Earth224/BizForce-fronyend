@@ -730,6 +730,7 @@
       var offers = Array.isArray(info.offers) ? info.offers : [];
       if (offers.length && !listing.value) listing.value = offers[0].id;
       if (info.video && typeof info.video === "object" && info.video.max_bytes) vlimits = Object.assign({}, VIDEO_LIMITS, info.video);   // NAMED (Nov 30 2026, CB6)
+      if (info.sounds === true && isVideo) soundRow();   // MUSIC 2026-12-31: Add sound, only while ENABLE_SOUNDS is on. BEFORE: none
       if (info.market && typeof info.market === "object") { market = { dollars: info.market.dollars === true, payout_connected: info.market.payout_connected === true, connect_url: info.market.connect_url || null }; drawPay(); }
       drawMine();
       if (intent() === "offer") linkedCategory();
@@ -862,6 +863,7 @@
        member sees otherwise changes: with no way left the existing refusal. */
     var vlimits = Object.assign({}, VIDEO_LIMITS), vjob = 0, vbusy = false, vready = null, vlink = null, vlinkFor = "", vtimer = null, vpreview = "";
     var vctl = null, vxhr = null, vaside = false;   // NAMED (Dec 1 2026, CB7): the job's AbortController, its upload, and the set-aside flag
+    var sounds = null;   // MUSIC 2026-12-31: BEFORE: none
     var VLOAD_MS = 20000, VASK_MS = 20000, VPUT_STALL_MS = 30000;   // NAMED (Dec 1 2026, CB7)
     var vbox = el.querySelector("#bfcVBox"), vfile = el.querySelector("#bfcVFile"), verr = el.querySelector("#bfcVErr"), vnote = el.querySelector("#bfcVNote");
     var vurl = el.querySelector("#bfcVUrl"), vcard = el.querySelector("#bfcVCard"), vlerr = el.querySelector("#bfcVLErr");
@@ -1089,6 +1091,18 @@
         post.disabled = !link && vbusy;
       });
     }
+    /* MUSIC 2026-12-31: "Add sound" under "Up to 60 seconds." (bf-sounds.js: the button, its two sheets and what was chosen). A sound goes with an
+       uploaded clip only, so it is in the clip's pane. opts.sound: "Use this sound" on a sound's page. BEFORE: none */
+    function soundRow() {
+      if (sounds || soundRow.asked) return; soundRow.asked = true;
+      var s = document.createElement("script"); s.src = "/scripts/bf-sounds.js";
+      s.onload = function () {
+        var box = document.createElement("div"); vnote.insertAdjacentElement("afterend", box);
+        sounds = window.BFSounds.adder(box, { clip: function () { return vready ? { url: vready.blobUrl, ms: vready.duration_ms } : null; } });
+        if (opts.sound) sounds.use(opts.sound);
+      };
+      if (window.BFSounds) s.onload(); else document.head.appendChild(s);
+    }
     /* What a video post adds to its request, or a refusal's words. */
     function videoPart() {
       if (vsrc() === "link") {
@@ -1098,7 +1112,7 @@
       }
       if (vbusy) return { error: VMSG.wait };
       if (!vready) return { error: VMSG.choose, focus: vbox.querySelector(".bfc-vpick") };
-      return { body: { kind: "video", media: [], video: { path: vready.path, poster_path: vready.poster_path, duration_ms: vready.duration_ms, width: vready.width, height: vready.height } } };
+      return { body: { kind: "video", media: [], sound: (sounds && sounds.value()) || undefined /* MUSIC 2026-12-31: BEFORE: none */, video: { path: vready.path, poster_path: vready.poster_path, duration_ms: vready.duration_ms, width: vready.width, height: vready.height } } };
     }
     function stop(msg, focusEl) { err.textContent = msg; if (focusEl && focusEl.focus) { try { focusEl.focus(); } catch (x) { /* fine */ } } }
     function postJson(path, payload) {

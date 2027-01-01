@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-bf-tabbar="off">
+<head>
+<script src="/scripts/bf-theme.js"></script>
+<script src="/scripts/bf-session.js"></script>
+<script src="/scripts/i18n.js" data-page="sound"></script>
+<script src="/scripts/bf-offline.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="robots" content="noindex"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>BizForce AI — Sound</title>
+  <link rel="stylesheet" href="/css/bizforce-ui.css"/>
+  <style>
+    /* MUSIC 2026-12-31: A SOUND'S OWN PAGE, as the owner approved it (spec-27, picture 7). BEFORE: no such page. The header is New
+       video's (compose.html): Back, the title, and Share where Post is there. ?id=<the sound's id>. The facts, the credit and the posts
+       are GET /api/sounds/:id (lib/sounds.js); while ENABLE_SOUNDS is off it says sounds are not on yet. */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e8e8ff;background:#070b18}
+    body{min-height:100vh;position:relative;overflow-x:hidden}
+    .page{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom, 0px))}
+    .compose-top{display:flex;align-items:center;gap:0;height:64px;margin:0 -16px 16px;padding:0 12px;border-bottom:1px solid #1e2848}
+    .compose-top h1{flex:1;margin:0;text-align:center;font-size:17px;font-weight:800;color:#e6eaf5}
+    .compose-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:22px;color:#e6eaf5;text-decoration:none}
+    .compose-close svg{width:24px;height:24px}
+    .compose-post{flex:none;display:flex;justify-content:flex-end;min-width:44px}
+    @media (max-width: 760px){.compose-top h1{text-align:start;font-size:18px;font-weight:700}}
+    .sn-share{width:44px;height:44px;border:0;background:none;color:#e6eaf5;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .sn-page{display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
+    .sn-page[hidden]{display:none}
+    .sn-hero{display:flex;gap:16px;align-items:center}
+    .sn-cover{position:relative;flex:none;width:150px;height:112px;direction:ltr}
+    .sn-sq{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+    .sn-vinyl{position:absolute;left:40px;top:4px;width:104px;height:104px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 1.6px,#1d1d22 1.6px 3.2px);box-shadow:0 0 0 1px rgba(255,255,255,.14);transition:left .4s ease}
+    .sn-vinyl::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:var(--lab)}
+    .sn-cover.is-on .sn-vinyl{left:52px;animation:snspin 4s linear infinite}
+    .sn-bigplay{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:24px;border:0;padding:0;background:rgba(5,7,15,.6);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .sn-meta{min-width:0}
+    .sn-title{margin:0;font:800 22px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#f4f7ff;overflow-wrap:anywhere}
+    .sn-by{margin:4px 0 8px;font-size:15px;color:#c9d1e6;overflow-wrap:anywhere}
+    .sn-stat{margin:0;font-size:13px;color:#a9b3cc;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .sn-stat .sn-tag{margin:0}
+    .sn-credit{margin:0;font-size:12.5px;line-height:1.5;color:#a9b3cc;padding:10px 12px;border-radius:12px;border:1px solid #1B2547;background:rgba(11,16,34,.7);overflow-wrap:anywhere}
+    .sn-credit a,.sn-report a{color:var(--bf-accent-a, #22d3ee)}
+    .sn-credit a.sn-src{color:inherit;text-decoration:none}
+    .sn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -16px}
+    .sn-grid:empty{display:none}
+    .sn-cell{position:relative;aspect-ratio:9/16;background:#000 center/cover no-repeat;display:block}
+    .sn-cell span{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:3px;font:700 12px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+    .sn-cell b{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:6px;background:rgba(5,7,15,.75);font:800 10px/1.6 system-ui,sans-serif;color:#F2C46B;letter-spacing:.06em}
+    .sn-cell:focus-visible{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:-2px}
+    .sn-report{margin:0;text-align:center;font-size:13px}
+    .sn-none2{margin:40px 0;text-align:center;font-size:15px;line-height:1.5;color:#a9b3cc}
+    @media (prefers-reduced-motion: reduce){.sn-vinyl{transition:none}.sn-cover.is-on .sn-vinyl{animation:none}}
+  </style>
+<link rel="stylesheet" href="/css/bf-phone.css">
+</head>
+<body>
+<div class="page">
+  <header class="compose-top">
+    <a class="compose-close" href="/home.html" id="snBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1>Sound</h1>
+    <span class="compose-post"><button type="button" class="sn-share" id="snShare" aria-label="Share this sound" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></span>
+  </header>
+  <p class="sn-none2" id="snNone" role="status">Loading...</p>
+  <main class="sn-page" id="snPage" hidden>
+    <div class="sn-hero">
+      <div class="sn-cover" id="snCover"><span class="sn-vinyl" id="snVinyl"></span><span class="sn-sq" id="snSq"></span><button type="button" class="sn-bigplay" id="snPlay"></button></div>
+      <div class="sn-meta">
+        <h2 class="sn-title" id="snTitle2" translate="no"></h2>
+        <p class="sn-by" id="snBy" translate="no"></p>
+        <p class="sn-stat"><span class="sn-tag" id="snLic"></span> <span id="snUses"></span></p>
+      </div>
+    </div>
+    <p class="sn-credit" id="snCredit"></p>
+    <a class="sn-pbtn" id="snUse" style="text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Use this sound</span></a>
+    <div class="sn-grid" id="snGrid"></div>
+    <p class="sn-report"><a id="snReport" href="/copyright.html">Report this sound for copyright</a></p>
+  </main>
+</div>
+<script src="/scripts/bf-sounds.js"></script>
+<script>
+(function () {
+  var B = window.BFSounds, $ = function (id) { return document.getElementById(id); }, id = new URLSearchParams(location.search).get("id") || "", sound = null, next = null, busy = false;
+  /* Back: the page before this one, or Home when the sound was opened on its own */
+  $("snBack").addEventListener("click", function (e) { if (history.length > 1 && document.referrer.indexOf(location.origin + "/") === 0) { e.preventDefault(); history.back(); } });
+  function say(t) { $("snNone").textContent = t; $("snNone").hidden = false; $("snPage").hidden = true; $("snShare").hidden = true; }
+  function cells(list) {
+    $("snGrid").insertAdjacentHTML("beforeend", (list || []).map(function (p) {
+      var poster = /^https:\/\/[^\s"'()<>\\]+$/.test(p.poster_url || "") ? ' style="background-image:url(' + B.esc(p.poster_url) + ')"' : "";
+      return '<a class="sn-cell" href="' + B.esc(p.link) + '" aria-label="' + (p.first ? "The first post with this sound" : "A post with this sound") + '"' + poster + ">" + (p.first ? "<b>FIRST</b>" : "") + "<span>" + B.playSvg(12) + B.fmt(p.duration_s) + "</span></a>";
+    }).join(""));
+  }
+  function sync() {
+    var on = !!sound && B.playing() === sound.id;
+    $("snCover").classList.toggle("is-on", on); $("snPlay").innerHTML = on ? B.pauseSvg(22) : B.playSvg(22);
+    if (sound) $("snPlay").setAttribute("aria-label", (on ? "Pause " : "Play ") + sound.title);
+  }
+  B.on(sync);
+  $("snPlay").addEventListener("click", function () { if (B.playing() === sound.id) B.stop(); else B.preview(sound); });
+  $("snShare").addEventListener("click", function () {
+    var url = location.origin + "/sound.html?id=" + sound.id;
+    if (navigator.share) { navigator.share({ title: sound.title, url: url }).catch(function () { /* closed */ }); return; }
+    navigator.clipboard.writeText(url).then(function () { B.toast("Link copied."); }, function () { B.toast(url); });
+  });
+  function more() {
+    if (!next || busy) return;
+    busy = true;
+    window.BFSounds.call("/api/sounds/" + encodeURIComponent(id) + "/posts?cursor=" + encodeURIComponent(next)).then(function (r) { busy = false; if (!r.ok) return; next = r.body.next_cursor; cells(r.body.posts); }).catch(function () { busy = false; });
+  }
+  window.addEventListener("scroll", function () { if (window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 600) more(); }, { passive: true });
+  window.BFSounds.call("/api/sounds/" + encodeURIComponent(id)).then(function (r) {
+    if (!r.ok) { say(r.body.error || "This sound could not be loaded. Try again."); return; }
+    sound = r.body.sound; next = r.body.next_cursor;
+    var s = sound, c = r.body.credit, two = B.two(s);
+    document.title = "BizForce AI — " + s.title;
+    $("snSq").setAttribute("style", B.art(s)); $("snVinyl").style.setProperty("--lab", "linear-gradient(140deg," + two[0] + "," + two[1] + ")");
+    $("snTitle2").textContent = s.title; $("snBy").textContent = ""; $("snBy").appendChild(document.createElement("bdi")).textContent = s.kind === "original" && s.handle ? "@" + s.handle : s.artist;
+    $("snLic").textContent = s.license_label; $("snUses").textContent = s.uses === 1 ? "1 post" : B.many(s.uses) + " posts";
+    /* the credit as every post carries it; its words lead to where the sound came from, as its license asks; Openverse's own words for it under them */
+    $("snCredit").innerHTML = (c.source_url ? '<a class="sn-src" href="' + B.esc(c.source_url) + '" target="_blank" rel="noopener noreferrer">' : "<span>") + B.esc(c.line) + (c.source_url ? "</a>" : "</span>") + " <span>Every post that uses it shows this credit.</span>" + (c.license_url ? ' <a href="' + B.esc(c.license_url) + '" target="_blank" rel="noopener noreferrer">See the license</a>' : "");
+    if (c.attribution) $("snCredit").title = c.attribution;
+    $("snUse").href = "/compose.html?video=1&sound=" + encodeURIComponent(s.id); $("snUse").hidden = !r.body.can_use; if (!r.body.can_use) $("snUse").style.display = "none";
+    $("snReport").href = "/copyright.html?where=" + encodeURIComponent("https://bizforceai.net/sound.html?id=" + s.id);
+    cells(r.body.posts);
+    $("snNone").hidden = true; $("snPage").hidden = false; $("snShare").hidden = false; sync();
+  }).catch(function () { say("This sound could not be loaded. Check your connection and try again."); });
+  window.addEventListener("pagehide", B.stop);
+})();
+</script>
+<footer class="bf-legal-footer" data-bf-legal-footer></footer>
+<script src="/scripts/bf-legal-footer.js"></script>
+</body>
+</html>

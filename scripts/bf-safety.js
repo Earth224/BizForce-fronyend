@@ -58,7 +58,7 @@
   ];
   // NAMED (Nov 20 2026, P2-3): post and comment. BEFORE profile, listing, campaign and message.
   // NAMED (Dec 13 2026, RV): + review. BEFORE the map ended at live
-  var NOUN = { post: "post", comment: "comment", profile: "profile", listing: "listing", campaign: "campaign", message: "message", live: "live", review: "review" };   // NAMED (Dec 4 2026, FL1): + live
+  var NOUN = { post: "post", comment: "comment", profile: "profile", listing: "listing", campaign: "campaign", message: "message", live: "live", review: "review", sound: "sound" };   // MUSIC 2026-12-31: + sound. BEFORE: ends at review. NAMED (Dec 4 2026, FL1): + live
   var ICON_DOTS = '<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>';
   var ICON_CLOSE = '<path d="M6 6l12 12M18 6L6 18"/>';
 

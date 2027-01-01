@@ -1697,7 +1697,7 @@
   }
   function voiceStop() { if (S.voiceStop) { S.voiceStop(); S.voiceStop = null; } if (S.voiceAc) { try { S.voiceAc.close(); } catch (e) { /* closed */ } S.voiceAc = null; } }
   // PIFX 2026-12-21: cmStop also stops the voice glow and takes the bag away. BEFORE: it began with gStop()
-  function cmStop() { voiceStop(); if (window.BFLiveBag) window.BFLiveBag.unmount(); gStop(); if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); if (window.BFLiveGifts) window.BFLiveGifts.stop(); /* GIFT 2026-12-28: + the USD gifts' sheet, effects and sound. BEFORE: none */ }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
+  function cmStop() { musicOff(); /* MUSIC 2026-12-31: the Live's music ends with it. BEFORE: none */ voiceStop(); if (window.BFLiveBag) window.BFLiveBag.unmount(); gStop(); if (S.cm) { S.cm.room.close(); S.cm = null; } fxStop(); if (window.BFGifts) window.BFGifts.stop(); if (window.BFLiveGifts) window.BFLiveGifts.stop(); /* GIFT 2026-12-28: + the USD gifts' sheet, effects and sound. BEFORE: none */ }   // NAMED (Dec 10 2026, CT): + fxStop(), the coin effects end with the screen
   /* NAMED (Dec 12 2026, LG): Live USD gifts. scripts/bf-gifts.js loads when a Live screen opens (as bf-checkout.js does, never in the shell's
      precache). A gift that arrives while watching plays for the host and every viewer (BFGifts.receive: its pin, its effect, its sound)
      and adds a gold line "<name> sent <gift>" to the comments, once per gift; the comments a stream sends back when it opens never play,
@@ -1790,6 +1790,8 @@
     if (type === "bag") { bagSet(d && d.bag); return; }
     if (type === "hello" && d && d.bag !== undefined) bagSet(d.bag);
     if (type === "hello" && d && !d.bag && C.host) bagDefault(C, d.you || C.me);   // FIX1 2026-12-28: BEFORE: none, the bag waited for the switch
+    if (type === "hello" && d && d.sounds === true) musicHello(C, d);   // MUSIC 2026-12-31: only while ENABLE_SOUNDS is on. BEFORE: none
+    if (type === "music") { musicOn(C, d && d.music); return; }   // MUSIC 2026-12-31: to everyone at once. BEFORE: none
     if (type === "hello") {
       C.flags = d; C.ready = true; C.me = d.you || C.me; C.muted = !!d.muted;
       // NAMED (Dec 6 2026, MG-B): the pinned product for late joiners; a host whose pin the server no longer holds (it restarted) pins it again
@@ -2275,6 +2277,36 @@
       C.lastTip = r.body; closeSheet();
     }).catch(function () { btn.disabled = false; msg.textContent = TEXT.tipFailed; });
   }
+  /* ══ MUSIC 2026-12-31: MUSIC BEHIND A LIVE (bf-sounds.js LiveMusic, loaded only when the Live says sounds are on). The host: a Music row
+     in Tools under Product (on a desktop, after Pin product), the sheet, and the sound mixed into what the encoder hears. Everyone: the
+     credit line. The guests' voices and each guest's mix-minus (gMix) are not touched. BEFORE: none ══ */
+  var soundsP = null;
+  function soundsJs() {
+    if (window.BFSounds) return Promise.resolve(window.BFSounds);
+    return soundsP = soundsP || new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/scripts/bf-sounds.js"; s.onload = function () { ok(window.BFSounds); }; s.onerror = function () { soundsP = null; no(new Error("sounds")); }; document.head.appendChild(s); });
+  }
+  function musicHello(C, d) {
+    soundsJs().then(function (B) {
+      if (S.cm !== C) return;
+      if (!C.host) { B.nowLine(d.music || null, null); return; }
+      var h = S.host; if (!h) return;
+      if (!h.music) h.music = new B.LiveMusic({ host: h, id: C.id, sheet: sheet, close: closeSheet });
+      musicRow(B); h.music.server(d.music, true); B.nowLine(h.music.now, function () { return h.music.level(); });
+    }).catch(function () { /* the Live goes on without it */ });
+  }
+  function musicRow(B) {
+    if (!S.root || S.root.querySelector('[data-lv="music"]')) return;
+    var p = S.root.querySelector('#bflvTpop [data-lv="product"]'), w = S.root.querySelector('.bfdk-hbar [data-lv="product"]');
+    if (p) p.insertAdjacentHTML("afterend", toolItem("music", B.noteSvg(22, 2), "Music"));
+    if (w) w.insertAdjacentHTML("afterend", '<button type="button" class="bfdk-hb" data-lv="music">Music</button>');
+  }
+  function musicOn(C, m) {
+    soundsJs().then(function (B) {
+      if (S.cm !== C) return;
+      if (C.host) { if (S.host && S.host.music) S.host.music.server(m, false); } else B.nowLine(m || null, null);
+    }).catch(function () { /* no line */ });
+  }
+  function musicOff() { if (S.host && S.host.music) { S.host.music.stop(true); S.host.music = null; } if (window.BFSounds) window.BFSounds.nowLine(null); }
   /* ══ NAMED (Dec 6 2026, MG-B): the host's toolbar (Photo, Layout, Product), the photo's gestures, the product picker, the card and Buy ══ */
   /* NAMED (Dec 7 2026, LT): one row of the pop-up (LTOpen): the name pill and the round icon. */
   function toolItem(k, icon, name) {
@@ -3796,6 +3828,7 @@
       else if (k === "phremove") { if (S.host) S.host.removePhoto(); phPlace(); }
       else if (k === "layout") { toolsClose(); layTool(); }
       else if (k === "product") { toolsClose(); pinSheet(); }
+      else if (k === "music") { toolsClose(); if (S.host && S.host.music) S.host.music.open(); }   // MUSIC 2026-12-31: BEFORE: none
       else if (k === "buy") buy(a);
       // NAMED (Dec 19 2026, LX): Share your Live (the sheet's Send, Copy link and More) and Go live's cover choices. BEFORE none
       else if (k === "lxshare") lxShare();

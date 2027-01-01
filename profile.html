@@ -2421,6 +2421,18 @@ loadAll();
 </div>
 
 <!-- ══ MUSIC MODAL ══ -->
+<style>
+  /* MUSIC 2026-12-31: the two boxes of Upload Track. BEFORE: none */
+  .pf-form-group .sn-check{display:flex;justify-content:flex-start;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;color:#e6eaf5;font-size:14px;line-height:1.4}
+  .sn-check input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+  .sn-box{flex:none;width:22px;height:22px;margin-top:1px;border-radius:6px;border:1.5px solid #2b3a6b;background:#0b1022;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  .sn-check input:checked+.sn-box{background:linear-gradient(135deg,var(--bf-btn-a, #22D3EE),var(--bf-btn-b, #8B5CF6));border-color:transparent}
+  .sn-check input:checked+.sn-box::after{content:"";width:6px;height:11px;box-sizing:content-box;border:solid #070b18;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .sn-check input:focus-visible+.sn-box{outline:2px solid var(--bf-accent-a, #22d3ee);outline-offset:2px}
+  .sn-check b{display:block;font-weight:700}
+  .sn-hint{display:block;margin-top:3px;font-size:12.5px;color:#8892b8}
+  #musSaveBtn[disabled]{opacity:.45;cursor:not-allowed}
+</style>
 <div class="pf-overlay" id="modalMusic">
   <div class="pf-modal">
     <div class="pf-modal-head">
@@ -2453,6 +2465,11 @@ loadAll();
         <input type="hidden" id="mm-cover-url">
       </div>
       <div class="pf-upload-status" id="mm-cover-status"></div>
+    </div>
+    <!-- MUSIC 2026-12-31: the rights, asked for every upload and edit (always on, as is the server's own refusal: lib/sounds.js), and the track as the member's Original sound. Save is off until the first is ticked. BEFORE: neither box -->
+    <div class="pf-form-group" id="snRights">
+      <label class="sn-check"><input type="checkbox" id="snOwn" onchange="rightsDraw()"><span class="sn-box" aria-hidden="true"></span><span><b>I made this track, or I have the rights to share it.</b><span class="sn-hint">Required. Tracks that use someone else's music without permission are removed, and an account with three upheld notices is closed (Terms, section 7).</span></span></label>
+      <label class="sn-check"><input type="checkbox" id="snUseAs"><span class="sn-box" aria-hidden="true"></span><span><b>Let me use it as a sound on my posts</b><span class="sn-hint"><span>It shows on your posts as Original sound</span><span id="snHandle" translate="no"></span>. <span>Only you can use it.</span></span></span></label>
     </div>
     <div class="pf-modal-foot">
       <span class="pf-modal-status" id="musModalStatus"></span>
@@ -2952,9 +2969,25 @@ function openMusicModal(id) {
     document.getElementById("mm-title").value="";
     document.getElementById("mm-artist").value="";
   }
+  // MUSIC 2026-12-31: the two boxes: a new track asks for the rights; an old one never confirmed asks when it is edited. BEFORE: none
+  var had=id?tracks.find(function(x){ return x.id===id; }):null, handle=(typeof profileData!=="undefined"&&profileData&&profileData.username)||"";
+  document.getElementById("snOwn").checked=!!(had&&had.rights_confirmed_at);
+  document.getElementById("snUseAs").checked=had?had.use_as_sound===true:true;
+  document.getElementById("snHandle").textContent=handle?" \u00b7 ":""; if (handle) document.getElementById("snHandle").appendChild(document.createElement("bdi")).textContent="@"+handle;
+  rightsDraw();
   openModal("modalMusic");
 }
+// MUSIC 2026-12-31: Save is off until the rights are confirmed; and a track's length, read from the file (a sound needs it), or null. BEFORE: none
+function rightsDraw() { var ok=document.getElementById("snOwn").checked, b=document.getElementById("musSaveBtn"); b.disabled=!ok; b.title=ok?"":"Tick the rights box first"; }
+function trackLength(url) {
+  return new Promise(function(done) {
+    if (!url) return done(null);
+    var a=new Audio(), t=setTimeout(function(){ done(null); },8000);
+    a.preload="metadata"; a.onloadedmetadata=function(){ clearTimeout(t); done(isFinite(a.duration)&&a.duration>0?a.duration:null); }; a.onerror=function(){ clearTimeout(t); done(null); }; a.src=url;
+  });
+}
 async function saveTrack() {
+  if (!document.getElementById("snOwn").checked) return;   // MUSIC 2026-12-31: BEFORE: no such line
   var btn    = document.getElementById("musSaveBtn");
   var status = document.getElementById("musModalStatus");
   var title  = document.getElementById("mm-title").value.trim();
@@ -2971,6 +3004,10 @@ async function saveTrack() {
       cover_url: document.getElementById("mm-cover-url").value || null
     };
     if (audioUrl) body.audio_url = audioUrl;
+    // MUSIC 2026-12-31: the two boxes and the track's length go with it. BEFORE: none of the three
+    var was = tracks.find(function(x){ return x.id===editingMusicId; });
+    body.rights_confirmed = true; body.use_as_sound = document.getElementById("snUseAs").checked;
+    if (audioUrl || (was && !was.duration_secs)) { var secs = await trackLength(audioUrl || was.audio_url); if (secs) body.duration_secs = secs; }
     var path   = editingMusicId ? "/api/bfp/music/"+editingMusicId : "/api/bfp/music";
     var method = editingMusicId ? "PUT" : "POST";
     var res = await apiFetch(path, method, body);
